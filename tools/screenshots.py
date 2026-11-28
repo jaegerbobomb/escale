@@ -133,13 +133,16 @@ def serve_app(port: int, timeout_s: float = 60) -> Iterator[str]:
 
 
 def capture(out: Path, views: list[str], chromium: str | None, scale: float) -> list[Path]:
+    """Each view in a browser of its own: one browser kept for every view (some 120 pages)
+    ran out of resources on CI runners ("Target crashed", timeouts)."""
     out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     with serve_app(_free_port()) as url, sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=chromium)
-        try:
-            for scheme in SCHEMES:
-                for view in views:
+        for scheme in SCHEMES:
+            for view in views:
+                print(f"{view} ({scheme})", file=sys.stderr, flush=True)
+                browser = pw.chromium.launch(executable_path=chromium)
+                try:
                     context = browser.new_context(
                         viewport={"width": WIDTHS[0], "height": HEIGHT},
                         color_scheme=scheme,  # type: ignore[arg-type]
@@ -162,9 +165,8 @@ def capture(out: Path, views: list[str], chromium: str | None, scale: float) -> 
                         path = out / f"{view}-{width}-{scheme}.png"
                         page.screenshot(path=str(path))
                         written.append(path)
-                    context.close()
-        finally:
-            browser.close()
+                finally:
+                    browser.close()
     return written
 
 
