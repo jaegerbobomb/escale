@@ -26,6 +26,7 @@ from escale_core.editing import (
 )
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime, reservation_from_jsonld
+from escale_core.maps import place_address
 
 _SITES = {"booking.com": "Booking.com", "airbnb": "Airbnb"}
 """Known booking sites: a host ending in the key, or with the key as one of its labels."""
@@ -58,16 +59,7 @@ def _place(r: ExtractedReservation) -> Mapping[str, Any]:
 
 def address(r: ExtractedReservation) -> str | None:
     """``1 Test Street, WC1V 7BD London, England, GB``: street to country, what is known."""
-    a = _m(_place(r).get("address"))
-    country = a.get("addressCountry")
-    town = " ".join(t for t in (_text(a.get("postalCode")), _text(a.get("addressLocality"))) if t)
-    parts = [
-        _text(a.get("streetAddress")),
-        town or None,
-        _text(a.get("addressRegion")),
-        _text(_m(country).get("name")) if isinstance(country, Mapping) else _text(country),
-    ]
-    return ", ".join(p for p in parts if p) or None
+    return place_address(_place(r))
 
 
 def contact(r: ExtractedReservation) -> Contact:

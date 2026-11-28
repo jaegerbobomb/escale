@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-11-28
+
+### Added
+- S022: a stay's detail has **Open in a map app** when the stay has coordinates or an
+  address. Escale hands a `geo:` URI to the system, which opens the user's map app;
+  when no app takes `geo:`, the place opens on openstreetmap.org. Escale makes no
+  network call for it.
+
 ## [0.33.0] - 2026-11-28
 
 ### Added
@@ -349,7 +357,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/jaegerbobomb/escale/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/jaegerbobomb/escale/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/jaegerbobomb/escale/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/jaegerbobomb/escale/compare/v0.30.0...v0.31.0

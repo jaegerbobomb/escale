@@ -150,7 +150,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S019](stories/S019-import-a-shared-place.md) | Import a shared place (Google Maps, CoMaps, OpenStreetMap) | import | todo |
 | [S020](stories/S020-current-trip-look.md) | Current trip looks like the mockup | timeline | done |
 | [S021](stories/S021-current-ticket-shortcut.md) | Shortcut to the current ticket | timeline | done |
-| [S022](stories/S022-open-place-in-map-app.md) | Open a place in a map app | timeline | todo |
+| [S022](stories/S022-open-place-in-map-app.md) | Open a place in a map app | timeline | done |
 | [S023](stories/S023-find-a-stay-in-openstreetmap.md) | Find a stay in OpenStreetMap | import | todo |
 | [S024](stories/S024-import-booking-airbnb-stays.md) | Import Booking.com and Airbnb stays | import | proposed |
 | [S025](stories/S025-share-a-file-to-escale.md) | Share a file to Escale | import | split |
