@@ -22,6 +22,18 @@ A view can be opened directly by its path in the web version: `/trips`, `/statis
 travellers, then one card per booking in time order. The next one is outlined and says
 how long until it leaves. With no trip ahead, the view says so.
 
+Cards come in three densities:
+
+| Card | When | Shows |
+|---|---|---|
+| Compact | the booking is over | one line: icon, name, day and time |
+| Detailed | every other booking | times, places, platform, seat, duration; the next one outlined in blue |
+| Disruption | the booking is cancelled | a red "CANCELLED" band, the details, and what can be done: **Manage booking on …** when the ticket has the seller's link, and **Ticket** |
+
+A cancelled booking is never the "next" one. Alternative connections are not offered
+yet. The cancellation comes from the ticket or the confirmation itself; Escale does not
+fetch real-time data yet.
+
 In a trip, **Jump to** lists its bookings: a panel on the left of a wide window, a menu
 next to the travellers on a medium one, a button opening a sheet on a narrow one. It
 scrolls to the booking and highlights it. Clicking a booking opens its detail;

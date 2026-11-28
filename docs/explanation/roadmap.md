@@ -47,7 +47,7 @@ window that already adapts to its width.
 **Goal.** The hi-fi synthesis screen of the mockup, at the three widths.
 
 - [ ] Automatic grouping of reservations into trips
-- [ ] Timeline with the three card densities (compact, detailed, disruption)
+- [x] Timeline with the three card densities (compact, detailed, disruption) (S010c)
 - [ ] Jump index, segment detail, train editor with KDE Itinerary's fields
 - [ ] "Back" returns to the same scroll position with the card highlighted
 - [ ] Any place opens in the user's map app (S022)
