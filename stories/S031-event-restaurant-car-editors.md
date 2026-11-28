@@ -3,10 +3,10 @@ id: S031
 title: "Event, restaurant and car editors"
 epic: timeline
 depends_on: [S011]
-status: proposed
+status: todo
 estimate: M
 bdd: true
-updated: "2026-11-25"
+updated: "2026-11-28"
 ---
 
 ## User story
@@ -35,3 +35,4 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-11-28: validated by the maintainer (`todo`), to do after S010c and S023.

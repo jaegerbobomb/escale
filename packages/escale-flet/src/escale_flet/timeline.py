@@ -14,6 +14,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.trips import Trip, span
 from escale_flet.import_sheet import headline, travellers
@@ -39,6 +40,8 @@ _ICONS = {
 }
 
 OnTicket = Callable[[ExtractedReservation], Any]
+OnLink = Callable[[str], Any]
+"""Hands a link to the system (a booking's "manage" page)."""
 
 
 def _m(value: object) -> Mapping[str, Any]:
@@ -84,8 +87,9 @@ def _strong(text: str, size: float = 15) -> ft.Text:
 
 
 def chip(text: str, tone: str = "neutral") -> ft.Control:
-    """A pill badge: neutral, success (confirmed, on time) or accent."""
+    """A pill badge: neutral, success (confirmed, on time), accent or error (cancelled)."""
     colours = {
+        "error": (ft.Colors.with_opacity(0.15, ft.Colors.ERROR), ft.Colors.ERROR),
         "neutral": (ft.Colors.with_opacity(0.07, ft.Colors.ON_SURFACE), ft.Colors.ON_SURFACE),
         "success": (ft.Colors.with_opacity(0.15, ft.Colors.TERTIARY), ft.Colors.TERTIARY),
         "accent": (ft.Colors.with_opacity(0.15, ft.Colors.PRIMARY), ft.Colors.PRIMARY),
@@ -269,6 +273,75 @@ def segment_ref(r: ExtractedReservation) -> str:
     return r.reference or headline(r)
 
 
+def density(r: ExtractedReservation, now: datetime) -> str:
+    """``compact`` once the segment is over, ``disruption`` when it is cancelled, else
+    ``detailed`` (S010c)."""
+    timing = span(r)
+    if timing is not None and timing[1] < now:
+        return "compact"
+    return "disruption" if cancelled(r) else "detailed"
+
+
+def _compact_body(r: ExtractedReservation, now: datetime) -> ft.Control:
+    start, _ = span(r) or (now, now)
+    row: list[ft.Control] = [
+        ft.Icon(
+            _ICONS.get(r.type, ft.Icons.EVENT_NOTE_OUTLINED),
+            size=18,
+            color=ft.Colors.ON_SURFACE_VARIANT,
+        ),
+        ft.Text(
+            _title(r),
+            size=14,
+            weight=ft.FontWeight.W_600,
+            expand=True,
+            max_lines=1,
+            overflow=ft.TextOverflow.ELLIPSIS,
+        ),
+    ]
+    if cancelled(r):
+        row.append(chip("Cancelled", "error"))
+    row.append(_dim(f"{_day(start)} · {start:%H:%M}", 12.5))
+    return ft.Row(row, spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+
+
+def _recovery(r: ExtractedReservation, on_link: OnLink | None) -> list[ft.Control]:
+    """What can be done about a cancelled booking today: manage it on the seller's site.
+    Alternative connections come with S042."""
+    link = manage_link(r)
+    if on_link is None or link is None:
+        return []
+
+    async def manage(_: Any) -> None:
+        await on_link(link.url)
+
+    return [
+        ft.Row(
+            [ft.FilledButton(f"Manage booking on {link.site}", on_click=manage)],
+            wrap=True,
+        )
+    ]
+
+
+def _accented(
+    band: str, band_colour: str, on_band: str, body: ft.Control, tint: str | None
+) -> ft.Control:
+    """A card that stands out: a full-width band over the body, a 2 px border."""
+    return ft.Column(
+        [
+            ft.Container(
+                ft.Text(band, size=12, weight=ft.FontWeight.W_700, color=on_band),
+                bgcolor=band_colour,
+                padding=ft.Padding.symmetric(horizontal=16, vertical=7),
+            ),
+            ft.Container(body, padding=16, bgcolor=tint),
+        ],
+        spacing=0,
+        tight=True,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    )
+
+
 def segment_card(
     r: ExtractedReservation,
     now: datetime,
@@ -276,50 +349,60 @@ def segment_card(
     on_ticket: OnTicket | None = None,
     on_open: OnTicket | None = None,
     highlighted: bool = False,
+    on_link: OnLink | None = None,
 ) -> ft.Control:
-    """One segment: the accented "next" card, or a row of a boxed list. A click opens its
-    detail (S011); ``highlighted`` marks the card the user jumped or came back to."""
-    body = _segment_body(r, now, on_ticket)
+    """One segment in one of three densities (S010c): a one-line row once it is over, the
+    accented "next" card, a cancelled booking's card with what can be done about it, or a
+    row of a boxed list. A click opens its detail (S011); ``highlighted`` marks the card
+    the user jumped or came back to."""
+    kind = density(r, now)
     ref = segment_ref(r)
-    data = {"segment": ref, "next": is_next, "highlighted": highlighted}
+    data = {"segment": ref, "next": is_next, "highlighted": highlighted, "density": kind}
     click = (lambda _: on_open(r)) if on_open is not None else None
     tint = ft.Colors.with_opacity(0.10, ft.Colors.PRIMARY) if highlighted else None
-    if not is_next:
+    key = ft.ScrollKey(ref)  # type: ignore[call-arg]  # dataclass field, stubs disagree
+    if kind == "compact":
+        return ft.Container(
+            _compact_body(r, now),
+            padding=ft.Padding.symmetric(horizontal=16, vertical=10),
+            bgcolor=tint,
+            key=key,
+            on_click=click,
+            data=data,
+        )
+    body = _segment_body(r, now, on_ticket)
+    content: ft.Control
+    if kind == "disruption":
+        content = ft.Column([body, *_recovery(r, on_link)], spacing=12, tight=True)
+        accent, on_accent = ft.Colors.ERROR, ft.Colors.ON_ERROR
+        band = "CANCELLED"
+    elif is_next:
+        content = body
+        accent, on_accent = ft.Colors.PRIMARY, ft.Colors.ON_PRIMARY
+        start, _ = span(r) or (now, now)
+        wait = start - now
+        band = "NEXT · " + (f"leaves in {duration(wait)}" if wait > timedelta(0) else "now")
+    else:
         return ft.Container(
             body,
             padding=ft.Padding.symmetric(horizontal=16, vertical=14),
             bgcolor=tint,
-            key=ft.ScrollKey(ref),  # type: ignore[call-arg]  # dataclass field, stubs disagree
+            key=key,
             on_click=click,
             data=data,
         )
-    start, _ = span(r) or (now, now)
-    wait = start - now
-    band = "NEXT · " + (f"leaves in {duration(wait)}" if wait > timedelta(0) else "now")
     return ft.Container(
-        ft.Column(
-            [
-                ft.Container(
-                    ft.Text(band, size=12, weight=ft.FontWeight.W_700, color=ft.Colors.ON_PRIMARY),
-                    bgcolor=ft.Colors.PRIMARY,
-                    padding=ft.Padding.symmetric(horizontal=16, vertical=7),
-                ),
-                ft.Container(body, padding=16, bgcolor=tint),
-            ],
-            spacing=0,
-            tight=True,
-            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-        ),
+        _accented(band, accent, on_accent, content, tint),
         bgcolor=ft.Colors.SURFACE_CONTAINER,
-        border=ft.Border.all(2, ft.Colors.PRIMARY),
+        border=ft.Border.all(2, accent),
         border_radius=CARD_RADIUS,
         clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         shadow=ft.BoxShadow(
             blur_radius=20,
             offset=ft.Offset(0, 6),
-            color=ft.Colors.with_opacity(0.18, ft.Colors.PRIMARY),
+            color=ft.Colors.with_opacity(0.18, accent),
         ),
-        key=ft.ScrollKey(ref),  # type: ignore[call-arg]  # dataclass field, stubs disagree
+        key=key,
         on_click=click,
         data=data,
     )
@@ -377,10 +460,10 @@ def _connection_row(text: str) -> ft.Control:
 
 
 def next_segment(trip: Trip, now: datetime) -> ExtractedReservation | None:
-    """The first reservation not finished yet."""
+    """The first reservation not finished yet; a cancelled one never is (S010c)."""
     for r in trip.reservations:
         timing = span(r)
-        if timing is not None and timing[1] >= now:
+        if timing is not None and timing[1] >= now and not cancelled(r):
             return r
     return None
 
@@ -462,6 +545,7 @@ def trip_view(
     on_open: OnTicket | None = None,
     highlight: str | None = None,
     trailing: ft.Control | None = None,
+    on_link: OnLink | None = None,
 ) -> ft.Column:
     upcoming = next_segment(trip, now)
     blocks: list[ft.Control] = [_header(trip, trailing)]
@@ -475,8 +559,10 @@ def trip_view(
     previous: ExtractedReservation | None = None
     for r in trip.reservations:
         link = connection(previous, r) if previous is not None else None
-        card = segment_card(r, now, r is upcoming, on_ticket, on_open, segment_ref(r) == highlight)
-        if r is upcoming:
+        card = segment_card(
+            r, now, r is upcoming, on_ticket, on_open, segment_ref(r) == highlight, on_link
+        )
+        if r is upcoming or density(r, now) == "disruption":
             flush()
             if link:
                 blocks.append(_connection_row(link))

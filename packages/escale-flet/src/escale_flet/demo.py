@@ -178,6 +178,9 @@ FLIGHT: dict[str, Any] = {
 }
 """A synthetic flight for screenshots and tests (S016); no real booking."""
 
+DEMO_MANAGE = "https://booking.example.org/manage?ref=ESC-T1"
+"""Where the demo's cancelled train is managed (S010c); not a real site."""
+
 BUS: dict[str, Any] = {
     "@type": "BusReservation",
     "reservationNumber": "ESC-B705",
@@ -252,6 +255,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/new-stay": None,
     "/bus-editor": None,
     "/train-editor": None,
+    "/trip-cancelled": None,
+    "/trip-later": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -273,7 +278,9 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 ``/stay-editor`` its editor, ``/flight-editor`` the flight's (S029a) and
 ``/flight-editor-date`` with its departure's date picker open; ``/add-manually`` the
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
-``/train-editor`` the first train's editor (S012); ``/bus-editor`` a coach trip's
+``/train-editor`` the first train's editor (S012); ``/trip-cancelled`` the trip with
+its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
+(S010c); ``/bus-editor`` a coach trip's
 editor, ``/new-ferry`` a new ferry crossing's (S030);
 ``/new-bus-attached`` a new coach trip's, keeping the file of an import that found
 nothing (S064);
@@ -332,15 +339,27 @@ async def run(page: ft.Page) -> None:
         "/document-not-here",
         "/my-trips",
         "/my-trips-opened",
+        "/trip-cancelled",
+        "/trip-later",
     )
     if route in trip_routes:
-        found = [reservation_from_jsonld(e, ("demo",)) for e in LONDON_TRIP_FULL]
+        elements = list(LONDON_TRIP_FULL)
+        if route == "/trip-cancelled":
+            elements[0] = {
+                **elements[0],
+                "reservationStatus": "http://schema.org/ReservationCancelled",
+                "potentialAction": {"@type": "UpdateAction", "target": DEMO_MANAGE},
+            }
+        found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
         if route.startswith("/my-trips"):
             more = [reservation_from_jsonld(e, ()) for e in [*MORE_TRIPS, FLIGHT]]
             await store.add(Document("more", "more.pdf", "application/pdf"), [r for r in more if r])
-        # 40 minutes before the first train leaves.
+        # 40 minutes before the first train leaves; "later": an hour after it arrived.
         start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["departureTime"])
+        if route == "/trip-later":
+            start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["arrivalTime"])
+            start += timedelta(minutes=100)
         clock = lambda: start - timedelta(minutes=40)  # noqa: E731
     elif route == "/bus-editor":
         [bus] = [r for r in [reservation_from_jsonld(BUS, ("demo",))] if r]

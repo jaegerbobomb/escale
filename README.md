@@ -136,7 +136,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S010](stories/S010-trip-grouping-and-timeline.md) | Trip grouping and timeline | timeline | split |
 | [S010a](stories/S010a-group-reservations-into-trips.md) | Group reservations into trips | timeline | done |
 | [S010b](stories/S010b-current-trip-timeline.md) | Current trip timeline | timeline | done |
-| [S010c](stories/S010c-segment-card-densities.md) | Segment card densities | timeline | todo |
+| [S010c](stories/S010c-segment-card-densities.md) | Segment card densities | timeline | done |
 | [S011](stories/S011-jump-index-and-segment-detail.md) | Jump index and segment detail | timeline | done |
 | [S012](stories/S012-train-segment-editor.md) | Train segment editor | timeline | done |
 | [S013](stories/S013-android-sync-preview.md) | Android build listing synced reservations | sync | todo |
@@ -163,7 +163,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S029a](stories/S029a-edit-a-flight.md) | Edit a flight | timeline | done |
 | [S029b](stories/S029b-add-a-flight.md) | Add a flight by hand | timeline | todo |
 | [S030](stories/S030-bus-and-ferry-editors.md) | Bus and ferry editors | timeline | done |
-| [S031](stories/S031-event-restaurant-car-editors.md) | Event, restaurant and car editors | timeline | proposed |
+| [S031](stories/S031-event-restaurant-car-editors.md) | Event, restaurant and car editors | timeline | todo |
 | [S032](stories/S032-group-bookings-into-outings.md) | Group bookings into outings | outings | proposed |
 | [S033](stories/S033-create-an-outing-by-hand.md) | Create an outing by hand | outings | proposed |
 | [S034](stories/S034-outing-walks-and-last-ride.md) | Walks and the last ride home | outings | proposed |

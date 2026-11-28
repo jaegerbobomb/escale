@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-11-28
+
+### Added
+- S010c: segment cards in three densities. A booking that is over becomes one compact
+  line; a cancelled booking gets a red "CANCELLED" card with **Manage booking on …**
+  (when the ticket links to the seller) and **Ticket**, and is never the "next" one.
+  "See alternatives" comes with S042.
+
+### Changed
+- S031 (event, restaurant and rental car editors) validated.
+
 ## [0.34.0] - 2026-11-28
 
 ### Added
@@ -357,7 +368,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/jaegerbobomb/escale/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/jaegerbobomb/escale/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/jaegerbobomb/escale/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/jaegerbobomb/escale/compare/v0.31.0...v0.32.0

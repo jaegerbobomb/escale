@@ -1014,6 +1014,7 @@ class Shell:
                 self.open_detail,
                 self.highlight,
                 self._jump_control(),
+                self.launch,
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:
