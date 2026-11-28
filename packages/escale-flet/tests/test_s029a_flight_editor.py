@@ -133,12 +133,13 @@ def test_a_saved_edit_is_stored(world: World) -> None:
     assert seat["seatNumber"] == "1A"
 
 
-def test_a_train_has_no_edit_yet(world: World) -> None:
-    from escale_flet.demo import LONDON_TRIP
+def test_a_booking_without_an_editor_has_no_edit(world: World) -> None:
+    from escale_flet.demo import LONDON_TRIP_FULL
 
-    train = reservation_from_jsonld(LONDON_TRIP[0], ())
-    assert train is not None
-    world.shell.open_detail(train)
+    [element] = [e for e in LONDON_TRIP_FULL if e["@type"] == "EventReservation"]
+    event = reservation_from_jsonld(element, ())
+    assert event is not None
+    world.shell.open_detail(event)
     assert world.page.appbar is not None
     assert not [
         c

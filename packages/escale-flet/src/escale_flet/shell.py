@@ -26,7 +26,7 @@ from escale_core.flights import follow_link
 from escale_core.importer import Importer
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
-from escale_core.transit_edit import new_boat, new_bus
+from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.trips import Trip, TripFilter, active_trip, browse, group
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, action_editor
@@ -413,7 +413,7 @@ class Shell:
             return STAY, stays.edited
         if r.type == "FlightReservation":  # S029a
             return flight_kind(r), flight_edit.edited
-        if r.type in TRANSIT:  # S030
+        if r.type in TRANSIT:  # S012, S030
             return TRANSIT[r.type], transit_edit.edited
         return None
 
@@ -527,7 +527,7 @@ class Shell:
 
     def _on_manual_kind(self, key: str) -> None:
         self._close_chooser(None)
-        blank = {"stay": new_stay, "bus": new_bus, "ferry": new_boat}.get(key)
+        blank = {"stay": new_stay, "train": new_train, "bus": new_bus, "ferry": new_boat}.get(key)
         if blank is not None:
             self.new_booking(blank())
 

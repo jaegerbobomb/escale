@@ -6,6 +6,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-11-28
+
+### Added
+- S012: a train can be corrected from its detail (**Edit**) and added by hand
+  (**Add → Add manually… → Train**), with the fields of KDE Itinerary's train editor:
+  the train number, each station's date, time, name, platform and address, the coach,
+  seat and class, the booking reference and name. The ticket's other data (its barcode)
+  is kept; the change goes to the calendar at the next sync.
+
+### Changed
+- The bus editor's number field is shared with the train editor (`number`).
+
 ## [0.32.0] - 2026-11-28
 
 ### Added
@@ -337,7 +349,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/jaegerbobomb/escale/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/jaegerbobomb/escale/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/jaegerbobomb/escale/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/jaegerbobomb/escale/compare/v0.29.0...v0.30.0

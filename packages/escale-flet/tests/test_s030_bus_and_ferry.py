@@ -170,7 +170,7 @@ def test_an_imported_ferry_opens_its_editor_on_its_fields(world: World) -> None:
     assert "Edit Ferry" in texts(dialog)
     assert tagged(dialog, "field", "arrival_city").value == "Dover"
     assert tagged(dialog, "field", "arrival_time").value == "10:30"  # Dover's own time
-    for missing in ("seat", "bus_number", "departure_platform"):
+    for missing in ("seat", "number", "departure_platform"):
         with pytest.raises(LookupError):
             tagged(dialog, "field", missing)
 
@@ -193,5 +193,5 @@ def test_the_bus_editor_has_kde_s_sections(world: World) -> None:
     assert "New Bus" in shown
     for title in ("Bus", "Departure", "Departure stop address", "Arrival", "Seat", "Booking"):
         assert title in shown
-    for name in ("bus_number", "departure_platform", "arrival_latitude", "seat", "under_name"):
+    for name in ("number", "departure_platform", "arrival_latitude", "seat", "under_name"):
         assert tagged(world.page.dialog, "field", name).value == ""

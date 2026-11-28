@@ -3,10 +3,10 @@ id: S012
 title: "Train segment editor"
 epic: timeline
 depends_on: [S011, S008]
-status: todo
-estimate: M
+status: done
 bdd: true
-updated: "2026-11-24"
+updated: "2026-11-28"
+released_in: "0.33.0"
 ---
 
 ## User story
@@ -16,13 +16,17 @@ updated: "2026-11-24"
 
 ## Technical description
 
-- In the segment detail, "Edit" shows exactly KDE Itinerary's `TrainEditor` fields:
-  train name/number; departure station, time, platform; arrival station, time,
-  platform; coach, seat, class.
-- Real-time data (delay, live platform, weather, occupancy) stays read-only, with a
-  notice saying it is fetched automatically.
+- In the segment detail, "Edit" shows exactly KDE Itinerary's `TrainEditor` fields
+  (manual mode): train number; departure date and time, station name, platform and
+  address; the same for the arrival; coach (`seatSection`), seat (`seatNumber`) and
+  class (`seatingType`); booking reference and name. The train number is written as
+  KDE writes it: `trainNumber`, `trainName` removed.
+- Validation, as KDE: both station names and the departure time are required; the
+  arrival is optional and must be after the departure.
+- Real-time data (delay, live platform, weather, occupancy) is never an editor field.
 - "Save" updates the raw JSON-LD and the event (through the sync outbox); "Cancel"
   discards.
+- "Add → Add manually…" enables **Train** and opens the editor empty (S018, S030).
 
 ## Acceptance Criteria
 
@@ -41,10 +45,20 @@ updated: "2026-11-24"
 
 ### Scenario: Real-time fields are not editable
 
-* **Given** the detail of a train with a delay of 12 minutes
+* **Given** the detail of a train with coach 12 seat 41
 * **When** the user opens the editor
-* **Then** the delay is not an editable field
+* **Then** no field edits real-time data (delay, live platform)
 
 ## Notes
 
 - 2026-11-24: validated by the maintainer (`todo`).
+- 2026-11-28: fields aligned with KDE Itinerary's `TrainEditor.qml` (read on the
+  `master` branch): it is the bus editor with stations, plus coach and class, so it
+  shares S030's editor. The notice saying that real-time data "is fetched
+  automatically" is dropped: Escale fetches none yet (the live epic, S038–S039), and
+  KItinerary's JSON-LD carries no delay; the third scenario stays as a guard that the
+  editor offers no real-time field. "Add manually → Train" comes with it, as Bus and
+  Ferry did in S030.
+- Delivered in 0.33.0, on S030's editor (`escale_core.transit_edit`,
+  `escale_flet.transit_editor`): `TrainFields` adds the coach and the class to the
+  bus's fields; the number field is now `number` for both.

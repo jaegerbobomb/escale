@@ -152,8 +152,8 @@ def test_header_bar_in_a_detail_has_edit_but_no_add(world: World) -> None:
     assert shell.add_button not in actions and shell.add_menu_compact not in actions
 
 
-def test_no_edit_for_a_train(world: World) -> None:
-    train_detail(world)
+def test_no_edit_for_a_booking_without_an_editor(world: World) -> None:
+    world.open(LONDON_TRIP_FULL, "ESC-E1", LEAVES - timedelta(minutes=40))  # an event
     assert world.page.appbar is not None
     with pytest.raises(LookupError):
         tagged(world.page.appbar.actions, "edit")

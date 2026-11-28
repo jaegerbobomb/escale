@@ -64,6 +64,8 @@ VIEWS: dict[str, str] = {
     # "Add manually…": the kinds of booking, then a new stay's editor (S018).
     "add-manually": "/add-manually",
     "new-stay": "/new-stay",
+    # The first train's editor (S012).
+    "train-editor": "/train-editor",
     # A coach trip's editor, and a new ferry crossing's (S030).
     "bus-editor": "/bus-editor",
     "new-ferry": "/new-ferry",
