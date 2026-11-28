@@ -251,6 +251,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/add-manually": None,
     "/new-stay": None,
     "/bus-editor": None,
+    "/train-editor": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -272,7 +273,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 ``/stay-editor`` its editor, ``/flight-editor`` the flight's (S029a) and
 ``/flight-editor-date`` with its departure's date picker open; ``/add-manually`` the
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
-``/bus-editor`` a coach trip's editor, ``/new-ferry`` a new ferry crossing's (S030);
+``/train-editor`` the first train's editor (S012); ``/bus-editor`` a coach trip's
+editor, ``/new-ferry`` a new ferry crossing's (S030);
 ``/new-bus-attached`` a new coach trip's, keeping the file of an import that found
 nothing (S064);
 ``/preferences*`` the preferences, empty, after a refused
@@ -325,6 +327,7 @@ async def run(page: ft.Page) -> None:
         "/trip-detail",
         "/stay-detail",
         "/stay-editor",
+        "/train-editor",
         "/changed-elsewhere",
         "/document-not-here",
         "/my-trips",
@@ -390,6 +393,9 @@ async def run(page: ft.Page) -> None:
         shell.open_detail(shell.trip.reservations[-1])
     elif route == "/stay-detail" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])
+    elif route == "/train-editor" and shell.trip is not None:
+        shell.open_detail(shell.trip.reservations[0])
+        shell.edit()
     elif route == "/stay-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])
         shell.edit_stay()

@@ -18,7 +18,7 @@ from escale_flet.editor import WIDTH
 KINDS: tuple[tuple[str, str, ft.IconData, bool], ...] = (
     ("stay", "Stay", ft.Icons.HOTEL_OUTLINED, True),
     ("flight", "Flight", ft.Icons.FLIGHT_OUTLINED, False),  # S029b
-    ("train", "Train", ft.Icons.TRAIN_OUTLINED, False),
+    ("train", "Train", ft.Icons.TRAIN_OUTLINED, True),  # S012
     ("bus", "Bus", ft.Icons.DIRECTIONS_BUS_OUTLINED, True),  # S030
     ("ferry", "Ferry", ft.Icons.DIRECTIONS_BOAT_OUTLINED, True),  # S030
     ("event", "Event", ft.Icons.LOCAL_ACTIVITY_OUTLINED, False),

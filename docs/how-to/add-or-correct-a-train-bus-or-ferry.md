@@ -1,4 +1,4 @@
-# Add or correct a coach or ferry trip
+# Add or correct a train, coach or ferry trip
 
 ## Add one
 
@@ -6,9 +6,9 @@
    **Add manually…**. After an import that found nothing in your ticket, use the
    sheet's **Add manually** button instead: the trip then keeps the file, and
    **Show Ticket** opens it.
-2. Choose **Bus** or **Ferry**.
-3. Fill in at least the departure's date, time and stop (or terminal) name, and the
-   arrival's stop name. The arrival time is optional; when given, it must be after the
+2. Choose **Train**, **Bus** or **Ferry**.
+3. Fill in at least the departure's date, time and station (stop, terminal) name, and
+   the arrival's. The arrival time is optional; when given, it must be after the
    departure. Dates are written `2027-07-08`, times `08:00`, or chosen with the calendar
    and clock buttons. Times are in your device's time zone.
 4. Click **Save**.
@@ -19,14 +19,18 @@ next sync.
 ## Correct one
 
 Open the trip's detail and click the pencil (**Edit**). Times are shown and entered in
-each stop's local time, as the booking had them.
+each stop's local time, as the booking had them; what you do not change stays as the
+import left it (a ticket's barcode, for instance). Real-time data such as a delay is not
+edited here.
 
 ## What you can fill in
 
+- **Train**: the train number, then for the departure and the arrival the date, time,
+  station name and platform; the coach, seat and class.
 - **Bus**: the bus number, then for the departure and the arrival the date, time, stop
   name and platform; the seat.
 - **Ferry**: for the departure and the arrival the date, time and terminal name.
-- For both: each stop's address (street, postal code, city, region, country) and its
+- For all three: each stop's address (street, postal code, city, region, country) and its
   coordinates, the booking reference and the name the booking is under.
 
 Write the cities: Escale names a trip after where you arrive, and groups bookings

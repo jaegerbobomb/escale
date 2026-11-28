@@ -1,6 +1,6 @@
-"""Editing a coach or ferry trip (S030): the fields of KDE Itinerary's ``BusEditor.qml``
-and ``BoatEditor.qml`` in manual mode, each stop with its address
-(``FormPlaceEditorDelegate.qml``).
+"""Editing a train, coach or ferry trip (S012, S030): the fields of KDE Itinerary's
+``TrainEditor.qml``, ``BusEditor.qml`` and ``BoatEditor.qml`` in manual mode, each stop
+with its address (``FormPlaceEditorDelegate.qml``).
 
 Times are entered in the stop's local time and keep the offset or time zone the
 reservation had; a trip added by hand takes the device's offset (S018).
@@ -61,12 +61,21 @@ class BoatFields:
 
 @dataclass(frozen=True)
 class BusFields(BoatFields):
-    """The ferry's fields, plus the bus number, the platforms and the seat."""
+    """The ferry's fields, plus the line's number, the platforms and the seat."""
 
-    bus_number: str = ""
+    number: str = ""
+    """``N705``; the train or bus name and number, as KDE Itinerary shows them."""
     departure_platform: str = ""
     arrival_platform: str = ""
     seat: str = ""
+
+
+@dataclass(frozen=True)
+class TrainFields(BusFields):
+    """The bus's fields, plus the coach and the class (S012)."""
+
+    coach: str = ""
+    travel_class: str = ""
 
 
 @dataclass(frozen=True)
@@ -76,11 +85,20 @@ class _Mode:
     stops: tuple[str, str]
     word: str
     """What a stop is called in the editor's messages."""
+    line: str = ""
+    """``bus`` or ``train``: ``busName``/``busNumber``, ``trainName``/``trainNumber``."""
 
 
 _MODES = {
+    "TrainReservation": _Mode(
+        "TrainTrip",
+        "TrainStation",
+        ("departureStation", "arrivalStation"),
+        "station",
+        "train",
+    ),
     "BusReservation": _Mode(
-        "BusTrip", "BusStation", ("departureBusStop", "arrivalBusStop"), "stop"
+        "BusTrip", "BusStation", ("departureBusStop", "arrivalBusStop"), "stop", "bus"
     ),
     "BoatReservation": _Mode(
         "BoatTrip", "BoatTerminal", ("departureBoatTerminal", "arrivalBoatTerminal"), "terminal"
@@ -115,6 +133,11 @@ def new_boat() -> ExtractedReservation:
     return _new("BoatReservation")
 
 
+def new_train() -> ExtractedReservation:
+    """A blank train trip for the editor to fill."""
+    return _new("TrainReservation")
+
+
 def _common(r: ExtractedReservation) -> dict[str, str]:
     mode = _MODES[r.type]
     trip = _m(r.raw.get("reservationFor"))
@@ -132,18 +155,38 @@ def boat_fields(r: ExtractedReservation) -> BoatFields:
     return BoatFields(**_common(r))
 
 
-def bus_fields(r: ExtractedReservation) -> BusFields:
+def _seat(r: ExtractedReservation) -> Mapping[str, Any]:
+    return _m(_m(r.raw.get("reservedTicket")).get("ticketedSeat"))
+
+
+def _line(r: ExtractedReservation) -> dict[str, str]:
+    line = _MODES[r.type].line
     trip = _m(r.raw.get("reservationFor"))
-    ticket = _m(r.raw.get("reservedTicket"))
-    return BusFields(
+    return {
         **_common(r),
-        bus_number=" ".join(
-            p for p in (_text(trip.get("busName")), _text(trip.get("busNumber"))) if p
+        "number": " ".join(
+            p for p in (_text(trip.get(f"{line}Name")), _text(trip.get(f"{line}Number"))) if p
         ),
-        departure_platform=_text(trip.get("departurePlatform")),
-        arrival_platform=_text(trip.get("arrivalPlatform")),
-        seat=_text(_m(ticket.get("ticketedSeat")).get("seatNumber")),
+        "departure_platform": _text(trip.get("departurePlatform")),
+        "arrival_platform": _text(trip.get("arrivalPlatform")),
+        "seat": _text(_seat(r).get("seatNumber")),
+    }
+
+
+def bus_fields(r: ExtractedReservation) -> BusFields:
+    return BusFields(**_line(r))
+
+
+def train_fields(r: ExtractedReservation) -> TrainFields:
+    seat = _seat(r)
+    return TrainFields(
+        **_line(r),
+        coach=_text(seat.get("seatSection")),
+        travel_class=_text(seat.get("seatingType")),
     )
+
+
+_SEAT = {"seat": "seatNumber", "coach": "seatSection", "travel_class": "seatingType"}
 
 
 def _moments(f: BoatFields, trip: Mapping[str, Any]) -> tuple[datetime | None, datetime | None]:
@@ -181,7 +224,8 @@ def edited(r: ExtractedReservation, f: BoatFields) -> ExtractedReservation:
     """``r`` with the editor's fields written into its JSON-LD; untouched fields stay as
     they were. Call only when ``problems(f, r)`` is empty."""
     mode = _MODES[r.type]
-    before = bus_fields(r) if isinstance(f, BusFields) else boat_fields(r)
+    read = {TrainFields: train_fields, BusFields: bus_fields, BoatFields: boat_fields}[type(f)]
+    before = read(r)
     values = vars(f)
     changed = {k for k, v in values.items() if v != getattr(before, k)}
     raw = copy.deepcopy(dict(r.raw))
@@ -200,16 +244,18 @@ def edited(r: ExtractedReservation, f: BoatFields) -> ExtractedReservation:
             write_place(stop, values, changed, f"{end}_")
             trip[stop_key] = stop
     if isinstance(f, BusFields):
-        if "bus_number" in changed:  # as KDE writes it
-            trip.pop("busName", None)
-            put_text(trip, "busNumber", f.bus_number)
+        if "number" in changed:  # as KDE writes it
+            trip.pop(f"{mode.line}Name", None)
+            put_text(trip, f"{mode.line}Number", f.number)
         for end in ("departure", "arrival"):
             if f"{end}_platform" in changed:
                 put_text(trip, f"{end}Platform", values[f"{end}_platform"])
-        if "seat" in changed:
+        if changed & _SEAT.keys():
             ticket = dict(_m(raw.get("reservedTicket"))) or {"@type": "Ticket"}
             seat = dict(_m(ticket.get("ticketedSeat"))) or {"@type": "Seat"}
-            put_text(seat, "seatNumber", f.seat)
+            for field, key in _SEAT.items():
+                if field in changed:
+                    put_text(seat, key, values[field])
             ticket["ticketedSeat"] = seat
             raw["reservedTicket"] = ticket
     raw["reservationFor"] = trip

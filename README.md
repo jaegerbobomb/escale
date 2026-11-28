@@ -138,7 +138,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S010b](stories/S010b-current-trip-timeline.md) | Current trip timeline | timeline | done |
 | [S010c](stories/S010c-segment-card-densities.md) | Segment card densities | timeline | todo |
 | [S011](stories/S011-jump-index-and-segment-detail.md) | Jump index and segment detail | timeline | done |
-| [S012](stories/S012-train-segment-editor.md) | Train segment editor | timeline | todo |
+| [S012](stories/S012-train-segment-editor.md) | Train segment editor | timeline | done |
 | [S013](stories/S013-android-sync-preview.md) | Android build listing synced reservations | sync | todo |
 | [S014](stories/S014-local-store-sqlite.md) | Local store in SQLite | import | done |
 | [S015](stories/S015-full-screen-ticket.md) | Full-screen ticket, offline | timeline | done |

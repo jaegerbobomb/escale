@@ -1,11 +1,20 @@
-"""The bus and ferry editors (S030): KDE Itinerary's ``BusEditor`` and ``BoatEditor``
-fields, in an action dialog. Each stop's address is a list of its own, under the stop."""
+"""The train, bus and ferry editors (S012, S030): KDE Itinerary's ``TrainEditor``,
+``BusEditor`` and ``BoatEditor`` fields, in an action dialog. Each stop's address is a
+list of its own, under the stop."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from escale_core.transit_edit import BoatFields, BusFields, boat_fields, bus_fields, problems
+from escale_core.transit_edit import (
+    BoatFields,
+    BusFields,
+    TrainFields,
+    boat_fields,
+    bus_fields,
+    problems,
+    train_fields,
+)
 from escale_flet.editor import DATE, TIME, EditorKind
 
 Rows = tuple[tuple[str, str, str], ...]
@@ -49,7 +58,7 @@ _BOOKING = (
 BUS: EditorKind[BusFields] = EditorKind(
     "Edit Bus",
     (
-        ("Bus", (("bus_number", "Bus number", "N705"),)),
+        ("Bus", (("number", "Bus number", "N705"),)),
         *_ends("Stop", platform=True),
         ("Seat", (("seat", "Seat", ""),)),
         _BOOKING,
@@ -57,8 +66,23 @@ BUS: EditorKind[BusFields] = EditorKind(
     bus_fields,
     problems,
 )
+TRAIN: EditorKind[TrainFields] = EditorKind(
+    "Edit Train",
+    (
+        ("Train", (("number", "Train number", "TGV 6611"),)),
+        *_ends("Station", platform=True),
+        ("Seat", (("coach", "Coach", ""), ("seat", "Seat", ""), ("travel_class", "Class", ""))),
+        _BOOKING,
+    ),
+    train_fields,
+    problems,
+)
 FERRY: EditorKind[BoatFields] = EditorKind(
     "Edit Ferry", (*_ends("Terminal", platform=False), _BOOKING), boat_fields, problems
 )
 
-KINDS: dict[str, EditorKind[Any]] = {"BusReservation": BUS, "BoatReservation": FERRY}
+KINDS: dict[str, EditorKind[Any]] = {
+    "TrainReservation": TRAIN,
+    "BusReservation": BUS,
+    "BoatReservation": FERRY,
+}

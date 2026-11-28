@@ -66,7 +66,7 @@ def bus() -> Any:
 
 def test_the_bus_fields_are_read_from_the_booking() -> None:
     f = bus_fields(bus())
-    assert f.bus_number == "FlixBus N705"
+    assert f.number == "FlixBus N705"
     assert (f.departure_name, f.departure_platform) == ("Paris Bercy", "B4")
     assert (f.departure_date, f.departure_time) == ("2027-07-08", "08:00")
     assert (f.departure_street, f.departure_city, f.departure_country) == (
@@ -125,7 +125,7 @@ def test_the_arrival_is_optional() -> None:
 def test_editing_writes_kde_s_json_ld_and_keeps_the_rest() -> None:
     f = replace(
         bus_fields(bus()),
-        bus_number="N706",
+        number="N706",
         departure_time="08:15",
         departure_platform="",
         arrival_city="Lyon",
