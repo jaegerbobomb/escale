@@ -24,6 +24,7 @@ from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flights import follow_link
 from escale_core.importer import Importer
+from escale_core.maps import map_links
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
@@ -233,6 +234,7 @@ class Shell:
         share: Sharer | None = None,
         launch: Callable[[str], Awaitable[None]] | None = None,
         account: Account | None = None,
+        can_launch: Callable[[str], Awaitable[bool]] | None = None,
         sync: Callable[[], Awaitable[object]] | None = None,
         documents: Documents | None = None,
     ) -> None:
@@ -275,6 +277,7 @@ class Shell:
         self.choose_file: FileChooser = choose_file or self._pick_file
         self.share: Sharer = share or self._share_text
         self.launch: Callable[[str], Awaitable[None]] = launch or self._launch_url
+        self.can_launch: Callable[[str], Awaitable[bool]] = can_launch or self._can_launch_url
         self.selected = Tab.CURRENT
         self.layout = Layout.WIDE
         self._page: ft.Page | None = None
@@ -872,6 +875,26 @@ class Shell:
         if isinstance(self._page, ft.Page):
             await ft.UrlLauncher().launch_url(url)
 
+    async def _can_launch_url(self, url: str) -> bool:
+        """Whether an app takes ``url``; when the system cannot tell, assume it does."""
+        if not isinstance(self._page, ft.Page):
+            return False
+        try:
+            return bool(await ft.UrlLauncher().can_launch_url(url))
+        except Exception:
+            return True
+
+    def _open_place(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
+        """Open the booking's place in a map app, else on OpenStreetMap (S022)."""
+        links = map_links(r.raw.get("reservationFor"))
+        if links is None:
+            return None
+
+        async def open_it(_: Any) -> None:
+            await self.launch(links.geo if await self.can_launch(links.geo) else links.web)
+
+        return open_it
+
     async def _share_text(self, text: str) -> str | None:
         page = self._page
         if not isinstance(page, ft.Page):
@@ -975,6 +998,7 @@ class Shell:
                     self._share_flight(self.detail),
                     self.launch,
                     titled=self.layout == Layout.WIDE,
+                    on_map=self._open_place(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,

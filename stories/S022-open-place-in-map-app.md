@@ -3,10 +3,10 @@ id: S022
 title: "Open a place in a map app"
 epic: timeline
 depends_on: [S017]
-status: todo
-estimate: S
+status: done
 bdd: true
-updated: "2026-11-24"
+updated: "2026-11-28"
+released_in: "0.34.0"
 ---
 
 ## User story
@@ -39,7 +39,7 @@ updated: "2026-11-24"
 
 * **Given** a stay "Hôtel du Nord" at 48.8721, 2.3651
 * **When** the user chooses "Open in a map app"
-* **Then** the system is asked to open `geo:48.8721,2.3651?q=48.8721,2.3651(Hôtel du Nord)`
+* **Then** the system is asked to open `geo:48.8721,2.3651?q=48.8721,2.3651(H%C3%B4tel%20du%20Nord)`
 
 ### Scenario: A stay with only an address
 
@@ -57,3 +57,14 @@ updated: "2026-11-24"
 - Agreed with the maintainer (2026-11-24): open in the user's map app now; an embedded
   map comes later in the `comfort` epic.
 - 2026-11-24: validated by the maintainer (`todo`).
+- 2026-11-28: the label in the `geo:` URI is percent-encoded (`H%C3%B4tel%20du%20Nord`):
+  Android's "Common intents" guide asks for every string in a geo URI to be encoded
+  (from memory, not re-read here; to check on a device with S013's APK). The first
+  scenario's expected URI is changed accordingly.
+- Delivered in 0.34.0 for stays: an action row "Open in a map app" in the stay's
+  detail (`escale_core.maps.map_links`, reusable for stations and venues later). The
+  shell asks the system whether an app takes `geo:` (`UrlLauncher.can_launch_url`) and
+  opens the OpenStreetMap link otherwise; when the system cannot tell, it tries `geo:`.
+  Not checked on a device here: Android (needs S013's APK) and GNOME Maps' handling of
+  `geo:` on Linux. iOS's Apple Plans link waits for the iOS build (S060).
+- Coordinates are written as stored (`repr` of the float), not rounded.

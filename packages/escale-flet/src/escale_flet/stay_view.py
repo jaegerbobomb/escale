@@ -228,8 +228,10 @@ def stay_body(
     open_url: Opener | None,
     on_document: Action | None,
     titled: bool = True,
+    on_map: Action | None = None,
 ) -> list[ft.Control]:
-    """A stay's detail; back and Edit are in the header bar (ADR-0008)."""
+    """A stay's detail; back and Edit are in the header bar (ADR-0008). ``on_map`` opens
+    the place in a map app (S022)."""
     body: list[ft.Control] = [_identity(r, titled)]
     timing = span(r)
     if timing is not None:
@@ -272,6 +274,11 @@ def stay_body(
         body.append(
             ft.Row([primary(f"Manage booking on {manage.site}", opens(open_url, manage.url))])
         )
+    rows: list[tuple[ft.IconData, str, Action]] = []
+    if on_map is not None:
+        rows.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if on_document is not None:
-        body.append(action_rows([(ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document)]))
+        rows.append((ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document))
+    if rows:
+        body.append(action_rows(rows))
     return body
