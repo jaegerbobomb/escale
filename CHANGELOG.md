@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-11-30
+
+### Fixed
+- S061: menus look like GNOME's popover menus instead of Material's default: they open
+  under their button, rounded, with a margin and a light shadow, on the card colour;
+  items are in regular weight, and disabled ones stay dimmed.
+
 ## [0.44.0] - 2026-11-30
 
 ### Added
@@ -495,7 +502,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.44.1...HEAD
+[0.44.1]: https://github.com/jaegerbobomb/escale/compare/v0.44.0...v0.44.1
 [0.44.0]: https://github.com/jaegerbobomb/escale/compare/v0.43.1...v0.44.0
 [0.43.1]: https://github.com/jaegerbobomb/escale/compare/v0.43.0...v0.43.1
 [0.43.0]: https://github.com/jaegerbobomb/escale/compare/v0.42.0...v0.43.0
