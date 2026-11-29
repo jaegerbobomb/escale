@@ -14,6 +14,13 @@ which covers phones from the last several years).
    other devices appear after the first sync. If they do not, Preferences › Calendar
    says why the sync failed: copy that line into the issue.
 
+## Which build is installed
+
+Main menu › **About Escale** shows the version and, on a test build, the commit and the
+CI build it comes from, for example `Version 0.42.0 (fe21498, build 135)`. Compare it
+with the run you downloaded the APK from. After an update, Android's launcher may keep
+the previous icon for a while; restarting the phone refreshes it.
+
 ## Updating it
 
 Every test build is signed with the same public test key

@@ -33,6 +33,7 @@ from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.trips import Trip, TripFilter, active_trip, browse, group
 from escale_core.venue_edit import new_event, new_restaurant
+from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, action_editor
 from escale_flet.flight_editor import flight_kind
@@ -270,6 +271,7 @@ class Shell:
         self.documents = documents
         """Downloads the documents this device lacks (S009b)."""
         self.preferences: Preferences | None = None
+        self._about: ft.DialogControl | None = None
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
@@ -414,6 +416,9 @@ class Shell:
             self._show_preferences()
         elif self.editing and self._editor is not None and self._sheet() != was_sheet:
             self._fit_editor()
+        elif self._about is not None and self._sheet() != was_sheet:
+            self._close_about(None)  # the same window, as the other presentation
+            self.open_about()
         elif self._chooser is not None and self._sheet() != was_sheet:
             self._close_chooser(None)  # the same kinds, as the other presentation
             self.add_manually()
@@ -814,11 +819,34 @@ class Shell:
                 icon=ft.Icons.MENU,
                 tooltip="Main Menu",
                 items=[
-                    ft.PopupMenuItem(content=ft.Text("Preferences"), on_click=self._on_preferences)
+                    ft.PopupMenuItem(content=ft.Text("Preferences"), on_click=self._on_preferences),
+                    ft.PopupMenuItem(content=ft.Text("About Escale"), on_click=self._on_about),
                 ],
                 data={"primary_menu": True},
             )
         ]
+
+    # --- about (S070) ---
+
+    def _on_about(self, _: Any) -> None:
+        self.open_about()
+
+    def open_about(self) -> None:
+        if self._page is None:
+            return
+        about = about_dialog(self._close_about, self.launch, sheet=self._sheet())
+        about.on_dismiss = self._on_about_dismissed
+        self._about = about
+        self._page.show_dialog(about)
+
+    def _close_about(self, _: Any) -> None:
+        if self._about is not None and self._page is not None:
+            self._about = None
+            self._page.pop_dialog()
+
+    def _on_about_dismissed(self, e: Any) -> None:
+        if getattr(e, "control", self._about) is self._about:
+            self._about = None  # Esc, a click outside or a swipe: already gone
 
     def _on_edit(self, _: Any) -> None:
         self.edit()

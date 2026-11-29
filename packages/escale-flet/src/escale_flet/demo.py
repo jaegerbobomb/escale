@@ -331,6 +331,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/preferences-refused": None,
     "/preferences-connected": None,
     "/preferences-sync-failed": None,
+    "/about": None,
     "/changed-elsewhere": None,
     "/document-not-here": None,
     "/my-trips": None,
@@ -356,7 +357,8 @@ crossing's (S030);
 nothing (S064);
 ``/preferences*`` the preferences, empty, after a refused
 password, and connected to a fake Nextcloud (S006b), after a sync that failed
-(``/preferences-sync-failed``, S066); ``/changed-elsewhere`` the trip with
+(``/preferences-sync-failed``, S066); ``/about`` About Escale (S070);
+``/changed-elsewhere`` the trip with
 the toast of a change that gave way to one made on another device (S008c);
 ``/document-not-here`` the hotel's detail, offline, after "Booking document" was clicked
 for a document not on the device (S009b); ``/my-trips`` "My trips" with the London trip,
@@ -524,6 +526,8 @@ async def run(page: ft.Page) -> None:
         shell.select(Tab.TRIPS)
         if route == "/my-trips-opened" and shell.trip is not None:
             shell.open_trip(shell.trip)
+    elif route == "/about":
+        shell.open_about()
     elif route == "/changed-elsewhere":
         text = changed_elsewhere(["The Hoxton, Holborn"])
         page.show_dialog(toast(text, page.width, duration=60_000))
