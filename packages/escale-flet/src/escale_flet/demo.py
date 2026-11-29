@@ -222,6 +222,22 @@ class DemoPlaces:
         ]
 
 
+RENTAL_CAR: dict[str, Any] = {
+    "@type": "RentalCarReservation",
+    "reservationNumber": "ESC-C1",
+    "underName": _TRAVELLERS[:1],
+    "pickupTime": "2026-07-08T11:00:00+01:00",
+    "dropoffTime": "2026-07-10T15:00:00+01:00",
+    "pickupLocation": _place("Place", "St Pancras car park", "London"),
+    "dropoffLocation": _place("Place", "St Pancras car park", "London"),
+    "reservationFor": {
+        "@type": "RentalCar",
+        "name": "Fiat 500",
+        "rentalCompany": {"@type": "Organization", "name": "Demo Cars"},
+    },
+}
+"""A synthetic rental car for screenshots (S031b); no real booking."""
+
 DEMO_MANAGE = "https://booking.example.org/manage?ref=ESC-T1"
 """Where the demo's cancelled train is managed (S010c); not a real site."""
 
@@ -305,6 +321,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/stays-nearby": None,
     "/trip-cancelled": None,
     "/trip-later": None,
+    "/trip-car": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -329,9 +346,10 @@ kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/event-editor`` the museum's
 editor, ``/new-restaurant`` a new table's (S031a); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
-(S010c); ``/stay-complete`` the hotel's candidates in OpenStreetMap
-(S023a); ``/stays-nearby`` the places to stay near London (S023b); ``/bus-editor`` a coach trip's
-editor, ``/new-ferry`` a new ferry crossing's (S030);
+(S010c); ``/trip-car`` the trip with a rental car (S031b); ``/stay-complete`` the
+hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby`` the places to stay
+near London (S023b); ``/bus-editor`` a coach trip's editor, ``/new-ferry`` a new ferry
+crossing's (S030);
 ``/new-bus-attached`` a new coach trip's, keeping the file of an import that found
 nothing (S064);
 ``/preferences*`` the preferences, empty, after a refused
@@ -394,6 +412,7 @@ async def run(page: ft.Page) -> None:
         "/my-trips-opened",
         "/trip-cancelled",
         "/trip-later",
+        "/trip-car",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -403,6 +422,8 @@ async def run(page: ft.Page) -> None:
                 "reservationStatus": "http://schema.org/ReservationCancelled",
                 "potentialAction": {"@type": "UpdateAction", "target": DEMO_MANAGE},
             }
+        if route == "/trip-car":
+            elements.append(RENTAL_CAR)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
         if route.startswith("/my-trips"):

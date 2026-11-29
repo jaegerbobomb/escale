@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-11-29
+
+### Added
+- S031b: a rental car shows a pick-up card and a drop-off card in the timeline, at
+  their times, as KDE Itinerary does; its detail gives the pick-up, the drop-off, the
+  vehicle and the company. Rental cars now join trips and the calendar (they had no
+  date Escale read before).
+
 ## [0.39.0] - 2026-11-29
 
 ### Added
@@ -411,7 +419,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.39.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.40.0...HEAD
+[0.40.0]: https://github.com/jaegerbobomb/escale/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/jaegerbobomb/escale/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/jaegerbobomb/escale/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/jaegerbobomb/escale/compare/v0.36.0...v0.37.0

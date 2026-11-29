@@ -14,6 +14,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.importer import parse_datetime
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.trips import Trip, span
@@ -37,7 +38,14 @@ _ICONS = {
     "LodgingReservation": ft.Icons.HOTEL_OUTLINED,
     "FoodEstablishmentReservation": ft.Icons.RESTAURANT_OUTLINED,
     "EventReservation": ft.Icons.LOCAL_ACTIVITY_OUTLINED,
+    "RentalCarReservation": ft.Icons.DIRECTIONS_CAR_OUTLINED,
 }
+RENTAL = "RentalCarReservation"
+PARTS = {
+    "pickup": ("pickupTime", "Rental Car Pick-up"),
+    "dropoff": ("dropoffTime", "Rental Car Drop-off"),
+}
+"""A rental car is two timeline elements, as in KDE Itinerary (S031b)."""
 
 OnTicket = Callable[[ExtractedReservation], Any]
 OnLink = Callable[[str], Any]
@@ -221,7 +229,17 @@ def _other(r: ExtractedReservation, start: datetime) -> list[ft.Control]:
     ]
 
 
-def _title(r: ExtractedReservation) -> str:
+def _when(r: ExtractedReservation, part: str | None) -> tuple[datetime, datetime] | None:
+    """When a timeline element is: a rental car's pick-up or drop-off, else the booking."""
+    if part is not None:
+        moment = parse_datetime(r.raw.get(PARTS[part][0]))
+        return (moment, moment) if moment is not None else None
+    return span(r)
+
+
+def _title(r: ExtractedReservation, part: str | None = None) -> str:
+    if part is not None:
+        return PARTS[part][1]
     if r.type == "LodgingReservation":
         name = _m(r.raw.get("reservationFor")).get("name")
         if isinstance(name, str):
@@ -241,7 +259,46 @@ def has_ticket(r: ExtractedReservation) -> bool:
     return r.type in _TICKETED and bool(r.subject_of)
 
 
-def _segment_body(r: ExtractedReservation, now: datetime, on_ticket: OnTicket | None) -> ft.Control:
+def _place_line(place: object) -> str:
+    place = _m(place)
+    town = _m(place.get("address")).get("addressLocality")
+    names = [n for n in (place.get("name"), town) if isinstance(n, str) and n]
+    return " · ".join(dict.fromkeys(names))
+
+
+def _rental_body(r: ExtractedReservation, part: str, now: datetime) -> ft.Control:
+    """A rental car's pick-up or drop-off, as KDE Itinerary's ``CarRentalDelegate``."""
+    at, _ = _when(r, part) or (now, now)
+    place = r.raw.get("pickupLocation" if part == "pickup" else "dropoffLocation")
+    car = _m(r.raw.get("reservationFor"))
+    company = _m(car.get("rentalCompany")).get("name")
+    lines: list[ft.Control] = [
+        ft.Row(
+            [
+                ft.Icon(_ICONS[RENTAL], size=20, color=ft.Colors.ON_SURFACE_VARIANT),
+                ft.Container(_strong(_title(r, part)), expand=True),
+            ],
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
+        ft.Text(f"{_day(at)} · {at:%H:%M}"),
+    ]
+    where = _place_line(place)
+    if where:
+        lines.append(_dim(where))
+    dropoff = parse_datetime(r.raw.get("dropoffTime"))
+    if part == "pickup" and dropoff is not None:
+        lines.append(_dim(f"Drop-off: {_day(dropoff)} · {dropoff:%H:%M}"))
+    facts = [n for n in (car.get("name"), company) if isinstance(n, str) and n]
+    if facts:
+        lines.append(ft.Container(_chips([chip(" · ".join(facts))]), margin=ft.Margin.only(top=4)))
+    return ft.Column(lines, spacing=4, tight=True)
+
+
+def _segment_body(
+    r: ExtractedReservation, now: datetime, on_ticket: OnTicket | None, part: str | None = None
+) -> ft.Control:
+    if part is not None:
+        return _rental_body(r, part, now)
     start, end = span(r) or (now, now)
     title_row: list[ft.Control] = [
         ft.Icon(
@@ -273,17 +330,17 @@ def segment_ref(r: ExtractedReservation) -> str:
     return r.reference or headline(r)
 
 
-def density(r: ExtractedReservation, now: datetime) -> str:
+def density(r: ExtractedReservation, now: datetime, part: str | None = None) -> str:
     """``compact`` once the segment is over, ``disruption`` when it is cancelled, else
     ``detailed`` (S010c)."""
-    timing = span(r)
+    timing = _when(r, part)
     if timing is not None and timing[1] < now:
         return "compact"
     return "disruption" if cancelled(r) else "detailed"
 
 
-def _compact_body(r: ExtractedReservation, now: datetime) -> ft.Control:
-    start, _ = span(r) or (now, now)
+def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = None) -> ft.Control:
+    start, _ = _when(r, part) or (now, now)
     row: list[ft.Control] = [
         ft.Icon(
             _ICONS.get(r.type, ft.Icons.EVENT_NOTE_OUTLINED),
@@ -291,7 +348,7 @@ def _compact_body(r: ExtractedReservation, now: datetime) -> ft.Control:
             color=ft.Colors.ON_SURFACE_VARIANT,
         ),
         ft.Text(
-            _title(r),
+            _title(r, part),
             size=14,
             weight=ft.FontWeight.W_600,
             expand=True,
@@ -350,27 +407,28 @@ def segment_card(
     on_open: OnTicket | None = None,
     highlighted: bool = False,
     on_link: OnLink | None = None,
+    part: str | None = None,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
     row of a boxed list. A click opens its detail (S011); ``highlighted`` marks the card
-    the user jumped or came back to."""
-    kind = density(r, now)
-    ref = segment_ref(r)
+    the user jumped or came back to. ``part``: a rental car's pick-up or drop-off."""
+    kind = density(r, now, part)
+    ref = segment_ref(r) + ("#dropoff" if part == "dropoff" else "")
     data = {"segment": ref, "next": is_next, "highlighted": highlighted, "density": kind}
     click = (lambda _: on_open(r)) if on_open is not None else None
     tint = ft.Colors.with_opacity(0.10, ft.Colors.PRIMARY) if highlighted else None
     key = ft.ScrollKey(ref)  # type: ignore[call-arg]  # dataclass field, stubs disagree
     if kind == "compact":
         return ft.Container(
-            _compact_body(r, now),
+            _compact_body(r, now, part),
             padding=ft.Padding.symmetric(horizontal=16, vertical=10),
             bgcolor=tint,
             key=key,
             on_click=click,
             data=data,
         )
-    body = _segment_body(r, now, on_ticket)
+    body = _segment_body(r, now, on_ticket, part)
     content: ft.Control
     if kind == "disruption":
         content = ft.Column([body, *_recovery(r, on_link)], spacing=12, tight=True)
@@ -379,7 +437,7 @@ def segment_card(
     elif is_next:
         content = body
         accent, on_accent = ft.Colors.PRIMARY, ft.Colors.ON_PRIMARY
-        start, _ = span(r) or (now, now)
+        start, _ = _when(r, part) or (now, now)
         wait = start - now
         band = "NEXT · " + (f"leaves in {duration(wait)}" if wait > timedelta(0) else "now")
     else:
@@ -538,6 +596,16 @@ def jump_panel(trip: Trip, on_jump: OnTicket) -> ft.Control:
     )
 
 
+def elements(trip: Trip) -> list[tuple[ExtractedReservation, str | None]]:
+    """What the timeline shows, in time order: each booking, and a rental car as its
+    pick-up and its drop-off (S031b)."""
+    found: list[tuple[ExtractedReservation, str | None]] = []
+    for r in trip.reservations:
+        parts = [p for p in PARTS if r.type == RENTAL and _when(r, p) is not None]
+        found += [(r, p) for p in parts] if len(parts) == 2 else [(r, None)]
+    return sorted(found, key=lambda e: (_when(*e) or (trip.start, trip.start))[0])
+
+
 def trip_view(
     trip: Trip,
     now: datetime,
@@ -547,7 +615,15 @@ def trip_view(
     trailing: ft.Control | None = None,
     on_link: OnLink | None = None,
 ) -> ft.Column:
-    upcoming = next_segment(trip, now)
+    shown = elements(trip)
+    upcoming = next(
+        (
+            (r, part)
+            for r, part in shown
+            if (t := _when(r, part)) is not None and t[1] >= now and not cancelled(r)
+        ),
+        None,
+    )
     blocks: list[ft.Control] = [_header(trip, trailing)]
     pending: list[ft.Control] = []
 
@@ -557,12 +633,20 @@ def trip_view(
             pending.clear()
 
     previous: ExtractedReservation | None = None
-    for r in trip.reservations:
-        link = connection(previous, r) if previous is not None else None
+    for r, part in shown:
+        is_next = upcoming is not None and upcoming[0] is r and upcoming[1] == part
+        link = connection(previous, r) if previous is not None and part is None else None
         card = segment_card(
-            r, now, r is upcoming, on_ticket, on_open, segment_ref(r) == highlight, on_link
+            r,
+            now,
+            is_next,
+            on_ticket,
+            on_open,
+            segment_ref(r) == highlight and part != "dropoff",
+            on_link,
+            part,
         )
-        if r is upcoming or density(r, now) == "disruption":
+        if is_next or density(r, now, part) == "disruption":
             flush()
             if link:
                 blocks.append(_connection_row(link))

@@ -54,6 +54,8 @@ def span(reservation: ExtractedReservation) -> tuple[datetime, datetime] | None:
         end = reservation.arrival.time if reservation.arrival else None
     elif reservation.type == "LodgingReservation":
         start, end = parse_datetime(raw.get("checkinTime")), parse_datetime(raw.get("checkoutTime"))
+    elif reservation.type == "RentalCarReservation":  # S031b
+        start, end = parse_datetime(raw.get("pickupTime")), parse_datetime(raw.get("dropoffTime"))
     elif reservation.type == "EventReservation":
         start, end = parse_datetime(target.get("startDate")), parse_datetime(target.get("endDate"))
     else:
