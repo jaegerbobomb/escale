@@ -30,6 +30,7 @@ from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus
+from escale_core.venue_edit import new_restaurant
 from escale_flet.import_sheet import phone_sheet
 from escale_flet.shell import NOT_ON_DEVICE, Shell, Tab, changed_elsewhere, toast
 from escale_flet.testing import tagged
@@ -298,6 +299,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/new-stay": None,
     "/bus-editor": None,
     "/train-editor": None,
+    "/event-editor": None,
+    "/new-restaurant": None,
     "/stay-complete": None,
     "/stays-nearby": None,
     "/trip-cancelled": None,
@@ -323,7 +326,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 ``/stay-editor`` its editor, ``/flight-editor`` the flight's (S029a) and
 ``/flight-editor-date`` with its departure's date picker open; ``/add-manually`` the
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
-``/train-editor`` the first train's editor (S012); ``/trip-cancelled`` the trip with
+``/train-editor`` the first train's editor (S012); ``/event-editor`` the museum's
+editor, ``/new-restaurant`` a new table's (S031a); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
 (S010c); ``/stay-complete`` the hotel's candidates in OpenStreetMap
 (S023a); ``/stays-nearby`` the places to stay near London (S023b); ``/bus-editor`` a coach trip's
@@ -381,6 +385,7 @@ async def run(page: ft.Page) -> None:
         "/stay-detail",
         "/stay-editor",
         "/train-editor",
+        "/event-editor",
         "/stay-complete",
         "/stays-nearby",
         "/changed-elsewhere",
@@ -466,6 +471,11 @@ async def run(page: ft.Page) -> None:
         shell.open_detail(shell.trip.reservations[-1])
     elif route == "/stay-detail" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])
+    elif route == "/event-editor" and shell.trip is not None:
+        shell.open_detail(next(r for r in shell.trip.reservations if r.reference == "ESC-E1"))
+        shell.edit()
+    elif route == "/new-restaurant":
+        shell.new_booking(new_restaurant())
     elif route == "/train-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         shell.edit()
