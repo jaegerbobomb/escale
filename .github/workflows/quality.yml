@@ -6,6 +6,32 @@ on:
     branches: [main]
 
 jobs:
+  commits:
+    # Who signs the commits (CLAUDE.md, CONTRIBUTING.md): the maintainer is the author,
+    # the committer and the one sign-off; Claude only co-authors; GitHub verifies the
+    # signature; no session link.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Authors and sign-offs
+        run: python3 tools/check_commits.py --range "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"
+      - name: Signatures verified by GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          for sha in $(git rev-list --no-merges "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"); do
+            verified=$(gh api "repos/${{ github.repository }}/commits/$sha" --jq .commit.verification.verified)
+            if [ "$verified" != "true" ]; then
+              echo "::error::${sha:0:7} is not verified by GitHub (signed by a key of its author?)"
+              status=1
+            fi
+          done
+          exit $status
+
   quality:
     # kitinerary-extractor comes from Ubuntu 24.04's KF5 package (kitinerary 23.08);
     # ubuntu-latest moved to 26.04, which does not have it.

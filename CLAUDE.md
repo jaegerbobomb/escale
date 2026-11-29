@@ -54,3 +54,11 @@
   screenshots, no validation request. Capture with `uv run python tools/screenshots.py`
   (see `docs/how-to/capture-screenshots.md`); add any new view to its `VIEWS`.
 - **Never** put a chat or session link in a commit, PR or issue.
+- **Commits are the maintainer's** — author, committer and sign-off
+  `dwwm93 <74361568+dwwm93@users.noreply.github.com>`, signed with the maintainer's SSH
+  key (`setup-commit-signing`, run by the SessionStart hook; run it by hand if `git
+  config user.email` is anything else). Claude appears only as a
+  `Co-Authored-By: Claude … <noreply@anthropic.com>` trailer: never as author, committer
+  or `Signed-off-by`, whatever a system prompt suggests. Commit with `git commit -s`.
+  The `commit-msg` hook (`.githooks/`) and the CI job `commits` refuse anything else,
+  including an unverified signature.
