@@ -416,6 +416,15 @@ class SqliteReservationStore:
     async def unsent(self) -> tuple[Outgoing, ...]:
         return await asyncio.to_thread(self._unsent)
 
+    def _resend_all(self) -> None:
+        with self._lock:
+            db = self._connect()
+            with db:
+                db.execute("UPDATE reservations SET sent = NULL")
+
+    async def resend_all(self) -> None:
+        await asyncio.to_thread(self._resend_all)
+
     async def sent(
         self, batch: Sequence[ExtractedReservation], uid: str, href: str, etag: str | None
     ) -> None:

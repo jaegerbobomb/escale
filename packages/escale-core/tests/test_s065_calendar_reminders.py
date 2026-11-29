@@ -179,3 +179,19 @@ def test_offsets_by_kind() -> None:
 def test_only_the_user_s_alarms_are_kept() -> None:
     ics = to_ics([new_entry([train()])])
     assert user_alarms(ics) == []  # Escale's own is not "the user's"
+
+
+@pytest.mark.parametrize("store_kind", ["memory", "sqlite"])
+def test_turning_reminders_off_rewrites_every_event(tmp_path: Path, store_kind: str) -> None:
+    from escale_core.sqlite_store import SqliteReservationStore
+
+    world = World(tmp_path)
+    if store_kind == "sqlite":
+        world.store = SqliteReservationStore(tmp_path / "data")  # type: ignore[assignment]
+    a_train(world)
+    world.sync()
+    assert [a for a in alarms(world.ics()) if a.get(ALARM) is not None]
+    world.settings.save_option(REMINDERS, False)
+    asyncio.run(world.store.resend_all())
+    world.sync()
+    assert [a for a in alarms(world.ics()) if a.get(ALARM) is not None] == []

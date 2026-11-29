@@ -91,6 +91,11 @@ class ReservationStore(Protocol):
         """The outbox: one entry per event the calendar does not have as it is now."""
         ...
 
+    async def resend_all(self) -> None:
+        """Put every event back in the outbox, so that the next sync writes them all
+        again (S065: reminders turned on or off)."""
+        ...
+
     async def sent(
         self, batch: Sequence[ExtractedReservation], uid: str, href: str, etag: str | None
     ) -> None:
@@ -208,6 +213,10 @@ class InMemoryReservationStore:
             self._rows[key].reservation = new
             # same place, so that a batch keeps its order
             self._rows = {(identity(new) if k == key else k): r for k, r in self._rows.items()}
+
+    async def resend_all(self) -> None:
+        for row in self._rows.values():
+            row.sent = None
 
     async def unsent(self) -> tuple[Outgoing, ...]:
         found: list[Outgoing] = []
