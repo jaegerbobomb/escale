@@ -14,6 +14,28 @@ which covers phones from the last several years).
    other devices appear after the first sync. If they do not, Preferences › Calendar
    says why the sync failed: copy that line into the issue.
 
+## Updating it
+
+Each build updates the previous one when the repository has the test signing key (see
+below); the trips on the phone are kept. If Android says the package "conflicts with an
+existing package", the two builds were signed with different keys: uninstall Escale
+first. Uninstalling deletes what is only on the phone (bookings not yet synced).
+
+### The test signing key (maintainer, once)
+
+On your computer, with a JDK (`keytool`):
+
+```bash
+keytool -genkeypair -keystore escale-test.jks -alias escale-test \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Escale test build"
+base64 -w0 escale-test.jks > escale-test.jks.b64
+```
+
+`keytool` asks for a password. In the repository's **Settings › Secrets and variables ›
+Actions**, add two repository secrets: `ANDROID_TEST_KEYSTORE` (the content of
+`escale-test.jks.b64`) and `ANDROID_TEST_KEYSTORE_PASSWORD`. Keep `escale-test.jks` out
+of the repository. It signs test builds only; the release key comes with packaging.
+
 ## What differs from Linux
 
 - The app password is kept in memory only: each time the app starts, connect again in
