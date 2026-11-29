@@ -26,6 +26,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -145,13 +146,17 @@ def serve_app(port: int, timeout_s: float = 60) -> Iterator[str]:
 
 BATCH = 20
 """Views served by one app server: a fresh server for each batch (see ``capture``)."""
+PAGE_TIMEOUT_MS = 90_000
+"""Loading Flutter's engine in a headless Chromium on a shared CI runner sometimes takes
+more than Playwright's default 30 s."""
 
 
 def capture(out: Path, views: list[str], chromium: str | None, scale: float) -> list[Path]:
     """Each view in a browser of its own, and a fresh app server every ``BATCH`` views:
     on CI runners, one browser for every view (some 120 pages) crashed ("Target
-    crashed"), and one server for all of them stopped answering late in the run
-    (timeouts on the 117th page while the first ones took 2 s)."""
+    crashed"), and pages sometimes never loaded within 30 s, early or late in the run,
+    though they load in about 2 s locally. A view that fails is tried once more, in a
+    fresh browser, and the retry is printed; a second failure stops the run."""
     out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     shots = [(scheme, view) for scheme in SCHEMES for view in views]
@@ -160,7 +165,12 @@ def capture(out: Path, views: list[str], chromium: str | None, scale: float) -> 
             with serve_app(_free_port()) as url:
                 for scheme, view in shots[start : start + BATCH]:
                     print(f"{view} ({scheme})", file=sys.stderr, flush=True)
-                    written += _shoot(pw, url, out, view, scheme, chromium, scale)
+                    try:
+                        written += _shoot(pw, url, out, view, scheme, chromium, scale)
+                    except PlaywrightError as e:  # once, in a fresh browser; logged
+                        first = str(e).splitlines()[0]
+                        print(f"  retrying {view} ({scheme}): {first}", file=sys.stderr, flush=True)
+                        written += _shoot(pw, url, out, view, scheme, chromium, scale)
     return written
 
 
@@ -176,6 +186,7 @@ def _shoot(
             device_scale_factor=scale,
         )
         page = context.new_page()
+        page.set_default_timeout(PAGE_TIMEOUT_MS)
         page.goto(url + VIEWS[view], wait_until="networkidle")
         page.wait_for_selector("flutter-view", state="attached")
         time.sleep(SETTLE_S * 2)  # first paint also loads the fonts
