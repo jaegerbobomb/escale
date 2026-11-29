@@ -23,8 +23,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           status=0
-          for sha in $(git rev-list --no-merges "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"); do
+          shas=$(git rev-list --no-merges "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}")
+          [ -n "$shas" ] || { echo "::error::no commit to check"; exit 1; }
+          for sha in $shas; do
             verified=$(gh api "repos/${{ github.repository }}/commits/$sha" --jq .commit.verification.verified)
+            echo "${sha:0:7} verified=$verified"
             if [ "$verified" != "true" ]; then
               echo "::error::${sha:0:7} is not verified by GitHub (signed by a key of its author?)"
               status=1

@@ -65,7 +65,9 @@ def check_message_file(path: str) -> list[str]:
 
 def check_range(spec: str) -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
-    for sha in _git("rev-list", "--no-merges", spec).split():
+    shas = _git("rev-list", "--no-merges", spec).split()
+    print(f"{len(shas)} commit(s) checked in {spec}", file=sys.stderr)
+    for sha in shas:
         fields = _git("show", "-s", "--format=%an%x00%ae%x00%cn%x00%ce%x00%B", sha)
         name, email, c_name, c_email, message = fields.split("\x00", 4)
         issues = problems(name, email, message)
