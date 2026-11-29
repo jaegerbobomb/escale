@@ -11,6 +11,17 @@ from typing import Any, cast
 import flet as ft
 
 
+class FakeView(ft.View):
+    """The root view; records how the app answered the system's back (S071)."""
+
+    def __post_init__(self, ref: Any) -> None:
+        super().__post_init__(ref)
+        self.answers: list[bool] = []
+
+    async def confirm_pop(self, should_pop: bool) -> None:
+        self.answers.append(should_pop)
+
+
 @dataclass
 class FakePage:
     """The part of `ft.Page` the app uses, with the same attributes and events."""
@@ -32,6 +43,7 @@ class FakePage:
     controls: list[ft.Control] = field(default_factory=list)
     dialogs: list[ft.DialogControl] = field(default_factory=list)
     updates: int = 0
+    views: list[ft.View] = field(default_factory=lambda: [FakeView()])
 
     def add(self, *controls: ft.Control) -> None:
         self.controls.extend(controls)

@@ -48,6 +48,10 @@ each trip twice.
 
 ## What differs from Linux
 
+- Android's back button (or gesture) goes back one step in Escale: it closes a ticket,
+  a booking's detail or a trip opened from **My trips**, then goes back to
+  **Current**; from there it leaves the app.
+
 - The app password is kept in Android's secure storage (encrypted with a key of the
   Android Keystore): the account stays connected when the app starts again. Android's
   automatic backup is off for Escale, as a restored backup could not decrypt it; your

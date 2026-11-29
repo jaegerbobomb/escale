@@ -396,6 +396,10 @@ class Shell:
         self.layout = layout_for(page.width)
         self.width = page.width
         self._apply()
+        if page.views:  # Android's back goes back in the app first (S071)
+            root = page.views[0]
+            root.can_pop = False
+            root.on_confirm_pop = self._on_system_back
         page.add(clear_of_system_bars(self.body, expand=True))
 
     # --- state changes ---
@@ -825,6 +829,28 @@ class Shell:
                 data={"primary_menu": True},
             )
         ]
+
+    # --- Android's back (S071) ---
+
+    async def _on_system_back(self, e: Any) -> None:
+        """The system's back: one step back in the app, else let it close the app."""
+        went_back = await self.back()
+        await e.control.confirm_pop(not went_back)
+
+    async def back(self) -> bool:
+        """One step back: the ticket, the detail, a trip opened from "My trips", then
+        another tab than "Current"; ``False`` when there is nothing to go back to."""
+        if self.ticket is not None:
+            await self.close_ticket()
+        elif self.detail is not None:
+            await self.close_detail()
+        elif self.selected == Tab.TRIPS and self.browsed is not None:
+            self.close_trip()
+        elif self.selected != Tab.CURRENT:
+            self.select(Tab.CURRENT)
+        else:
+            return False
+        return True
 
     # --- about (S070) ---
 
