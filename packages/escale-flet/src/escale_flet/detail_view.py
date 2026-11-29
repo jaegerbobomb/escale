@@ -81,12 +81,13 @@ def detail_view(
     open_url: Opener | None = None,
     titled: bool = True,
     on_map: Action | None = None,
+    on_complete: Action | None = None,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it."""
     if r.type == "LodgingReservation":
         return ft.Column(
-            stay_body(r, open_url, on_document, titled, on_map),
+            stay_body(r, open_url, on_document, titled, on_map, on_complete),
             spacing=14,
             scroll=ft.ScrollMode.AUTO,
             expand=True,

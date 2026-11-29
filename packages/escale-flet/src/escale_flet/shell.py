@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import Enum, StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import flet as ft
 
@@ -25,6 +25,8 @@ from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flights import follow_link
 from escale_core.importer import Importer
 from escale_core.maps import map_links
+from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion
+from escale_core.settings import NetworkSources
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
@@ -34,6 +36,7 @@ from escale_flet.editor import EditorKind, action_editor
 from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
+from escale_flet.place_search import candidates_dialog
 from escale_flet.preferences import Preferences
 from escale_flet.stay_editor import STAY
 from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME
@@ -160,6 +163,16 @@ def changed_elsewhere(titles: Sequence[str]) -> str:
     return f"{len(titles)} reservations were changed on another device; those versions are kept."
 
 
+OSM_UNREACHABLE = "OpenStreetMap could not be reached."
+"""The toast when Nominatim does not answer (S023a)."""
+
+
+class Places(Protocol):
+    """OpenStreetMap's search for places to stay (``escale_core.osm.Nominatim``)."""
+
+    async def search(self, name: str, town: str) -> list[Candidate]: ...
+
+
 NOT_ON_DEVICE = (
     "This document is not on this device yet. It downloads when the server can be reached."
 )
@@ -237,6 +250,8 @@ class Shell:
         can_launch: Callable[[str], Awaitable[bool]] | None = None,
         sync: Callable[[], Awaitable[object]] | None = None,
         documents: Documents | None = None,
+        sources: NetworkSources | None = None,
+        places: Places | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -268,6 +283,11 @@ class Shell:
         self.attachment: ExtractionResult | None = None
         """The import that found nothing, whose file a booking added by hand keeps (S064)."""
         self._chooser: ft.DialogControl | None = None
+        self._candidates: (
+            tuple[list[Candidate], str, Callable[[Candidate], Awaitable[None]]] | None
+        ) = None
+        """OpenStreetMap's candidates for a stay, while shown (S023a)."""
+        self._candidates_dialog: ft.DialogControl | None = None
         """The kinds of booking to add by hand, while shown."""
         """A date or time picker opened from the editor, above it."""
         self.highlight: str | None = None
@@ -278,6 +298,10 @@ class Shell:
         self.share: Sharer = share or self._share_text
         self.launch: Callable[[str], Awaitable[None]] = launch or self._launch_url
         self.can_launch: Callable[[str], Awaitable[bool]] = can_launch or self._can_launch_url
+        self.sources = sources
+        """The online services the user allowed (S023a)."""
+        self.places = places
+        """OpenStreetMap's search, used only while its source is on (S023a)."""
         self.selected = Tab.CURRENT
         self.layout = Layout.WIDE
         self._page: ft.Page | None = None
@@ -378,6 +402,11 @@ class Shell:
         elif self._chooser is not None and self._sheet() != was_sheet:
             self._close_chooser(None)  # the same kinds, as the other presentation
             self.add_manually()
+        elif self._candidates is not None and self._sheet() != was_sheet:
+            kept = self._candidates
+            self._close_candidates()  # the same candidates, as the other presentation
+            self._candidates = kept
+            self._show_candidates()
         elif changed:
             self._update()
 
@@ -572,6 +601,10 @@ class Shell:
         if self.adding is not None:
             await self._save_new(new)
             return
+        await self._replaced(old, new)
+
+    async def _replaced(self, old: ExtractedReservation, new: ExtractedReservation) -> None:
+        """Store ``new`` in place of ``old``, then show its detail again."""
         await self.store.replace(old, new)
         self._regroup(group(await self.store.reservations()))
         shown = self._shown()
@@ -621,7 +654,9 @@ class Shell:
     async def open_preferences(self) -> None:
         if self.account is None or self._page is None:
             return
-        self.preferences = Preferences(self.account, self._on_close_preferences, self._synced)
+        self.preferences = Preferences(
+            self.account, self._on_close_preferences, self._synced, self.sources
+        )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:
             await self.preferences.load()
@@ -884,6 +919,58 @@ class Shell:
         except Exception:
             return True
 
+    def _complete_from_osm(
+        self, r: ExtractedReservation
+    ) -> Callable[[Any], Awaitable[None]] | None:
+        """Look the stay up in OpenStreetMap; ``None`` unless its source is on and the
+        stay has gaps to fill (S023a)."""
+        places = self.places
+        if places is None or self.sources is None or not self.sources.enabled(OSM_PLACES):
+            return None
+        if not needs_completion(r):
+            return None
+
+        async def look_up(_: Any) -> None:
+            f = stays.fields_of(r)
+            try:
+                found = await places.search(f.name, f.city)
+            except OSError:
+                if self._page is not None:
+                    self._page.show_dialog(toast(OSM_UNREACHABLE, self.width))
+                return
+            if self._page is None:
+                return
+
+            async def pick(c: Candidate) -> None:
+                self._close_candidates()
+                await self._replaced(r, completed(r, c))
+
+            self._candidates = (found, f"“{f.name}” in {f.city}", pick)
+            self._show_candidates()
+
+        return look_up
+
+    def _show_candidates(self) -> None:
+        """The candidates OpenStreetMap found, as a dialog or a bottom sheet."""
+        if self._candidates is None or self._page is None:
+            return
+        found, label, pick = self._candidates
+        dialog = candidates_dialog(
+            found, label, pick, lambda _: self._close_candidates(), sheet=self._sheet()
+        )
+        dialog.on_dismiss = self._on_candidates_dismissed
+        self._candidates_dialog = dialog
+        self._page.show_dialog(dialog)
+
+    def _close_candidates(self) -> None:
+        if self._candidates is not None and self._page is not None:
+            self._candidates = None
+            self._page.pop_dialog()
+
+    def _on_candidates_dismissed(self, e: Any) -> None:
+        if getattr(e, "control", self._candidates_dialog) is self._candidates_dialog:
+            self._candidates = None
+
     def _open_place(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
         """Open the booking's place in a map app, else on OpenStreetMap (S022)."""
         links = map_links(r.raw.get("reservationFor"))
@@ -999,6 +1086,7 @@ class Shell:
                     self.launch,
                     titled=self.layout == Layout.WIDE,
                     on_map=self._open_place(self.detail),
+                    on_complete=self._complete_from_osm(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,
