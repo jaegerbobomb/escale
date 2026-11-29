@@ -44,3 +44,16 @@ adr: [1, 4]
   Once this story is done, the APK job stays on every pull request; the signed release
   APK comes with the `packaging` epic.
 - 2026-11-24: validated by the maintainer (`todo`).
+- 2026-11-29, first builds in CI (PR #67):
+  - `flet build apk` (flet 1.1.3) bundles Python 3.14; every dependency installed as
+    a binary for arm64-v8a, `qh3` (QUIC, through caldav → niquests) included. Escale's
+    packages come from the workspace through `[tool.flet.dev_packages]`.
+  - Workaround: `org.gradle.workers.max = 1`. serious_python's Gradle plugin downloads
+    the Python runtime of every ABI, even with `--arch arm64-v8a`, in parallel and with
+    one shared ETag cache file; the first run failed on that file, filled with NUL
+    bytes.
+  - On Android the data and the settings go in `FLET_APP_STORAGE_DATA`; the app
+    password stays in memory (no keyring there: `SystemKeyring`'s fallback), so the
+    account is connected again after each start. Ticket import needs the KItinerary
+    extractor, absent on Android.
+  - The job takes about 9 minutes.

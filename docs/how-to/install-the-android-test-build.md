@@ -1,8 +1,8 @@
 # Install the Android test build
 
-Every pull request builds an Android app (job `android`). It is a debug build for
-testing, not signed for release, and for 64-bit ARM phones only (`arm64-v8a`, which
-covers phones from the last several years).
+Every pull request builds an Android app (job `android`). It is for testing: it is
+not signed with a release key, and it runs on 64-bit ARM phones only (`arm64-v8a`,
+which covers phones from the last several years).
 
 1. Open the pull request's **Checks** tab, then the **Quality** run, and download the
    `escale-apk` artifact (a zip that holds the `.apk`; downloading needs a GitHub
