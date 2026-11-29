@@ -83,6 +83,9 @@ class Sync:
             server, calendar = target
             run = _Run()
             try:
+                # events of a calendar chosen before go to this one; else the full
+                # listing below would take them for events deleted elsewhere
+                await self._store.relocate(calendar)
                 await self._pull(server, calendar, run)
                 await self._upload(server, run)
                 await self._push(server, calendar, run)
@@ -119,7 +122,7 @@ class Sync:
         pending = {o.href: o.batch for o in await self._store.unsent() if o.href}
         token = await self._store.calendar_token(calendar)
         changes = await server.changes(calendar, token)
-        known = await self._store.events()
+        known = {h: e for h, e in (await self._store.events()).items() if h.startswith(calendar)}
         for event in changes.changed:
             if known.get(event.href) != event.etag:  # else: what this device sent
                 await self._apply(event, run)

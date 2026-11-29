@@ -425,6 +425,20 @@ class SqliteReservationStore:
     async def resend_all(self) -> None:
         await asyncio.to_thread(self._resend_all)
 
+    def _relocate(self, calendar: str) -> int:
+        with self._lock:
+            db = self._connect()
+            with db:
+                cursor = db.execute(
+                    "UPDATE reservations SET href = NULL, etag = NULL, sent = NULL"
+                    " WHERE href IS NOT NULL AND substr(href, 1, ?) != ?",
+                    (len(calendar), calendar),
+                )
+                return cursor.rowcount
+
+    async def relocate(self, calendar: str) -> int:
+        return await asyncio.to_thread(self._relocate, calendar)
+
     async def sent(
         self, batch: Sequence[ExtractedReservation], uid: str, href: str, etag: str | None
     ) -> None:

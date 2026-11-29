@@ -223,3 +223,51 @@ def test_connecting_again_keeps_the_calendar_and_syncs(world: World) -> None:
     world.connect("app-pw")
     assert tagged(world.page.dialog, "calendars").value == work
     assert runs == [1]
+
+
+def test_choosing_a_calendar_reads_all_of_it_again(world: World) -> None:
+    # a device whose trips were wrongly removed (S013: a change of calendar) gets them
+    # back by choosing that calendar: its events are listed in full, not since the
+    # last sync
+    from escale_core.store import InMemoryReservationStore
+    from escale_core.sync import Sync
+
+    other = InMemoryReservationStore()  # another device fills the calendar
+    asyncio.run(other.add(Document("d", "t.pdf", "application/pdf"), [_train()]))
+    account = world.account()
+    assert asyncio.run(account.connect("cloud.example.org", "jane", "app-pw"))
+    asyncio.run(account.choose(account.calendars[0]))
+    asyncio.run(Sync(other, account).run())
+    store = InMemoryReservationStore()  # this device synced, then lost the trip
+    asyncio.run(Sync(store, account).run())
+    asyncio.run(store.removed(next(iter(asyncio.run(store.events()))), force=True))
+    assert asyncio.run(store.reservations()) == ()
+    world.shell = Shell(account=account, store=store, sync=Sync(store, account).run)
+    world.shell.mount(cast(ft.Page, world.page))
+    assert world.page.appbar is not None
+    menu = tagged(world.page.appbar.actions, "primary_menu")
+    [preferences] = [i for i in menu.items if i.content.value == "Preferences"]
+    click(preferences)
+    group = tagged(world.page.dialog, "calendars")
+    group.value = account.calendars[0].url
+    asyncio.run(group.on_change(None))
+    assert len(asyncio.run(store.reservations())) == 1
+
+
+def _train() -> Any:
+    r = reservation_from_jsonld(
+        {
+            "@type": "TrainReservation",
+            "reservationNumber": "T1",
+            "reservationFor": {
+                "@type": "TrainTrip",
+                "departureStation": {"@type": "TrainStation", "name": "Paris"},
+                "departureTime": "2026-07-08T08:01:00+02:00",
+                "arrivalStation": {"@type": "TrainStation", "name": "Lyon"},
+                "arrivalTime": "2026-07-08T10:00:00+02:00",
+            },
+        },
+        ("d",),
+    )
+    assert r is not None
+    return r

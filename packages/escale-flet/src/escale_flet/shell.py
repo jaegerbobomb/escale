@@ -702,6 +702,14 @@ class Shell:
     async def _synced(self) -> None:
         await self.synchronise()
 
+    async def _calendar_chosen(self) -> None:
+        """A calendar chosen (or connected again): read all of it, not only its changes
+        since the last sync, so that trips missing here come back (S013)."""
+        target = self.account.target() if self.account is not None else None
+        if target is not None:
+            await self.store.set_calendar_token(target[1], None)
+        await self._synced()
+
     async def _reminders_changed(self) -> None:
         """Every event is written again, with or without Escale's reminders (S065)."""
         await self.store.resend_all()
@@ -758,7 +766,7 @@ class Shell:
         self.preferences = Preferences(
             self.account,
             self._on_close_preferences,
-            self._synced,
+            self._calendar_chosen,
             self.sources,
             self.options,
             self._reminders_changed,

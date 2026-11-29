@@ -65,3 +65,4 @@ released_in: "0.20.0"
   `ETag`; a second `If-None-Match: *` or a stale `If-Match` gets `412`; the event read
   back keeps `X-KDE-KITINERARY-RESERVATION` intact, escaped commas and semicolons
   included — part of issue #3 (KDE Itinerary's side is still open there).
+- 2026-11-29 (found with S013's APK): choosing another calendar removed every trip from the device at the next sync (the full listing of the new calendar did not hold the events of the previous one, taken for deleted elsewhere). Now the events of another calendar go back to the outbox and are written in the chosen one under the same UID (`ReservationStore.relocate`); the previous calendar keeps its copies; only the chosen calendar's events can be taken for deleted. Choosing a calendar also reads all of it again, so that trips wrongly removed come back. Red → green: `test_choosing_another_calendar_moves_the_trips_there`, `test_choosing_a_calendar_reads_all_of_it_again`.

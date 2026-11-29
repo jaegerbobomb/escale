@@ -212,3 +212,27 @@ def test_runs_do_not_overlap(world: World) -> None:
         return a.sent, b.sent
 
     assert sorted(asyncio.run(twice())) == [0, 1]
+
+
+def test_choosing_another_calendar_moves_the_trips_there(
+    world: World, store: ReservationStore
+) -> None:
+    # seen on the first APK (S013): after a change of calendar, the next sync took every
+    # event of the previous calendar for one deleted elsewhere, and removed the trips
+    world.server = FakeNextcloud(["Personal", "Trips"])
+    world.store = store
+    world.connect()
+    asyncio.run(store.add(DOC, [hotel()]))
+    asyncio.run(world.sync().run())
+    assert world.account is not None
+    asyncio.run(world.account.choose(world.account.calendars[1]))
+    report = asyncio.run(world.sync().run())
+    assert len(asyncio.run(store.reservations())) == 1  # still on the device
+    trips = world.server.events[world.server.calendar_url("Trips")]
+    assert [
+        r.raw for ics, _ in trips.values() for e in entries_in(ics) for r in e.reservations
+    ] == [HOTEL]
+    assert report.received == 0 and report.sent == 1
+    asyncio.run(world.account.choose(world.account.calendars[0]))  # and back: no copy
+    asyncio.run(world.sync().run())
+    assert len(asyncio.run(store.reservations())) == 1
