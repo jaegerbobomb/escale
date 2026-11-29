@@ -6,7 +6,7 @@ import argparse
 import asyncio
 import logging
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import flet as ft
@@ -18,10 +18,12 @@ from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.documents import Documents
 from escale_core.importer import Importer
 from escale_core.osm import OpenStreetMap
+from escale_core.passwords import PasswordStore
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, default_config_dir
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
 from escale_core.sync import Sync
 from escale_flet import demo
+from escale_flet.phone_passwords import SecurePasswords, SecureStorage
 from escale_flet.shell import Shell
 
 APP_ID = "io.github.jaegerbobomb.Escale"
@@ -59,6 +61,32 @@ async def keep_in_sync(shell: Shell) -> None:
         await asyncio.sleep(SYNC_EVERY_S)
 
 
+def _secure_storage() -> SecureStorage:
+    from flet_secure_storage import SecureStorage as FletSecureStorage
+
+    storage: SecureStorage = FletSecureStorage()  # a Flet service: joins the current page
+    return storage
+
+
+def passwords_for(
+    page: ft.Page, secure_storage: Callable[[], SecureStorage] = _secure_storage
+) -> PasswordStore:
+    """Where the app password goes: the system keyring, or on a phone the secure storage
+    (S069), which Python's ``keyring`` cannot reach. A phone's browser on the web
+    server uses the server's keyring."""
+    if page.platform in PHONES and not page.web:
+        return SecurePasswords(secure_storage())
+    return SystemKeyring()
+
+
+async def restore_account(page: ft.Page, account: Account) -> None:
+    """The account saved on this device. On a phone the password is in the secure
+    storage, a Flet service: it answers only once the page has carried it to the
+    phone, so the page is sent first (S069)."""
+    page.update()
+    await account.restore()
+
+
 async def main(page: ft.Page, opened: Path | None = None) -> None:
     """The app; ``opened`` is a file given on the command line ("Open with", S025a)."""
     if demo.enabled():
@@ -67,8 +95,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     data_dir, config_dir = storage_dirs(page)
     store = SqliteReservationStore(data_dir)
     settings = SettingsFile(config_dir / "settings.json")
-    account = Account(settings, SystemKeyring(), NextcloudDav)
-    await account.restore()
+    account = Account(settings, passwords_for(page), NextcloudDav)
+    await restore_account(page, account)
     sync = Sync(store, account, lambda: settings.option(REMINDERS, True))
     shell = Shell(
         importer=Importer(KitineraryCli(), store),

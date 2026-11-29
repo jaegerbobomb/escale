@@ -55,9 +55,10 @@ answers at that address.
 
 ## Where Escale keeps it
 
-- The **app password** goes to the system keyring (GNOME Keyring or KWallet on Linux),
-  never to a file. Without a keyring, Escale says so: the password is forgotten when the
-  app quits, and you enter it again next time.
+- The **app password** goes to the system keyring (GNOME Keyring or KWallet on Linux;
+  on Android, the secure storage backed by the Android Keystore), never to a file.
+  Without either, Escale says so: the password is forgotten when the app quits, and you
+  enter it again next time.
 - The server, the login and the chosen calendar go to `settings.json` in
   `$XDG_CONFIG_HOME/escale` (usually `~/.config/escale`). This file is per device.
 

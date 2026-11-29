@@ -1,18 +1,28 @@
 # Install the Android test build
 
-Every pull request builds an Android app (job `android`). It is for testing: it is
-not signed with a release key, and it runs on 64-bit ARM phones only (`arm64-v8a`,
-which covers phones from the last several years).
+Escale for Android is a test build for now: it is signed with a public test key, not a
+release key, and it runs on 64-bit ARM phones only (`arm64-v8a`, which covers phones
+from the last several years).
 
-1. Open the pull request's **Checks** tab, then the **Quality** run, and download the
-   `escale-apk` artifact (a zip that holds the `.apk`; downloading needs a GitHub
-   account).
+1. On the phone, open the project's latest release,
+   <https://github.com/jaegerbobomb/escale/releases/latest>, and download
+   `escale-<version>.apk`. Every version has its release, made by CI when it reaches
+   `main`. To try a pull request before it is merged, download instead the
+   `escale-apk` artifact of its **Quality** run (a zip that holds the `.apk`;
+   downloading it needs a GitHub account).
 2. Copy the `.apk` to the phone and open it. Android asks to allow installing apps
    from the file manager or the browser you used: allow it for that app only.
 3. Open Escale and connect your Nextcloud (see
    [Connect your Nextcloud](connect-your-nextcloud.md)). The trips synced from your
    other devices appear after the first sync. If they do not, Preferences › Calendar
    says why the sync failed: copy that line into the issue.
+
+## Which build is installed
+
+Main menu › **About Escale** shows the version and, on a test build, the commit and the
+CI build it comes from, for example `Version 0.42.0 (fe21498, build 135)`. Compare it
+with the run you downloaded the APK from. After an update, Android's launcher may keep
+the previous icon for a while; restarting the phone refreshes it.
 
 ## Updating it
 
@@ -38,8 +48,14 @@ each trip twice.
 
 ## What differs from Linux
 
-- The app password is kept in memory only: each time the app starts, connect again in
-  Preferences (the trips already synced stay). Android's keystore is not used yet.
+- Android's back button (or gesture) goes back one step in Escale: it closes a ticket,
+  a booking's detail or a trip opened from **My trips**, then goes back to
+  **Current**; from there it leaves the app.
+
+- The app password is kept in Android's secure storage (encrypted with a key of the
+  Android Keystore): the account stays connected when the app starts again. Android's
+  automatic backup is off for Escale, as a restored backup could not decrypt it; your
+  trips are in Nextcloud anyway.
 - Importing a ticket file does not work yet: the ticket extractor (KItinerary) is not
   on Android. Bookings come from the calendar sync, from a KDE Itinerary export
   (`.itinerary`, which **Import** reads on the phone too), or are added by hand.

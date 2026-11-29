@@ -56,6 +56,8 @@ VIEWS: dict[str, str] = {
     "preferences-connected": "/preferences-connected",
     # ... and after a sync that failed, with its reason (S066).
     "preferences-sync-failed": "/preferences-sync-failed",
+    # About Escale: version, licence, links (S070).
+    "about": "/about",
     # The toast after a change made here gave way to one made elsewhere (S008c).
     "changed-elsewhere": "/changed-elsewhere",
     # The hotel's document opened offline before it reached the device (S009b).
