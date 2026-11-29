@@ -15,6 +15,8 @@ from typing import Any
 import flet as ft
 
 from escale_core.account import Account
+from escale_core.osm import OSM_PLACES
+from escale_core.settings import NetworkSources
 from escale_flet.stay_view import facts, primary
 
 WIDTH = 560
@@ -27,6 +29,17 @@ _HELP = (
     "Escale keeps your trips in a calendar of your Nextcloud and your tickets in its "
     "files. Create an app password in Nextcloud, under Settings › Security."  # noqa: RUF001
 )
+
+
+_SOURCES = (
+    (
+        OSM_PLACES,
+        "Places from OpenStreetMap",
+        "Completes a stay's address, coordinates and contact. Sends the hotel's name "
+        "and town to Nominatim (nominatim.openstreetmap.org).",
+    ),
+)
+"""Key, title, and what it sends to whom."""
 
 
 def _group(title: str, boxed: ft.Control, note: str | None = None) -> ft.Control:
@@ -61,8 +74,11 @@ class Preferences:
         account: Account,
         on_close: Callable[[Any], Any],
         on_calendar: Callable[[], Awaitable[object]] | None = None,
+        sources: NetworkSources | None = None,
     ) -> None:
         self.account = account
+        self.sources = sources
+        """The online services' switches (S023a); none shown without it."""
         self.on_close = on_close
         self.on_calendar = on_calendar
         """Run once a calendar is chosen or created: the sync (S008a)."""
@@ -113,7 +129,8 @@ class Preferences:
         )
 
     def render(self) -> None:
-        self.body.controls = self._account() if self.account.connected else self._form()
+        page = self._account() if self.account.connected else self._form()
+        self.body.controls = [*page, *self._sources()]
         with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
             self.body.update()
 
@@ -134,6 +151,43 @@ class Preferences:
     async def load(self) -> None:
         """Fetch the calendars of an account restored from the keyring."""
         await self._act(self.account.load_calendars)(None)
+
+    # --- network sources (S023a) ---
+
+    def _sources(self) -> list[ft.Control]:
+        sources = self.sources
+        if sources is None:
+            return []
+        rows: list[ft.Control] = []
+        for key, title, subtitle in _SOURCES:
+            switch = ft.Switch(value=sources.enabled(key), data=key)
+            switch.on_change = lambda _, s=switch, k=key: sources.set(k, bool(s.value))
+            rows.append(
+                ft.Container(
+                    ft.Row(
+                        [
+                            ft.Column(
+                                [
+                                    ft.Text(title, size=14),
+                                    ft.Text(
+                                        subtitle, size=12.5, color=ft.Colors.ON_SURFACE_VARIANT
+                                    ),
+                                ],
+                                spacing=2,
+                                tight=True,
+                                expand=True,
+                            ),
+                            switch,
+                        ],
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    ),
+                    padding=ft.Padding.symmetric(horizontal=16, vertical=10),
+                )
+            )
+        note = (
+            "Each one is off until you turn it on; Escale sends nothing to a service that is off."
+        )
+        return [_group("Online services", facts(rows), note)]
 
     # --- not connected ---
 

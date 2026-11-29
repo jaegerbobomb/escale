@@ -67,6 +67,8 @@ VIEWS: dict[str, str] = {
     # The trip with its first train cancelled, and once that train has arrived (S010c).
     "trip-cancelled": "/trip-cancelled",
     "trip-later": "/trip-later",
+    # The hotel's candidates from OpenStreetMap (S023a).
+    "stay-complete": "/stay-complete",
     # The first train's editor (S012).
     "train-editor": "/train-editor",
     # A coach trip's editor, and a new ferry crossing's (S030).

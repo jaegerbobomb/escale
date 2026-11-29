@@ -229,6 +229,7 @@ def stay_body(
     on_document: Action | None,
     titled: bool = True,
     on_map: Action | None = None,
+    on_complete: Action | None = None,
 ) -> list[ft.Control]:
     """A stay's detail; back and Edit are in the header bar (ADR-0008). ``on_map`` opens
     the place in a map app (S022)."""
@@ -275,6 +276,8 @@ def stay_body(
             ft.Row([primary(f"Manage booking on {manage.site}", opens(open_url, manage.url))])
         )
     rows: list[tuple[ft.IconData, str, Action]] = []
+    if on_complete is not None:  # S023a
+        rows.append((ft.Icons.TRAVEL_EXPLORE, "Complete from OpenStreetMap", on_complete))
     if on_map is not None:
         rows.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if on_document is not None:

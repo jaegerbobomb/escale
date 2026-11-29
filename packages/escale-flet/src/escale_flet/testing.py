@@ -80,7 +80,7 @@ def walk(control: Any) -> Iterator[Any]:
             yield from walk(item)
         return
     yield control
-    for name in ("content", "controls", "actions", "title", "suffix_icon"):
+    for name in ("content", "controls", "actions", "title", "subtitle", "suffix_icon"):
         child = getattr(control, name, None)
         if isinstance(child, list):
             for item in child:

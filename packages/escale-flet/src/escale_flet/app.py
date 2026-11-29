@@ -15,7 +15,8 @@ from escale_core.adapters.nextcloud_dav import NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.documents import Documents
 from escale_core.importer import Importer
-from escale_core.settings import SettingsFile, default_config_dir
+from escale_core.osm import Nominatim
+from escale_core.settings import NetworkSources, SettingsFile, default_config_dir
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
 from escale_core.sync import Sync
 from escale_flet import demo
@@ -46,9 +47,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         await demo.run(page)
         return
     store = SqliteReservationStore(default_data_dir())
-    account = Account(
-        SettingsFile(default_config_dir() / "settings.json"), SystemKeyring(), NextcloudDav
-    )
+    settings = SettingsFile(default_config_dir() / "settings.json")
+    account = Account(settings, SystemKeyring(), NextcloudDav)
     await account.restore()
     sync = Sync(store, account)
     shell = Shell(
@@ -56,6 +56,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         account=account,
         sync=sync.run,
         documents=Documents(store, account),
+        sources=NetworkSources(settings),
+        places=Nominatim(),
     )
     shell.mount(page)
     await shell.refresh()

@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-11-29
+
+### Added
+- S023a: a stay can be completed from OpenStreetMap. Preferences get an **Online
+  services** group with **Places from OpenStreetMap**, off by default; on, a stay with
+  a name and a town but missing its street, coordinates or contact offers **Complete
+  from OpenStreetMap**, which searches Nominatim and fills only the empty fields of the
+  place chosen. One request per second at most, results kept for the session.
+- S065 (reminders in the calendar events) proposed and validated; investigation #60
+  (a link from a calendar event back to Escale).
+
+### Changed
+- S023 is split into S023a and S023b (search stays nearby).
+
 ## [0.35.0] - 2026-11-28
 
 ### Added
@@ -368,7 +382,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/jaegerbobomb/escale/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/jaegerbobomb/escale/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/jaegerbobomb/escale/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/jaegerbobomb/escale/compare/v0.32.0...v0.33.0

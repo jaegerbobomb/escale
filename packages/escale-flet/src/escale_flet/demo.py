@@ -24,8 +24,9 @@ from escale_core.adapters.fake_nextcloud import FakeNextcloud
 from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Importer, reservation_from_jsonld
+from escale_core.osm import OSM_PLACES, Candidate
 from escale_core.passwords import MemoryPasswords
-from escale_core.settings import SettingsFile
+from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus
@@ -178,6 +179,28 @@ FLIGHT: dict[str, Any] = {
 }
 """A synthetic flight for screenshots and tests (S016); no real booking."""
 
+
+class DemoPlaces:
+    """OpenStreetMap's answer for the demo (S023a): no network call."""
+
+    async def search(self, name: str, town: str) -> list[Candidate]:
+        return [
+            Candidate(
+                name=name,
+                kind="Hotel",
+                street="199-206 High Holborn",
+                postal_code="WC1V 7BD",
+                city=town,
+                country="GB",
+                latitude="51.5174",
+                longitude="-0.1137",
+                telephone="+44 20 7946 0000",
+                osm_url="https://www.openstreetmap.org/node/1",
+            ),
+            Candidate(name=f"{name} Annex", kind="Guest house", city=town),
+        ]
+
+
 DEMO_MANAGE = "https://booking.example.org/manage?ref=ESC-T1"
 """Where the demo's cancelled train is managed (S010c); not a real site."""
 
@@ -255,6 +278,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/new-stay": None,
     "/bus-editor": None,
     "/train-editor": None,
+    "/stay-complete": None,
     "/trip-cancelled": None,
     "/trip-later": None,
     "/new-ferry": None,
@@ -280,7 +304,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
-(S010c); ``/bus-editor`` a coach trip's
+(S010c); ``/stay-complete`` the hotel's candidates in OpenStreetMap
+(S023a); ``/bus-editor`` a coach trip's
 editor, ``/new-ferry`` a new ferry crossing's (S030);
 ``/new-bus-attached`` a new coach trip's, keeping the file of an import that found
 nothing (S064);
@@ -335,6 +360,7 @@ async def run(page: ft.Page) -> None:
         "/stay-detail",
         "/stay-editor",
         "/train-editor",
+        "/stay-complete",
         "/changed-elsewhere",
         "/document-not-here",
         "/my-trips",
@@ -372,8 +398,12 @@ async def run(page: ft.Page) -> None:
         leaves = datetime.fromisoformat(FLIGHT["reservationFor"]["departureTime"])
         clock = lambda: leaves - timedelta(hours=2)  # noqa: E731
     server = FakeNextcloud(["Personal", "Work"], password_ok=route != "/preferences-refused")
+    settings = SettingsFile(ticket.parent / "settings.json")
+    sources = NetworkSources(settings)
+    if route == "/stay-complete":
+        sources.set(OSM_PLACES, True)
     account = Account(
-        SettingsFile(ticket.parent / "settings.json"),
+        settings,
         MemoryPasswords(lasting=True),
         lambda url, login, password: server,
     )
@@ -387,6 +417,8 @@ async def run(page: ft.Page) -> None:
         clock=clock,
         account=account,
         documents=Documents(store, account),
+        sources=sources,
+        places=DemoPlaces(),
     )
     shell.mount(page)
     await shell.refresh()
@@ -415,6 +447,10 @@ async def run(page: ft.Page) -> None:
     elif route == "/train-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         shell.edit()
+    elif route == "/stay-complete" and shell.trip is not None:
+        shell.open_detail(shell.trip.reservations[1])
+        complete = tagged(shell.body, "action", "Complete from OpenStreetMap")
+        await complete.on_click(None)
     elif route == "/stay-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])
         shell.edit_stay()

@@ -57,7 +57,33 @@ class SettingsFile:
             data.pop(_ACCOUNT, None)
         else:
             data[_ACCOUNT] = asdict(account)
+        self._write(data)
+
+    def _write(self, data: dict[str, Any]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_suffix(".tmp")
         temporary.write_text(json.dumps(data, indent=2) + "\n")
         temporary.replace(self.path)
+
+
+_SOURCES = "network_sources"
+
+
+class NetworkSources:
+    """Which online services Escale may call (S023a; S039 gathers them): each is off
+    until the user turns it on, and nothing is sent to a service that is off."""
+
+    def __init__(self, settings: SettingsFile) -> None:
+        self._settings = settings
+
+    def enabled(self, name: str) -> bool:
+        saved = self._settings._read().get(_SOURCES)
+        return isinstance(saved, dict) and saved.get(name) is True
+
+    def set(self, name: str, on: bool) -> None:
+        data = self._settings._read()
+        sources = data.get(_SOURCES)
+        sources = dict(sources) if isinstance(sources, dict) else {}
+        sources[name] = on
+        data[_SOURCES] = sources
+        self._settings._write(data)
