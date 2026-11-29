@@ -271,3 +271,19 @@ def _train() -> Any:
     )
     assert r is not None
     return r
+
+
+def test_the_preferences_say_which_build_runs(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # which APK is on the phone, when two look alike (S069's device check)
+    from importlib.metadata import version
+
+    monkeypatch.setenv("ESCALE_BUILD", "1ca0c0c, build 131")
+    world.open_preferences()
+    shown = texts(world.page.dialog)
+    assert f"Escale {version('escale-flet')} (1ca0c0c, build 131)" in shown
+    monkeypatch.delenv("ESCALE_BUILD")
+    world.page = FakePage(width=1000)
+    world.open_preferences()
+    assert f"Escale {version('escale-flet')}" in texts(world.page.dialog)

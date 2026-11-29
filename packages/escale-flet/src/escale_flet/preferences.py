@@ -9,9 +9,11 @@ button. Under 450 px it is a bottom sheet, as the stay editor.
 from __future__ import annotations
 
 import contextlib
+import os
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 import flet as ft
@@ -66,6 +68,16 @@ def sync_status(outcome: SyncOutcome | None, now: datetime) -> str:
     if outcome.problem is None:
         return f"Last synced {when}"
     return f"Sync failed {when}: {outcome.problem}"
+
+
+def about() -> str:
+    """``Escale 0.42.0``, with ``(commit, build N)`` on a test APK."""
+    try:
+        text = f"Escale {version('escale-flet')}"
+    except PackageNotFoundError:
+        text = "Escale"
+    build = os.environ.get("ESCALE_BUILD", "").strip()
+    return f"{text} ({build})" if build else text
 
 
 def _switch_row(title: str, subtitle: str, switch: ft.Switch) -> ft.Control:
@@ -191,9 +203,20 @@ class Preferences:
 
     def render(self) -> None:
         page = self._account() if self.account.connected else self._form()
-        self.body.controls = [*page, *self._reminders(), *self._sources()]
+        self.body.controls = [*page, *self._reminders(), *self._sources(), self._about()]
         with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
             self.body.update()
+
+    def _about(self) -> ft.Control:
+        """Which build runs: the version, and on a test APK its commit and build number
+        (``ESCALE_BUILD``, written by CI), so that two APKs that look alike differ."""
+        return ft.Text(
+            about(),
+            size=12.5,
+            color=ft.Colors.ON_SURFACE_VARIANT,
+            selectable=True,
+            data={"about": True},
+        )
 
     def _act(self, work: Callable[[], Awaitable[Any]]) -> Callable[[Any], Awaitable[None]]:
         async def run(_: Any) -> None:

@@ -120,3 +120,26 @@ def test_a_phone_uses_the_secure_storage_and_linux_the_keyring() -> None:
     web_phone = cast(ft.Page, FakePage(platform=ft.PagePlatform.ANDROID, web=True))
     assert isinstance(passwords_for(web_phone, storage), SystemKeyring)
     assert made == ["secure"]
+
+
+def test_the_password_is_read_once_the_storage_reached_the_phone(tmp_path: Path) -> None:
+    # a Flet service created before the page is sent answers nothing: the first APK
+    # read no password at start and the account was not connected again (S069)
+    from escale_flet.app import restore_account
+
+    page = FakePage(platform=ft.PagePlatform.ANDROID)
+
+    class NotSentYet(FakeSecureStorage):
+        async def get(self, key: str) -> str | None:
+            if page.updates == 0:
+                raise TimeoutError("the service is not on the client yet")
+            return await super().get(key)
+
+    storage = NotSentYet()
+    settings = SettingsFile(tmp_path / "settings.json")
+    server = FakeNextcloud(["Personal"])
+    first = Account(settings, SecurePasswords(storage), lambda *_: server)
+    assert asyncio.run(first.connect("cloud.example.org", "jane", "app-pw"))
+    again = Account(settings, SecurePasswords(storage), lambda *_: server)
+    asyncio.run(restore_account(cast(ft.Page, page), again))
+    assert again.connected

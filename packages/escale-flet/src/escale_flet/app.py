@@ -79,6 +79,14 @@ def passwords_for(
     return SystemKeyring()
 
 
+async def restore_account(page: ft.Page, account: Account) -> None:
+    """The account saved on this device. On a phone the password is in the secure
+    storage, a Flet service: it answers only once the page has carried it to the
+    phone, so the page is sent first (S069)."""
+    page.update()
+    await account.restore()
+
+
 async def main(page: ft.Page, opened: Path | None = None) -> None:
     """The app; ``opened`` is a file given on the command line ("Open with", S025a)."""
     if demo.enabled():
@@ -88,7 +96,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     store = SqliteReservationStore(data_dir)
     settings = SettingsFile(config_dir / "settings.json")
     account = Account(settings, passwords_for(page), NextcloudDav)
-    await account.restore()
+    await restore_account(page, account)
     sync = Sync(store, account, lambda: settings.option(REMINDERS, True))
     shell = Shell(
         importer=Importer(KitineraryCli(), store),
