@@ -25,6 +25,7 @@ from escale_core.documents import upload
 from escale_core.extraction import ExtractedReservation
 from escale_core.ical_mapping import entries_in, new_entry, to_ics, user_alarms
 from escale_core.nextcloud import (
+    ChangeRefused,
     EventChanged,
     NextcloudError,
     NextcloudServer,
@@ -46,6 +47,8 @@ class SyncReport:
     """Why the run stopped early (server unreachable, credentials refused)."""
     uploaded: int = 0
     """Documents put on the server (S009a)."""
+    detail: str | None = None
+    """What failed, to show with ``problem`` (S066): the request, the item, the status."""
 
 
 @dataclass
@@ -56,10 +59,22 @@ class _Run:
     changed_elsewhere: list[ExtractedReservation] = field(default_factory=list)
     settled: set[str] = field(default_factory=set)
     """Hrefs whose conflict this run already resolved: not sent again."""
+    refused: list[str] = field(default_factory=list)
+    """Writes the server refused; the others went, these wait for the next run."""
 
-    def report(self, problem: Problem | None = None) -> SyncReport:
+    def report(self, problem: Problem | None = None, detail: str | None = None) -> SyncReport:
+        if problem is None and self.refused:
+            problem = Problem.REFUSED_CHANGE
+            first = self.refused[0]
+            n = len(self.refused)
+            detail = first if n == 1 else f"{n} changes, the first: {first}"
         return SyncReport(
-            self.sent, self.received, tuple(self.changed_elsewhere), problem, self.uploaded
+            self.sent,
+            self.received,
+            tuple(self.changed_elsewhere),
+            problem,
+            self.uploaded,
+            detail,
         )
 
 
@@ -90,7 +105,7 @@ class Sync:
                 await self._upload(server, run)
                 await self._push(server, calendar, run)
             except NextcloudError as e:
-                return run.report(e.problem)
+                return run.report(e.problem, e.detail or None)
             return run.report()
 
     async def _apply(self, event: RemoteEvent, run: _Run, force: bool = False) -> None:
@@ -138,8 +153,12 @@ class Sync:
     async def _upload(self, server: NextcloudServer, run: _Run) -> None:
         for document, path in await self._store.unsent_documents():
             content = await asyncio.to_thread(path.read_bytes)
-            if await upload(server, document, content):
-                run.uploaded += 1
+            try:
+                if await upload(server, document, content):
+                    run.uploaded += 1
+            except ChangeRefused as e:  # this one waits; the others still go
+                run.refused.append(e.detail)
+                continue
             await self._store.document_sent(document.id)
 
     async def _push(self, server: NextcloudServer, calendar: str, run: _Run) -> None:
@@ -159,6 +178,9 @@ class Sync:
             href = outgoing.href or event_href(calendar, entry.uid)
             try:
                 etag = await server.put_event(href, ics, outgoing.etag)
+            except ChangeRefused as e:  # this one waits; the others still go
+                run.refused.append(e.detail)
+                continue
             except EventChanged:
                 # changed on the server after the pull: its version wins (S008c)
                 current = await server.get_event(href)

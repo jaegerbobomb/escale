@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.43.1] - 2026-11-30
+
+### Fixed
+- S008a: a change the server refuses (an event, a ticket file) no longer stops the whole
+  sync with "No Nextcloud answers at this address": the other changes still go, the
+  refused one waits for the next sync, and Preferences › Calendar says which request
+  failed and why ("The server refused a change. (PUT … : 400 …)").
+
 ## [0.43.0] - 2026-11-29
 
 ### Added
@@ -473,7 +481,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.43.1...HEAD
+[0.43.1]: https://github.com/jaegerbobomb/escale/compare/v0.43.0...v0.43.1
 [0.43.0]: https://github.com/jaegerbobomb/escale/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/jaegerbobomb/escale/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/jaegerbobomb/escale/compare/v0.40.0...v0.41.0

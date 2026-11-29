@@ -19,6 +19,7 @@ from niquests import exceptions as http_error
 
 from escale_core.nextcloud import (
     Calendar,
+    ChangeRefused,
     Changes,
     CredentialsRefused,
     EventChanged,
@@ -60,7 +61,7 @@ class NextcloudDav:
         except dav_error.RateLimitError as e:
             raise ServerBusy from e
         except dav_error.DAVError as e:
-            raise NotNextcloud from e
+            raise NotNextcloud(str(e)) from e
         except NextcloudError:
             raise
 
@@ -132,12 +133,13 @@ class NextcloudDav:
                 for n in range(1, len(parts) + 1):
                     made = self._client.mkcol(self._file("/".join(parts[:n])) + "/", "")
                     if made.status not in (201, 405):  # 405: already there
-                        raise dav_error.MkcolError(f"{made.status} {made.reason}")
+                        folder = "/".join(parts[:n])
+                        raise ChangeRefused(f"MKCOL {folder}: {made.status} {made.reason}")
                 status = put()
             if status == 412:  # already there: a document never changes
                 return False
             if status >= 400:
-                raise dav_error.PutError(f"{status}")
+                raise ChangeRefused(f"PUT {path.rsplit('/', 1)[-1]}: {status}")
             return True
 
         return await self._run(work)
@@ -172,7 +174,8 @@ class NextcloudDav:
             if response.status == 401:
                 raise dav_error.AuthorizationError(href)
             if response.status >= 400:
-                raise dav_error.PutError(f"{response.status} {response.reason}")
+                name = href.rstrip("/").rsplit("/", 1)[-1]
+                raise ChangeRefused(f"PUT {name}: {response.status} {response.reason}")
             tag = response.headers.get("ETag")
             return str(tag) if tag else None
 
