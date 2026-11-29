@@ -197,3 +197,29 @@ def test_the_primary_menu_is_not_on_a_detail(world: World) -> None:
     shell.open_detail(shell.trip.reservations[0])
     with pytest.raises(LookupError):
         tagged(world.page.appbar.actions, "primary_menu")
+
+
+def test_connecting_again_keeps_the_calendar_and_syncs(world: World) -> None:
+    # without a keyring (Android, S013) the account is connected again at each start
+    work = "https://cloud.test/remote.php/dav/calendars/u/work/"
+    world.passwords = MemoryPasswords(lasting=False)
+    world.open_preferences()
+    world.connect("app-pw")
+    group = tagged(world.page.dialog, "calendars")
+    group.value = work
+    asyncio.run(group.on_change(None))
+    runs: list[int] = []
+
+    async def sync() -> None:
+        runs.append(1)
+
+    world.page = FakePage(width=1000)
+    world.shell = Shell(account=world.account(), sync=sync)  # the app started again
+    world.shell.mount(cast(ft.Page, world.page))
+    assert world.page.appbar is not None
+    menu = tagged(world.page.appbar.actions, "primary_menu")
+    [preferences] = [i for i in menu.items if i.content.value == "Preferences"]
+    click(preferences)
+    world.connect("app-pw")
+    assert tagged(world.page.dialog, "calendars").value == work
+    assert runs == [1]

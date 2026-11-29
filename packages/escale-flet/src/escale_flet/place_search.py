@@ -12,6 +12,7 @@ import flet as ft
 
 from escale_core.osm import ATTRIBUTION, Candidate
 from escale_flet.editor import WIDTH
+from escale_flet.theme import clear_of_system_bars
 
 TITLE = "OpenStreetMap"
 
@@ -75,9 +76,11 @@ def candidates_dialog(
     data = {"osm_candidates": True}
     if sheet:
         return ft.BottomSheet(
-            ft.Container(
-                ft.Column([header, content], spacing=12, tight=True, scroll=ft.ScrollMode.AUTO),
-                padding=ft.Padding.only(left=16, right=16, bottom=16),
+            clear_of_system_bars(
+                ft.Container(
+                    ft.Column([header, content], spacing=12, tight=True, scroll=ft.ScrollMode.AUTO),
+                    padding=ft.Padding.only(left=16, right=16, bottom=16),
+                )
             ),
             show_drag_handle=True,
             data=data,
@@ -231,11 +234,13 @@ class NearbySearch:
         data = {"osm_nearby": True}
         if sheet:
             return ft.BottomSheet(
-                ft.Container(
-                    ft.Column(
-                        [header, self.body], spacing=12, tight=True, scroll=ft.ScrollMode.AUTO
-                    ),
-                    padding=ft.Padding.only(left=16, right=16, bottom=16),
+                clear_of_system_bars(
+                    ft.Container(
+                        ft.Column(
+                            [header, self.body], spacing=12, tight=True, scroll=ft.ScrollMode.AUTO
+                        ),
+                        padding=ft.Padding.only(left=16, right=16, bottom=16),
+                    )
                 ),
                 show_drag_handle=True,
                 scrollable=True,

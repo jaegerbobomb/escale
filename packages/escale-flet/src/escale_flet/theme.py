@@ -141,3 +141,10 @@ uses the tertiary container otherwise."""
 
 LIGHT_THEME = build_theme(LIGHT)
 DARK_THEME = build_theme(DARK)
+
+
+def clear_of_system_bars(content: ft.Control, expand: bool = False) -> ft.SafeArea:
+    """``content`` kept clear of a phone's navigation bar (S013). Android draws apps edge
+    to edge, under the system bars, and a bottom sheet only avoids the top and the
+    sides; the app bar already clears the status bar. On a computer the insets are 0."""
+    return ft.SafeArea(content, avoid_intrusions_top=False, expand=expand)

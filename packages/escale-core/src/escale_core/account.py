@@ -83,7 +83,13 @@ class Account:
         self.problem = found.problem
         if found.problem is not None:
             return False
-        self.saved = AccountSettings(url.strip(), login.strip())
+        before = self._settings.account()
+        same = (before.url, before.login) == (url.strip(), login.strip())
+        # the same account again (no keyring: at each start) keeps its calendar
+        kept = (
+            before.calendar if same and before.calendar in {c.url for c in found.calendars} else ""
+        )
+        self.saved = AccountSettings(url.strip(), login.strip(), kept)
         self._settings.save_account(self.saved)
         self.remembered = await self._passwords.set(
             _key(self.saved.url, self.saved.login), password

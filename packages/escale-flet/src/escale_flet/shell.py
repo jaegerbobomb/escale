@@ -40,7 +40,7 @@ from escale_flet.manual_entry import kind_chooser
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences
 from escale_flet.stay_editor import STAY
-from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME
+from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars
 from escale_flet.ticket_view import MAX_WIDTH as TICKET_WIDTH
 from escale_flet.ticket_view import ticket_view
 from escale_flet.timeline import (
@@ -389,7 +389,7 @@ class Shell:
         self.layout = layout_for(page.width)
         self.width = page.width
         self._apply()
-        page.add(self.body)
+        page.add(clear_of_system_bars(self.body, expand=True))
 
     # --- state changes ---
 
@@ -821,16 +821,18 @@ class Shell:
 
         self._page.show_dialog(
             ft.BottomSheet(
-                ft.Container(
-                    ft.Column(
-                        [
-                            ft.Text("Jump to", size=13, color=ft.Colors.ON_SURFACE_VARIANT),
-                            *jump_entries(trip, jump_from_sheet),
-                        ],
-                        tight=True,
-                        spacing=2,
-                    ),
-                    padding=16,
+                clear_of_system_bars(
+                    ft.Container(
+                        ft.Column(
+                            [
+                                ft.Text("Jump to", size=13, color=ft.Colors.ON_SURFACE_VARIANT),
+                                *jump_entries(trip, jump_from_sheet),
+                            ],
+                            tight=True,
+                            spacing=2,
+                        ),
+                        padding=16,
+                    )
                 ),
                 show_drag_handle=True,
             )

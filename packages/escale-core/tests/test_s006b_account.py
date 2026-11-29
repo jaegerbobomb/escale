@@ -116,3 +116,29 @@ def test_an_unreadable_settings_file_is_an_empty_one(settings: SettingsFile) -> 
 def test_the_settings_follow_xdg(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     assert default_config_dir() == tmp_path / "escale"
+
+
+def test_connecting_again_to_the_same_account_keeps_its_calendar(
+    settings: SettingsFile,
+) -> None:
+    # without a keyring (Android, S013) the account is connected again at each start:
+    # the calendar chosen before must stay chosen, or nothing syncs any more
+    server = FakeNextcloud(calendars=["Personal", "Trips"])
+    a, _ = account(settings, server, MemoryPasswords(lasting=False))
+    asyncio.run(a.connect(URL, LOGIN, PASSWORD))
+    asyncio.run(a.choose(a.calendars[1]))
+    again, _ = account(settings, server, MemoryPasswords(lasting=False))
+    asyncio.run(again.restore())
+    assert again.target() is None  # the password was not kept
+    assert asyncio.run(again.connect(URL, LOGIN, PASSWORD))
+    assert again.saved.calendar == a.calendars[1].url
+    assert again.target() is not None
+    assert settings.account().calendar == a.calendars[1].url
+
+
+def test_connecting_to_another_account_forgets_the_calendar(settings: SettingsFile) -> None:
+    a, _ = account(settings, FakeNextcloud(calendars=["Personal"]))
+    asyncio.run(a.connect(URL, LOGIN, PASSWORD))
+    asyncio.run(a.choose(a.calendars[0]))
+    asyncio.run(a.connect(URL, "john", PASSWORD))
+    assert a.saved.calendar == ""

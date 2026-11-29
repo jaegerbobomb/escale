@@ -18,6 +18,7 @@ from escale_core.account import Account
 from escale_core.osm import OSM_PLACES
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile
 from escale_flet.stay_view import facts, primary
+from escale_flet.theme import clear_of_system_bars
 
 WIDTH = 560
 _FIELDS = (
@@ -138,10 +139,12 @@ class Preferences:
         data = {"preferences": True}
         if sheet:
             return ft.BottomSheet(
-                ft.Container(
-                    ft.Column([header, page], spacing=12),
-                    padding=ft.Padding.only(left=16, right=16, bottom=16),
-                    height=height,
+                clear_of_system_bars(
+                    ft.Container(
+                        ft.Column([header, page], spacing=12),
+                        padding=ft.Padding.only(left=16, right=16, bottom=16),
+                        height=height,
+                    )
                 ),
                 show_drag_handle=True,
                 scrollable=True,
@@ -272,6 +275,9 @@ class Preferences:
                 self.draft.clear()
 
         await self._act(work)(None)
+        # the same account again keeps its calendar (S013): sync it now
+        if self.on_calendar is not None and self.account.target() is not None:
+            await self.on_calendar()
 
     # --- connected ---
 

@@ -57,3 +57,15 @@ adr: [1, 4]
     account is connected again after each start. Ticket import needs the KItinerary
     extractor, absent on Android.
   - The job takes about 9 minutes.
+- 2026-11-29, the maintainer's check on a phone: the APK installs and runs. Found and
+  fixed in the same PR (red → green tests):
+  - the "Add manually" sheet ended under Android's navigation bar (the app is drawn edge
+    to edge; a bottom sheet only avoids the top and the sides): every bottom sheet and
+    the window's content are now kept clear of it (`clear_of_system_bars`,
+    `test_s013_system_bars.py`); unchanged on a computer (insets of 0);
+  - without a keyring the account is connected again at each start, and connecting
+    again forgot the chosen calendar, so nothing synced any more: the same account now
+    keeps its calendar, and connecting runs a sync at once (S006b's tests).
+  - Open: the maintainer saw neither the old trips on the phone nor the phone's trips in
+    the calendar; the cause above is one candidate, not a confirmed one.
+

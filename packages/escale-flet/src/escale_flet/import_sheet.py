@@ -13,6 +13,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation, ExtractionResult
+from escale_flet.theme import clear_of_system_bars
 
 Action = Callable[[ft.Event[Any] | None], Awaitable[None] | None]
 
@@ -108,20 +109,22 @@ def _card(reservation: ExtractedReservation) -> ft.Control:
 
 def _sheet(title: str, body: list[ft.Control], actions: list[ft.Control]) -> ft.BottomSheet:
     return ft.BottomSheet(
-        ft.Container(
-            ft.Column(
-                [
-                    ft.Text(title, theme_style=ft.TextThemeStyle.TITLE_LARGE),
-                    *body,
-                    ft.Row(actions, alignment=ft.MainAxisAlignment.END),
-                ],
-                spacing=12,
-                tight=True,
-                # a long export scrolls instead of being cut (S028)
-                scroll=ft.ScrollMode.AUTO,
-                data={"sheet_body": True},
-            ),
-            padding=24,
+        clear_of_system_bars(
+            ft.Container(
+                ft.Column(
+                    [
+                        ft.Text(title, theme_style=ft.TextThemeStyle.TITLE_LARGE),
+                        *body,
+                        ft.Row(actions, alignment=ft.MainAxisAlignment.END),
+                    ],
+                    spacing=12,
+                    tight=True,
+                    # a long export scrolls instead of being cut (S028)
+                    scroll=ft.ScrollMode.AUTO,
+                    data={"sheet_body": True},
+                ),
+                padding=24,
+            )
         ),
         show_drag_handle=True,
         size_constraints=ft.BoxConstraints(max_width=MAX_WIDTH),

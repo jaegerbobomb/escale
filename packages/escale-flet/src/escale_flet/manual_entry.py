@@ -14,6 +14,7 @@ from typing import Any
 import flet as ft
 
 from escale_flet.editor import WIDTH
+from escale_flet.theme import clear_of_system_bars
 
 KINDS: tuple[tuple[str, str, ft.IconData, bool], ...] = (
     ("stay", "Stay", ft.Icons.HOTEL_OUTLINED, True),
@@ -72,9 +73,11 @@ def kind_chooser(
     )
     if sheet:
         return ft.BottomSheet(
-            ft.Container(
-                ft.Column([header, boxed], spacing=12, tight=True, scroll=ft.ScrollMode.AUTO),
-                padding=ft.Padding.only(left=16, right=16, bottom=16),
+            clear_of_system_bars(
+                ft.Container(
+                    ft.Column([header, boxed], spacing=12, tight=True, scroll=ft.ScrollMode.AUTO),
+                    padding=ft.Padding.only(left=16, right=16, bottom=16),
+                )
             ),
             show_drag_handle=True,
             data={"manual_kinds": True},
