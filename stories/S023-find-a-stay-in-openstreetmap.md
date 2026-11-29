@@ -3,10 +3,10 @@ id: S023
 title: "Find a stay in OpenStreetMap"
 epic: import
 depends_on: [S018]
-status: todo
+status: split
 estimate: M
 bdd: true
-updated: "2026-11-24"
+updated: "2026-11-29"
 ---
 
 ## User story
@@ -78,3 +78,7 @@ updated: "2026-11-24"
   hotels: CoMaps shows only OpenStreetMap's (its FAQ); Organic Maps' Booking.com data
   came from MAPS.ME's partnership, which needs an affiliate account — not for Escale.
 - 2026-11-24: validated by the maintainer (`todo`).
+- 2026-11-28: split, validated by the maintainer: S023a (the network source and
+  "Complete from OpenStreetMap", scenarios 1, 2 and 4) and S023b ("Search nearby",
+  scenario 3). Escale had no network-source switch yet (S039 is proposed), so S023a
+  brings the first one.
