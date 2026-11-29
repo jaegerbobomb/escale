@@ -3,10 +3,10 @@ id: S031b
 title: "Rental car pick-up and drop-off cards"
 epic: timeline
 depends_on: [S031a]
-status: proposed
-estimate: S
+status: done
 bdd: true
 updated: "2026-11-29"
+released_in: "0.40.0"
 ---
 
 ## User story
@@ -33,5 +33,12 @@ updated: "2026-11-29"
 
 ## Notes
 
-- Child of S031 (split during the night run of 2026-11-29, see S031's notes);
-  `proposed`, to be validated by the maintainer.
+- Child of S031 (split during the night run of 2026-11-29, see S031's notes).
+- 2026-11-29: validated by the maintainer with the night recap ("ok pour moi").
+- Delivered in 0.40.0. `trips.span` reads `pickupTime` and `dropoffTime`: before, a
+  rental car had no date Escale read, so it was left out of trips and of the
+  calendar. It now joins both; the calendar event's title is KItinerary's ("Rental car
+  reservation: …"), it gets no reminder (S065). The timeline shows `elements(trip)`:
+  each booking, a rental car as its pick-up and drop-off, in time order; the drop-off
+  card's key is the booking's reference plus `#dropoff`. The jump index keeps one entry
+  per booking.

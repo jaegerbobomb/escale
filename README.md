@@ -167,7 +167,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S030](stories/S030-bus-and-ferry-editors.md) | Bus and ferry editors | timeline | done |
 | [S031](stories/S031-event-restaurant-car-editors.md) | Event, restaurant and car editors | timeline | split |
 | [S031a](stories/S031a-event-and-restaurant-editors.md) | Event and restaurant editors | timeline | done |
-| [S031b](stories/S031b-rental-car-cards.md) | Rental car pick-up and drop-off cards | timeline | proposed |
+| [S031b](stories/S031b-rental-car-cards.md) | Rental car pick-up and drop-off cards | timeline | done |
 | [S032](stories/S032-group-bookings-into-outings.md) | Group bookings into outings | outings | proposed |
 | [S033](stories/S033-create-an-outing-by-hand.md) | Create an outing by hand | outings | proposed |
 | [S034](stories/S034-outing-walks-and-last-ride.md) | Walks and the last ride home | outings | proposed |

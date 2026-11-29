@@ -30,6 +30,11 @@ Cards come in three densities:
 | Detailed | every other booking | times, places, platform, seat, duration; the next one outlined in blue |
 | Disruption | the booking is cancelled | a red "CANCELLED" band, the details, and what can be done: **Manage booking on …** when the ticket has the seller's link, and **Ticket** |
 
+A rental car shows two cards, as in KDE Itinerary: **Rental Car Pick-up** at the
+pick-up time and place, with the drop-off time, and **Rental Car Drop-off** at the
+drop-off time and place. Both open the same detail: pick-up, drop-off, vehicle and
+company. A rental car has no editor.
+
 A cancelled booking is never the "next" one. Alternative connections are not offered
 yet. The cancellation comes from the ticket or the confirmation itself; Escale does not
 fetch real-time data yet.

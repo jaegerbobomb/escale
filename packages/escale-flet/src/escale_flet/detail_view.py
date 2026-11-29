@@ -15,6 +15,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.importer import parse_datetime
 from escale_core.stays import cancelled
 from escale_core.trips import span
 from escale_flet.import_sheet import format_when, headline, travellers
@@ -53,6 +54,8 @@ def _rows(r: ExtractedReservation) -> list[Row]:
     """Rows of a booking that is neither a transport (``transport_view``) nor a stay."""
     target = _m(r.raw.get("reservationFor"))
     rows: list[Row] = []
+    if r.type == "RentalCarReservation":  # S031b, as KDE Itinerary's CarRentalPage
+        return [*_rental(r, target), *_booking(r)]
     timing = span(r)
     if timing is not None:
         start, _ = timing
@@ -63,6 +66,11 @@ def _rows(r: ExtractedReservation) -> list[Row]:
     text = ", ".join(str(w) for w in dict.fromkeys(where) if isinstance(w, str) and w)
     if text:
         rows.append(("Place", text, None))
+    return [*rows, *_booking(r)]
+
+
+def _booking(r: ExtractedReservation) -> list[Row]:
+    rows: list[Row] = []
     names = travellers(r)
     if names:
         rows.append(("Travellers", ", ".join(names), None))
@@ -70,6 +78,30 @@ def _rows(r: ExtractedReservation) -> list[Row]:
         rows.append(("Booking reference", r.reference, None))
     if cancelled(r):
         rows.append(("Status", "Cancelled", None))
+    return rows
+
+
+def _rental(r: ExtractedReservation, car: Mapping[str, Any]) -> list[Row]:
+    rows: list[Row] = []
+    for label, time_key, place_key in (
+        ("Pick-up", "pickupTime", "pickupLocation"),
+        ("Drop-off", "dropoffTime", "dropoffLocation"),
+    ):
+        moment = parse_datetime(r.raw.get(time_key))
+        place = _m(r.raw.get(place_key))
+        town = _m(place.get("address")).get("addressLocality")
+        where = [w for w in (place.get("name"), town) if isinstance(w, str) and w]
+        parts = [format_when(moment) if moment else None, ", ".join(dict.fromkeys(where))]
+        text = " · ".join(p for p in parts if p)
+        if text:
+            rows.append((label, text, None))
+    model = [car.get(k) for k in ("name", "model")]
+    vehicle = " ".join(dict.fromkeys(m for m in model if isinstance(m, str) and m))
+    if vehicle:
+        rows.append(("Vehicle", vehicle, None))
+    company = _m(car.get("rentalCompany")).get("name")
+    if isinstance(company, str) and company:
+        rows.append(("Company", company, None))
     return rows
 
 
