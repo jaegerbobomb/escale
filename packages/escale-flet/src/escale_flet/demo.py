@@ -181,7 +181,7 @@ FLIGHT: dict[str, Any] = {
 
 
 class DemoPlaces:
-    """OpenStreetMap's answer for the demo (S023a): no network call."""
+    """OpenStreetMap's answers for the demo (S023a, S023b): no network call."""
 
     async def search(self, name: str, town: str) -> list[Candidate]:
         return [
@@ -198,6 +198,26 @@ class DemoPlaces:
                 osm_url="https://www.openstreetmap.org/node/1",
             ),
             Candidate(name=f"{name} Annex", kind="Guest house", city=town),
+        ]
+
+    async def nearby(self, place: str, radius: int) -> list[Candidate]:
+        return [
+            Candidate(
+                name=name,
+                kind=kind,
+                street=street,
+                city="London",
+                country="GB",
+                latitude="51.5174",
+                longitude="-0.1137",
+                stars=stars,
+                distance=metres,
+            )
+            for name, kind, street, stars, metres in (
+                ("The Hoxton, Holborn", "Hotel", "199-206 High Holborn", "4", 240.0),
+                ("Bloomsbury Rooms", "Guest house", "12 Gower Street", "", 850.0),
+                ("Generator London", "Hostel", "37 Tavistock Place", "", 1450.0),
+            )
         ]
 
 
@@ -279,6 +299,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/bus-editor": None,
     "/train-editor": None,
     "/stay-complete": None,
+    "/stays-nearby": None,
     "/trip-cancelled": None,
     "/trip-later": None,
     "/new-ferry": None,
@@ -305,7 +326,7 @@ kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
 (S010c); ``/stay-complete`` the hotel's candidates in OpenStreetMap
-(S023a); ``/bus-editor`` a coach trip's
+(S023a); ``/stays-nearby`` the places to stay near London (S023b); ``/bus-editor`` a coach trip's
 editor, ``/new-ferry`` a new ferry crossing's (S030);
 ``/new-bus-attached`` a new coach trip's, keeping the file of an import that found
 nothing (S064);
@@ -361,6 +382,7 @@ async def run(page: ft.Page) -> None:
         "/stay-editor",
         "/train-editor",
         "/stay-complete",
+        "/stays-nearby",
         "/changed-elsewhere",
         "/document-not-here",
         "/my-trips",
@@ -400,7 +422,7 @@ async def run(page: ft.Page) -> None:
     server = FakeNextcloud(["Personal", "Work"], password_ok=route != "/preferences-refused")
     settings = SettingsFile(ticket.parent / "settings.json")
     sources = NetworkSources(settings)
-    if route == "/stay-complete":
+    if route in ("/stay-complete", "/stays-nearby"):
         sources.set(OSM_PLACES, True)
     account = Account(
         settings,
@@ -451,6 +473,10 @@ async def run(page: ft.Page) -> None:
         shell.open_detail(shell.trip.reservations[1])
         complete = tagged(shell.body, "action", "Complete from OpenStreetMap")
         await complete.on_click(None)
+    elif route == "/stays-nearby":
+        shell._on_manual_kind("stay")
+        if shell._nearby is not None:
+            await shell._nearby.search()
     elif route == "/stay-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])
         shell.edit_stay()

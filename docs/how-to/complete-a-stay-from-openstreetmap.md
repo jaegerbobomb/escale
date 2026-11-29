@@ -19,3 +19,5 @@ What leaves your device: the stay's name and town, sent to Nominatim
 action. Nothing is sent while the service is off.
 
 If OpenStreetMap cannot be reached, Escale says so and changes nothing.
+
+To add a stay you have not entered yet, see [Find a place to stay nearby](find-a-stay-nearby.md).

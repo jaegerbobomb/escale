@@ -69,6 +69,8 @@ VIEWS: dict[str, str] = {
     "trip-later": "/trip-later",
     # The hotel's candidates from OpenStreetMap (S023a).
     "stay-complete": "/stay-complete",
+    # The places to stay near London (S023b).
+    "stays-nearby": "/stays-nearby",
     # The first train's editor (S012).
     "train-editor": "/train-editor",
     # A coach trip's editor, and a new ferry crossing's (S030).
