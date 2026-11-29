@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-11-29
+
+### Added
+- S065: the events Escale writes to the calendar carry a reminder: 30 minutes before a
+  train, flight, coach or ferry, an hour before an event or a table, none for a stay.
+  Reminders the user added in a calendar app are kept when Escale writes the event
+  again. Preferences › **Reminders in the calendar** turns them off for the events
+  written from then on.
+
 ## [0.38.0] - 2026-11-29
 
 ### Added
@@ -402,7 +411,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.38.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.39.0...HEAD
+[0.39.0]: https://github.com/jaegerbobomb/escale/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/jaegerbobomb/escale/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/jaegerbobomb/escale/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/jaegerbobomb/escale/compare/v0.35.0...v0.36.0

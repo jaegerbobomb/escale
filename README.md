@@ -201,7 +201,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S062](stories/S062-transport-detail-looks-like-the-mockup.md) | Transport detail looks like the mockup | timeline | done |
 | [S063](stories/S063-gnome-online-accounts.md) | Use the Nextcloud account of GNOME Online Accounts | sync | proposed |
 | [S064](stories/S064-keep-the-file-of-a-failed-import.md) | Keep the file of a failed import | import | done |
-| [S065](stories/S065-calendar-reminders.md) | Reminders in the calendar events | sync | todo |
+| [S065](stories/S065-calendar-reminders.md) | Reminders in the calendar events | sync | done |
 
 </details>
 

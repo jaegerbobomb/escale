@@ -16,7 +16,7 @@ import flet as ft
 
 from escale_core.account import Account
 from escale_core.osm import OSM_PLACES
-from escale_core.settings import NetworkSources
+from escale_core.settings import REMINDERS, NetworkSources, SettingsFile
 from escale_flet.stay_view import facts, primary
 
 WIDTH = 560
@@ -41,6 +41,28 @@ _SOURCES = (
     ),
 )
 """Key, title, and what it sends to whom."""
+
+
+def _switch_row(title: str, subtitle: str, switch: ft.Switch) -> ft.Control:
+    """libadwaita's AdwSwitchRow: a title, a dim subtitle, the switch at the end."""
+    return ft.Container(
+        ft.Row(
+            [
+                ft.Column(
+                    [
+                        ft.Text(title, size=14),
+                        ft.Text(subtitle, size=12.5, color=ft.Colors.ON_SURFACE_VARIANT),
+                    ],
+                    spacing=2,
+                    tight=True,
+                    expand=True,
+                ),
+                switch,
+            ],
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
+        padding=ft.Padding.symmetric(horizontal=16, vertical=10),
+    )
 
 
 def _group(title: str, boxed: ft.Control, note: str | None = None) -> ft.Control:
@@ -76,9 +98,12 @@ class Preferences:
         on_close: Callable[[Any], Any],
         on_calendar: Callable[[], Awaitable[object]] | None = None,
         sources: NetworkSources | None = None,
+        options: SettingsFile | None = None,
     ) -> None:
         self.account = account
         self.sources = sources
+        self.options = options
+        """The device's options (S065); no switch shown without it."""
         """The online services' switches (S023a); none shown without it."""
         self.on_close = on_close
         self.on_calendar = on_calendar
@@ -131,7 +156,7 @@ class Preferences:
 
     def render(self) -> None:
         page = self._account() if self.account.connected else self._form()
-        self.body.controls = [*page, *self._sources()]
+        self.body.controls = [*page, *self._reminders(), *self._sources()]
         with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
             self.body.update()
 
@@ -163,32 +188,30 @@ class Preferences:
         for key, title, subtitle in _SOURCES:
             switch = ft.Switch(value=sources.enabled(key), data=key)
             switch.on_change = lambda _, s=switch, k=key: sources.set(k, bool(s.value))
-            rows.append(
-                ft.Container(
-                    ft.Row(
-                        [
-                            ft.Column(
-                                [
-                                    ft.Text(title, size=14),
-                                    ft.Text(
-                                        subtitle, size=12.5, color=ft.Colors.ON_SURFACE_VARIANT
-                                    ),
-                                ],
-                                spacing=2,
-                                tight=True,
-                                expand=True,
-                            ),
-                            switch,
-                        ],
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    ),
-                    padding=ft.Padding.symmetric(horizontal=16, vertical=10),
-                )
-            )
+            rows.append(_switch_row(title, subtitle, switch))
         note = (
             "Each one is off until you turn it on; Escale sends nothing to a service that is off."
         )
         return [_group("Online services", facts(rows), note)]
+
+    # --- reminders (S065) ---
+
+    def _reminders(self) -> list[ft.Control]:
+        options = self.options
+        if options is None:
+            return []
+        switch = ft.Switch(value=options.option(REMINDERS, True), data=REMINDERS)
+        switch.on_change = lambda _: options.save_option(REMINDERS, bool(switch.value))
+        row = _switch_row(
+            "Reminders in the calendar",
+            "30 minutes before a departure, an hour before an event or a table.",
+            switch,
+        )
+        note = (
+            "Your calendar reminds you on every device, without Escale running. It applies "
+            "to the events Escale writes from now on."
+        )
+        return [_group("Reminders", facts([row]), note)]
 
     # --- not connected ---
 

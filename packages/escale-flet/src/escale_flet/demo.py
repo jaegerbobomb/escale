@@ -446,6 +446,7 @@ async def run(page: ft.Page) -> None:
         documents=Documents(store, account),
         sources=sources,
         places=DemoPlaces(),
+        options=settings,
     )
     shell.mount(page)
     await shell.refresh()

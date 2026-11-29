@@ -126,7 +126,8 @@ def test_escale_properties_are_written_and_read_when_set() -> None:
     assert (back.trip, back.state) == ("t-42;London in July", "planned")
     [bare] = entries_in(to_ics([entry(TRAIN)]))
     assert (bare.trip, bare.state) == (None, None)
-    assert "X-ESCALE" not in to_ics([entry(TRAIN)]).decode()
+    text = to_ics([entry(TRAIN)]).decode()
+    assert "X-ESCALE-TRIP" not in text and "X-ESCALE-STATE" not in text
 
 
 def test_kde_itinerary_unescaped_commas_are_read() -> None:

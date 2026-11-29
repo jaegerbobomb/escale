@@ -29,6 +29,10 @@ from escale_core.stays import address
 from escale_core.trips import span
 
 PAYLOAD = "X-KDE-KITINERARY-RESERVATION"
+ALARM = "X-ESCALE-ALARM"
+"""Marks the reminders Escale writes, so that it replaces only those (S065)."""
+_TRANSPORTS = {"TrainReservation", "FlightReservation", "BusReservation", "BoatReservation"}
+_AHEAD = {"EventReservation", "FoodEstablishmentReservation"}
 TRIP = "X-ESCALE-TRIP"
 STATE = "X-ESCALE-STATE"
 _PRODID = "-//Escale//Escale//EN"
@@ -109,8 +113,30 @@ def _moment(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
-def to_event(entry: CalendarEntry) -> icalendar.Event:
-    """The ``VEVENT`` for ``entry``; ``ValueError`` when its first reservation has no time."""
+def reminder(r: ExtractedReservation) -> timedelta | None:
+    """How long before the start Escale reminds: 30 minutes before a departure, an hour
+    before an event or a table; never for a stay (S065)."""
+    if r.type in _TRANSPORTS:
+        return timedelta(minutes=30)
+    if r.type in _AHEAD:
+        return timedelta(hours=1)
+    return None
+
+
+def user_alarms(ics: bytes | str) -> list[icalendar.Component]:
+    """The alarms of a calendar object that Escale did not write: the user's own."""
+    found: list[icalendar.Component] = []
+    for event in icalendar.Calendar.from_ical(ics).walk("VEVENT"):
+        found += [c for c in event.subcomponents if c.name == "VALARM" and ALARM not in c]
+    return found
+
+
+def to_event(
+    entry: CalendarEntry, reminders: bool = True, kept: Sequence[icalendar.Component] = ()
+) -> icalendar.Event:
+    """The ``VEVENT`` for ``entry``, with Escale's reminder unless ``reminders`` is off
+    and the user's alarms ``kept``; ``ValueError`` when its first reservation has no
+    time."""
     first = entry.reservations[0]
     timing = span(first)
     if timing is None:
@@ -140,17 +166,32 @@ def to_event(entry: CalendarEntry) -> icalendar.Event:
         event.add(TRIP, icalendar.vText(entry.trip))
     if entry.state:
         event.add(STATE, icalendar.vText(entry.state))
+    before = reminder(first) if reminders else None
+    if before is not None:
+        alarm = icalendar.Alarm()
+        alarm.add("ACTION", "DISPLAY")
+        alarm.add("DESCRIPTION", summary(first))
+        alarm.add("TRIGGER", -before)
+        alarm.add(ALARM, "1")
+        event.add_component(alarm)
+    for theirs in kept:
+        event.add_component(theirs)
     return event
 
 
-def to_ics(entries: Iterable[CalendarEntry]) -> bytes:
-    """A ``VCALENDAR`` holding ``entries``, with the time zones they use."""
+def to_ics(
+    entries: Iterable[CalendarEntry],
+    reminders: bool = True,
+    kept: Sequence[icalendar.Component] = (),
+) -> bytes:
+    """A ``VCALENDAR`` holding ``entries``, with the time zones they use; ``kept``: the
+    user's alarms of a single entry being written again (S065)."""
     calendar = icalendar.Calendar()
     calendar.add("PRODID", _PRODID)
     calendar.add("VERSION", "2.0")
     years: list[int] = []
     for entry in entries:
-        event = to_event(entry)
+        event = to_event(entry, reminders, kept)
         years.append(event.decoded("DTSTART").year)
         calendar.add_component(event)
     if years:  # transitions around the trips only, not 1970 to 2038
