@@ -153,7 +153,18 @@ def test_header_bar_in_a_detail_has_edit_but_no_add(world: World) -> None:
 
 
 def test_no_edit_for_a_booking_without_an_editor(world: World) -> None:
-    world.open(LONDON_TRIP_FULL, "ESC-E1", LEAVES - timedelta(minutes=40))  # an event
+    shell = world.open(LONDON_TRIP_FULL, "ESC-T1", LEAVES - timedelta(minutes=40))
+    car = reservation_from_jsonld(  # a rental car: no editor (S031b proposes none)
+        {
+            "@type": "RentalCarReservation",
+            "reservationNumber": "RC1",
+            "pickupTime": "2026-07-09T10:00:00+01:00",
+            "reservationFor": {"@type": "RentalCar", "name": "Fiat 500"},
+        },
+        (),
+    )
+    assert car is not None
+    shell.open_detail(car)
     assert world.page.appbar is not None
     with pytest.raises(LookupError):
         tagged(world.page.appbar.actions, "edit")

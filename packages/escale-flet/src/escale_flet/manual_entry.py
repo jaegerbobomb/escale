@@ -21,8 +21,8 @@ KINDS: tuple[tuple[str, str, ft.IconData, bool], ...] = (
     ("train", "Train", ft.Icons.TRAIN_OUTLINED, True),  # S012
     ("bus", "Bus", ft.Icons.DIRECTIONS_BUS_OUTLINED, True),  # S030
     ("ferry", "Ferry", ft.Icons.DIRECTIONS_BOAT_OUTLINED, True),  # S030
-    ("event", "Event", ft.Icons.LOCAL_ACTIVITY_OUTLINED, False),
-    ("restaurant", "Restaurant", ft.Icons.RESTAURANT_OUTLINED, False),
+    ("event", "Event", ft.Icons.LOCAL_ACTIVITY_OUTLINED, True),  # S031a
+    ("restaurant", "Restaurant", ft.Icons.RESTAURANT_OUTLINED, True),  # S031a
 )
 """Key, label, icon, and whether its editor exists."""
 TITLE = "Add Manually"

@@ -17,7 +17,7 @@ from typing import Any, Protocol
 
 import flet as ft
 
-from escale_core import flight_edit, stays, transit_edit
+from escale_core import flight_edit, stays, transit_edit, venue_edit
 from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.documents import Documents
@@ -31,6 +31,7 @@ from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.trips import Trip, TripFilter, active_trip, browse, group
+from escale_core.venue_edit import new_event, new_restaurant
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, action_editor
 from escale_flet.flight_editor import flight_kind
@@ -53,6 +54,7 @@ from escale_flet.timeline import (
 )
 from escale_flet.transit_editor import KINDS as TRANSIT
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
+from escale_flet.venue_editor import KINDS as VENUES
 
 NARROW_BELOW = 550
 """Window width (logical px) under which the tabs move to a bottom bar (ADR-0007)."""
@@ -457,6 +459,8 @@ class Shell:
             return flight_kind(r), flight_edit.edited
         if r.type in TRANSIT:  # S012, S030
             return TRANSIT[r.type], transit_edit.edited
+        if r.type in VENUES:  # S031a
+            return VENUES[r.type], venue_edit.edited
         return None
 
     def edit(self, values: Any = None) -> None:
@@ -572,7 +576,14 @@ class Shell:
         if key == "stay" and self._osm_on():
             self._open_nearby()
             return
-        blank = {"stay": new_stay, "train": new_train, "bus": new_bus, "ferry": new_boat}.get(key)
+        blank = {
+            "stay": new_stay,
+            "train": new_train,
+            "bus": new_bus,
+            "ferry": new_boat,
+            "event": new_event,
+            "restaurant": new_restaurant,
+        }.get(key)
         if blank is not None:
             self.new_booking(blank())
 

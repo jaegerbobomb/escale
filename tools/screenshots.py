@@ -71,6 +71,9 @@ VIEWS: dict[str, str] = {
     "stay-complete": "/stay-complete",
     # The places to stay near London (S023b).
     "stays-nearby": "/stays-nearby",
+    # The museum's editor, and a new restaurant table's (S031a).
+    "event-editor": "/event-editor",
+    "new-restaurant": "/new-restaurant",
     # The first train's editor (S012).
     "train-editor": "/train-editor",
     # A coach trip's editor, and a new ferry crossing's (S030).

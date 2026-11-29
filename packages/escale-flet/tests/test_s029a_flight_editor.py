@@ -134,12 +134,20 @@ def test_a_saved_edit_is_stored(world: World) -> None:
 
 
 def test_a_booking_without_an_editor_has_no_edit(world: World) -> None:
-    from escale_flet.demo import LONDON_TRIP_FULL
-
-    [element] = [e for e in LONDON_TRIP_FULL if e["@type"] == "EventReservation"]
-    event = reservation_from_jsonld(element, ())
-    assert event is not None
-    world.shell.open_detail(event)
+    car = reservation_from_jsonld(
+        {
+            "@type": "RentalCarReservation",
+            "reservationNumber": "RC1",
+            "pickupTime": "2026-07-09T10:00:00+01:00",
+            "dropoffTime": "2026-07-09T18:00:00+01:00",
+            "pickupLocation": {"@type": "Place", "name": "Holborn"},
+            "dropoffLocation": {"@type": "Place", "name": "Holborn"},
+            "reservationFor": {"@type": "RentalCar", "name": "Fiat 500"},
+        },
+        (),
+    )
+    assert car is not None
+    world.shell.open_detail(car)
     assert world.page.appbar is not None
     assert not [
         c
