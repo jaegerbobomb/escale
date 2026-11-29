@@ -5,8 +5,10 @@ hotel bookings and event tickets into one timeline per trip, shows what happens 
 — platform, seat, delay, country change — and keeps every device in step, without an
 account on anyone's server.
 
-It is a GNOME-styled cousin of [KDE Itinerary](https://apps.kde.org/itinerary/): same
-idea, same data model, and it reuses KDE's work where it can be called from outside.
+It is a GNOME-styled app **compatible with [KDE Itinerary](https://apps.kde.org/itinerary/)**,
+not just inspired by it: the same data model, the same calendar events and the same
+document layout, so both apps can be used on the same trips. It reuses KDE's work where
+it can be called from outside.
 
 ## Principles
 
