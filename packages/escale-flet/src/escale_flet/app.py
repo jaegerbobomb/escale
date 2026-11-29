@@ -15,7 +15,7 @@ from escale_core.adapters.nextcloud_dav import NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.documents import Documents
 from escale_core.importer import Importer
-from escale_core.osm import Nominatim
+from escale_core.osm import OpenStreetMap
 from escale_core.settings import NetworkSources, SettingsFile, default_config_dir
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
 from escale_core.sync import Sync
@@ -57,7 +57,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         sync=sync.run,
         documents=Documents(store, account),
         sources=NetworkSources(settings),
-        places=Nominatim(),
+        places=OpenStreetMap(),
     )
     shell.mount(page)
     await shell.refresh()

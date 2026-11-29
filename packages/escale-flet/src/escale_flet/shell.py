@@ -25,7 +25,7 @@ from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flights import follow_link
 from escale_core.importer import Importer
 from escale_core.maps import map_links
-from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion
+from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion, stay_fields
 from escale_core.settings import NetworkSources
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
@@ -36,7 +36,7 @@ from escale_flet.editor import EditorKind, action_editor
 from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
-from escale_flet.place_search import candidates_dialog
+from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences
 from escale_flet.stay_editor import STAY
 from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME
@@ -168,9 +168,11 @@ OSM_UNREACHABLE = "OpenStreetMap could not be reached."
 
 
 class Places(Protocol):
-    """OpenStreetMap's search for places to stay (``escale_core.osm.Nominatim``)."""
+    """OpenStreetMap's search for places to stay (``escale_core.osm.OpenStreetMap``)."""
 
     async def search(self, name: str, town: str) -> list[Candidate]: ...
+
+    async def nearby(self, place: str, radius: int) -> list[Candidate]: ...
 
 
 NOT_ON_DEVICE = (
@@ -288,6 +290,9 @@ class Shell:
         ) = None
         """OpenStreetMap's candidates for a stay, while shown (S023a)."""
         self._candidates_dialog: ft.DialogControl | None = None
+        self._nearby: NearbySearch | None = None
+        """The search for places to stay nearby, while shown (S023b)."""
+        self._nearby_dialog: ft.DialogControl | None = None
         """The kinds of booking to add by hand, while shown."""
         """A date or time picker opened from the editor, above it."""
         self.highlight: str | None = None
@@ -407,6 +412,11 @@ class Shell:
             self._close_candidates()  # the same candidates, as the other presentation
             self._candidates = kept
             self._show_candidates()
+        elif self._nearby is not None and self._sheet() != was_sheet:
+            search = self._nearby
+            self._close_nearby()  # the same search, as the other presentation
+            self._nearby = search
+            self._show_nearby()
         elif changed:
             self._update()
 
@@ -559,9 +569,61 @@ class Shell:
 
     def _on_manual_kind(self, key: str) -> None:
         self._close_chooser(None)
+        if key == "stay" and self._osm_on():
+            self._open_nearby()
+            return
         blank = {"stay": new_stay, "train": new_train, "bus": new_bus, "ferry": new_boat}.get(key)
         if blank is not None:
             self.new_booking(blank())
+
+    def _osm_on(self) -> bool:
+        return (
+            self.places is not None
+            and self.sources is not None
+            and self.sources.enabled(OSM_PLACES)
+        )
+
+    # --- places to stay nearby (S023b) ---
+
+    def _open_nearby(self) -> None:
+        places = self.places
+        if places is None:
+            return
+
+        async def pick(c: Candidate) -> None:
+            self._close_nearby()
+            self.adding = new_stay()
+            self.edit(stay_fields(c))
+
+        def by_hand(_: Any) -> None:
+            self._close_nearby()
+            self.new_booking(new_stay())
+
+        self._nearby = NearbySearch(
+            self.trip.name if self.trip is not None else "",
+            places.nearby,
+            pick,
+            by_hand,
+            lambda _: self._close_nearby(),
+        )
+        self._show_nearby()
+
+    def _show_nearby(self) -> None:
+        if self._nearby is None or self._page is None:
+            return
+        dialog = self._nearby.dialog(sheet=self._sheet())
+        dialog.on_dismiss = self._on_nearby_dismissed
+        self._nearby_dialog = dialog
+        self._page.show_dialog(dialog)
+
+    def _close_nearby(self) -> None:
+        if self._nearby is not None and self._page is not None:
+            self._nearby = None
+            self._page.pop_dialog()
+
+    def _on_nearby_dismissed(self, e: Any) -> None:
+        if getattr(e, "control", self._nearby_dialog) is self._nearby_dialog:
+            self._nearby = None
 
     def new_booking(self, blank: ExtractedReservation) -> None:
         """The editor of ``blank``, empty; saving adds it to the store."""
@@ -925,7 +987,7 @@ class Shell:
         """Look the stay up in OpenStreetMap; ``None`` unless its source is on and the
         stay has gaps to fill (S023a)."""
         places = self.places
-        if places is None or self.sources is None or not self.sources.enabled(OSM_PLACES):
+        if places is None or not self._osm_on():
             return None
         if not needs_completion(r):
             return None

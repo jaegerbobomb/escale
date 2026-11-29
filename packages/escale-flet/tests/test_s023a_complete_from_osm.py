@@ -51,6 +51,9 @@ class FakePlaces:
             raise OSError("unreachable")
         return self.found
 
+    async def nearby(self, place: str, radius: int) -> list[Candidate]:
+        return []
+
 
 class World:
     def __init__(self, folder: Path) -> None:

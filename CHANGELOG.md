@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-11-29
+
+### Added
+- S023b: with **Places from OpenStreetMap** on, **Add manually… → Stay** first searches
+  the places to stay near the trip's destination (or any place typed): Nominatim
+  locates it, Overpass lists the lodgings within 2 km (**Search wider**, up to 16 km),
+  nearest first, with kind, stars and distance. Picking one opens the stay editor
+  pre-filled; **Enter by hand** opens it empty.
+
 ## [0.36.0] - 2026-11-29
 
 ### Added
@@ -382,7 +391,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/jaegerbobomb/escale/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/jaegerbobomb/escale/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/jaegerbobomb/escale/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/jaegerbobomb/escale/compare/v0.33.0...v0.34.0

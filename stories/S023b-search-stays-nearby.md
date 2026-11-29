@@ -3,10 +3,10 @@ id: S023b
 title: "Search stays nearby in OpenStreetMap"
 epic: import
 depends_on: [S023a]
-status: todo
-estimate: S
+status: done
 bdd: true
 updated: "2026-11-29"
+released_in: "0.37.0"
 ---
 
 ## User story
@@ -41,3 +41,10 @@ updated: "2026-11-29"
 ## Notes
 
 - Child of S023 (split validated by the maintainer, 2026-11-28).
+- Delivered in 0.37.0. "Stay" in "Add manually…" opens the search when the source is
+  on (the empty editor otherwise); the search is an action dialog, a bottom sheet under
+  450 px. `escale_core.osm.OpenStreetMap` gathers Nominatim (search, locate) and
+  Overpass (`nwr(around:…)[tourism~…][name]; out center tags 50;`).
+- Not checked against the real services (the development environment's network
+  refuses them): Overpass's JSON with `out center` (a `center` object with `lat` and
+  `lon` on ways and relations) is taken from its documentation and examples.

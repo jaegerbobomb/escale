@@ -35,8 +35,9 @@ _SOURCES = (
     (
         OSM_PLACES,
         "Places from OpenStreetMap",
-        "Completes a stay's address, coordinates and contact. Sends the hotel's name "
-        "and town to Nominatim (nominatim.openstreetmap.org).",
+        "Completes a stay's address and contact, and finds places to stay nearby. Sends "
+        "the hotel's name and town, or the place searched, to Nominatim "
+        "(nominatim.openstreetmap.org) and Overpass (overpass-api.de).",
     ),
 )
 """Key, title, and what it sends to whom."""

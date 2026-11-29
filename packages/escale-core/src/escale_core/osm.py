@@ -1,16 +1,21 @@
-"""Completing a stay from OpenStreetMap (S023a).
+"""Completing a stay from OpenStreetMap (S023a), and finding places to stay nearby
+(S023b).
 
 Nominatim (nominatim.openstreetmap.org) is searched for lodgings with the stay's name in
 its town, as KDE Itinerary does; the chosen candidate fills the stay's **empty** fields
 only. Nominatim's usage policy: an identifying user agent, at most one request per
 second, results cached. Nothing is sent while the source "Places from OpenStreetMap" is
 off (``settings.NetworkSources``).
+
+Nearby: the place typed is located with Nominatim, then Overpass (overpass-api.de) lists
+the lodgings within a radius around it, nearest first.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import math
 import time
 import urllib.request
 from collections.abc import Awaitable, Callable, Mapping
@@ -20,7 +25,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from escale_core.extraction import ExtractedReservation
-from escale_core.stays import edited, fields_of
+from escale_core.stays import StayFields, edited, fields_of
 
 OSM_PLACES = "osm_places"
 """The network source's key in the settings."""
@@ -37,8 +42,11 @@ LODGINGS = {
 }
 """OpenStreetMap's ``tourism=*`` values for a place to stay, and how Escale names them."""
 
-Fetch = Callable[[str, dict[str, str]], Any]
-"""GETs a URL with headers and returns its JSON (blocking; run in a thread)."""
+OVERPASS = "https://overpass-api.de/api/interpreter"
+
+Fetch = Callable[..., Any]
+"""``fetch(url, headers, data=None)``: GETs a URL (POSTs ``data`` when given) and returns
+its JSON; blocking, run in a thread."""
 
 
 @dataclass(frozen=True)
@@ -57,6 +65,9 @@ class Candidate:
     email: str = ""
     website: str = ""
     osm_url: str = ""
+    stars: str = ""
+    distance: float | None = None
+    """Metres from the place searched around (S023b)."""
 
 
 def _m(value: object) -> Mapping[str, Any]:
@@ -154,8 +165,8 @@ def _user_agent() -> str:
     return f"Escale/{number} (+https://github.com/jaegerbobomb/escale)"
 
 
-def _get(url: str, headers: dict[str, str]) -> Any:
-    request = urllib.request.Request(url, headers=headers)
+def _get(url: str, headers: dict[str, str], data: bytes | None = None) -> Any:
+    request = urllib.request.Request(url, headers=headers, data=data)
     with urllib.request.urlopen(request, timeout=15) as answer:
         return json.loads(answer.read().decode())
 
@@ -175,19 +186,8 @@ class Nominatim:
         self._cache: dict[str, list[Candidate]] = {}
         self._lock = asyncio.Lock()
 
-    async def search(self, name: str, town: str) -> list[Candidate]:
-        """Places to stay called ``name`` in ``town``. Raises ``OSError`` when the
-        service cannot be reached."""
-        query = urlencode(
-            {
-                "q": f"{name}, {town}",
-                "format": "jsonv2",
-                "addressdetails": "1",
-                "extratags": "1",
-                "limit": "10",
-            }
-        )
-        url = f"{NOMINATIM}?{query}"
+    async def _ask(self, query: dict[str, str]) -> Any:
+        url = f"{NOMINATIM}?{urlencode({**query, 'format': 'jsonv2'})}"
         async with self._lock:
             if url in self._cache:
                 return self._cache[url]
@@ -199,6 +199,142 @@ class Nominatim:
                 answer = await asyncio.to_thread(self._fetch, url, headers)
             except ValueError as e:  # not JSON
                 raise OSError(str(e)) from e
-            found = candidates(answer)
-            self._cache[url] = found
-            return found
+            self._cache[url] = answer
+            return answer
+
+    async def search(self, name: str, town: str) -> list[Candidate]:
+        """Places to stay called ``name`` in ``town``. Raises ``OSError`` when the
+        service cannot be reached."""
+        answer = await self._ask(
+            {"q": f"{name}, {town}", "addressdetails": "1", "extratags": "1", "limit": "10"}
+        )
+        return candidates(answer)
+
+    async def locate(self, place: str) -> tuple[float, float] | None:
+        """Where ``place`` (a town, a station, an address) is; ``None`` if unknown."""
+        answer = await self._ask({"q": place, "limit": "1"})
+        first = _m(answer[0]) if isinstance(answer, list) and answer else {}
+        try:
+            return float(first["lat"]), float(first["lon"])
+        except (KeyError, TypeError, ValueError):
+            return None
+
+
+def _distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Metres between two points (haversine, on a 6371 km sphere)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * 6_371_000 * math.asin(math.sqrt(h))
+
+
+def _element(item: Mapping[str, Any], lat: float, lon: float) -> Candidate | None:
+    tags = _m(item.get("tags"))
+    kind = LODGINGS.get(_text(tags.get("tourism")))
+    name = _text(tags.get("name"))
+    where = item if "lat" in item else _m(item.get("center"))
+    try:
+        here = float(where["lat"]), float(where["lon"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if kind is None or not name:
+        return None
+    street = " ".join(
+        p for p in (_text(tags.get("addr:housenumber")), _text(tags.get("addr:street"))) if p
+    )
+    osm_type, osm_id = _text(item.get("type")), item.get("id")
+    return Candidate(
+        name=name,
+        kind=kind,
+        street=street,
+        postal_code=_text(tags.get("addr:postcode")),
+        city=_text(tags.get("addr:city")),
+        country=_text(tags.get("addr:country")).upper(),
+        latitude=repr(here[0]),
+        longitude=repr(here[1]),
+        telephone=_first(tags, "phone", "contact:phone"),
+        email=_first(tags, "email", "contact:email"),
+        website=_first(tags, "website", "contact:website", "url"),
+        osm_url=(
+            f"https://www.openstreetmap.org/{osm_type}/{osm_id}"
+            if osm_type in ("node", "way", "relation") and isinstance(osm_id, int)
+            else ""
+        ),
+        stars=_text(tags.get("stars")),
+        distance=_distance(lat, lon, *here),
+    )
+
+
+def around(answer: object, lat: float, lon: float) -> list[Candidate]:
+    """The places to stay in Overpass's JSON answer, nearest first."""
+    items = _m(answer).get("elements")
+    found = [
+        c
+        for item in (items if isinstance(items, list) else [])
+        if (c := _element(_m(item), lat, lon)) is not None
+    ]
+    return sorted(found, key=lambda c: c.distance or 0.0)
+
+
+def stay_fields(c: Candidate) -> StayFields:
+    """A new stay's editor fields from a candidate; the dates are left empty."""
+    return StayFields(
+        name=c.name,
+        street=c.street,
+        postal_code=c.postal_code,
+        city=c.city,
+        country=c.country,
+        latitude=c.latitude,
+        longitude=c.longitude,
+        telephone=c.telephone,
+        email=c.email,
+        website=c.website,
+    )
+
+
+class Overpass:
+    """OpenStreetMap's query service (overpass-api.de)."""
+
+    def __init__(self, fetch: Fetch = _get) -> None:
+        self._fetch = fetch
+        self._cache: dict[tuple[float, float, int], list[Candidate]] = {}
+
+    async def around(self, lat: float, lon: float, radius: int) -> list[Candidate]:
+        """Places to stay within ``radius`` metres, nearest first. Raises ``OSError``
+        when the service cannot be reached."""
+        key = (lat, lon, radius)
+        if key in self._cache:
+            return self._cache[key]
+        kinds = "|".join(LODGINGS)
+        query = (
+            "[out:json][timeout:25];"
+            f'nwr(around:{radius},{lat!r},{lon!r})[tourism~"^({kinds})$"][name];'
+            "out center tags 50;"
+        )
+        headers = {"User-Agent": _user_agent(), "Accept": "application/json"}
+        data = urlencode({"data": query}).encode()
+        try:
+            answer = await asyncio.to_thread(self._fetch, OVERPASS, headers, data)
+        except ValueError as e:  # not JSON
+            raise OSError(str(e)) from e
+        found = around(answer, lat, lon)
+        self._cache[key] = found
+        return found
+
+
+class OpenStreetMap:
+    """What Escale asks OpenStreetMap: a stay by name (Nominatim), or the places to stay
+    around a place (Nominatim, then Overpass)."""
+
+    def __init__(self, nominatim: Nominatim | None = None, overpass: Overpass | None = None):
+        self.nominatim = nominatim or Nominatim()
+        self.overpass = overpass or Overpass()
+
+    async def search(self, name: str, town: str) -> list[Candidate]:
+        return await self.nominatim.search(name, town)
+
+    async def nearby(self, place: str, radius: int) -> list[Candidate]:
+        where = await self.nominatim.locate(place)
+        if where is None:
+            return []
+        return await self.overpass.around(*where, radius)
