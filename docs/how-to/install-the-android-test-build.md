@@ -1,12 +1,15 @@
 # Install the Android test build
 
-Every pull request builds an Android app (job `android`). It is for testing: it is
-not signed with a release key, and it runs on 64-bit ARM phones only (`arm64-v8a`,
-which covers phones from the last several years).
+Escale for Android is a test build for now: it is signed with a public test key, not a
+release key, and it runs on 64-bit ARM phones only (`arm64-v8a`, which covers phones
+from the last several years).
 
-1. Open the pull request's **Checks** tab, then the **Quality** run, and download the
-   `escale-apk` artifact (a zip that holds the `.apk`; downloading needs a GitHub
-   account).
+1. On the phone, open the project's latest release,
+   <https://github.com/jaegerbobomb/escale/releases/latest>, and download
+   `escale-<version>.apk`. Every version has its release, made by CI when it reaches
+   `main`. To try a pull request before it is merged, download instead the
+   `escale-apk` artifact of its **Quality** run (a zip that holds the `.apk`;
+   downloading it needs a GitHub account).
 2. Copy the `.apk` to the phone and open it. Android asks to allow installing apps
    from the file manager or the browser you used: allow it for that app only.
 3. Open Escale and connect your Nextcloud (see

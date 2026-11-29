@@ -1,0 +1,47 @@
+---
+id: S058a
+title: "A GitHub release for each version"
+epic: packaging
+depends_on: [S013]
+status: in_progress
+estimate: S
+bdd: false
+updated: "2026-11-29"
+---
+
+## User story
+
+> **As a** user on Android, **I want** each version on the project's Releases page with
+> its APK, **so that** I get the app from one fixed link instead of a CI artifact.
+
+## Technical description
+
+- Workflow `release` on every push to `main`: when `VERSION` names a version with no
+  `v<version>` tag yet, CI builds the APK (as the `android` job of S013, through a
+  shared composite action), creates the tag on that commit and a GitHub release
+  "Escale <version>" holding `escale-<version>.apk`, with the version's CHANGELOG
+  section as its notes. A push that does not change the version releases nothing.
+- Marked **pre-release**: the APK is signed with the public test key
+  (`packaging/android-test-key/`), so it installs over the test builds of pull
+  requests, and anyone could sign an APK that replaces it. S058b moves to a private
+  key.
+- Also runnable by hand (`workflow_dispatch`) for the current version.
+
+## Acceptance Criteria
+
+### Scenario: A version merged
+
+* **Given** a pull request that moves `VERSION` to 0.43.0
+* **When** it is merged into `main`
+* **Then** the release v0.43.0 holds escale-0.43.0.apk and the 0.43.0 notes
+
+### Scenario: Nothing new to release
+
+* **Given** the release v0.43.0 exists
+* **When** a commit that keeps `VERSION` at 0.43.0 reaches `main`
+* **Then** no release is made
+
+## Notes
+
+- `bdd: false`: the workflow is checked by its first runs on `main`; the CHANGELOG
+  section it uses as notes is extracted by `tools/changelog_section.py`, unit-tested.

@@ -1,0 +1,62 @@
+name: Release
+
+# A GitHub release for each version (S058a): when main reaches a VERSION that has no
+# v<version> tag yet, build the APK, tag that commit and publish the release with the
+# version's CHANGELOG section. Pre-release while the APK is signed with the public test
+# key (S058b moves to a private one).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: A version to release?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "info=release, ${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "v$version is already released"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            python3 tools/changelog_section.py "$version" > notes.md
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.new == 'true'
+        uses: ./.github/actions/build-apk
+        with:
+          build-info: ${{ steps.version.outputs.info }}
+      - name: Publish the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cp build/apk/*.apk "escale-$VERSION.apk"
+          {
+            cat notes.md
+            echo
+            echo "---"
+            echo "Android: install \`escale-$VERSION.apk\` (64-bit ARM phones). Test build,"
+            echo "signed with Escale's public test key: it installs over earlier test builds."
+          } > release-notes.md
+          gh release create "v$VERSION" "escale-$VERSION.apk" \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Escale $VERSION" --notes-file release-notes.md --prerelease

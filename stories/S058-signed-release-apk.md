@@ -3,10 +3,10 @@ id: S058
 title: "Signed release APK from a tag"
 epic: packaging
 depends_on: [S013]
-status: proposed
+status: split
 estimate: S
 bdd: false
-updated: "2026-11-25"
+updated: "2026-11-29"
 ---
 
 ## User story
@@ -29,3 +29,6 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-11-29: split, validated by the maintainer ("Ok fais ça"): **S058a** releases
+  every version now, signed with the public test key (no computer at hand to make a
+  private key); **S058b** moves releases to a private key in the repository's secrets.
