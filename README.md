@@ -1,26 +1,48 @@
 <div align="center">
 
-# 🧳 Escale
+<img src="packaging/linux/icons/hicolor/scalable/apps/io.github.jaegerbobomb.Escale.svg" width="128" height="128" alt="Escale logo: a blue suitcase">
+
+# Escale
 
 **Your trips, on your devices, on your terms.**
 
-A privacy-first travel companion: train, bus and flight tickets, hotels and event
-tickets in one timeline per trip — kept in step across Linux and Android through
-**your own Nextcloud**. A GNOME-styled cousin of [KDE Itinerary](https://apps.kde.org/itinerary/).
+A privacy-first travel companion: train, bus and flight tickets, hotels, events and
+restaurant tables in one timeline per trip — kept in step across your devices through
+**your own Nextcloud**. A GNOME-styled app that is **compatible with
+[KDE Itinerary](https://apps.kde.org/itinerary/)**: same data, same calendar events,
+same document layout.
 
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.14.0-informational)
-![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20%C2%B7%20iOS%20(later)-lightgrey)
+![Version](https://img.shields.io/badge/version-0.41.0-informational)
+![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(soon)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
 
 </div>
 
 > [!WARNING]
-> **Early development.** Escale runs on Linux and shows real imported trips, but sync,
-> real time and the Android app are not there yet. Not ready for your next holiday.
+> **Early development.** Escale runs on Linux, imports real tickets and syncs them
+> with your Nextcloud. The Android build, real-time data and packages are not there yet.
+
+## 🤝 Compatible with KDE Itinerary
+
+Escale is not just inspired by KDE Itinerary: it is built to **work alongside it**, on
+the same trips. Use Escale on GNOME and KDE Itinerary on Plasma or Android, and keep
+one set of bookings.
+
+| What | Shared with KDE Itinerary | In Escale |
+|---|---|---|
+| Ticket reading | KDE's own extraction engine (`kitinerary-extractor`) | ✅ |
+| Reservations | schema.org JSON-LD, stored as is | ✅ |
+| Calendar events | `X-KDE-KITINERARY-RESERVATION`, `KIT-` uids: Escale reads KDE Itinerary's events and writes its own in that format | ✅ |
+| Ticket documents | the same `documents/<id>/` layout, in your Nextcloud | ✅ |
+| Editors | the fields of KDE Itinerary's train, flight, bus, ferry, hotel, event and restaurant editors | ✅ |
+| `.itinerary` files | import ✅ · export planned ([S052](stories/S052-export-itinerary-file.md)) | 🟡 |
+| Round trip with a real KDE Itinerary | being checked ([#3](https://github.com/jaegerbobomb/escale/issues/3), [#4](https://github.com/jaegerbobomb/escale/issues/4)) | 🟡 |
+
+Escale is an independent project, not affiliated with KDE.
 
 ## ✨ Why Escale
 
@@ -28,44 +50,53 @@ tickets in one timeline per trip — kept in step across Linux and Android throu
   switch on, source by source.
 - ☁️ **No account of ours.** Your devices sync through your Nextcloud calendar and files.
   Escale hosts nothing and sees nothing.
-- 🤝 **Speaks KDE Itinerary.** Same JSON-LD data, same calendar format, same document
-  layout: KDE Itinerary can read what Escale writes.
 - 🙋 **Nothing silent.** Every import is confirmed; a disabled button tells you why.
-- 🎨 **Feels at home on GNOME.** An Adwaita look that adapts from desktop to phone width.
+- 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
+  from desktop to phone width.
 
-## 🚆 What it does today
+## 🚆 What it does today (0.41.0)
 
-- **Import tickets** — PDF, pkpass, e-mail… read on your machine by KDE's
-  `kitinerary-extractor`, then confirmed before anything is saved.
-- **See the trip you are on** — bookings grouped into trips, the current one as a
-  timeline with a "next" card, a jump index and a detail page for every segment.
+- **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
+  anything is saved. **Open with Escale** from your file manager, or bring in a whole
+  KDE Itinerary export (`.itinerary`). A failed import keeps its file for a manual entry.
+- **See your trips** — bookings grouped into trips; **My trips** lists upcoming and past
+  ones; the current trip is a timeline with a "next" card, compact cards for what is
+  over, a jump index and a detail page for every booking.
+- **Fix or add anything by hand** — trains, flights, buses, ferries, stays, events,
+  restaurant tables and rental cars (pick-up and drop-off cards), with KDE Itinerary's
+  fields.
+- **Sync with your Nextcloud** — bookings become calendar events in KDE Itinerary's
+  format, changes come back from other devices, a conflict keeps the server's version,
+  ticket files follow in your `Escale` folder (old ones trimmed past a size limit), and
+  optional reminders before each booking.
 - **Show your ticket** — full screen with its barcode, offline, one tap from the header.
-- **Know where you sleep** — stay details (address, room, contact, "Manage booking on
-  Booking.com / Airbnb"), and an editor to fix them.
+- **Know where you sleep** — stay details, "Manage booking on Booking.com / Airbnb",
+  **Open in a map app**, and stays completed or found nearby from OpenStreetMap (opt-in).
 - **Share a flight** — a Flightradar24 link so whoever picks you up can follow it live.
 
 ## 🗺️ Where it is going
 
 ```mermaid
 flowchart LR
-    F["✅ foundation"] --> I["🟡 import"] --> T["🟡 timeline"] --> O["outings"] --> S["sync"]
-    S --> B["browse"] --> L["live"] --> ST["stations"] --> C["comfort"] --> P["packaging"]
+    F["✅ foundation"] --> I["🟡 import"] --> T["🟡 timeline"] --> O["outings"] --> S["🟡 sync"]
+    S --> B["🟡 browse"] --> L["live"] --> ST["stations"] --> C["comfort"] --> P["packaging"]
 ```
 
 | Epic | What you get | Done |
 |---|---|---|
 | `foundation` | the app shell, light and dark, desktop to phone | 2 / 2 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, a KDE Itinerary export | 3 / 12 |
-| `timeline` | the current trip, tickets, editors for every kind of booking | 9 / 15 |
+| `timeline` | the current trip, tickets, editors for every kind of booking | 18 / 19 |
+| `sync` | your devices in step through Nextcloud, the Android build | 10 / 12 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
+| `browse` | all your trips, statistics | 1 / 3 |
 | `outings` | a dinner and a concert as one evening out | 0 / 3 |
-| `sync` | Linux and Android in step through Nextcloud | 0 / 5 |
-| `browse` | all your trips, statistics | 0 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 0 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, Matrix location sharing | 0 / 8 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 0 / 8 |
 | `packaging` | Flatpak, signed APK, iOS later | 0 / 4 |
 
-Each epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
+Counted from the stories at 0.41.0 (split stories count through their parts). Each
+epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
 
@@ -74,7 +105,7 @@ flowchart TB
     UI["escale-flet<br/>Flet UI, Adwaita look"] --> CORE["escale-core<br/>pure Python, asyncio, no UI"]
     CORE --> KIT["kitinerary-extractor<br/>(Linux)"]
     CORE --> NC["your Nextcloud<br/>CalDAV + WebDAV"]
-    CORE --> NET["opt-in sources<br/>Transitous, OSM, weather…"]
+    CORE --> NET["opt-in sources<br/>OpenStreetMap, Transitous…"]
     CORE --> DB[("SQLite cache")]
 ```
 
@@ -90,7 +121,10 @@ uv sync --all-packages --all-extras       # needs uv: https://docs.astral.sh/uv/
 uv run escale                             # or: uv run escale --web --port 8550
 ```
 
-Then import a ticket: see [how to import a ticket](docs/how-to/import-a-ticket.md).
+Then [import a ticket](docs/how-to/import-a-ticket.md),
+[connect your Nextcloud](docs/how-to/connect-your-nextcloud.md) or
+[open files with Escale](docs/how-to/open-files-with-escale.md); every guide is in
+[`docs/how-to/`](docs/how-to/).
 
 ## 📚 Read more
 
@@ -211,4 +245,5 @@ GPL-3.0-or-later ([LICENSE](LICENSE)), with an App Store notice
 ([COPYING.iOS](COPYING.iOS)). See [ADR-0006](docs/adr/0006-licence-gpl3-with-app-store-notice.md).
 
 Ticket extraction by [KItinerary](https://invent.kde.org/pim/kitinerary) (KDE).
-Escale is not affiliated with KDE.
+App icon: the luggage emoji of [Noto Emoji](https://github.com/googlefonts/noto-emoji)
+(Google, Apache-2.0); see [packaging/linux/icons](packaging/linux/icons/README.md).

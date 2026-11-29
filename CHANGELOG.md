@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+- App icon: the luggage emoji of Noto Emoji (Apache-2.0), as the SVG of the desktop
+  entry and as `assets/icon.png` for `flet build`.
+
+### Changed
+- README: current state (0.41.0), and Escale described as compatible with KDE Itinerary,
+  with what is shared and what is still being checked.
+
 ## [0.41.0] - 2026-11-29
 
 ### Changed

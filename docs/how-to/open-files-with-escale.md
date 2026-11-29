@@ -20,6 +20,8 @@ install -Dm644 packaging/linux/io.github.jaegerbobomb.Escale.desktop \
   ~/.local/share/applications/io.github.jaegerbobomb.Escale.desktop
 install -Dm644 packaging/linux/io.github.jaegerbobomb.Escale.xml \
   ~/.local/share/mime/packages/io.github.jaegerbobomb.Escale.xml
+install -Dm644 packaging/linux/icons/hicolor/scalable/apps/io.github.jaegerbobomb.Escale.svg \
+  ~/.local/share/icons/hicolor/scalable/apps/io.github.jaegerbobomb.Escale.svg
 update-mime-database ~/.local/share/mime
 update-desktop-database ~/.local/share/applications
 ```

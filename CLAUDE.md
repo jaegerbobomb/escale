@@ -25,7 +25,8 @@
 <!-- Everything that does not come from story-spec: stack, versions, make commands, house rules. -->
 
 - **What this is**: Escale, a privacy-first travel companion (Linux and Android first,
-  iOS later), a GNOME-styled cousin of KDE Itinerary. Start with
+  iOS later), a GNOME-styled app compatible with KDE Itinerary
+  (same data, calendar events and document layout). Start with
   `docs/explanation/vision.md`, then the project spec `SPEC.md`, then
   `docs/explanation/roadmap.md` for the order of work.
 - **Stack**: Python ≥ 3.12, Flet ≥ 1.1, asyncio. Two packages:
