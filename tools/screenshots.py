@@ -24,6 +24,7 @@ import time
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
@@ -142,41 +143,57 @@ def serve_app(port: int, timeout_s: float = 60) -> Iterator[str]:
         proc.wait(timeout=10)
 
 
+BATCH = 20
+"""Views served by one app server: a fresh server for each batch (see ``capture``)."""
+
+
 def capture(out: Path, views: list[str], chromium: str | None, scale: float) -> list[Path]:
-    """Each view in a browser of its own: one browser kept for every view (some 120 pages)
-    ran out of resources on CI runners ("Target crashed", timeouts)."""
+    """Each view in a browser of its own, and a fresh app server every ``BATCH`` views:
+    on CI runners, one browser for every view (some 120 pages) crashed ("Target
+    crashed"), and one server for all of them stopped answering late in the run
+    (timeouts on the 117th page while the first ones took 2 s)."""
     out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-    with serve_app(_free_port()) as url, sync_playwright() as pw:
-        for scheme in SCHEMES:
-            for view in views:
-                print(f"{view} ({scheme})", file=sys.stderr, flush=True)
-                browser = pw.chromium.launch(executable_path=chromium)
-                try:
-                    context = browser.new_context(
-                        viewport={"width": WIDTHS[0], "height": HEIGHT},
-                        color_scheme=scheme,  # type: ignore[arg-type]
-                        device_scale_factor=scale,
-                    )
-                    page = context.new_page()
-                    page.goto(url + VIEWS[view], wait_until="networkidle")
-                    page.wait_for_selector("flutter-view", state="attached")
-                    time.sleep(SETTLE_S * 2)  # first paint also loads the fonts
-                    for width in WIDTHS:
-                        page.set_viewport_size({"width": width, "height": HEIGHT})
-                        time.sleep(SETTLE_S)
-                        if view in CLICKS:
-                            page.keyboard.press("Escape")
-                            time.sleep(SETTLE_S / 2)
-                            wide, narrow = CLICKS[view]
-                            x, y = wide if width >= 550 else narrow
-                            page.mouse.click(x, y)
-                            time.sleep(SETTLE_S)
-                        path = out / f"{view}-{width}-{scheme}.png"
-                        page.screenshot(path=str(path))
-                        written.append(path)
-                finally:
-                    browser.close()
+    shots = [(scheme, view) for scheme in SCHEMES for view in views]
+    with sync_playwright() as pw:
+        for start in range(0, len(shots), BATCH):
+            with serve_app(_free_port()) as url:
+                for scheme, view in shots[start : start + BATCH]:
+                    print(f"{view} ({scheme})", file=sys.stderr, flush=True)
+                    written += _shoot(pw, url, out, view, scheme, chromium, scale)
+    return written
+
+
+def _shoot(
+    pw: Any, url: str, out: Path, view: str, scheme: str, chromium: str | None, scale: float
+) -> list[Path]:
+    written: list[Path] = []
+    browser = pw.chromium.launch(executable_path=chromium)
+    try:
+        context = browser.new_context(
+            viewport={"width": WIDTHS[0], "height": HEIGHT},
+            color_scheme=scheme,
+            device_scale_factor=scale,
+        )
+        page = context.new_page()
+        page.goto(url + VIEWS[view], wait_until="networkidle")
+        page.wait_for_selector("flutter-view", state="attached")
+        time.sleep(SETTLE_S * 2)  # first paint also loads the fonts
+        for width in WIDTHS:
+            page.set_viewport_size({"width": width, "height": HEIGHT})
+            time.sleep(SETTLE_S)
+            if view in CLICKS:
+                page.keyboard.press("Escape")
+                time.sleep(SETTLE_S / 2)
+                wide, narrow = CLICKS[view]
+                x, y = wide if width >= 550 else narrow
+                page.mouse.click(x, y)
+                time.sleep(SETTLE_S)
+            path = out / f"{view}-{width}-{scheme}.png"
+            page.screenshot(path=str(path))
+            written.append(path)
+    finally:
+        browser.close()
     return written
 
 
