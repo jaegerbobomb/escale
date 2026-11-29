@@ -3,10 +3,10 @@ id: S031
 title: "Event, restaurant and car editors"
 epic: timeline
 depends_on: [S011]
-status: todo
+status: split
 estimate: M
 bdd: true
-updated: "2026-11-28"
+updated: "2026-11-29"
 ---
 
 ## User story
@@ -36,3 +36,8 @@ updated: "2026-11-28"
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
 - 2026-11-28: validated by the maintainer (`todo`), to do after S010c and S023.
+- 2026-11-29: split during the night run the maintainer delegated (to review in the
+  morning recap): S031a, the event and restaurant editors (KDE Itinerary's
+  `EventEditor.qml` and `RestaurantEditor.qml`), and S031b, the rental car's two
+  timeline cards. KDE Itinerary has no rental car editor (`src/app` on `master` holds
+  `CarRentalPage.qml` and `CarRentalDelegate.qml`, no editor), so S031b proposes none.
