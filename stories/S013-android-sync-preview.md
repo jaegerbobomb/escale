@@ -68,4 +68,10 @@ adr: [1, 4]
     keeps its calendar, and connecting runs a sync at once (S006b's tests).
   - Open: the maintainer saw neither the old trips on the phone nor the phone's trips in
     the calendar; the cause above is one candidate, not a confirmed one.
+- 2026-11-29: the second APK did not install over the first ("package conflicts"): each
+  runner signed with a debug key of its own. Test builds are now signed with a public
+  test key committed in `packaging/android-test-key/` (the part of Android's debug key;
+  never for a release), the job checks the APK's certificate, and the build number is
+  the run's. A key in the repository's secrets was considered; the maintainer had no
+  computer at hand to make one, and a test key gains nothing from being secret.
 

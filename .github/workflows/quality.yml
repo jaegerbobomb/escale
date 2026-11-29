@@ -94,8 +94,8 @@ jobs:
           if-no-files-found: error
 
   android:
-    # The Android app (S013): an unsigned debug APK, kept as an artifact, not
-    # published. `flet build` fetches Flutter and the Android tools it needs.
+    # The Android app (S013): a test APK signed with the public test key, kept as an
+    # artifact, not published. `flet build` fetches Flutter and the Android tools.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -106,25 +106,23 @@ jobs:
         run: uv sync --all-packages --locked
       - name: Build the APK
         env:
-          # A stable test key, so that each APK updates the previous one; without it,
-          # each runner signs with a debug key of its own and Android refuses the update.
-          TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
-          TEST_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_TEST_KEYSTORE_PASSWORD }}
+          # The public test key (packaging/android-test-key/README.md): each APK updates
+          # the previous one; a runner's own debug key would differ at each run.
+          FLET_ANDROID_SIGNING_KEY_STORE: ${{ github.workspace }}/packaging/android-test-key/escale-test.jks
+          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: escale-test
+          FLET_ANDROID_SIGNING_KEY_PASSWORD: escale-test
+          FLET_ANDROID_SIGNING_KEY_ALIAS: escale-test
         run: |
-          if [ -n "$TEST_KEYSTORE" ]; then
-            echo "$TEST_KEYSTORE" | base64 -d > "$RUNNER_TEMP/escale-test.jks"
-            export FLET_ANDROID_SIGNING_KEY_STORE="$RUNNER_TEMP/escale-test.jks"
-            export FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD="$TEST_KEYSTORE_PASSWORD"
-            export FLET_ANDROID_SIGNING_KEY_PASSWORD="$TEST_KEYSTORE_PASSWORD"
-            export FLET_ANDROID_SIGNING_KEY_ALIAS=escale-test
-          else
-            echo "::warning::No ANDROID_TEST_KEYSTORE secret: this APK will not update one from another run."
-          fi
           flet=$(uv run python -c "import flet.version as v; print(v.flet_version)")
           uv run --with "flet-cli==$flet" flet build apk packaging/android \
             --arch arm64-v8a --build-version "$(cat VERSION)" \
             --build-number "${{ github.run_number }}" \
             --output build/apk --log-format github --yes --verbose
+      - name: Check the APK's signature
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs build/apk/*.apk | tee signature.txt
+          grep -q "SHA-256 digest: 972ef8b8c27434f64878c7dee4925d81c84b818b6a7d6385c9ba24500cbe3ad1" signature.txt
       - uses: actions/upload-artifact@v7
         with:
           name: escale-apk
