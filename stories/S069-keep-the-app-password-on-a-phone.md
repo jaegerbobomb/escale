@@ -3,10 +3,11 @@ id: S069
 title: "Keep the app password on a phone"
 epic: sync
 depends_on: [S006b, S013]
-status: in_progress
+status: done
 estimate: S
 bdd: true
 updated: "2026-11-29"
+released_in: "0.43.0"
 ---
 
 ## User story
@@ -58,3 +59,4 @@ updated: "2026-11-29"
   device, the encrypted password could not be decrypted ("Failed to unwrap key",
   flutter_secure_storage's README). The trips are in Nextcloud anyway.
 - 2026-11-29, first device check: after a restart the account was not connected. A Flet service created before the page reaches the phone answers nothing, and the app read the password at start, before showing anything; the password is now read once the page (and the storage with it) has been sent (`restore_account`, red → green: `test_the_password_is_read_once_the_storage_reached_the_phone`). The maintainer also could not tell which APK was installed: the version and, on a test APK, its commit and CI build (`ESCALE_BUILD`, from `packaging/android/build-info.txt` written by CI) are shown in About Escale (S070).
+- Delivered in 0.43.0; the maintainer checked it on a phone: the account stays connected after a restart.

@@ -3,10 +3,11 @@ id: S058a
 title: "A GitHub release for each version"
 epic: packaging
 depends_on: [S013]
-status: in_progress
+status: done
 estimate: S
 bdd: false
 updated: "2026-11-29"
+released_in: "0.43.0"
 ---
 
 ## User story
@@ -45,3 +46,4 @@ updated: "2026-11-29"
 
 - `bdd: false`: the workflow is checked by its first runs on `main`; the CHANGELOG
   section it uses as notes is extracted by `tools/changelog_section.py`, unit-tested.
+- Delivered in 0.43.0; its first run is the merge of this version; checked then.

@@ -3,10 +3,11 @@ id: S070
 title: "About Escale"
 epic: foundation
 depends_on: [S069]
-status: in_progress
+status: done
 estimate: S
 bdd: true
 updated: "2026-11-29"
+released_in: "0.43.0"
 ---
 
 ## User story
@@ -44,3 +45,4 @@ updated: "2026-11-29"
   version et le lien vers GitHub dans l'App"); written as asked, `todo` on that request,
   and delivered in the same PR as S069 because it takes over S069's version line.
 - 2026-11-29: the window follows the window size across 450 px (dialog ↔ bottom sheet), as the preferences do; found on the first screenshots, where it stayed a dialog at 380 px after a resize (red → green: `test_it_follows_the_window_across_450_px`).
+- Delivered in 0.43.0; the maintainer used it to tell the APKs apart, and checked the new icon.

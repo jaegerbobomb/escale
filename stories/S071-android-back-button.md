@@ -3,10 +3,11 @@ id: S071
 title: "Android's back button goes back in the app"
 epic: foundation
 depends_on: [S013]
-status: in_progress
+status: done
 estimate: S
 bdd: true
 updated: "2026-11-29"
+released_in: "0.43.0"
 ---
 
 ## User story
@@ -53,3 +54,4 @@ updated: "2026-11-29"
   un retour dans l'App"); written as asked, `todo` on that request.
 - That `confirm_pop(True)` on the root view closes the app is Flet's documented
   behaviour of `View.on_confirm_pop`, not observed here: the device check will tell.
+- Delivered in 0.43.0; the maintainer checked it on a phone ("ça marche").

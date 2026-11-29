@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.42.0-informational)
+![Version](https://img.shields.io/badge/version-0.43.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -54,7 +54,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.42.0)
+## 🚆 What it does today (0.43.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -70,9 +70,11 @@ Escale is an independent project, not affiliated with KDE.
   ticket files follow in your `Escale` folder (old ones trimmed past a size limit), and
   optional reminders before each booking. The preferences say when the last sync
   ended, or why it failed.
-- **On Android** — a test build from every pull request (see
+- **On Android** — the APK of each version on the
+  [Releases page](https://github.com/jaegerbobomb/escale/releases/latest) (see
   [Install the Android test build](docs/how-to/install-the-android-test-build.md)):
-  your synced trips, editors, tickets, and `.itinerary` imports on the phone.
+  your synced trips, editors, tickets, `.itinerary` imports, the account kept between
+  starts, and Android's back button.
 - **Show your ticket** — full screen with its barcode, offline, one tap from the header.
 - **Know where you sleep** — stay details, "Manage booking on Booking.com / Airbnb",
   **Open in a map app**, and stays completed or found nearby from OpenStreetMap (opt-in).
@@ -88,18 +90,18 @@ flowchart LR
 
 | Epic | What you get | Done |
 |---|---|---|
-| `foundation` | the app shell, light and dark, desktop to phone | 2 / 2 |
+| `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 18 / 19 |
-| `sync` | your devices in step through Nextcloud, the Android build | 12 / 14 |
+| `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
 | `browse` | all your trips, statistics | 1 / 5 |
 | `outings` | a dinner and a concert as one evening out | 0 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 0 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 0 / 8 |
-| `packaging` | Flatpak, signed APK, iOS later | 0 / 4 |
+| `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 1 / 5 |
 
-Counted from the stories at 0.42.0 (split stories count through their parts). Each
+Counted from the stories at 0.43.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -232,7 +234,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S055](stories/S055-passes-and-programs.md) | Discount cards and passes | comfort | proposed |
 | [S056](stories/S056-share-location-matrix.md) | Share my location over Matrix | comfort | proposed |
 | [S057](stories/S057-linux-flatpak.md) | Linux package with the extractor | packaging | proposed |
-| [S058](stories/S058-signed-release-apk.md) | Signed release APK from a tag | packaging | proposed |
+| [S058](stories/S058-signed-release-apk.md) | Signed release APK from a tag | packaging | split |
+| [S058a](stories/S058a-release-each-version.md) | A GitHub release for each version | packaging | done |
+| [S058b](stories/S058b-release-key-in-secrets.md) | Releases signed with a private key | packaging | todo |
 | [S059](stories/S059-first-run-screen.md) | First-run screen | packaging | proposed |
 | [S060](stories/S060-ios-build.md) | iOS build | packaging | proposed |
 | [S061](stories/S061-detail-and-editor-follow-the-hig.md) | Detail and editor follow the GNOME HIG | timeline | done |
@@ -243,7 +247,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S066](stories/S066-sync-status.md) | See whether the calendar sync works | sync | done |
 | [S067](stories/S067-add-to-a-trip.md) | Add a booking from a trip | browse | todo |
 | [S068](stories/S068-days-off-stay-in-the-trip.md) | Days without bookings stay in the trip | browse | todo |
-| [S069](stories/S069-keep-the-app-password-on-a-phone.md) | Keep the app password on a phone | sync | todo |
+| [S069](stories/S069-keep-the-app-password-on-a-phone.md) | Keep the app password on a phone | sync | done |
+| [S070](stories/S070-about-escale.md) | About Escale | foundation | done |
+| [S071](stories/S071-android-back-button.md) | Android's back button goes back in the app | foundation | done |
 
 </details>
 

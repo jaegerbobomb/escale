@@ -6,6 +6,24 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-11-29
+
+### Added
+- S069: on a phone, the Nextcloud app password is kept in Android's secure storage
+  (encrypted with a key of the Android Keystore): the account stays connected when the
+  app starts again. Android's automatic backup is off for Escale.
+- S070: **About Escale**, last in the main menu: the version (with the commit and the
+  CI build on a test APK), the licence, and links to the project and its issues.
+- S071: Android's back button goes back one step in Escale (a ticket, a booking's
+  detail, a trip opened from My trips, another tab) before it closes the app.
+- S058a: every version gets a GitHub release with its APK:
+  <https://github.com/jaegerbobomb/escale/releases/latest>. Pre-releases for now, the
+  APK being signed with the public test key.
+
+### Changed
+- The APK's build number is the number of commits, so that a release installs over
+  the test builds of pull requests.
+
 ## [0.42.0] - 2026-11-29
 
 ### Added
@@ -455,7 +473,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.42.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/jaegerbobomb/escale/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/jaegerbobomb/escale/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/jaegerbobomb/escale/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/jaegerbobomb/escale/compare/v0.39.0...v0.40.0
