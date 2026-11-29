@@ -92,3 +92,26 @@ jobs:
           name: screenshots
           path: build/screenshots/
           if-no-files-found: error
+
+  android:
+    # The Android app (S013): an unsigned debug APK, kept as an artifact, not
+    # published. `flet build` fetches Flutter and the Android tools it needs.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install the workspace
+        run: uv sync --all-packages --locked
+      - name: Build the APK
+        run: |
+          flet=$(uv run python -c "import flet.version as v; print(v.flet_version)")
+          uv run --with "flet-cli==$flet" flet build apk packaging/android \
+            --arch arm64-v8a --build-version "$(cat VERSION)" \
+            --output build/apk --log-format github --yes --verbose
+      - uses: actions/upload-artifact@v7
+        with:
+          name: escale-apk
+          path: build/apk/*.apk
+          if-no-files-found: error

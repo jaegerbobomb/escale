@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -18,9 +19,9 @@ REMINDERS = "calendar_reminders"
 """Whether the events Escale writes carry its reminders (S065); on by default."""
 
 
-def default_config_dir() -> Path:
+def default_config_dir(env: Mapping[str, str] = os.environ) -> Path:
     """``$XDG_CONFIG_HOME/escale``, or ``~/.config/escale``."""
-    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    base = env.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
     return Path(base) / "escale"
 
 

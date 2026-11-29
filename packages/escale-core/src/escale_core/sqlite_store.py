@@ -15,7 +15,7 @@ import os
 import shutil
 import sqlite3
 import threading
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from escale_core.documents import file_name, meta, payload
@@ -53,9 +53,9 @@ has) on each reservation; identities include the travellers. Version 4 (S009a):
 _SYNC_COLUMNS = ("uid", "href", "etag", "sent")
 
 
-def default_data_dir() -> Path:
+def default_data_dir(env: Mapping[str, str] = os.environ) -> Path:
     """``$XDG_DATA_HOME/escale``, or ``~/.local/share/escale``."""
-    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    base = env.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
     return Path(base) / "escale"
 
 

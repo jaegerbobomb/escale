@@ -1,0 +1,24 @@
+# The Android app (S013), built in CI with `flet build apk packaging/android`.
+# Not a workspace member: `flet build` reads it, uv does not. The version comes from
+# VERSION, passed by CI (`--build-version`).
+[project]
+name = "escale"
+description = "Escale, a privacy-first travel companion."
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+dependencies = ["escale-core", "escale-flet"]
+
+[tool.flet]
+bundle_id = "io.github.jaegerbobomb.Escale"  # the application ID (ADR-0010)
+org = "io.github.jaegerbobomb"
+product = "Escale"
+company = "Escale contributors"
+copyright = "GPL-3.0-or-later"
+
+[tool.flet.app]
+module = "main"
+
+[tool.flet.dev_packages]
+# Installed from the workspace's sources, not from PyPI.
+escale-core = "../../packages/escale-core"
+escale-flet = "../../packages/escale-flet"

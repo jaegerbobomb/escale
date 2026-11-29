@@ -1,0 +1,32 @@
+# Install the Android test build
+
+Every pull request builds an Android app (job `android`). It is a debug build for
+testing, not signed for release, and for 64-bit ARM phones only (`arm64-v8a`, which
+covers phones from the last several years).
+
+1. Open the pull request's **Checks** tab, then the **Quality** run, and download the
+   `escale-apk` artifact (a zip that holds the `.apk`; downloading needs a GitHub
+   account).
+2. Copy the `.apk` to the phone and open it. Android asks to allow installing apps
+   from the file manager or the browser you used: allow it for that app only.
+3. Open Escale and connect your Nextcloud (see
+   [Connect your Nextcloud](connect-your-nextcloud.md)). The trips synced from your
+   other devices appear after the first sync.
+
+## What differs from Linux
+
+- The app password is kept in memory only: each time the app starts, connect again in
+  Preferences (the trips already synced stay). Android's keystore is not used yet.
+- Importing a ticket file does not work yet: the ticket extractor (KItinerary) is not
+  on Android. Bookings come from the calendar sync, or are added by hand.
+- Escale's data stays in the app's private storage; uninstalling the app removes it.
+
+## Build it yourself
+
+```bash
+uv sync --all-packages
+uv run --with "flet-cli==<the flet version of uv.lock>" flet build apk packaging/android \
+  --arch arm64-v8a --build-version "$(cat VERSION)" --output build/apk --yes
+```
+
+`flet build` downloads Flutter and the Android tools on its first run (several GB).

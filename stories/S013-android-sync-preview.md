@@ -3,10 +3,10 @@ id: S013
 title: "Android build listing synced reservations"
 epic: sync
 depends_on: [S008, S009]
-status: todo
+status: in_progress
 estimate: S
 bdd: false
-updated: "2026-11-24"
+updated: "2026-11-29"
 adr: [1, 4]
 ---
 
