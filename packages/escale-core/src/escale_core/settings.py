@@ -13,6 +13,9 @@ from pathlib import Path
 from typing import Any
 
 _ACCOUNT = "nextcloud"
+_OPTIONS = "options"
+REMINDERS = "calendar_reminders"
+"""Whether the events Escale writes carry its reminders (S065); on by default."""
 
 
 def default_config_dir() -> Path:
@@ -57,6 +60,20 @@ class SettingsFile:
             data.pop(_ACCOUNT, None)
         else:
             data[_ACCOUNT] = asdict(account)
+        self._write(data)
+
+    def option(self, name: str, default: bool) -> bool:
+        """A device option (``options`` in the file); ``default`` until it is set."""
+        saved = self._read().get(_OPTIONS)
+        value = saved.get(name) if isinstance(saved, dict) else None
+        return value if isinstance(value, bool) else default
+
+    def save_option(self, name: str, value: bool) -> None:
+        data = self._read()
+        options = data.get(_OPTIONS)
+        options = dict(options) if isinstance(options, dict) else {}
+        options[name] = value
+        data[_OPTIONS] = options
         self._write(data)
 
     def _write(self, data: dict[str, Any]) -> None:

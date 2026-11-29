@@ -15,13 +15,15 @@ can say so. No merge, no choice, in v1 (ADR-0004).
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+
+import icalendar
 
 from escale_core.account import Account
 from escale_core.documents import upload
 from escale_core.extraction import ExtractedReservation
-from escale_core.ical_mapping import entries_in, new_entry, to_ics
+from escale_core.ical_mapping import entries_in, new_entry, to_ics, user_alarms
 from escale_core.nextcloud import (
     EventChanged,
     NextcloudError,
@@ -62,8 +64,14 @@ class _Run:
 
 
 class Sync:
-    def __init__(self, store: ReservationStore, account: Account) -> None:
-        self._store, self._account = store, account
+    def __init__(
+        self,
+        store: ReservationStore,
+        account: Account,
+        reminders: Callable[[], bool] = lambda: True,
+    ) -> None:
+        """``reminders``: whether the events written carry Escale's reminders (S065)."""
+        self._store, self._account, self._reminders = store, account, reminders
         self._running = asyncio.Lock()
 
     async def run(self) -> SyncReport:
@@ -136,9 +144,13 @@ class Sync:
             if outgoing.href in run.settled:
                 continue
             batch = outgoing.batch or (outgoing.reservation,)
+            kept: list[icalendar.Component] = []
+            if outgoing.href is not None:  # the user's own alarms stay (S065)
+                current = await server.get_event(outgoing.href)
+                kept = user_alarms(current.ics) if current is not None else []
             try:
                 entry = new_entry(list(batch), uid=outgoing.uid)
-                ics = to_ics([entry])
+                ics = to_ics([entry], self._reminders(), kept)
             except ValueError:
                 continue  # no date: no calendar event
             href = outgoing.href or event_href(calendar, entry.uid)

@@ -26,7 +26,7 @@ from escale_core.flights import follow_link
 from escale_core.importer import Importer
 from escale_core.maps import map_links
 from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion, stay_fields
-from escale_core.settings import NetworkSources
+from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
@@ -256,6 +256,7 @@ class Shell:
         documents: Documents | None = None,
         sources: NetworkSources | None = None,
         places: Places | None = None,
+        options: SettingsFile | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -308,6 +309,8 @@ class Shell:
         self.sources = sources
         """The online services the user allowed (S023a)."""
         self.places = places
+        self.options = options
+        """The device's options, such as calendar reminders (S065)."""
         """OpenStreetMap's search, used only while its source is on (S023a)."""
         self.selected = Tab.CURRENT
         self.layout = Layout.WIDE
@@ -728,7 +731,7 @@ class Shell:
         if self.account is None or self._page is None:
             return
         self.preferences = Preferences(
-            self.account, self._on_close_preferences, self._synced, self.sources
+            self.account, self._on_close_preferences, self._synced, self.sources, self.options
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:

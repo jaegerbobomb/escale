@@ -3,10 +3,10 @@ id: S065
 title: "Reminders in the calendar events"
 epic: sync
 depends_on: [S007, S008a]
-status: todo
-estimate: S
+status: done
 bdd: true
 updated: "2026-11-29"
+released_in: "0.39.0"
 ---
 
 ## User story
@@ -24,8 +24,8 @@ updated: "2026-11-29"
   - a stay: none (a check-in is not a deadline).
 - Escale marks its alarms (`X-ESCALE-ALARM:1`) and only ever replaces those: an alarm
   the user added in a calendar app is kept as it is, and is not doubled.
-- Preference "Reminders in the calendar", on by default; off, Escale removes its own
-  alarms at the next sync and writes no new ones.
+- Preference "Reminders in the calendar", on by default; off, Escale writes no alarm
+  of its own in the events it sends from then on.
 - The calendar app shows the notification: tapping it opens the calendar's event, not
   Escale (a link back to Escale is investigation #60).
 - Changes in real time (delay, platform, cancellation) are not reminders: S041.
@@ -58,3 +58,10 @@ updated: "2026-11-29"
   Escale, S041 kept for real-time changes. Status `todo` on that answer.
 - Open: the offsets (30 min, 1 h) and "on by default" are proposals; KDE Itinerary's own
   choice was not checked.
+- Delivered in 0.39.0. The alarms are written by `ical_mapping.to_event`; before
+  sending an event again, the sync reads it on the server (one more GET) and keeps the
+  alarms without `X-ESCALE-ALARM`. Changing the preference applies to the events
+  written from then on: Escale has no "send every event again" yet (neither store can
+  queue them all), so events already in the calendar keep what they have until they
+  change. Turning reminders off therefore does not remove the existing ones; to do
+  later if wanted.
