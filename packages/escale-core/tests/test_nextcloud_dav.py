@@ -199,7 +199,7 @@ def test_put_file_makes_its_folders_and_never_overwrites(clean: None) -> None:
     server = NextcloudDav(URL, LOGIN, PASSWORD)
     asyncio.run(connect(server))
     path = "Escale/documents/abc/ticket été.pdf"
-    content = b"%PDF-1.7\n\x00\x01\r\nbinary\n"
+    content = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n\x00\x01\r\nbinary\n"  # a real PDF's 2nd line
     assert not asyncio.run(server.file_exists(path))
     assert asyncio.run(server.put_file(path, content, "application/pdf"))
     assert asyncio.run(server.file_exists(path))
@@ -219,7 +219,7 @@ def test_get_file_returns_the_bytes_unchanged(clean: None) -> None:
     server = NextcloudDav(URL, LOGIN, PASSWORD)
     asyncio.run(connect(server))
     path = "Escale/documents/def/billet.pdf"
-    content = b"%PDF-1.7\r\n\x00\n\r\nbinary\n"
+    content = b"%PDF-1.7\r\n%\xe2\xe3\xcf\xd3\r\n\x00\n\r\nbinary\n"
     assert asyncio.run(server.get_file(path)) is None
     asyncio.run(server.put_file(path, content, "application/pdf"))
     assert asyncio.run(server.get_file(path)) == content
