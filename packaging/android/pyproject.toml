@@ -28,3 +28,9 @@ escale-flet = "../../packages/escale-flet"
 # the parallel downloads write the same ETag cache file: run 1 broke it with NUL bytes
 # ("Unable to determine the current character"). One worker runs them one by one.
 "org.gradle.workers.max" = "1"
+
+[tool.flet.android.manifest_application]
+# No Android auto backup (S069): restored on another phone, the app password's Keystore
+# key would be missing ("Failed to unwrap key", flutter_secure_storage's README). The
+# trips are in Nextcloud anyway.
+allowBackup = false

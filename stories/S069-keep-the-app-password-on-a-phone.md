@@ -3,7 +3,7 @@ id: S069
 title: "Keep the app password on a phone"
 epic: sync
 depends_on: [S006b, S013]
-status: todo
+status: in_progress
 estimate: S
 bdd: true
 updated: "2026-11-29"
@@ -22,8 +22,9 @@ updated: "2026-11-29"
 - On a phone (Android, later iOS), the password goes to **`flet-secure-storage`**,
   Flet's own extension (Apache-2.0, compatible with GPL-3.0), version-locked with Flet.
   It wraps `flutter_secure_storage`, which encrypts with a key held by the Android
-  Keystore (to confirm in its sources before relying on it) and stores in the app's
-  private storage.
+  Keystore and stores in the app's private storage (checked in its README, version
+  10.3.1, the one `flet-secure-storage` 1.1.3 embeds: AES-GCM data, its key wrapped by
+  an RSA OAEP key of the Keystore).
 - A `Passwords` adapter in `escale-flet` (the core never imports Flet, ADR-0002):
   `get`, `set`, `delete`, the same contract as `SystemKeyring`. If the secure storage
   is not available, the password stays in memory and the preferences say so, as now.
@@ -52,3 +53,7 @@ updated: "2026-11-29"
   the Apache-2.0 licence. The device check (restart, then connected) is the
   maintainer's, as for S013.
 - 2026-11-29: validated by the maintainer (`todo`).
+- Android's auto backup is turned off for the app
+  (`[tool.flet.android.manifest_application] allowBackup = false`): restored on another
+  device, the encrypted password could not be decrypted ("Failed to unwrap key",
+  flutter_secure_storage's README). The trips are in Nextcloud anyway.

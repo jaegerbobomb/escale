@@ -451,6 +451,7 @@ dependencies = [
     { name = "aztec-code-generator" },
     { name = "escale-core" },
     { name = "flet" },
+    { name = "flet-secure-storage" },
     { name = "pdf417gen" },
     { name = "pillow" },
     { name = "python-barcode" },
@@ -472,6 +473,7 @@ requires-dist = [
     { name = "flet", specifier = ">=1.1" },
     { name = "flet", extras = ["desktop"], marker = "extra == 'desktop'", specifier = ">=1.1" },
     { name = "flet", extras = ["web"], marker = "extra == 'web'", specifier = ">=1.1" },
+    { name = "flet-secure-storage", specifier = ">=1.1" },
     { name = "pdf417gen", specifier = ">=0.8" },
     { name = "pillow", specifier = ">=11" },
     { name = "python-barcode", specifier = ">=0.16" },
@@ -558,6 +560,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/58/87/af6271c746381431cebbe4f8b640e62b2ae05edc2b23a6041991c17ea97d/flet_desktop-1.1.3.tar.gz", hash = "sha256:152727269476317f221741b492d603682440987c82b6851e0569062c99ac94cf", size = 22090, upload-time = "2026-11-22T22:50:39.646Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1b/0a/6a9d93a14baa4db269d0a31fac7dbe6aba238ff6a51ecc8bbc54eef8eaf6/flet_desktop-1.1.3-py3-none-any.whl", hash = "sha256:ddad1cc6630a4ac6d56ec1381ac0906546e50e39da0aa02d8e33b2652cf7d825", size = 19947, upload-time = "2026-11-22T22:50:38.667Z" },
+]
+
+[[package]]
+name = "flet-secure-storage"
+version = "1.1.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "flet" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7c/5f/8199485ec0ca3b85ec40daf593d40f44c7d5a48b4535ce83c407adec037a/flet_secure_storage-1.1.3.tar.gz", hash = "sha256:b5dbe1f4b66d3f9fceb3f2e48773e01978ccd975cea1165a935f528b6ab09ca5", size = 16049, upload-time = "2026-11-22T22:51:33.682Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c4/e6/5686c50bb4bcc73fe823863a1b1fdbccdf9316b235aa9c1c84b9be0d2bae/flet_secure_storage-1.1.3-py3-none-any.whl", hash = "sha256:caf181c123e4b327f70631ebf3dff74b4ffe9766154d65654fe8a6a262c9c331", size = 16703, upload-time = "2026-11-22T22:51:32.858Z" },
 ]
 
 [[package]]

@@ -47,8 +47,8 @@ module = ["escale_core", "escale_core.*"]
 strict = true
 
 [[tool.mypy.overrides]]
-# Barcode libraries without type information.
-module = ["aztec_code_generator", "barcode", "barcode.*", "pdf417gen"]
+# Barcode libraries and Flet's secure storage, without type information.
+module = ["aztec_code_generator", "barcode", "barcode.*", "pdf417gen", "flet_secure_storage"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -38,8 +38,10 @@ each trip twice.
 
 ## What differs from Linux
 
-- The app password is kept in memory only: each time the app starts, connect again in
-  Preferences (the trips already synced stay). Android's keystore is not used yet.
+- The app password is kept in Android's secure storage (encrypted with a key of the
+  Android Keystore): the account stays connected when the app starts again. Android's
+  automatic backup is off for Escale, as a restored backup could not decrypt it; your
+  trips are in Nextcloud anyway.
 - Importing a ticket file does not work yet: the ticket extractor (KItinerary) is not
   on Android. Bookings come from the calendar sync, from a KDE Itinerary export
   (`.itinerary`, which **Import** reads on the phone too), or are added by hand.
