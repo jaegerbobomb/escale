@@ -29,7 +29,7 @@ from escale_core.passwords import MemoryPasswords
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
-from escale_core.transit_edit import new_boat, new_bus
+from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.venue_edit import new_restaurant
 from escale_flet.import_sheet import phone_sheet
 from escale_flet.preferences import SyncOutcome
@@ -323,6 +323,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-cancelled": None,
     "/trip-later": None,
     "/trip-car": None,
+    "/trip-new-train": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -349,7 +350,8 @@ kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/event-editor`` the museum's
 editor, ``/new-restaurant`` a new table's (S031a); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
-(S010c); ``/trip-car`` the trip with a rental car (S031b); ``/stay-complete`` the
+(S010c); ``/trip-car`` the trip with a rental car (S031b); ``/trip-new-train`` a new
+train's editor opened from the London trip, on its first day (S067); ``/stay-complete`` the
 hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby`` the places to stay
 near London (S023b); ``/bus-editor`` a coach trip's editor, ``/new-ferry`` a new ferry
 crossing's (S030);
@@ -418,6 +420,7 @@ async def run(page: ft.Page) -> None:
         "/trip-cancelled",
         "/trip-later",
         "/trip-car",
+        "/trip-new-train",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -486,6 +489,8 @@ async def run(page: ft.Page) -> None:
     elif route == "/new-bus-attached":
         shell.attachment = await shell.importer.preview(ticket)
         shell.new_booking(new_bus())
+    elif route == "/trip-new-train":
+        shell.new_booking(new_train())  # from the London trip: on its first day (S067)
     elif route == "/bus-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         shell.edit()

@@ -6,7 +6,10 @@
    **Add manually…**. After an import that found nothing in your ticket, use the
    sheet's **Add manually** button instead: the trip then keeps the file, and
    **Show Ticket** opens it.
-2. Choose **Train**, **Bus** or **Ferry**.
+2. Choose **Train**, **Bus** or **Ferry**. Opened while a trip is on screen, the editor
+   starts on that trip's first day (today, if the trip is under way); change it as
+   needed. A booking whose dates put it in another trip goes there, and Escale says
+   so.
 3. Fill in at least the departure's date, time and station (stop, terminal) name, and
    the arrival's. The arrival time is optional; when given, it must be after the
    departure. Dates are written `2027-07-08`, times `08:00`, or chosen with the calendar

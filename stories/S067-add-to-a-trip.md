@@ -3,10 +3,10 @@ id: S067
 title: "Add a booking from a trip"
 epic: browse
 depends_on: [S018, S010a]
-status: todo
-estimate: S
+status: done
 bdd: true
-updated: "2026-11-29"
+updated: "2026-11-30"
+released_in: "0.46.0"
 ---
 
 ## User story
@@ -43,3 +43,4 @@ updated: "2026-11-29"
 - Asked by the maintainer on 2026-11-29 after trying the first APK ("on ne peut pas
   ajouter un trajet à un trip existant"); validated the same day (`todo`).
 - Renaming a trip is S036 (validated the same day).
+- 2026-11-29, delivered in 0.46.0: a new booking's editor opened while a trip is shown starts on the trip's first day, or today when the trip is under way (the first of check-in, departure or start date of its kind); saved outside that trip, a toast says "Added to another trip: <name>.". Demo view `trip-new-train`.
