@@ -3,11 +3,12 @@ id: S013
 title: "Android build listing synced reservations"
 epic: sync
 depends_on: [S008, S009]
-status: in_progress
+status: done
 estimate: S
 bdd: false
 updated: "2026-11-29"
 adr: [1, 4]
+released_in: "0.42.0"
 ---
 
 ## User story
@@ -74,4 +75,4 @@ adr: [1, 4]
   never for a release), the job checks the APK's certificate, and the build number is
   the run's. A key in the repository's secrets was considered; the maintainer had no
   computer at hand to make one, and a test key gains nothing from being secret.
-
+- Delivered in 0.42.0; the device check was done by the maintainer on 2026-11-29 (APK installed, account connected, trips synced, an `.itinerary` imported).

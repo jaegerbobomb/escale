@@ -3,7 +3,7 @@ id: S068
 title: "Days without bookings stay in the trip"
 epic: browse
 depends_on: [S010a]
-status: proposed
+status: todo
 estimate: S
 bdd: true
 updated: "2026-11-29"
@@ -60,3 +60,4 @@ updated: "2026-11-29"
   (`MaximumTripDuration = 20` days, `MaximumTripElements = 30`); its location
   matching (`LocationUtil::isSameLocation`, city level) is approximated by the town of
   the address or the station name.
+- 2026-11-29: validated by the maintainer (`todo`).

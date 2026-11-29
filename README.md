@@ -139,7 +139,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S010c](stories/S010c-segment-card-densities.md) | Segment card densities | timeline | done |
 | [S011](stories/S011-jump-index-and-segment-detail.md) | Jump index and segment detail | timeline | done |
 | [S012](stories/S012-train-segment-editor.md) | Train segment editor | timeline | done |
-| [S013](stories/S013-android-sync-preview.md) | Android build listing synced reservations | sync | todo |
+| [S013](stories/S013-android-sync-preview.md) | Android build listing synced reservations | sync | done |
 | [S014](stories/S014-local-store-sqlite.md) | Local store in SQLite | import | done |
 | [S015](stories/S015-full-screen-ticket.md) | Full-screen ticket, offline | timeline | done |
 | [S016](stories/S016-follow-flight-link.md) | Share a flight to follow it live | timeline | done |
@@ -172,7 +172,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S033](stories/S033-create-an-outing-by-hand.md) | Create an outing by hand | outings | proposed |
 | [S034](stories/S034-outing-walks-and-last-ride.md) | Walks and the last ride home | outings | proposed |
 | [S035](stories/S035-my-trips-list.md) | My trips list | browse | done |
-| [S036](stories/S036-manage-trips.md) | Rename, merge, split, delete trips | browse | proposed |
+| [S036](stories/S036-manage-trips.md) | Rename, merge, split, delete trips | browse | todo |
 | [S037](stories/S037-travel-statistics.md) | Travel statistics | browse | proposed |
 | [S038](stories/S038-segment-tracking-indicator.md) | Show whether a segment is tracked | live | proposed |
 | [S039](stories/S039-network-sources-preferences.md) | One switch per network source | live | proposed |
@@ -188,7 +188,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S049](stories/S049-country-change-card.md) | Country change card | comfort | proposed |
 | [S050](stories/S050-time-zone-and-dst.md) | Time zone and DST changes | comfort | proposed |
 | [S051](stories/S051-weather-forecast.md) | Weather forecast | comfort | proposed |
-| [S052](stories/S052-export-itinerary-file.md) | Export an .itinerary file | comfort | proposed |
+| [S052](stories/S052-export-itinerary-file.md) | Export an .itinerary file | comfort | todo |
 | [S053](stories/S053-watched-folder.md) | Watched folder on Linux | comfort | proposed |
 | [S054](stories/S054-trip-map.md) | Trip map | comfort | proposed |
 | [S055](stories/S055-passes-and-programs.md) | Discount cards and passes | comfort | proposed |
@@ -202,6 +202,10 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S063](stories/S063-gnome-online-accounts.md) | Use the Nextcloud account of GNOME Online Accounts | sync | proposed |
 | [S064](stories/S064-keep-the-file-of-a-failed-import.md) | Keep the file of a failed import | import | done |
 | [S065](stories/S065-calendar-reminders.md) | Reminders in the calendar events | sync | done |
+| [S066](stories/S066-sync-status.md) | See whether the calendar sync works | sync | done |
+| [S067](stories/S067-add-to-a-trip.md) | Add a booking from a trip | browse | todo |
+| [S068](stories/S068-days-off-stay-in-the-trip.md) | Days without bookings stay in the trip | browse | todo |
+| [S069](stories/S069-keep-the-app-password-on-a-phone.md) | Keep the app password on a phone | sync | todo |
 
 </details>
 

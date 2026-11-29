@@ -23,6 +23,19 @@ ones) were signed with another key: Android says the package "conflicts with an
 existing package". Uninstall Escale once, then install the new build. Uninstalling
 deletes what is only on the phone (bookings not synced yet).
 
+## Coming from KDE Itinerary
+
+Bring your trips with an export: in KDE Itinerary, export everything to an
+`.itinerary` file, then **Import** it in Escale (on the phone or on Linux). Escale
+then writes them to your calendar.
+
+Do not rely on KDE Itinerary's "add to calendar" on Android: it writes to the phone's
+calendar, and the sync app that sends it to Nextcloud (DAVx5, for one) keeps the title,
+times and description but drops the booking itself (`X-KDE-KITINERARY-RESERVATION`).
+Escale sees those events as ordinary ones and leaves them out. After importing the
+export, you can delete those older `KIT-…` events so that your agenda does not show
+each trip twice.
+
 ## What differs from Linux
 
 - The app password is kept in memory only: each time the app starts, connect again in

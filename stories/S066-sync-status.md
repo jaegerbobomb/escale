@@ -3,10 +3,11 @@ id: S066
 title: "See whether the calendar sync works"
 epic: sync
 depends_on: [S008a, S008b, S006b]
-status: in_progress
+status: done
 estimate: S
 bdd: true
 updated: "2026-11-29"
+released_in: "0.42.0"
 ---
 
 ## User story
@@ -47,3 +48,4 @@ updated: "2026-11-29"
 - Proposed and validated by the maintainer on 2026-11-29, after the first APK (S013):
   the phone neither received the trips from the calendar nor sent its own, and nothing
   said why. Delivered in the same PR as S013, so that the next APK shows the reason.
+- Delivered in 0.42.0; the device check was done by the maintainer on 2026-11-29 (APK installed, account connected, trips synced, an `.itinerary` imported).

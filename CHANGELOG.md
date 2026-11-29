@@ -6,6 +6,31 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-11-29
+
+### Added
+- S013: an Android test build. Every pull request builds an APK (arm64, signed with a
+  public test key so that each build installs over the previous one); on a phone the
+  data and the settings stay in the app's private storage. See "Install the Android
+  test build".
+- S066: Preferences › Calendar says when the calendar last synced, or why the sync
+  failed, in words that can be copied into a bug report.
+- S028: a KDE Itinerary export (`.itinerary`) can be imported on a phone.
+
+### Fixed
+- S008a: choosing another calendar no longer removes every trip from the device; the
+  trips are written in the chosen calendar, and choosing a calendar reads all of it
+  again, so that trips removed by this bug come back.
+- S009a: uploading a real PDF no longer stops the sync ("UnicodeDecodeError ... byte
+  0xe2"): documents go to Nextcloud as bytes.
+- S006b: connecting again to the same account keeps its calendar and syncs at once (on
+  a phone, where the app password is not kept yet, this happens at each start).
+- Bottom sheets and the window's content stay above Android's navigation bar.
+
+### Changed
+- Commits are checked when made and in CI: the maintainer is the author and signs off,
+  GitHub verifies the signature.
+
 ## [0.41.0] - 2026-11-29
 
 ### Changed
@@ -426,7 +451,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.41.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.42.0...HEAD
+[0.42.0]: https://github.com/jaegerbobomb/escale/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/jaegerbobomb/escale/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/jaegerbobomb/escale/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/jaegerbobomb/escale/compare/v0.38.0...v0.39.0

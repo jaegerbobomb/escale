@@ -3,7 +3,7 @@ id: S069
 title: "Keep the app password on a phone"
 epic: sync
 depends_on: [S006b, S013]
-status: proposed
+status: todo
 estimate: S
 bdd: true
 updated: "2026-11-29"
@@ -51,3 +51,4 @@ updated: "2026-11-29"
 - Checked: `flet-secure-storage` 1.1.3 on PyPI requires `flet==1.1.3`; its wheel holds
   the Apache-2.0 licence. The device check (restart, then connected) is the
   maintainer's, as for S013.
+- 2026-11-29: validated by the maintainer (`todo`).
