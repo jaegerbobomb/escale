@@ -22,3 +22,9 @@ module = "main"
 # Installed from the workspace's sources, not from PyPI.
 escale-core = "../../packages/escale-core"
 escale-flet = "../../packages/escale-flet"
+
+[tool.flet.android.gradle_properties]
+# serious_python downloads the Python runtime of every ABI with `useETag("all")`, and
+# the parallel downloads write the same ETag cache file: run 1 broke it with NUL bytes
+# ("Unable to determine the current character"). One worker runs them one by one.
+"org.gradle.workers.max" = "1"
