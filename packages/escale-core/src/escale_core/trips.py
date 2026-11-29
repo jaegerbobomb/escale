@@ -1,7 +1,9 @@
 """Group reservations into trips and outings (S010a).
 
 A simpler cousin of KDE Itinerary's ``TripGroupManager``: no home location yet, so a trip
-closes when the traveller is back where it started, or when nothing follows within a day.
+closes when the traveller is back where it started, or when nothing follows soon enough:
+a booking in the town the traveller is in joins whatever the days in between, one in
+another town within three days (S068), and none past 20 days, as in KDE Itinerary.
 """
 
 from __future__ import annotations
@@ -17,10 +19,14 @@ from escale_core.importer import parse_datetime
 TripKind = Literal["trip", "outing"]
 
 GAP = timedelta(days=1)
-"""A reservation starting within this time of the trip's end joins it."""
+"""A reservation starting within this time of the trip's end joins it, always."""
 
-LONGEST_TRIP = timedelta(days=30)
-"""A trip waiting for its way back gives up after this long."""
+OTHER_TOWN_GAP = timedelta(days=3)
+"""Until back where it started, a reservation in another town joins within this time:
+two free days between a check-out and the next booking (S068)."""
+
+LONGEST_TRIP = timedelta(days=20)
+"""No trip is longer: KDE Itinerary's ``MaximumTripDuration`` (S068)."""
 
 _TRANSPORT = {"TrainReservation", "FlightReservation", "BusReservation", "BoatReservation"}
 
@@ -90,6 +96,25 @@ def _ends(reservation: ExtractedReservation) -> tuple[str | None, str | None]:
     return _town(trip.get(keys[0])), _town(trip.get(keys[1]))
 
 
+def _place(reservation: ExtractedReservation) -> tuple[str | None, str | None]:
+    """Town where a reservation begins and where it leaves the traveller."""
+    if reservation.type in _TRANSPORT:
+        return _ends(reservation)
+    raw = reservation.raw
+    target = _mapping(raw.get("reservationFor"))
+    if reservation.type == "RentalCarReservation":
+        return _town(raw.get("pickupLocation")), _town(raw.get("dropoffLocation"))
+    if reservation.type == "EventReservation":
+        town = _town(target.get("location"))
+    else:  # a stay, a table: the place itself
+        town = _town(target)
+    return town, town
+
+
+def _same(a: str | None, b: str | None) -> bool:
+    return a is not None and b is not None and a.strip().casefold() == b.strip().casefold()
+
+
 def _is_outing(items: Sequence[_Timed]) -> bool:
     days = {item.start.date() for item in items} | {item.end.date() for item in items}
     kinds = {item.reservation.type for item in items}
@@ -137,19 +162,27 @@ def group(reservations: Iterable[ExtractedReservation]) -> list[Trip]:
     trips: list[Trip] = []
     current: list[_Timed] = []
     origin: str | None = None
+    here: str | None = None
+    """The town the traveller is in, as of the trip's last booking."""
     back_home = False
     for item in timed:
+        starts_in, leaves_in = _place(item.reservation)
         if current:
-            end = max(i.end for i in current)
-            waiting = origin is not None and not back_home
-            close = item.start - end <= GAP
+            gap = item.start - max(i.end for i in current)
             within = item.start - current[0].start <= LONGEST_TRIP
-            if not (close or (waiting and within)):
+            waiting = origin is not None and not back_home
+            joins = gap <= GAP or (
+                within
+                and not back_home
+                and (waiting or _same(starts_in, here) or gap <= OTHER_TOWN_GAP)
+            )
+            if not joins:
                 trips.append(_trip(current))
-                current, origin, back_home = [], None, False
+                current, origin, here, back_home = [], None, None, False
         if not current:
             origin, _ = _ends(item.reservation)
         current.append(item)
+        here = leaves_in or here
         _, arrival = _ends(item.reservation)
         if origin is not None and arrival == origin and len(current) > 1:
             back_home = True

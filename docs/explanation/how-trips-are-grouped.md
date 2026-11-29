@@ -1,0 +1,23 @@
+# How Escale groups bookings into trips
+
+Escale makes trips by itself from your bookings; there is no list of trips to keep up
+to date. It follows the places, as KDE Itinerary does, rather than the calendar alone.
+
+- **A journey that starts with a departure** (a train, a flight, a coach, a ferry) stays
+  one trip until you are back where it started: the days without bookings in between
+  stay in it.
+- **In the same town** as your last booking (where you arrived, where you stay), a
+  booking joins the trip whatever the days in between: a hotel in Lyon, two free days,
+  then a concert in Lyon is one trip.
+- **In another town**, a booking joins the trip if it starts within three days of the
+  trip's last booking: a hotel in Lyon, a free day, then a hotel in Annecy is one trip.
+- **A week apart**, two stays in different towns are two trips.
+- **Once you are back** where the trip started, the next booking starts a new trip unless
+  it follows within a day.
+- **No trip is longer than 20 days** (KDE Itinerary's limit too).
+
+A dinner and a show on the same evening, with no transport and no stay, make an
+**outing** rather than a trip.
+
+When the grouping is wrong anyway, renaming, merging and splitting trips by hand comes
+with S036.

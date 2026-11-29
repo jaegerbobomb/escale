@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-11-30
+
+### Changed
+- S068: a day or two without bookings no longer cuts a trip in two. Bookings in the
+  town the trip is in join it whatever the gap; bookings elsewhere join it after up to
+  three days; a trip lasts 20 days at most, as in KDE Itinerary. See
+  `docs/explanation/how-trips-are-grouped.md`.
+
 ## [0.44.1] - 2026-11-30
 
 ### Fixed
@@ -502,7 +510,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.44.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/jaegerbobomb/escale/compare/v0.44.1...v0.45.0
 [0.44.1]: https://github.com/jaegerbobomb/escale/compare/v0.44.0...v0.44.1
 [0.44.0]: https://github.com/jaegerbobomb/escale/compare/v0.43.1...v0.44.0
 [0.43.1]: https://github.com/jaegerbobomb/escale/compare/v0.43.0...v0.43.1
