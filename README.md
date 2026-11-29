@@ -15,8 +15,8 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.41.0-informational)
-![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(soon)%20%C2%B7%20iOS%20(later)-lightgrey)
+![Version](https://img.shields.io/badge/version-0.42.0-informational)
+![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
 
@@ -54,7 +54,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.41.0)
+## 🚆 What it does today (0.42.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -68,7 +68,11 @@ Escale is an independent project, not affiliated with KDE.
 - **Sync with your Nextcloud** — bookings become calendar events in KDE Itinerary's
   format, changes come back from other devices, a conflict keeps the server's version,
   ticket files follow in your `Escale` folder (old ones trimmed past a size limit), and
-  optional reminders before each booking.
+  optional reminders before each booking. The preferences say when the last sync
+  ended, or why it failed.
+- **On Android** — a test build from every pull request (see
+  [Install the Android test build](docs/how-to/install-the-android-test-build.md)):
+  your synced trips, editors, tickets, and `.itinerary` imports on the phone.
 - **Show your ticket** — full screen with its barcode, offline, one tap from the header.
 - **Know where you sleep** — stay details, "Manage booking on Booking.com / Airbnb",
   **Open in a map app**, and stays completed or found nearby from OpenStreetMap (opt-in).
@@ -86,16 +90,16 @@ flowchart LR
 |---|---|---|
 | `foundation` | the app shell, light and dark, desktop to phone | 2 / 2 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 18 / 19 |
-| `sync` | your devices in step through Nextcloud, the Android build | 10 / 12 |
+| `sync` | your devices in step through Nextcloud, the Android build | 12 / 14 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
-| `browse` | all your trips, statistics | 1 / 3 |
+| `browse` | all your trips, statistics | 1 / 5 |
 | `outings` | a dinner and a concert as one evening out | 0 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 0 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 0 / 8 |
 | `packaging` | Flatpak, signed APK, iOS later | 0 / 4 |
 
-Counted from the stories at 0.41.0 (split stories count through their parts). Each
+Counted from the stories at 0.42.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -173,7 +177,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S010c](stories/S010c-segment-card-densities.md) | Segment card densities | timeline | done |
 | [S011](stories/S011-jump-index-and-segment-detail.md) | Jump index and segment detail | timeline | done |
 | [S012](stories/S012-train-segment-editor.md) | Train segment editor | timeline | done |
-| [S013](stories/S013-android-sync-preview.md) | Android build listing synced reservations | sync | todo |
+| [S013](stories/S013-android-sync-preview.md) | Android build listing synced reservations | sync | done |
 | [S014](stories/S014-local-store-sqlite.md) | Local store in SQLite | import | done |
 | [S015](stories/S015-full-screen-ticket.md) | Full-screen ticket, offline | timeline | done |
 | [S016](stories/S016-follow-flight-link.md) | Share a flight to follow it live | timeline | done |
@@ -206,7 +210,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S033](stories/S033-create-an-outing-by-hand.md) | Create an outing by hand | outings | proposed |
 | [S034](stories/S034-outing-walks-and-last-ride.md) | Walks and the last ride home | outings | proposed |
 | [S035](stories/S035-my-trips-list.md) | My trips list | browse | done |
-| [S036](stories/S036-manage-trips.md) | Rename, merge, split, delete trips | browse | proposed |
+| [S036](stories/S036-manage-trips.md) | Rename, merge, split, delete trips | browse | todo |
 | [S037](stories/S037-travel-statistics.md) | Travel statistics | browse | proposed |
 | [S038](stories/S038-segment-tracking-indicator.md) | Show whether a segment is tracked | live | proposed |
 | [S039](stories/S039-network-sources-preferences.md) | One switch per network source | live | proposed |
@@ -222,7 +226,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S049](stories/S049-country-change-card.md) | Country change card | comfort | proposed |
 | [S050](stories/S050-time-zone-and-dst.md) | Time zone and DST changes | comfort | proposed |
 | [S051](stories/S051-weather-forecast.md) | Weather forecast | comfort | proposed |
-| [S052](stories/S052-export-itinerary-file.md) | Export an .itinerary file | comfort | proposed |
+| [S052](stories/S052-export-itinerary-file.md) | Export an .itinerary file | comfort | todo |
 | [S053](stories/S053-watched-folder.md) | Watched folder on Linux | comfort | proposed |
 | [S054](stories/S054-trip-map.md) | Trip map | comfort | proposed |
 | [S055](stories/S055-passes-and-programs.md) | Discount cards and passes | comfort | proposed |
@@ -236,6 +240,10 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S063](stories/S063-gnome-online-accounts.md) | Use the Nextcloud account of GNOME Online Accounts | sync | proposed |
 | [S064](stories/S064-keep-the-file-of-a-failed-import.md) | Keep the file of a failed import | import | done |
 | [S065](stories/S065-calendar-reminders.md) | Reminders in the calendar events | sync | done |
+| [S066](stories/S066-sync-status.md) | See whether the calendar sync works | sync | done |
+| [S067](stories/S067-add-to-a-trip.md) | Add a booking from a trip | browse | todo |
+| [S068](stories/S068-days-off-stay-in-the-trip.md) | Days without bookings stay in the trip | browse | todo |
+| [S069](stories/S069-keep-the-app-password-on-a-phone.md) | Keep the app password on a phone | sync | todo |
 
 </details>
 

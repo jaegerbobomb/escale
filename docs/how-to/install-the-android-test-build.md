@@ -1,0 +1,56 @@
+# Install the Android test build
+
+Every pull request builds an Android app (job `android`). It is for testing: it is
+not signed with a release key, and it runs on 64-bit ARM phones only (`arm64-v8a`,
+which covers phones from the last several years).
+
+1. Open the pull request's **Checks** tab, then the **Quality** run, and download the
+   `escale-apk` artifact (a zip that holds the `.apk`; downloading needs a GitHub
+   account).
+2. Copy the `.apk` to the phone and open it. Android asks to allow installing apps
+   from the file manager or the browser you used: allow it for that app only.
+3. Open Escale and connect your Nextcloud (see
+   [Connect your Nextcloud](connect-your-nextcloud.md)). The trips synced from your
+   other devices appear after the first sync. If they do not, Preferences › Calendar
+   says why the sync failed: copy that line into the issue.
+
+## Updating it
+
+Every test build is signed with the same public test key
+(`packaging/android-test-key/`), so a new one installs over the previous one and the
+trips on the phone are kept. Builds made before that key (pull request #67's first
+ones) were signed with another key: Android says the package "conflicts with an
+existing package". Uninstall Escale once, then install the new build. Uninstalling
+deletes what is only on the phone (bookings not synced yet).
+
+## Coming from KDE Itinerary
+
+Bring your trips with an export: in KDE Itinerary, export everything to an
+`.itinerary` file, then **Import** it in Escale (on the phone or on Linux). Escale
+then writes them to your calendar.
+
+Do not rely on KDE Itinerary's "add to calendar" on Android: it writes to the phone's
+calendar, and the sync app that sends it to Nextcloud (DAVx5, for one) keeps the title,
+times and description but drops the booking itself (`X-KDE-KITINERARY-RESERVATION`).
+Escale sees those events as ordinary ones and leaves them out. After importing the
+export, you can delete those older `KIT-…` events so that your agenda does not show
+each trip twice.
+
+## What differs from Linux
+
+- The app password is kept in memory only: each time the app starts, connect again in
+  Preferences (the trips already synced stay). Android's keystore is not used yet.
+- Importing a ticket file does not work yet: the ticket extractor (KItinerary) is not
+  on Android. Bookings come from the calendar sync, from a KDE Itinerary export
+  (`.itinerary`, which **Import** reads on the phone too), or are added by hand.
+- Escale's data stays in the app's private storage; uninstalling the app removes it.
+
+## Build it yourself
+
+```bash
+uv sync --all-packages
+uv run --with "flet-cli==<the flet version of uv.lock>" flet build apk packaging/android \
+  --arch arm64-v8a --build-version "$(cat VERSION)" --output build/apk --yes
+```
+
+`flet build` downloads Flutter and the Android tools on its first run (several GB).

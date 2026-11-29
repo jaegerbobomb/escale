@@ -61,3 +61,7 @@ released_in: "0.18.0"
   the server.
 - An account restored at start-up is not checked against the server until the
   preferences are opened (they then load its calendars).
+- 2026-11-29 (found with S013's APK): connecting again to the same account keeps the
+  chosen calendar, and connecting runs a sync when a calendar is chosen. Before, a
+  device without a keyring lost its calendar at each start and stopped syncing.
+

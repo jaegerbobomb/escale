@@ -54,6 +54,8 @@ VIEWS: dict[str, str] = {
     "preferences": "/preferences",
     "preferences-refused": "/preferences-refused",
     "preferences-connected": "/preferences-connected",
+    # ... and after a sync that failed, with its reason (S066).
+    "preferences-sync-failed": "/preferences-sync-failed",
     # The toast after a change made here gave way to one made elsewhere (S008c).
     "changed-elsewhere": "/changed-elsewhere",
     # The hotel's document opened offline before it reached the device (S009b).

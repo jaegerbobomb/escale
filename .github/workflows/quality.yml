@@ -6,6 +6,35 @@ on:
     branches: [main]
 
 jobs:
+  commits:
+    # Who signs the commits (CLAUDE.md, CONTRIBUTING.md): the maintainer is the author,
+    # the committer and the one sign-off; Claude only co-authors; GitHub verifies the
+    # signature; no session link.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Authors and sign-offs
+        run: python3 tools/check_commits.py --range "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"
+      - name: Signatures verified by GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          shas=$(git rev-list --no-merges "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}")
+          [ -n "$shas" ] || { echo "::error::no commit to check"; exit 1; }
+          for sha in $shas; do
+            verified=$(gh api "repos/${{ github.repository }}/commits/$sha" --jq .commit.verification.verified)
+            echo "${sha:0:7} verified=$verified"
+            if [ "$verified" != "true" ]; then
+              echo "::error::${sha:0:7} is not verified by GitHub (signed by a key of its author?)"
+              status=1
+            fi
+          done
+          exit $status
+
   quality:
     # kitinerary-extractor comes from Ubuntu 24.04's KF5 package (kitinerary 23.08);
     # ubuntu-latest moved to 26.04, which does not have it.
@@ -91,4 +120,40 @@ jobs:
         with:
           name: screenshots
           path: build/screenshots/
+          if-no-files-found: error
+
+  android:
+    # The Android app (S013): a test APK signed with the public test key, kept as an
+    # artifact, not published. `flet build` fetches Flutter and the Android tools.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install the workspace
+        run: uv sync --all-packages --locked
+      - name: Build the APK
+        env:
+          # The public test key (packaging/android-test-key/README.md): each APK updates
+          # the previous one; a runner's own debug key would differ at each run.
+          FLET_ANDROID_SIGNING_KEY_STORE: ${{ github.workspace }}/packaging/android-test-key/escale-test.jks
+          FLET_ANDROID_SIGNING_KEY_STORE_PASSWORD: escale-test
+          FLET_ANDROID_SIGNING_KEY_PASSWORD: escale-test
+          FLET_ANDROID_SIGNING_KEY_ALIAS: escale-test
+        run: |
+          flet=$(uv run python -c "import flet.version as v; print(v.flet_version)")
+          uv run --with "flet-cli==$flet" flet build apk packaging/android \
+            --arch arm64-v8a --build-version "$(cat VERSION)" \
+            --build-number "${{ github.run_number }}" \
+            --output build/apk --log-format github --yes --verbose
+      - name: Check the APK's signature
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs build/apk/*.apk | tee signature.txt
+          grep -q "SHA-256 digest: 972ef8b8c27434f64878c7dee4925d81c84b818b6a7d6385c9ba24500cbe3ad1" signature.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: escale-apk
+          path: build/apk/*.apk
           if-no-files-found: error

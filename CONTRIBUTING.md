@@ -54,6 +54,9 @@ Sign off every commit with the [Developer Certificate of Origin](https://develop
 git commit -s
 ```
 
-which adds `Signed-off-by: Your Name <you@example.com>`.
+which adds `Signed-off-by: Your Name <you@example.com>`. The sign-off names the
+commit's author, a person: an AI assistant can be a `Co-Authored-By`, never the author
+or the one signing off. `git config core.hooksPath .githooks` checks it when you commit;
+CI checks it on every pull request, with the commits' signatures.
 
 Do not copy code from projects whose licence is incompatible with GPL-3.0.

@@ -32,6 +32,7 @@ from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus
 from escale_core.venue_edit import new_restaurant
 from escale_flet.import_sheet import phone_sheet
+from escale_flet.preferences import SyncOutcome
 from escale_flet.shell import NOT_ON_DEVICE, Shell, Tab, changed_elsewhere, toast
 from escale_flet.testing import tagged
 
@@ -329,6 +330,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/preferences": None,
     "/preferences-refused": None,
     "/preferences-connected": None,
+    "/preferences-sync-failed": None,
     "/changed-elsewhere": None,
     "/document-not-here": None,
     "/my-trips": None,
@@ -353,7 +355,8 @@ crossing's (S030);
 ``/new-bus-attached`` a new coach trip's, keeping the file of an import that found
 nothing (S064);
 ``/preferences*`` the preferences, empty, after a refused
-password, and connected to a fake Nextcloud (S006b); ``/changed-elsewhere`` the trip with
+password, and connected to a fake Nextcloud (S006b), after a sync that failed
+(``/preferences-sync-failed``, S066); ``/changed-elsewhere`` the trip with
 the toast of a change that gave way to one made on another device (S008c);
 ``/document-not-here`` the hotel's detail, offline, after "Booking document" was clicked
 for a document not on the device (S009b); ``/my-trips`` "My trips" with the London trip,
@@ -455,7 +458,8 @@ async def run(page: ft.Page) -> None:
         MemoryPasswords(lasting=True),
         lambda url, login, password: server,
     )
-    if route in ("/preferences-refused", "/preferences-connected", "/document-not-here"):
+    connected = ("/preferences-refused", "/preferences-connected", "/preferences-sync-failed")
+    if route in (*connected, "/document-not-here"):
         await account.connect("cloud.example.org", "jane", "demo-app-password")
     if account.calendars:
         await account.choose(account.calendars[0])
@@ -524,6 +528,11 @@ async def run(page: ft.Page) -> None:
         text = changed_elsewhere(["The Hoxton, Holborn"])
         page.show_dialog(toast(text, page.width, duration=60_000))
     elif route.startswith("/preferences"):
+        if route == "/preferences-connected":
+            shell.last_sync = SyncOutcome(shell.clock() - timedelta(minutes=3))
+        elif route == "/preferences-sync-failed":
+            reason = "ZoneInfoNotFoundError: 'No time zone found with key Europe/Paris'"
+            shell.last_sync = SyncOutcome(shell.clock() - timedelta(minutes=3), reason)
         await shell.open_preferences()
         if route == "/preferences-refused" and shell.preferences is not None:
             shell.preferences.draft.update(

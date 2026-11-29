@@ -15,7 +15,6 @@ from xml.sax.saxutils import escape
 import niquests
 from caldav.davclient import DAVClient
 from caldav.lib import error as dav_error
-from caldav.lib.python_utilities import WireBytes
 from niquests import exceptions as http_error
 
 from escale_core.nextcloud import (
@@ -107,11 +106,24 @@ class NextcloudDav:
 
     async def put_file(self, path: str, content: bytes, content_type: str) -> bool:
         headers = {"Content-Type": content_type, "If-None-Match": "*"}
-        # sent as is: caldav turns the line ends of a plain body into CRLF
-        body: Any = WireBytes(content)
 
         def put() -> int:
-            return int(self._client.put(self._file(path), body, headers).status)
+            # not through caldav: it turns a plain body's line ends into CRLF, and it
+            # decodes every body as UTF-8 to log it (caldav 3.7, even with debug logging
+            # off), which fails on a real PDF's binary bytes (S013)
+            response = niquests.put(
+                self._file(path),
+                data=content,
+                headers=headers,
+                auth=(self._login, self._password),
+                timeout=TIMEOUT_S,
+            )
+            status = response.status_code or 0
+            if status == 401:
+                raise dav_error.AuthorizationError(path)
+            if status == 429:
+                raise dav_error.RateLimitError(path)
+            return status
 
         def work() -> bool:
             status = put()

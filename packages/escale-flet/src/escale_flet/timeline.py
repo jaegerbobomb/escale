@@ -78,6 +78,11 @@ def _day(moment: datetime) -> str:
     return f"{_DAYS[moment.weekday()]} {moment.day} {_MONTHS[moment.month - 1]}"
 
 
+def day_label(moment: datetime) -> str:
+    """``Fri 2 Jul``."""
+    return _day(moment)
+
+
 def initials(name: str) -> str:
     parts = [p for p in name.replace("-", " ").split() if p]
     return "".join(p[0] for p in parts[:2]).upper() or "?"

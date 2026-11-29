@@ -7,6 +7,7 @@ keeps the selected tab across layouts.
 
 from __future__ import annotations
 
+import logging
 import tempfile
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, replace
@@ -38,9 +39,9 @@ from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.place_search import NearbySearch, candidates_dialog
-from escale_flet.preferences import Preferences
+from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.stay_editor import STAY
-from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME
+from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars
 from escale_flet.ticket_view import MAX_WIDTH as TICKET_WIDTH
 from escale_flet.ticket_view import ticket_view
 from escale_flet.timeline import (
@@ -55,6 +56,8 @@ from escale_flet.timeline import (
 from escale_flet.transit_editor import KINDS as TRANSIT
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
 from escale_flet.venue_editor import KINDS as VENUES
+
+log = logging.getLogger(__name__)
 
 NARROW_BELOW = 550
 """Window width (logical px) under which the tabs move to a bottom bar (ADR-0007)."""
@@ -267,6 +270,8 @@ class Shell:
         self.documents = documents
         """Downloads the documents this device lacks (S009b)."""
         self.preferences: Preferences | None = None
+        self.last_sync: SyncOutcome | None = None
+        """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
         self.clock: Callable[[], datetime] = clock or (lambda: datetime.now().astimezone())
         self.trip: Trip | None = None
@@ -389,7 +394,7 @@ class Shell:
         self.layout = layout_for(page.width)
         self.width = page.width
         self._apply()
-        page.add(self.body)
+        page.add(clear_of_system_bars(self.body, expand=True))
 
     # --- state changes ---
 
@@ -697,6 +702,14 @@ class Shell:
     async def _synced(self) -> None:
         await self.synchronise()
 
+    async def _calendar_chosen(self) -> None:
+        """A calendar chosen (or connected again): read all of it, not only its changes
+        since the last sync, so that trips missing here come back (S013)."""
+        target = self.account.target() if self.account is not None else None
+        if target is not None:
+            await self.store.set_calendar_token(target[1], None)
+        await self._synced()
+
     async def _reminders_changed(self) -> None:
         """Every event is written again, with or without Escale's reminders (S065)."""
         await self.store.resend_all()
@@ -707,7 +720,17 @@ class Shell:
         changed or went away elsewhere is closed."""
         if self.sync is None:
             return
-        report = await self.sync()
+        if self.account is not None and self.account.target() is None:
+            report: object = await self.sync()  # nothing to sync: nothing to report
+        else:
+            try:
+                report = await self.sync()
+            except Exception as e:  # shown in the preferences (S066), not raised
+                log.exception("calendar sync failed")
+                self._synced_at(SyncOutcome(self.clock(), f"{type(e).__name__}: {e}"))
+                return
+            problem = getattr(report, "problem", None)
+            self._synced_at(SyncOutcome(self.clock(), getattr(problem, "value", None)))
         if getattr(report, "received", 0):
             titles = [segment_ref_title(r) for r in getattr(report, "changed_elsewhere", ())]
             self._regroup(group(await self.store.reservations()))
@@ -730,6 +753,11 @@ class Shell:
             # then past trips' copies go, over the size limit (S009c)
             await self.documents.clean(group(await self.store.reservations()), self.clock())
 
+    def _synced_at(self, outcome: SyncOutcome) -> None:
+        self.last_sync = outcome
+        if self.preferences is not None:
+            self.preferences.render()
+
     # --- preferences (S006b) ---
 
     async def open_preferences(self) -> None:
@@ -738,10 +766,12 @@ class Shell:
         self.preferences = Preferences(
             self.account,
             self._on_close_preferences,
-            self._synced,
+            self._calendar_chosen,
             self.sources,
             self.options,
             self._reminders_changed,
+            lambda: self.last_sync,
+            self.clock,
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:
@@ -821,16 +851,18 @@ class Shell:
 
         self._page.show_dialog(
             ft.BottomSheet(
-                ft.Container(
-                    ft.Column(
-                        [
-                            ft.Text("Jump to", size=13, color=ft.Colors.ON_SURFACE_VARIANT),
-                            *jump_entries(trip, jump_from_sheet),
-                        ],
-                        tight=True,
-                        spacing=2,
-                    ),
-                    padding=16,
+                clear_of_system_bars(
+                    ft.Container(
+                        ft.Column(
+                            [
+                                ft.Text("Jump to", size=13, color=ft.Colors.ON_SURFACE_VARIANT),
+                                *jump_entries(trip, jump_from_sheet),
+                            ],
+                            tight=True,
+                            spacing=2,
+                        ),
+                        padding=16,
+                    )
                 ),
                 show_drag_handle=True,
             )
@@ -1086,11 +1118,14 @@ class Shell:
         page = self._page
         if page is None:
             return
-        if page.platform in PHONES and not page.web:
-            page.show_dialog(phone_sheet(self._close_sheet))
-            return
+        phone = page.platform in PHONES and not page.web
         path = await self.choose_file()
         if path is None:
+            return
+        if phone and path.suffix.lower() != ".itinerary":
+            # tickets need the extractor, on Linux only (ADR-0003); a KDE Itinerary
+            # export is read with zipfile, on the phone too (S028)
+            page.show_dialog(phone_sheet(self._close_sheet))
             return
         await self.open_file(path)
 
@@ -1121,9 +1156,15 @@ class Shell:
 
     async def _pick_file(self) -> Path | None:
         """The system file chooser; in a browser the file is copied to a temporary folder."""
-        web = self._page is not None and self._page.web
+        page = self._page
+        web = page is not None and page.web
+        phone = page is not None and page.platform in PHONES and not web
+        # Android's picker filters by MIME type, and ".itinerary" has none it knows:
+        # on a phone every file is offered, and the extension is checked after
         files = await ft.FilePicker().pick_files(
-            dialog_title="Import a file", allowed_extensions=IMPORT_EXTENSIONS, with_data=web
+            dialog_title="Import a file",
+            allowed_extensions=None if phone else IMPORT_EXTENSIONS,
+            with_data=web or phone,
         )
         if not files:
             return None

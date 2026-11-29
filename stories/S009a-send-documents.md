@@ -68,3 +68,4 @@ released_in: "0.23.0"
 - The `meta.json` written is `{"@type": "DigitalDocument", "name", "encodingFormat"}`,
   as the local store wrote it since S014; that it matches KDE Itinerary's own
   `meta.json` field for field is not checked against its source (not verified).
+- 2026-11-29 (found with S013's APK, shown by S066): uploading a real PDF failed with "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe2 in position 10". A PDF's second line holds binary bytes, and caldav 3.7 decodes every request body as UTF-8 to log it, even with debug logging off (`base_client._prepare_request`). The test PDFs were valid UTF-8, so nothing caught it; the sync stopped at the first document, on Linux too. Files now go up through niquests directly, as they already came down; the tests use a real PDF's bytes. Red → green: `test_a_binary_pdf_reaches_the_network`.

@@ -22,6 +22,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_flet.theme import clear_of_system_bars
 
 Groups = Sequence[tuple[str, Sequence[tuple[str, str, str]]]]
 """Sections: title, then (field, label, hint) rows."""
@@ -224,10 +225,12 @@ def action_editor[F](
     data = {"editor": r.reference, "values": current}
     if sheet:
         return ft.BottomSheet(
-            ft.Container(
-                ft.Column([header, form], spacing=12),
-                padding=ft.Padding.only(left=16, right=16, bottom=16),
-                height=height,
+            clear_of_system_bars(
+                ft.Container(
+                    ft.Column([header, form], spacing=12),
+                    padding=ft.Padding.only(left=16, right=16, bottom=16),
+                    height=height,
+                )
             ),
             show_drag_handle=True,
             scrollable=True,

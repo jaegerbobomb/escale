@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import os
+from collections.abc import Mapping
 from pathlib import Path
 
 import flet as ft
@@ -30,6 +32,22 @@ SYNC_EVERY_S = 600
 
 log = logging.getLogger(__name__)
 
+PHONES = (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS)
+APP_STORAGE = "FLET_APP_STORAGE_DATA"
+"""Set by Flet in a packaged app: on a phone, the app's private folder (S013)."""
+
+
+def storage_dirs(page: ft.Page, env: Mapping[str, str] = os.environ) -> tuple[Path, Path]:
+    """Where the data and the settings go: the XDG folders, except in the app built for a
+    phone, which has no home folder of its own and keeps both in its private storage.
+    Flet sets ``FLET_APP_STORAGE_DATA`` on Linux too, so the platform decides; a phone's
+    browser on the web server (``page.web``) uses the server's folders."""
+    phone = env.get(APP_STORAGE) if page.platform in PHONES and not page.web else None
+    if phone:
+        folder = Path(phone) / "escale"
+        return folder, folder
+    return default_data_dir(env), default_config_dir(env)
+
 
 async def keep_in_sync(shell: Shell) -> None:
     """At start, then every ``SYNC_EVERY_S``; a failure waits for the next round."""
@@ -46,8 +64,9 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     if demo.enabled():
         await demo.run(page)
         return
-    store = SqliteReservationStore(default_data_dir())
-    settings = SettingsFile(default_config_dir() / "settings.json")
+    data_dir, config_dir = storage_dirs(page)
+    store = SqliteReservationStore(data_dir)
+    settings = SettingsFile(config_dir / "settings.json")
     account = Account(settings, SystemKeyring(), NextcloudDav)
     await account.restore()
     sync = Sync(store, account, lambda: settings.option(REMINDERS, True))
