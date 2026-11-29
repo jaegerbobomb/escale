@@ -22,6 +22,8 @@ install -Dm644 packaging/linux/io.github.jaegerbobomb.Escale.xml \
   ~/.local/share/mime/packages/io.github.jaegerbobomb.Escale.xml
 install -Dm644 packaging/linux/icons/hicolor/scalable/apps/io.github.jaegerbobomb.Escale.svg \
   ~/.local/share/icons/hicolor/scalable/apps/io.github.jaegerbobomb.Escale.svg
+install -Dm644 packaging/linux/icons/hicolor/symbolic/apps/io.github.jaegerbobomb.Escale-symbolic.svg \
+  ~/.local/share/icons/hicolor/symbolic/apps/io.github.jaegerbobomb.Escale-symbolic.svg
 update-mime-database ~/.local/share/mime
 update-desktop-database ~/.local/share/applications
 ```

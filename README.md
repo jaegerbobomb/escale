@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="packaging/linux/icons/hicolor/scalable/apps/io.github.jaegerbobomb.Escale.svg" width="128" height="128" alt="Escale logo: a blue suitcase">
+<img src="packaging/linux/icons/hicolor/scalable/apps/io.github.jaegerbobomb.Escale.svg" width="128" height="128" alt="Escale logo: a blue suitcase with a yellow sticker">
 
 # Escale
 
@@ -245,5 +245,5 @@ GPL-3.0-or-later ([LICENSE](LICENSE)), with an App Store notice
 ([COPYING.iOS](COPYING.iOS)). See [ADR-0006](docs/adr/0006-licence-gpl3-with-app-store-notice.md).
 
 Ticket extraction by [KItinerary](https://invent.kde.org/pim/kitinerary) (KDE).
-App icon: the luggage emoji of [Noto Emoji](https://github.com/googlefonts/noto-emoji)
-(Google, Apache-2.0); see [packaging/linux/icons](packaging/linux/icons/README.md).
+App icon: original artwork for Escale, drawn to the GNOME app icon guidelines; see
+[packaging/linux/icons](packaging/linux/icons/README.md).
