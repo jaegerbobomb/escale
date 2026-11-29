@@ -99,11 +99,14 @@ class Preferences:
         on_calendar: Callable[[], Awaitable[object]] | None = None,
         sources: NetworkSources | None = None,
         options: SettingsFile | None = None,
+        on_reminders: Callable[[], Awaitable[object]] | None = None,
     ) -> None:
         self.account = account
         self.sources = sources
         self.options = options
         """The device's options (S065); no switch shown without it."""
+        self.on_reminders = on_reminders
+        """Run when the reminders switch changes: every event is written again."""
         """The online services' switches (S023a); none shown without it."""
         self.on_close = on_close
         self.on_calendar = on_calendar
@@ -201,15 +204,21 @@ class Preferences:
         if options is None:
             return []
         switch = ft.Switch(value=options.option(REMINDERS, True), data=REMINDERS)
-        switch.on_change = lambda _: options.save_option(REMINDERS, bool(switch.value))
+
+        async def flip(_: Any) -> None:
+            options.save_option(REMINDERS, bool(switch.value))
+            if self.on_reminders is not None:
+                await self.on_reminders()
+
+        switch.on_change = flip
         row = _switch_row(
             "Reminders in the calendar",
             "30 minutes before a departure, an hour before an event or a table.",
             switch,
         )
         note = (
-            "Your calendar reminds you on every device, without Escale running. It applies "
-            "to the events Escale writes from now on."
+            "Your calendar reminds you on every device, without Escale running. Changing "
+            "this writes every trip to the calendar again at the next sync."
         )
         return [_group("Reminders", facts([row]), note)]
 

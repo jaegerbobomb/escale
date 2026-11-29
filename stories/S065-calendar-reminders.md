@@ -6,7 +6,7 @@ depends_on: [S007, S008a]
 status: done
 bdd: true
 updated: "2026-11-29"
-released_in: "0.39.0"
+released_in: "0.41.0"
 ---
 
 ## User story
@@ -24,8 +24,8 @@ released_in: "0.39.0"
   - a stay: none (a check-in is not a deadline).
 - Escale marks its alarms (`X-ESCALE-ALARM:1`) and only ever replaces those: an alarm
   the user added in a calendar app is kept as it is, and is not doubled.
-- Preference "Reminders in the calendar", on by default; off, Escale writes no alarm
-  of its own in the events it sends from then on.
+- Preference "Reminders in the calendar", on by default; changing it writes every event
+  again at the next sync: off, Escale's alarms are removed; on, they are added.
 - The calendar app shows the notification: tapping it opens the calendar's event, not
   Escale (a link back to Escale is investigation #60).
 - Changes in real time (delay, platform, cancellation) are not reminders: S041.
@@ -65,3 +65,7 @@ released_in: "0.39.0"
   queue them all), so events already in the calendar keep what they have until they
   change. Turning reminders off therefore does not remove the existing ones; to do
   later if wanted.
+- 0.41.0, asked by the maintainer after the night recap: changing the preference puts
+  every event back in the outbox (`ReservationStore.resend_all`, both stores) and syncs,
+  so that existing events lose or gain Escale's reminder; the limit noted for 0.39.0 is
+  gone.

@@ -14,9 +14,9 @@ Reminders you add yourself in your calendar app are kept when Escale writes the 
 again.
 
 To turn Escale's reminders off: menu (☰) › **Preferences** › **Reminders** ›
-**Reminders in the calendar**. The change applies to the events Escale writes from
-then on (a new or changed booking); events already in the calendar keep the reminder
-they have.
+**Reminders in the calendar**. Escale then writes all your trips to the calendar again
+at once, without its reminders (and with them again when you turn the switch back on).
+Reminders you added yourself stay.
 
 Delays, platform changes and cancellations are not reminders: they need real-time
 data, which Escale does not fetch yet.

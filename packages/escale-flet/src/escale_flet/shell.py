@@ -697,6 +697,11 @@ class Shell:
     async def _synced(self) -> None:
         await self.synchronise()
 
+    async def _reminders_changed(self) -> None:
+        """Every event is written again, with or without Escale's reminders (S065)."""
+        await self.store.resend_all()
+        await self._synced()
+
     async def synchronise(self) -> None:
         """Run the sync; show what it received (S008b). A detail whose reservation
         changed or went away elsewhere is closed."""
@@ -731,7 +736,12 @@ class Shell:
         if self.account is None or self._page is None:
             return
         self.preferences = Preferences(
-            self.account, self._on_close_preferences, self._synced, self.sources, self.options
+            self.account,
+            self._on_close_preferences,
+            self._synced,
+            self.sources,
+            self.options,
+            self._reminders_changed,
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:
