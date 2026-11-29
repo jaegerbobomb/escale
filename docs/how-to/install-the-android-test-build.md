@@ -28,7 +28,8 @@ deletes what is only on the phone (bookings not synced yet).
 - The app password is kept in memory only: each time the app starts, connect again in
   Preferences (the trips already synced stay). Android's keystore is not used yet.
 - Importing a ticket file does not work yet: the ticket extractor (KItinerary) is not
-  on Android. Bookings come from the calendar sync, or are added by hand.
+  on Android. Bookings come from the calendar sync, from a KDE Itinerary export
+  (`.itinerary`, which **Import** reads on the phone too), or are added by hand.
 - Escale's data stays in the app's private storage; uninstalling the app removes it.
 
 ## Build it yourself

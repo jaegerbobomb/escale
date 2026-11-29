@@ -50,3 +50,4 @@ released_in: "0.27.0"
   its id holds; a file with other ids would import, but those documents would not
   download on other devices.
 - The confirmation sheet now scrolls: an export can hold many reservations.
+- 2026-11-29 (found with S013's APK): the phone refused every import before a file was even chosen, although this story reads the archive "so it also works on Android". On a phone the file is now chosen first (no extension filter: Android's picker knows no MIME type for `.itinerary`, so it would grey it out — documented behaviour of MIME filtering, not checked on a device), an `.itinerary` is imported, and a ticket still gets "Import on your computer". Red → green: `test_on_a_phone_an_itinerary_file_is_imported`.

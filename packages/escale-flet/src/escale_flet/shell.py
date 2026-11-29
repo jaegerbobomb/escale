@@ -1118,11 +1118,14 @@ class Shell:
         page = self._page
         if page is None:
             return
-        if page.platform in PHONES and not page.web:
-            page.show_dialog(phone_sheet(self._close_sheet))
-            return
+        phone = page.platform in PHONES and not page.web
         path = await self.choose_file()
         if path is None:
+            return
+        if phone and path.suffix.lower() != ".itinerary":
+            # tickets need the extractor, on Linux only (ADR-0003); a KDE Itinerary
+            # export is read with zipfile, on the phone too (S028)
+            page.show_dialog(phone_sheet(self._close_sheet))
             return
         await self.open_file(path)
 
@@ -1153,9 +1156,15 @@ class Shell:
 
     async def _pick_file(self) -> Path | None:
         """The system file chooser; in a browser the file is copied to a temporary folder."""
-        web = self._page is not None and self._page.web
+        page = self._page
+        web = page is not None and page.web
+        phone = page is not None and page.platform in PHONES and not web
+        # Android's picker filters by MIME type, and ".itinerary" has none it knows:
+        # on a phone every file is offered, and the extension is checked after
         files = await ft.FilePicker().pick_files(
-            dialog_title="Import a file", allowed_extensions=IMPORT_EXTENSIONS, with_data=web
+            dialog_title="Import a file",
+            allowed_extensions=None if phone else IMPORT_EXTENSIONS,
+            with_data=web or phone,
         )
         if not files:
             return None

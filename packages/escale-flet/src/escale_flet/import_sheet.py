@@ -182,7 +182,8 @@ def phone_sheet(on_close: Action) -> ft.BottomSheet:
         [
             ft.Text(
                 "Escale reads tickets on Linux. Import the file there: the reservation "
-                "reaches this device through the sync."
+                "reaches this device through the sync. A KDE Itinerary export "
+                "(.itinerary) can be imported here."
             )
         ],
         [ft.FilledButton("OK", on_click=on_close)],

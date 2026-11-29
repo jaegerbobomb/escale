@@ -3,10 +3,10 @@ id: S052
 title: "Export an .itinerary file"
 epic: comfort
 depends_on: [S028]
-status: proposed
+status: todo
 estimate: S
 bdd: true
-updated: "2026-11-25"
+updated: "2026-11-29"
 ---
 
 ## User story
@@ -28,3 +28,4 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-11-29: validated by the maintainer (`todo`), with the Android app in scope ("il faut qu'on puisse importer/exporter les .itinerary depuis l'appli Android").
