@@ -25,6 +25,7 @@ from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flights import follow_link
 from escale_core.importer import Importer
+from escale_core.itinerary_file import export as export_itinerary
 from escale_core.maps import map_links
 from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion, stay_fields
 from escale_core.settings import NetworkSources, SettingsFile
@@ -147,6 +148,8 @@ IMPORT_EXTENSIONS = ["pdf", "pkpass", "ics", "itinerary", "html", "eml", "png", 
 PHONES = {ft.PagePlatform.ANDROID, ft.PagePlatform.IOS, ft.PagePlatform.ANDROID_TV}
 
 FileChooser = Callable[[], Awaitable[Path | None]]
+FileSaver = Callable[[str, bytes], Awaitable[bool]]
+"""Saves bytes under a name the user may change; ``False`` when cancelled (S052)."""
 Sharer = Callable[[str], Awaitable[str | None]]
 """Shares a text; returns a message to confirm it (``None``: the system showed its own)."""
 
@@ -261,6 +264,7 @@ class Shell:
         sources: NetworkSources | None = None,
         places: Places | None = None,
         options: SettingsFile | None = None,
+        save_file: FileSaver | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -310,6 +314,7 @@ class Shell:
         self.width: float | None = None
         self._timeline: ft.Column | None = None
         self.choose_file: FileChooser = choose_file or self._pick_file
+        self.save_file: FileSaver = save_file or self._save_file
         self.share: Sharer = share or self._share_text
         self.launch: Callable[[str], Awaitable[None]] = launch or self._launch_url
         self.can_launch: Callable[[str], Awaitable[bool]] = can_launch or self._can_launch_url
@@ -822,15 +827,22 @@ class Shell:
         """The main menu, last in the header bar of the main views (ADR-0008)."""
         if self.account is None:
             return []
+        items: list[ft.PopupMenuItem] = []
+        if self._shown() is not None:
+            items.append(
+                ft.PopupMenuItem(content=ft.Text("Export this trip…"), on_click=self._export_trip)
+            )
+        if self.trips:
+            items.append(
+                ft.PopupMenuItem(content=ft.Text("Export all trips…"), on_click=self._export_all)
+            )
+        items.append(
+            ft.PopupMenuItem(content=ft.Text("Preferences"), on_click=self._on_preferences)
+        )
+        items.append(ft.PopupMenuItem(content=ft.Text("About Escale"), on_click=self._on_about))
         return [
             ft.PopupMenuButton(
-                icon=ft.Icons.MENU,
-                tooltip="Main Menu",
-                items=[
-                    ft.PopupMenuItem(content=ft.Text("Preferences"), on_click=self._on_preferences),
-                    ft.PopupMenuItem(content=ft.Text("About Escale"), on_click=self._on_about),
-                ],
-                data={"primary_menu": True},
+                icon=ft.Icons.MENU, tooltip="Main Menu", items=items, data={"primary_menu": True}
             )
         ]
 
@@ -877,6 +889,31 @@ class Shell:
     def _on_about_dismissed(self, e: Any) -> None:
         if getattr(e, "control", self._about) is self._about:
             self._about = None  # Esc, a click outside or a swipe: already gone
+
+    # --- export (S052) ---
+
+    async def _export_trip(self, _: Any) -> None:
+        trip = self._shown()
+        if trip is not None:
+            await self.export([trip], f"{trip.name} {trip.start:%Y-%m-%d}.itinerary")
+
+    async def _export_all(self, _: Any) -> None:
+        await self.export(self.trips, f"Escale {self.clock():%Y-%m-%d}.itinerary")
+
+    async def export(self, trips: Sequence[Trip], name: str) -> None:
+        """The trips as a KDE Itinerary file, where the user chooses to save it."""
+        reservations = [r for t in trips for r in t.reservations]
+        content = await export_itinerary(self.store, reservations)
+        if await self.save_file(name, content) and self._page is not None:
+            count = "1 trip" if len(trips) == 1 else f"{len(trips)} trips"
+            self._page.show_dialog(toast(f"Exported {count}.", self.width))
+
+    async def _save_file(self, name: str, content: bytes) -> bool:
+        """The system's save dialog; it writes the bytes on Linux, Android and the web."""
+        saved = await ft.FilePicker().save_file(
+            dialog_title="Export trips", file_name=name, src_bytes=content
+        )
+        return bool(saved) or (self._page is not None and self._page.web)
 
     def _on_edit(self, _: Any) -> None:
         self.edit()

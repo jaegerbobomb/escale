@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-11-30
+
+### Added
+- S052: **Export this trip…** and **Export all trips…** in the main menu save an
+  `.itinerary` file, laid out as KDE Itinerary writes one (reservations and their
+  ticket documents), so that KDE Itinerary, or Escale on another device, imports it.
+  On Android it goes through the system's save dialog (not yet tried on a phone).
+
 ## [0.43.1] - 2026-11-30
 
 ### Fixed
@@ -487,7 +495,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.43.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/jaegerbobomb/escale/compare/v0.43.1...v0.44.0
 [0.43.1]: https://github.com/jaegerbobomb/escale/compare/v0.43.0...v0.43.1
 [0.43.0]: https://github.com/jaegerbobomb/escale/compare/v0.42.0...v0.43.0
 [0.42.0]: https://github.com/jaegerbobomb/escale/compare/v0.41.0...v0.42.0

@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.43.1-informational)
+![Version](https://img.shields.io/badge/version-0.44.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -39,7 +39,7 @@ one set of bookings.
 | Calendar events | `X-KDE-KITINERARY-RESERVATION`, `KIT-` uids: Escale reads KDE Itinerary's events and writes its own in that format | ✅ |
 | Ticket documents | the same `documents/<id>/` layout, in your Nextcloud | ✅ |
 | Editors | the fields of KDE Itinerary's train, flight, bus, ferry, hotel, event and restaurant editors | ✅ |
-| `.itinerary` files | import ✅ · export planned ([S052](stories/S052-export-itinerary-file.md)) | 🟡 |
+| `.itinerary` files | import and export ([S028](stories/S028-import-a-kde-itinerary-file.md), [S052](stories/S052-export-itinerary-file.md)) | ✅ |
 | Round trip with a real KDE Itinerary | being checked ([#3](https://github.com/jaegerbobomb/escale/issues/3), [#4](https://github.com/jaegerbobomb/escale/issues/4)) | 🟡 |
 
 Escale is an independent project, not affiliated with KDE.
@@ -54,11 +54,13 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.43.1)
+## 🚆 What it does today (0.44.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
   KDE Itinerary export (`.itinerary`). A failed import keeps its file for a manual entry.
+- **Export trips** — one trip or all of them as an `.itinerary` file that KDE Itinerary
+  (or Escale on another device) imports.
 - **See your trips** — bookings grouped into trips; **My trips** lists upcoming and past
   ones; the current trip is a timeline with a "next" card, compact cards for what is
   over, a jump index and a detail page for every booking.
@@ -98,10 +100,10 @@ flowchart LR
 | `outings` | a dinner and a concert as one evening out | 0 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 0 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 0 / 8 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 1 / 8 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 1 / 5 |
 
-Counted from the stories at 0.43.1 (split stories count through their parts). Each
+Counted from the stories at 0.44.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -228,7 +230,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S049](stories/S049-country-change-card.md) | Country change card | comfort | proposed |
 | [S050](stories/S050-time-zone-and-dst.md) | Time zone and DST changes | comfort | proposed |
 | [S051](stories/S051-weather-forecast.md) | Weather forecast | comfort | proposed |
-| [S052](stories/S052-export-itinerary-file.md) | Export an .itinerary file | comfort | todo |
+| [S052](stories/S052-export-itinerary-file.md) | Export an .itinerary file | comfort | done |
 | [S053](stories/S053-watched-folder.md) | Watched folder on Linux | comfort | proposed |
 | [S054](stories/S054-trip-map.md) | Trip map | comfort | proposed |
 | [S055](stories/S055-passes-and-programs.md) | Discount cards and passes | comfort | proposed |
