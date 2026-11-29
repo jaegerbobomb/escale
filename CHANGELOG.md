@@ -16,6 +16,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - S066: Preferences › Calendar says when the calendar last synced, or why the sync
   failed, in words that can be copied into a bug report.
 - S028: a KDE Itinerary export (`.itinerary`) can be imported on a phone.
+- App icon: an original suitcase drawn to the GNOME app icon guidelines, with a
+  symbolic variant; SVG for the desktop entry, `assets/icon.png` for `flet build`.
 
 ### Fixed
 - S008a: choosing another calendar no longer removes every trip from the device; the
@@ -28,6 +30,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - Bottom sheets and the window's content stay above Android's navigation bar.
 
 ### Changed
+- README: current state, and Escale described as compatible with KDE Itinerary, with
+  what is shared and what is still being checked.
 - Commits are checked when made and in CI: the maintainer is the author and signs off,
   GitHub verifies the signature.
 
