@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 import flet as ft
@@ -19,6 +21,7 @@ from escale_core.osm import OSM_PLACES
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile
 from escale_flet.stay_view import facts, primary
 from escale_flet.theme import clear_of_system_bars
+from escale_flet.timeline import day_label
 
 WIDTH = 560
 _FIELDS = (
@@ -42,6 +45,27 @@ _SOURCES = (
     ),
 )
 """Key, title, and what it sends to whom."""
+
+
+@dataclass(frozen=True)
+class SyncOutcome:
+    """How the last sync run ended (S066)."""
+
+    at: datetime
+    problem: str | None = None
+    """Why it failed: the server's problem, or an unexpected error's type and message."""
+
+
+def sync_status(outcome: SyncOutcome | None, now: datetime) -> str:
+    """ "Last synced today at 14:05", "Sync failed today at 14:05: …" (S066)."""
+    if outcome is None:
+        return "Not synced yet"
+    at = outcome.at.astimezone(now.tzinfo)
+    day = "today" if at.date() == now.date() else f"on {day_label(at)}"
+    when = f"{day} at {at:%H:%M}"
+    if outcome.problem is None:
+        return f"Last synced {when}"
+    return f"Sync failed {when}: {outcome.problem}"
 
 
 def _switch_row(title: str, subtitle: str, switch: ft.Switch) -> ft.Control:
@@ -101,8 +125,13 @@ class Preferences:
         sources: NetworkSources | None = None,
         options: SettingsFile | None = None,
         on_reminders: Callable[[], Awaitable[object]] | None = None,
+        last_sync: Callable[[], SyncOutcome | None] | None = None,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         self.account = account
+        self.last_sync = last_sync
+        """How the last sync ended (S066); no status line without it."""
+        self.clock = clock or (lambda: datetime.now().astimezone())
         self.sources = sources
         self.options = options
         """The device's options (S065); no switch shown without it."""
@@ -353,6 +382,18 @@ class Preferences:
             account,
             _group("Calendar", calendars, "Escale keeps your trips in this calendar."),
         ]
+        if self.last_sync is not None and a.saved.calendar:
+            outcome = self.last_sync()
+            failed = outcome is not None and outcome.problem is not None
+            shown.append(
+                ft.Text(
+                    sync_status(outcome, self.clock()),
+                    size=12.5,
+                    color=ft.Colors.ERROR if failed else ft.Colors.ON_SURFACE_VARIANT,
+                    selectable=True,  # an error can be copied into a bug report
+                    data={"sync_status": True},
+                )
+            )
         if a.problem is not None:
             shown.append(ft.Text(a.problem.value, size=13, color=ft.Colors.ERROR))
         return shown

@@ -7,6 +7,7 @@ keeps the selected tab across layouts.
 
 from __future__ import annotations
 
+import logging
 import tempfile
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, replace
@@ -38,7 +39,7 @@ from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.place_search import NearbySearch, candidates_dialog
-from escale_flet.preferences import Preferences
+from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.stay_editor import STAY
 from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars
 from escale_flet.ticket_view import MAX_WIDTH as TICKET_WIDTH
@@ -55,6 +56,8 @@ from escale_flet.timeline import (
 from escale_flet.transit_editor import KINDS as TRANSIT
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
 from escale_flet.venue_editor import KINDS as VENUES
+
+log = logging.getLogger(__name__)
 
 NARROW_BELOW = 550
 """Window width (logical px) under which the tabs move to a bottom bar (ADR-0007)."""
@@ -267,6 +270,8 @@ class Shell:
         self.documents = documents
         """Downloads the documents this device lacks (S009b)."""
         self.preferences: Preferences | None = None
+        self.last_sync: SyncOutcome | None = None
+        """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
         self.clock: Callable[[], datetime] = clock or (lambda: datetime.now().astimezone())
         self.trip: Trip | None = None
@@ -707,7 +712,17 @@ class Shell:
         changed or went away elsewhere is closed."""
         if self.sync is None:
             return
-        report = await self.sync()
+        if self.account is not None and self.account.target() is None:
+            report: object = await self.sync()  # nothing to sync: nothing to report
+        else:
+            try:
+                report = await self.sync()
+            except Exception as e:  # shown in the preferences (S066), not raised
+                log.exception("calendar sync failed")
+                self._synced_at(SyncOutcome(self.clock(), f"{type(e).__name__}: {e}"))
+                return
+            problem = getattr(report, "problem", None)
+            self._synced_at(SyncOutcome(self.clock(), getattr(problem, "value", None)))
         if getattr(report, "received", 0):
             titles = [segment_ref_title(r) for r in getattr(report, "changed_elsewhere", ())]
             self._regroup(group(await self.store.reservations()))
@@ -730,6 +745,11 @@ class Shell:
             # then past trips' copies go, over the size limit (S009c)
             await self.documents.clean(group(await self.store.reservations()), self.clock())
 
+    def _synced_at(self, outcome: SyncOutcome) -> None:
+        self.last_sync = outcome
+        if self.preferences is not None:
+            self.preferences.render()
+
     # --- preferences (S006b) ---
 
     async def open_preferences(self) -> None:
@@ -742,6 +762,8 @@ class Shell:
             self.sources,
             self.options,
             self._reminders_changed,
+            lambda: self.last_sync,
+            self.clock,
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:

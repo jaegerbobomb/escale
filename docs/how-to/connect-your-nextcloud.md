@@ -63,3 +63,13 @@ answers at that address.
 
 **Disconnect** forgets the app password and the account on this device. Your calendar
 and your files on the server are left as they are.
+
+## Check that the sync works
+
+Escale syncs when you choose the calendar, then every 10 minutes while it is open. Under
+**Calendar**, the preferences say when the last sync ended ("Last synced today at
+14:05"), or why it failed, in red. The reason can be selected and copied into a bug
+report.
+
+Connecting again to the same account (each start, on a device without a keyring) keeps
+the calendar chosen before and syncs at once.

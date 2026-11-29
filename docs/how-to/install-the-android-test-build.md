@@ -11,7 +11,8 @@ which covers phones from the last several years).
    from the file manager or the browser you used: allow it for that app only.
 3. Open Escale and connect your Nextcloud (see
    [Connect your Nextcloud](connect-your-nextcloud.md)). The trips synced from your
-   other devices appear after the first sync.
+   other devices appear after the first sync. If they do not, Preferences › Calendar
+   says why the sync failed: copy that line into the issue.
 
 ## What differs from Linux
 
