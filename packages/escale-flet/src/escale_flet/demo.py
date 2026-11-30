@@ -393,6 +393,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/statistics-year": None,
     "/booking-delete": None,
     "/trip-dst": None,
+    "/new-outing": None,
+    "/outing-planned": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -426,6 +428,8 @@ the window that renames it (S036a); ``/trip-split`` the window that splits it (S
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
+``/new-outing`` the "New outing" window, ``/outing-planned`` the outing "Birthday" it
+made, with a dinner booked since (S033);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
@@ -531,6 +535,22 @@ async def run(page: ft.Page) -> None:
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
         arrives = datetime.fromisoformat("2026-10-24T09:00:00+02:00")
         clock = lambda: arrives  # noqa: E731
+    elif route in ("/new-outing", "/outing-planned"):
+        today = datetime.fromisoformat("2027-03-01T09:00:00+01:00")
+        clock = lambda: today  # noqa: E731
+        if route == "/outing-planned":
+            from zoneinfo import ZoneInfo
+
+            from escale_core.outings import create_outing
+
+            paris = ZoneInfo("Europe/Paris")
+            await create_outing(store, "Birthday", today.date().replace(day=12), paris)
+            dinner = reservation_from_jsonld(MORE_TRIPS[1], ())
+            if dinner is not None:
+                late = dict(dinner.raw)
+                late["startTime"] = "2027-03-12T20:00:00+01:00"
+                moved = reservation_from_jsonld(late, ())
+                await store.add(None, [moved] if moved else [])
     elif route == "/bus-editor":
         [bus] = [r for r in [reservation_from_jsonld(BUS, ("demo",))] if r]
         await store.add(Document("demo", "coach.pdf", "application/pdf"), [bus])
@@ -627,6 +647,13 @@ async def run(page: ft.Page) -> None:
     elif route == "/booking-delete" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])  # the first train
         shell._on_delete_booking(None)  # S036e
+    elif route == "/new-outing":
+        shell._on_new_outing(None, ("Birthday", "2027-03-12"))  # S033
+    elif route == "/outing-planned":
+        shell.select(Tab.TRIPS)
+        planned = next((t for t in shell.trips if t.name == "Birthday"), None)
+        if planned is not None:
+            shell.open_trip(planned)
     elif route == "/statistics-year":
         shell.select(Tab.STATISTICS)  # S037
     elif route.startswith("/my-trips"):

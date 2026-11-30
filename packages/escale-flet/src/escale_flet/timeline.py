@@ -16,6 +16,7 @@ import flet as ft
 from escale_core.clocks import ClockChange, clock_changes
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
+from escale_core.outings import is_planned
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.trips import Trip, span
@@ -223,6 +224,11 @@ def _lodging(r: ExtractedReservation, start: datetime, end: datetime) -> list[ft
     ]
 
 
+def moment_text(r: ExtractedReservation, start: datetime) -> str:
+    """``Thu 9 Jul · 11:00``; a planned outing has no time (S033)."""
+    return f"{_day(start)} · {'planned, all day' if is_planned(r) else f'{start:%H:%M}'}"
+
+
 def _other(r: ExtractedReservation, start: datetime) -> list[ft.Control]:
     """Time, then where: the venue unless it is the title already, and its street."""
     target = _m(r.raw.get("reservationFor"))
@@ -230,7 +236,7 @@ def _other(r: ExtractedReservation, start: datetime) -> list[ft.Control]:
     name, street = location.get("name"), _m(location.get("address")).get("streetAddress")
     where = [w for w in (name, street) if isinstance(w, str) and w and w != _title(r)]
     return [
-        ft.Text(f"{_day(start)} · {start:%H:%M}"),
+        ft.Text(moment_text(r, start)),
         *([_dim(" · ".join(where))] if where else []),
     ]
 
@@ -364,7 +370,7 @@ def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = Non
     ]
     if cancelled(r):
         row.append(chip("Cancelled", "error"))
-    row.append(_dim(f"{_day(start)} · {start:%H:%M}", 12.5))
+    row.append(_dim(moment_text(r, start), 12.5))
     return ft.Row(row, spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
 
@@ -540,10 +546,11 @@ def _clock_row(change: ClockChange) -> ft.Control:
 
 
 def next_segment(trip: Trip, now: datetime) -> ExtractedReservation | None:
-    """The first reservation not finished yet; a cancelled one never is (S010c)."""
+    """The first reservation not finished yet; a cancelled one never is (S010c), nor a
+    planned outing, which is not something to leave for (S033)."""
     for r in trip.reservations:
         timing = span(r)
-        if timing is not None and timing[1] >= now and not cancelled(r):
+        if timing is not None and timing[1] >= now and not cancelled(r) and not is_planned(r):
             return r
     return None
 
@@ -586,7 +593,7 @@ def jump_entries(trip: Trip, on_jump: OnTicket) -> list[ft.Control]:
                         ft.Column(
                             [
                                 ft.Text(_title(r), size=14, weight=ft.FontWeight.W_600),
-                                _dim(f"{_day(start)} · {start:%H:%M}", 12),
+                                _dim(moment_text(r, start), 12),
                             ],
                             spacing=0,
                             tight=True,
@@ -642,7 +649,10 @@ def trip_view(
         (
             (r, part)
             for r, part in shown
-            if (t := _when(r, part)) is not None and t[1] >= now and not cancelled(r)
+            if (t := _when(r, part)) is not None
+            and t[1] >= now
+            and not cancelled(r)
+            and not is_planned(r)
         ),
         None,
     )

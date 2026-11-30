@@ -11,7 +11,7 @@ import logging
 import tempfile
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, fields, replace
-from datetime import datetime
+from datetime import UTC, date, datetime
 from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Any, Protocol
@@ -28,6 +28,7 @@ from escale_core.importer import Importer
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.maps import map_links
 from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion, stay_fields
+from escale_core.outings import create_outing
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.statistics import summary, years
 from escale_core.stays import new_stay
@@ -48,6 +49,7 @@ from escale_flet.editor import EditorKind, action_editor
 from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
+from escale_flet.outing_dialog import outing_dialog
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.rename_trip import rename_dialog
@@ -145,12 +147,13 @@ _FIRST_DATES = ("check_in_date", "departure_date", "start_date", "pickup_date")
 
 IMPORT_ENTRY = "Import a file…"
 MANUAL_ENTRY = "Add manually…"
+OUTING_ENTRY = "New outing…"
 ADD_MENU_ENTRIES: tuple[str, ...] = (
     "Search a train…",
     IMPORT_ENTRY,
     "Scan or paste…",
     "New trip…",
-    "New outing…",
+    OUTING_ENTRY,
     MANUAL_ENTRY,
 )
 """The mockup's "Add" menu; entries other than import wait for their stories."""
@@ -250,9 +253,13 @@ def _empty_view(spec: TabSpec) -> ft.Control:
 
 
 def _add_menu_items(
-    on_import: Callable[[Any], Awaitable[None]], on_manual: Callable[[Any], None]
+    on_import: Callable[[Any], Awaitable[None]],
+    on_manual: Callable[[Any], None],
+    on_outing: Callable[[Any], None] | None = None,
 ) -> list[ft.PopupMenuItem]:
     actions: dict[str, Callable[[Any], Any]] = {IMPORT_ENTRY: on_import, MANUAL_ENTRY: on_manual}
+    if on_outing is not None:
+        actions[OUTING_ENTRY] = on_outing  # S033
     return [
         ft.PopupMenuItem(content=menu_label(entry), on_click=actions[entry])
         if entry in actions
@@ -297,6 +304,7 @@ class Shell:
         self._rename_field: ft.TextField | None = None
         self._splitting: ft.DialogControl | None = None
         self._moving: ft.DialogControl | None = None
+        self._planning: tuple[ft.DialogControl, ft.TextField, ft.TextField] | None = None
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
@@ -390,7 +398,10 @@ class Shell:
                 ft.PopupMenuButton(
                     icon=ft.Icons.ARROW_DROP_DOWN,
                     tooltip="Add…",
-                    items=_add_menu_items(self._on_import, self._on_add_manually),
+                    items=_add_menu_items(
+                        self._on_import, self._on_add_manually, self._on_new_outing
+                    ),
+                    data={"add_menu": True},
                 ),
             ],
             spacing=0,
@@ -399,7 +410,8 @@ class Shell:
         self.add_menu_compact = ft.PopupMenuButton(
             icon=ft.Icons.ADD,
             tooltip="Add…",
-            items=_add_menu_items(self._on_import, self._on_add_manually),
+            items=_add_menu_items(self._on_import, self._on_add_manually, self._on_new_outing),
+            data={"add_menu": True},
         )
         self.appbar = ft.AppBar(center_title=True, actions_padding=ft.Padding.only(right=8))
         self.body = ft.Container(
@@ -453,6 +465,11 @@ class Shell:
             typed = self._rename_field.value if self._rename_field is not None else None
             self._close_rename(None)  # the same window, as the other presentation
             self._on_rename(None, typed)
+        elif self._planning is not None and self._sheet() != was_sheet:
+            _, name, day = self._planning
+            planned = (name.value or "", day.value or "")
+            self._close_outing(None)  # the same window, as the other presentation
+            self._on_new_outing(None, planned)
         elif self._moving is not None and self._sheet() != was_sheet:
             self._close_move(None)  # the same window, as the other presentation
             self._on_move(None)
@@ -1021,6 +1038,37 @@ class Shell:
             ft.PopupMenuItem(content=menu_label("Delete this trip…"), on_click=self._on_delete)
         )
         return items
+
+    # --- a planned outing (S033) ---
+
+    def _on_new_outing(self, _: Any, typed: tuple[str, str] | None = None) -> None:
+        if self._page is None:
+            return
+        name, day = typed or ("", f"{self.clock():%Y-%m-%d}")
+
+        async def create(chosen_name: str, chosen_day: date) -> None:
+            self._close_outing(None)
+            zone = self.clock().tzinfo or UTC
+            planned = await create_outing(self.store, chosen_name, chosen_day, zone)
+            self._regroup(await self._grouped())
+            self.selected, self.detail = Tab.TRIPS, None
+            self.browsed = next((t for t in self.trips if planned in t.reservations), None)
+            self._apply()
+            self._update()
+            if self._page is not None:
+                when = f"{chosen_day:%a} {chosen_day.day} {chosen_day:%b}"
+                self._page.show_dialog(toast(f"Planned {chosen_name} on {when}.", self.width))
+            await self._synced()
+
+        self._planning = outing_dialog(
+            name, day, create, self._close_outing, self._show_picker, sheet=self._sheet()
+        )
+        self._page.show_dialog(self._planning[0])
+
+    def _close_outing(self, _: Any) -> None:
+        if self._planning is not None and self._page is not None:
+            self._planning = None
+            self._page.pop_dialog()
 
     # --- delete (S036d) ---
 

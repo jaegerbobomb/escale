@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.54.0-informational)
+![Version](https://img.shields.io/badge/version-0.55.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.54.0)
+## 🚆 What it does today (0.55.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -104,13 +104,13 @@ flowchart LR
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
 | `browse` | all your trips, statistics | 9 / 9 |
-| `outings` | a dinner and a concert as one evening out | 1 / 3 |
+| `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 0 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 2 / 8 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 1 / 5 |
 
-Counted from the stories at 0.54.0 (split stories count through their parts). Each
+Counted from the stories at 0.55.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -218,7 +218,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S031a](stories/S031a-event-and-restaurant-editors.md) | Event and restaurant editors | timeline | done |
 | [S031b](stories/S031b-rental-car-cards.md) | Rental car pick-up and drop-off cards | timeline | done |
 | [S032](stories/S032-group-bookings-into-outings.md) | Group bookings into outings | outings | done |
-| [S033](stories/S033-create-an-outing-by-hand.md) | Create an outing by hand | outings | proposed |
+| [S033](stories/S033-create-an-outing-by-hand.md) | Create an outing by hand | outings | done |
 | [S034](stories/S034-outing-walks-and-last-ride.md) | Walks and the last ride home | outings | proposed |
 | [S035](stories/S035-my-trips-list.md) | My trips list | browse | done |
 | [S036](stories/S036-manage-trips.md) | Rename, merge, split, delete trips | browse | split |
