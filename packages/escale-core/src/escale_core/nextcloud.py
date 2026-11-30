@@ -109,6 +109,11 @@ class NextcloudServer(Protocol):
         """The calendar object at ``href``; ``None`` when it is gone (S008c)."""
         ...
 
+    async def delete_event(self, href: str, etag: str | None) -> None:
+        """Delete the calendar object at ``href``, the one with that ETag
+        (``EventChanged`` otherwise); one already gone is fine (S036d)."""
+        ...
+
     async def changes(self, calendar: str, token: str | None) -> Changes:
         """What changed in ``calendar`` since ``token`` (RFC 6578 ``sync-collection``);
         everything, as a full listing, when there is no token or the server refused it."""

@@ -103,6 +103,7 @@ class Sync:
                 await self._store.relocate(calendar)
                 await self._pull(server, calendar, run)
                 await self._upload(server, run)
+                await self._delete(server, run)
                 await self._push(server, calendar, run)
             except NextcloudError as e:
                 return run.report(e.problem, e.detail or None)
@@ -150,9 +151,18 @@ class Sync:
         token = await self._store.calendar_token(calendar)
         changes = await server.changes(calendar, token)
         known = {h: e for h, e in (await self._store.events()).items() if h.startswith(calendar)}
+        doomed = await self._store.doomed_events()
         for event in changes.changed:
-            if known.get(event.href) != event.etag:  # else: what this device sent
+            if event.href in doomed:  # deleted here (S036d)
+                if doomed[event.href] == event.etag:
+                    continue  # unchanged since: deleted below
+                await self._store.event_deleted(event.href)  # changed elsewhere: it wins
+                await self._apply(event, run, force=True)
+            elif known.get(event.href) != event.etag:  # else: what this device sent
                 await self._apply(event, run)
+        for href in changes.removed:
+            if href in doomed:  # deleted elsewhere too
+                await self._store.event_deleted(href)
         gone = list(changes.removed)
         if changes.full:
             listed = {e.href for e in changes.changed}
@@ -172,6 +182,24 @@ class Sync:
                 run.refused.append(e.detail)
                 continue
             await self._store.document_sent(document.id)
+
+    async def _delete(self, server: NextcloudServer, run: _Run) -> None:
+        """Delete the events of deleted trips (S036d); one changed elsewhere since comes
+        back, as the server wins a conflict (S008c)."""
+        for href, etag in (await self._store.doomed_events()).items():
+            try:
+                await server.delete_event(href, etag)
+            except ChangeRefused as e:  # this one waits; the others still go
+                run.refused.append(e.detail)
+                continue
+            except EventChanged:
+                await self._store.event_deleted(href)
+                current = await server.get_event(href)
+                if current is not None:
+                    await self._apply(current, run, force=True)
+                continue
+            await self._store.event_deleted(href)
+            run.sent += 1
 
     async def _push(self, server: NextcloudServer, calendar: str, run: _Run) -> None:
         for outgoing in await self._store.unsent():

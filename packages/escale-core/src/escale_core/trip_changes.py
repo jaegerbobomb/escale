@@ -60,3 +60,9 @@ async def move_booking(
     await store.pin_trip([booking], target_id)
     given = next((names[k] for r in target.reservations if (k := identity(r)) in names), "")
     await store.name_trip([booking], given)
+
+
+async def delete_trip(store: ReservationStore, trip: Trip) -> None:
+    """Delete ``trip``'s bookings, here and, at the next sync, in the calendar (S036d).
+    Their documents stay, in Nextcloud too: other bookings may name them."""
+    await store.delete(trip.reservations)

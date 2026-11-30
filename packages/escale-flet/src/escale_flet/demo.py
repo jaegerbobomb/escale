@@ -327,6 +327,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-rename": None,
     "/trip-split": None,
     "/trip-move": None,
+    "/trip-delete": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -356,7 +357,8 @@ its first train cancelled, ``/trip-later`` the trip an hour after that train arr
 (S010c); ``/trip-car`` the trip with a rental car (S031b); ``/trip-new-train`` a new
 train's editor opened from the London trip, on its first day (S067); ``/trip-rename``
 the window that renames it (S036a); ``/trip-split`` the window that splits it (S036b);
-``/trip-move`` the hotel's "Move to Another Trip" window (S036c);
+``/trip-move`` the hotel's "Move to Another Trip" window (S036c); ``/trip-delete``
+the confirmation that deletes the trip (S036d);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
@@ -429,6 +431,7 @@ async def run(page: ft.Page) -> None:
         "/trip-rename",
         "/trip-split",
         "/trip-move",
+        "/trip-delete",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -504,6 +507,8 @@ async def run(page: ft.Page) -> None:
     elif route == "/trip-move" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])  # the hotel
         shell._on_move(None)  # S036c
+    elif route == "/trip-delete":
+        shell._on_delete(None)  # S036d
     elif route == "/trip-new-train":
         shell.new_booking(new_train())  # from the London trip: on its first day (S067)
     elif route == "/bus-editor" and shell.trip is not None:

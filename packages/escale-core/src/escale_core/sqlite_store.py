@@ -25,7 +25,7 @@ from escale_core.store import Outgoing, identity
 
 __all__ = ["SCHEMA_VERSION", "SqliteReservationStore", "default_data_dir", "identity"]
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -47,12 +47,14 @@ CREATE TABLE IF NOT EXISTS reservations (
     trip_name TEXT,
     trip_id TEXT
 );
+CREATE TABLE IF NOT EXISTS doomed_events (href TEXT PRIMARY KEY, etag TEXT);
 """
 """Version 3 (S008b): ``uid``, ``href``, ``etag`` and ``sent`` (the JSON-LD the calendar
 has) on each reservation; identities include the travellers. Version 4 (S009a):
 ``uploaded`` on each document, and ``sent`` holds ``subjectOf`` too. Version 5 (S036a):
 ``trip_name``, the name the user gave to the booking's trip. Version 6 (S036b):
-``trip_id``, the trip the user merged or split it into."""
+``trip_id``, the trip the user merged or split it into. Version 7 (S036d):
+``doomed_events``, the calendar events to delete at the next sync."""
 
 _SYNC_COLUMNS = ("uid", "href", "etag", "sent", "trip_name", "trip_id")
 
@@ -320,6 +322,48 @@ class SqliteReservationStore:
 
     async def trip_ids(self) -> dict[str, str]:
         return await asyncio.to_thread(self._trip_ids)
+
+    def _delete(self, reservations: Sequence[ExtractedReservation]) -> None:
+        with self._lock:
+            db = self._connect()
+            with db:
+                for r in reservations:
+                    key = identity(r)
+                    row = db.execute(
+                        "SELECT href, etag FROM reservations WHERE identity = ?", (key,)
+                    ).fetchone()
+                    db.execute("DELETE FROM reservations WHERE identity = ?", (key,))
+                    if row is None or row[0] is None:
+                        continue
+                    href, etag = row
+                    kept = db.execute(
+                        "UPDATE reservations SET sent = NULL WHERE href = ?", (href,)
+                    ).rowcount
+                    if not kept:
+                        db.execute(
+                            "INSERT OR REPLACE INTO doomed_events (href, etag) VALUES (?, ?)",
+                            (href, etag),
+                        )
+
+    async def delete(self, reservations: Sequence[ExtractedReservation]) -> None:
+        await asyncio.to_thread(self._delete, reservations)
+
+    def _doomed_events(self) -> dict[str, str | None]:
+        with self._lock:
+            rows = self._connect().execute("SELECT href, etag FROM doomed_events").fetchall()
+        return {href: etag for href, etag in rows}
+
+    async def doomed_events(self) -> dict[str, str | None]:
+        return await asyncio.to_thread(self._doomed_events)
+
+    def _event_deleted(self, href: str) -> None:
+        with self._lock:
+            db = self._connect()
+            with db:
+                db.execute("DELETE FROM doomed_events WHERE href = ?", (href,))
+
+    async def event_deleted(self, href: str) -> None:
+        await asyncio.to_thread(self._event_deleted, href)
 
     def _pin_trip(self, reservations: Sequence[ExtractedReservation], trip_id: str | None) -> None:
         with self._lock:
