@@ -187,6 +187,10 @@ class NextcloudDav:
         def work() -> None:
             response = self._client.request(href, "DELETE", "", headers)
             if response.status == 412:
+                # Nextcloud also answers 412 when the event is already gone: If-Match
+                # fails on a missing resource (RFC 7232). Gone is what was asked.
+                if self._client.request(href).status == 404:
+                    return
                 raise EventChanged
             if response.status == 401:
                 raise dav_error.AuthorizationError(href)

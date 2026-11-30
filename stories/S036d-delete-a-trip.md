@@ -42,3 +42,8 @@ released_in: "0.50.0"
   as it is unchanged. The main menu has **Delete this trip…**, with a confirmation that
   names the trip and counts its bookings, then a toast. Ticket files stay in Nextcloud.
   Demo view `trip-delete`. How-to: `docs/how-to/delete-a-trip.md`.
+- 2026-11-30, in review (CI against Nextcloud 31): a `DELETE` with `If-Match` on an
+  event already gone gets `412`, not `404` (If-Match fails on a missing resource). The
+  adapter now asks for the event after a `412`: gone is done, still there is
+  `EventChanged`. Red → green: `test_deleting_an_event_already_gone_is_fine`, against
+  a local server that answers as Nextcloud does.

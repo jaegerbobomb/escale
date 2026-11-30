@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import http.server
+import threading
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -11,9 +14,10 @@ from pytest_bdd import given, scenarios, then, when
 
 from escale_core.account import Account
 from escale_core.adapters.fake_nextcloud import FakeNextcloud
+from escale_core.adapters.nextcloud_dav import NextcloudDav
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import reservation_from_jsonld
-from escale_core.nextcloud import Problem
+from escale_core.nextcloud import EventChanged, Problem
 from escale_core.passwords import MemoryPasswords
 from escale_core.settings import SettingsFile
 from escale_core.sqlite_store import SqliteReservationStore
@@ -150,3 +154,48 @@ def test_an_event_keeping_other_bookings_is_written_again(tmp_path: Path, kind: 
     assert asyncio.run(store.doomed_events()) == {}
     if kind == "sqlite":
         assert SqliteReservationStore(tmp_path / "data")  # the table exists on reopening
+
+
+# --- the adapter, against a server that answers as Nextcloud does ---
+
+
+class _Nextcloud412(http.server.BaseHTTPRequestHandler):
+    """``DELETE`` with ``If-Match`` gets ``412`` whether the event changed or is gone
+    (seen in CI against Nextcloud 31); ``GET`` tells which."""
+
+    there = False
+
+    def _answer(self, status: int) -> None:
+        self.send_response(status)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_DELETE(self) -> None:
+        self._answer(412)
+
+    def do_GET(self) -> None:
+        self._answer(200 if type(self).there else 404)
+
+    def log_message(self, *args: Any) -> None:
+        pass
+
+
+@pytest.fixture
+def nextcloud_412() -> Iterator[str]:
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Nextcloud412)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+    httpd.shutdown()
+
+
+def test_deleting_an_event_already_gone_is_fine(nextcloud_412: str) -> None:
+    _Nextcloud412.there = False
+    server = NextcloudDav(nextcloud_412, "jane", "pw")
+    asyncio.run(server.delete_event(f"{nextcloud_412}/cal/KIT-1.ics", '"1"'))
+
+
+def test_deleting_an_event_changed_elsewhere_is_refused(nextcloud_412: str) -> None:
+    _Nextcloud412.there = True
+    server = NextcloudDav(nextcloud_412, "jane", "pw")
+    with pytest.raises(EventChanged):
+        asyncio.run(server.delete_event(f"{nextcloud_412}/cal/KIT-1.ics", '"1"'))
