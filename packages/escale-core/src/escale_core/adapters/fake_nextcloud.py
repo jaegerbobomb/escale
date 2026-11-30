@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from escale_core.nextcloud import (
     Calendar,
+    ChangeRefused,
     Changes,
     CredentialsRefused,
     EventChanged,
@@ -45,6 +46,12 @@ class FakeNextcloud:
         self.written: list[str] = []
         """The files written, in order."""
         self.uploads = 0
+        self.refused: set[str] = set()
+        """Parts of a path or href whose write the server refuses (``400``)."""
+
+    def _refuse(self, where: str) -> None:
+        if any(part in where for part in self.refused):
+            raise ChangeRefused(f"PUT {where.rsplit('/', 1)[-1]}: 400 Bad Request")
 
     def _check(self) -> None:
         if not self.reachable:
@@ -85,6 +92,7 @@ class FakeNextcloud:
 
     async def put_file(self, path: str, content: bytes, content_type: str) -> bool:
         self._check()
+        self._refuse(path)
         if path in self.files:
             return False
         parts = path.split("/")
@@ -104,6 +112,7 @@ class FakeNextcloud:
 
     async def put_event(self, href: str, ics: bytes, etag: str | None) -> str | None:
         self._check()
+        self._refuse(href)
         calendar, _, name = href.rpartition("/")
         events = self.events.setdefault(calendar + "/", {})
         uid = name.removesuffix(".ics")

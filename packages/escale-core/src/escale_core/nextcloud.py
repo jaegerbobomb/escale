@@ -32,10 +32,16 @@ class Problem(Enum):
     NOT_NEXTCLOUD = "No Nextcloud answers at this address."
     CHANGED = "The event was changed on the server meanwhile."
     BUSY = "The server asks to try again later."
+    REFUSED_CHANGE = "The server refused a change."
 
 
 class NextcloudError(Exception):
     problem: Problem
+
+    def __init__(self, detail: str = "") -> None:
+        super().__init__(detail)
+        self.detail = detail
+        """What failed, for the sync status (S066): the request, the item, the status."""
 
 
 class CredentialsRefused(NextcloudError):
@@ -54,6 +60,13 @@ class ServerBusy(NextcloudError):
     """``429``: the server limits how often it is asked (S008b)."""
 
     problem = Problem.BUSY
+
+
+class ChangeRefused(NextcloudError):
+    """A write the server answered with an error (``4xx``/``5xx`` other than those
+    above): this item is not on the server; the others can still go (S008a)."""
+
+    problem = Problem.REFUSED_CHANGE
 
 
 class EventChanged(NextcloudError):

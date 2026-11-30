@@ -22,7 +22,8 @@ released_in: "0.43.0"
   shared composite action), creates the tag on that commit and a GitHub release
   "Escale <version>" holding `escale-<version>.apk`, with the version's CHANGELOG
   section as its notes. A push that does not change the version releases nothing.
-- Marked **pre-release**: the APK is signed with the public test key
+- Marked **latest** (first marked pre-release, which `releases/latest` ignores; see
+  the notes): the APK is signed with the public test key
   (`packaging/android-test-key/`), so it installs over the test builds of pull
   requests, and anyone could sign an APK that replaces it. S058b moves to a private
   key.
@@ -47,3 +48,7 @@ released_in: "0.43.0"
 - `bdd: false`: the workflow is checked by its first runs on `main`; the CHANGELOG
   section it uses as notes is extracted by `tools/changelog_section.py`, unit-tested.
 - Delivered in 0.43.0; its first run is the merge of this version; checked then.
+- 2026-11-30, after the first run: v0.43.0 was published as a pre-release, and GitHub
+  leaves pre-releases out of `releases/latest`, the fixed link the maintainer asked
+  for (it answered 404). Releases are now marked "latest"; the notes still say the APK
+  is a test build signed with the public test key.

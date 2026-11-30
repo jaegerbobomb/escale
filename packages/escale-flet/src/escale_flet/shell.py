@@ -739,7 +739,11 @@ class Shell:
                 self._synced_at(SyncOutcome(self.clock(), f"{type(e).__name__}: {e}"))
                 return
             problem = getattr(report, "problem", None)
-            self._synced_at(SyncOutcome(self.clock(), getattr(problem, "value", None)))
+            said: str | None = getattr(problem, "value", None)
+            detail = getattr(report, "detail", None)
+            if said and detail:
+                said = f"{said} ({detail})"  # which request, which item, which status
+            self._synced_at(SyncOutcome(self.clock(), said))
         if getattr(report, "received", 0):
             titles = [segment_ref_title(r) for r in getattr(report, "changed_elsewhere", ())]
             self._regroup(group(await self.store.reservations()))

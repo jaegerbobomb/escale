@@ -2,8 +2,9 @@ name: Release
 
 # A GitHub release for each version (S058a): when main reaches a VERSION that has no
 # v<version> tag yet, build the APK, tag that commit and publish the release with the
-# version's CHANGELOG section. Pre-release while the APK is signed with the public test
-# key (S058b moves to a private one).
+# version's CHANGELOG section. Marked "latest", not pre-release, so that
+# releases/latest is a fixed link (GitHub leaves pre-releases out of it); the notes say
+# the APK is a test build signed with the public test key until S058b.
 
 on:
   push:
@@ -59,4 +60,4 @@ jobs:
           } > release-notes.md
           gh release create "v$VERSION" "escale-$VERSION.apk" \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "Escale $VERSION" --notes-file release-notes.md --prerelease
+            --title "Escale $VERSION" --notes-file release-notes.md --latest

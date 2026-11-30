@@ -117,3 +117,14 @@ def test_the_wording() -> None:
     assert sync_status(SyncOutcome(yesterday, None), now) == "Last synced on Fri 2 Jul at 22:10"
     failed: Any = SyncOutcome(now, "Server unreachable")
     assert sync_status(failed, now) == "Sync failed today at 14:05: Server unreachable"
+
+
+def test_a_refused_change_is_named(world: World) -> None:
+    connected(world)
+    world.report = SyncReport(
+        problem=Problem.REFUSED_CHANGE, detail="PUT ticket.pdf: 400 Bad Request"
+    )
+    asyncio.run(world.shell.synchronise())
+    assert any(
+        "The server refused a change. (PUT ticket.pdf: 400 Bad Request)" in t for t in world.shown()
+    ), world.shown()
