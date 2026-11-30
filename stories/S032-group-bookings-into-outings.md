@@ -68,3 +68,10 @@ released_in: "0.54.0"
   when both say), before the user's merges and splits (S036b) apply. The demo's trips
   and outings are unchanged (compared before and after). Explanation:
   `docs/explanation/how-trips-are-grouped.md`.
+- 2026-11-30, 0.55.1: the outings' purple (SPEC, S035) was only on "My trips" cards. An
+  opened outing now shows it too, at the maintainer's request ("On avait décidé de
+  mettre une autre couleur pour les outings non?"): the next card's band and border, the
+  tint of the card jumped to, and an "Outing" badge under its name; trips stay blue.
+  The band is the light variant's purple in both variants, as the accent's blue, so that
+  its white text stays readable in dark mode. Test:
+  `test_s032_outing_timeline.py`.
