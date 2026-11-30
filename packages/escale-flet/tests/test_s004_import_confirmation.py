@@ -175,3 +175,32 @@ def test_import_entry_and_add_button_start_an_import() -> None:
     shell = world.start()
     click(shell.add_button.controls[0])
     assert isinstance(world.page.dialog, ft.BottomSheet)
+
+
+def test_a_booking_that_joins_a_trip_names_it() -> None:
+    """Seen on the maintainer's phone: "New trip" for a booking that joined a trip."""
+    from escale_core.importer import reservation_from_jsonld
+
+    world = World(extractor=FakeExtractor(TRAIN_JSONLD))
+    hotel = reservation_from_jsonld(
+        {
+            "@type": "LodgingReservation",
+            "reservationNumber": "H1",
+            "reservationFor": {
+                "@type": "LodgingBusiness",
+                "name": "Hôtel du Nord",
+                "address": {"@type": "PostalAddress", "addressLocality": "Paris"},
+            },
+            "checkinTime": "2027-03-14T15:00:00+01:00",
+            "checkoutTime": "2027-03-16T11:00:00+01:00",
+        },
+        (),
+    )
+    assert hotel is not None
+    asyncio.run(world.store.add(None, [hotel]))
+    asyncio.run(world.start().start_import())
+    shown = texts(world.page.dialog)
+    assert "Paris" in shown and "New trip" not in shown
+    asyncio.run(world.store.name_trip([hotel], "Weekend"))
+    asyncio.run(world.start().start_import())
+    assert "Weekend" in texts(world.page.dialog)

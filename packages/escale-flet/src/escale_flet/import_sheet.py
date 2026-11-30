@@ -6,7 +6,7 @@ offers "Add manually" instead.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -81,7 +81,7 @@ def _row(label: str, value: str) -> ft.Control:
     )
 
 
-def _card(reservation: ExtractedReservation) -> ft.Control:
+def _card(reservation: ExtractedReservation, trip: str | None = None) -> ft.Control:
     lines: list[ft.Control] = [
         ft.Text(headline(reservation), theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
     ]
@@ -95,7 +95,7 @@ def _card(reservation: ExtractedReservation) -> ft.Control:
     names = travellers(reservation)
     if names:
         lines.append(_row("Travellers", ", ".join(names)))
-    lines.append(_row("Add to", "New trip"))
+    lines.append(_row("Add to", trip or "New trip"))
     # a card that stands out from the sheet in dark as in light (Adwaita's .card)
     return ft.Container(
         ft.Column(lines, spacing=6),
@@ -142,8 +142,10 @@ def confirmation_sheet(
     on_confirm: Action,
     on_cancel: Action,
     on_manual: Action | None = None,
+    trips: Sequence[str | None] = (),
 ) -> ft.BottomSheet:
-    """What the import found, to confirm or cancel; or why nothing can be added."""
+    """What the import found, to confirm or cancel; or why nothing can be added.
+    ``trips``: for each reservation, the trip it joins (``None``: a new trip)."""
     name = result.document.name if result.document else "the file"
     cancel = ft.TextButton("Cancel", on_click=on_cancel)
     if result.error is not None:
@@ -169,7 +171,10 @@ def confirmation_sheet(
         "Reservation found" if count == 1 else f"{count} reservations found",
         [
             *(ft.Text(n, color=ft.Colors.ON_SURFACE_VARIANT) for n in notes),
-            *(_card(r) for r in result.reservations),
+            *(
+                _card(r, trips[i] if i < len(trips) else None)
+                for i, r in enumerate(result.reservations)
+            ),
         ],
         [cancel, ft.FilledButton("Add to trip", on_click=on_confirm)],
     )

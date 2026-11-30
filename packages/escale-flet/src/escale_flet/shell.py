@@ -40,7 +40,7 @@ from escale_core.trip_changes import (
     move_booking,
     split_trip,
 )
-from escale_core.trips import Trip, TripFilter, active_trip, browse, group
+from escale_core.trips import Trip, TripFilter, active_trip, browse, destinations, group
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
@@ -1563,7 +1563,14 @@ class Shell:
             self.attachment = result if not result.reservations else None
             self.add_manually()
 
-        page.show_dialog(confirmation_sheet(result, confirm, self._close_sheet, manual))
+        store = self.store
+        trips = destinations(
+            await store.reservations(),
+            result.reservations,
+            await store.trip_names(),
+            await store.trip_ids(),
+        )
+        page.show_dialog(confirmation_sheet(result, confirm, self._close_sheet, manual, trips))
 
     def _close_sheet(self, _: Any) -> None:
         if self._page is not None:

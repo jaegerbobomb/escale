@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.52.1] - 2026-11-30
+
+### Fixed
+- S004: the import sheet no longer says "Add to: New trip" for a booking that joins a
+  trip you already have: it names that trip (with the name you gave it), and says "New
+  trip" only for a booking that starts one.
+
 ## [0.52.0] - 2026-11-30
 
 ### Added
@@ -587,7 +594,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.52.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.52.1...HEAD
+[0.52.1]: https://github.com/jaegerbobomb/escale/compare/v0.52.0...v0.52.1
 [0.52.0]: https://github.com/jaegerbobomb/escale/compare/v0.51.1...v0.52.0
 [0.51.1]: https://github.com/jaegerbobomb/escale/compare/v0.51.0...v0.51.1
 [0.51.0]: https://github.com/jaegerbobomb/escale/compare/v0.50.0...v0.51.0
