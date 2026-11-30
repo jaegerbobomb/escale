@@ -66,3 +66,9 @@ async def delete_trip(store: ReservationStore, trip: Trip) -> None:
     """Delete ``trip``'s bookings, here and, at the next sync, in the calendar (S036d).
     Their documents stay, in Nextcloud too: other bookings may name them."""
     await store.delete(trip.reservations)
+
+
+async def delete_booking(store: ReservationStore, booking: ExtractedReservation) -> None:
+    """Delete one booking, here and, at the next sync, from the calendar (S036e); the
+    rest of its trip stays."""
+    await store.delete([booking])

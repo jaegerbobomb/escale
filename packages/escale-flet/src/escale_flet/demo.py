@@ -353,6 +353,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-move": None,
     "/trip-delete": None,
     "/statistics-year": None,
+    "/booking-delete": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -384,7 +385,8 @@ train's editor opened from the London trip, on its first day (S067); ``/trip-ren
 the window that renames it (S036a); ``/trip-split`` the window that splits it (S036b);
 ``/trip-move`` the hotel's "Move to Another Trip" window (S036c); ``/trip-delete``
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
-London trip's year (S037);
+London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
+first train (S036e);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
@@ -459,6 +461,7 @@ async def run(page: ft.Page) -> None:
         "/trip-move",
         "/trip-delete",
         "/statistics-year",
+        "/booking-delete",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -577,6 +580,9 @@ async def run(page: ft.Page) -> None:
         server.reachable = False
         shell.open_detail(shell.trip.reservations[1])
         page.show_dialog(toast(NOT_ON_DEVICE, page.width, duration=60_000))
+    elif route == "/booking-delete" and shell.trip is not None:
+        shell.open_detail(shell.trip.reservations[0])  # the first train
+        shell._on_delete_booking(None)  # S036e
     elif route == "/statistics-year":
         shell.select(Tab.STATISTICS)  # S037
     elif route.startswith("/my-trips"):

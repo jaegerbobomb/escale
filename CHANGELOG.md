@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-11-30
+
+### Added
+- S036e: **Delete Booking…** in a booking's menu (⋮ in its detail) deletes that booking
+  alone, after a confirmation that names it: here at once, and from the calendar at the
+  next sync. The rest of its trip stays.
+
 ## [0.51.1] - 2026-11-30
 
 ### Fixed
@@ -580,7 +587,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.51.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.52.0...HEAD
+[0.52.0]: https://github.com/jaegerbobomb/escale/compare/v0.51.1...v0.52.0
 [0.51.1]: https://github.com/jaegerbobomb/escale/compare/v0.51.0...v0.51.1
 [0.51.0]: https://github.com/jaegerbobomb/escale/compare/v0.50.0...v0.51.0
 [0.50.0]: https://github.com/jaegerbobomb/escale/compare/v0.49.0...v0.50.0

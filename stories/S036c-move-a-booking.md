@@ -43,3 +43,6 @@ released_in: "0.49.0"
   menu (⋮, `booking_menu`) with **Move to Another Trip…** (dialog, bottom sheet on a
   phone, follows the window across 450 px); the trips are listed in time order. Demo
   view `trip-move`. How-to: `docs/how-to/merge-or-split-trips.md`.
+- 2026-11-30, S036e: the booking's menu is always there now, for "Delete Booking…";
+  "Move to Another Trip…" shows only when there is another trip (test renamed
+  `test_without_another_trip_there_is_nowhere_to_move`).
