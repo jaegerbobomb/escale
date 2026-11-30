@@ -43,7 +43,7 @@ from escale_flet.manual_entry import kind_chooser
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.stay_editor import STAY
-from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars
+from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars, menu_label
 from escale_flet.ticket_view import MAX_WIDTH as TICKET_WIDTH
 from escale_flet.ticket_view import ticket_view
 from escale_flet.timeline import (
@@ -239,9 +239,9 @@ def _add_menu_items(
 ) -> list[ft.PopupMenuItem]:
     actions: dict[str, Callable[[Any], Any]] = {IMPORT_ENTRY: on_import, MANUAL_ENTRY: on_manual}
     return [
-        ft.PopupMenuItem(content=ft.Text(entry), on_click=actions[entry])
+        ft.PopupMenuItem(content=menu_label(entry), on_click=actions[entry])
         if entry in actions
-        else ft.PopupMenuItem(content=ft.Text(entry), disabled=True)
+        else ft.PopupMenuItem(content=menu_label(entry), disabled=True)
         for entry in ADD_MENU_ENTRIES
     ]
 
@@ -830,16 +830,18 @@ class Shell:
         items: list[ft.PopupMenuItem] = []
         if self._shown() is not None:
             items.append(
-                ft.PopupMenuItem(content=ft.Text("Export this trip…"), on_click=self._export_trip)
+                ft.PopupMenuItem(
+                    content=menu_label("Export this trip…"), on_click=self._export_trip
+                )
             )
         if self.trips:
             items.append(
-                ft.PopupMenuItem(content=ft.Text("Export all trips…"), on_click=self._export_all)
+                ft.PopupMenuItem(content=menu_label("Export all trips…"), on_click=self._export_all)
             )
         items.append(
-            ft.PopupMenuItem(content=ft.Text("Preferences"), on_click=self._on_preferences)
+            ft.PopupMenuItem(content=menu_label("Preferences"), on_click=self._on_preferences)
         )
-        items.append(ft.PopupMenuItem(content=ft.Text("About Escale"), on_click=self._on_about))
+        items.append(ft.PopupMenuItem(content=menu_label("About Escale"), on_click=self._on_about))
         return [
             ft.PopupMenuButton(
                 icon=ft.Icons.MENU, tooltip="Main Menu", items=items, data={"primary_menu": True}
@@ -980,7 +982,7 @@ class Shell:
             tooltip="Jump to…",
             items=[
                 ft.PopupMenuItem(
-                    content=ft.Text(text),
+                    content=menu_label(text),
                     on_click=lambda _, r=r: self._jump_soon(r),
                 )
                 for r, text in ((r, segment_ref_title(r)) for r in trip.reservations)

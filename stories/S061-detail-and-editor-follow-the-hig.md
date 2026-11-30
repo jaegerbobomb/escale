@@ -118,3 +118,4 @@ So (ADR-0008):
   wraps "Statistics" on the first frames in the web build (font loading); to watch.
 - 2026-11-26, S062: the detail's main button reads "Show Ticket" (the mockup's
   "Afficher le billet"); the scenario above says so.
+- 2026-11-29 (the maintainer: "les menus dépliés … sont moches"): the menus were Material's default (square, opened over their button, the first item looking selected under the pointer). They are now libadwaita's popover menus through the theme: under their button, rounded (12 px), a 6 px margin, the card colour, a light shadow; items in regular weight (`menu_label`), disabled ones still dimmed. Test: `test_menus_look.py`.

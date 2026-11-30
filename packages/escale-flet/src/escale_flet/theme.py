@@ -132,6 +132,15 @@ def build_theme(t: Tokens) -> ft.Theme:
             elevation=0,
         ),
         text_theme=_text_theme(t),
+        # libadwaita's popover menus: under their button, rounded, a margin around the
+        # items, on the card colour, a light shadow
+        popup_menu_theme=ft.PopupMenuTheme(
+            color=t.card_bg,
+            shape=ft.RoundedRectangleBorder(radius=12),
+            menu_position=ft.PopupMenuPosition.UNDER,
+            menu_padding=ft.Padding.all(6),
+            elevation=3,
+        ),
     )
 
 
@@ -148,3 +157,9 @@ def clear_of_system_bars(content: ft.Control, expand: bool = False) -> ft.SafeAr
     to edge, under the system bars, and a bottom sheet only avoids the top and the
     sides; the app bar already clears the status bar. On a computer the insets are 0."""
     return ft.SafeArea(content, avoid_intrusions_top=False, expand=expand)
+
+
+def menu_label(text: str) -> ft.Text:
+    """A menu item's label: regular weight as in libadwaita's menus, and no colour of
+    its own, so that a disabled item stays dimmed."""
+    return ft.Text(text, font_family=FONT_FAMILY, size=14)
