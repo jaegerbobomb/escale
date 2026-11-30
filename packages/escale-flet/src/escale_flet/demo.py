@@ -325,6 +325,44 @@ def with_geo(element: Any) -> Any:
     return found
 
 
+DST_TRIP: list[dict[str, Any]] = [
+    {
+        "@type": "LodgingReservation",
+        "reservationNumber": "ESC-P1",
+        "reservationFor": {
+            "@type": "LodgingBusiness",
+            "name": "Hôtel du Nord",
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "102 Quai de Jemmapes",
+                "addressLocality": "Paris",
+                "addressCountry": "FR",
+            },
+        },
+        "checkinTime": "2026-10-24T15:00:00+02:00",
+        "checkoutTime": "2026-10-27T11:00:00+01:00",
+    },
+    {
+        "@type": "EventReservation",
+        "reservationNumber": "ESC-P2",
+        "reservationFor": {
+            "@type": "Event",
+            "name": "Musée d'Orsay",
+            "startDate": "2026-10-25T10:00:00+01:00",
+            "location": {
+                "@type": "Place",
+                "name": "Musée d'Orsay",
+                "address": {
+                    "@type": "PostalAddress",
+                    "addressLocality": "Paris",
+                    "addressCountry": "FR",
+                },
+            },
+        },
+    },
+]
+"""A weekend in Paris across the end of summer time (S050)."""
+
 ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/import-found": [SAMPLE],
     "/import-nothing": [],
@@ -354,6 +392,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-delete": None,
     "/statistics-year": None,
     "/booking-delete": None,
+    "/trip-dst": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -386,7 +425,7 @@ the window that renames it (S036a); ``/trip-split`` the window that splits it (S
 ``/trip-move`` the hotel's "Move to Another Trip" window (S036c); ``/trip-delete``
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
-first train (S036e);
+first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
@@ -487,6 +526,11 @@ async def run(page: ft.Page) -> None:
             start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["arrivalTime"])
             start += timedelta(minutes=100)
         clock = lambda: start - timedelta(minutes=40)  # noqa: E731
+    elif route == "/trip-dst":
+        found = [reservation_from_jsonld(e, ("demo",)) for e in DST_TRIP]
+        await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
+        arrives = datetime.fromisoformat("2026-10-24T09:00:00+02:00")
+        clock = lambda: arrives  # noqa: E731
     elif route == "/bus-editor":
         [bus] = [r for r in [reservation_from_jsonld(BUS, ("demo",))] if r]
         await store.add(Document("demo", "coach.pdf", "application/pdf"), [bus])

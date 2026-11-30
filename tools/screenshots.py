@@ -98,6 +98,8 @@ VIEWS: dict[str, str] = {
     "statistics-year": "/statistics-year",
     # The confirmation that deletes one booking, the first train (S036e).
     "booking-delete": "/booking-delete",
+    # A weekend in Paris when the clocks go back; the London trip shows its two zones (S050).
+    "trip-dst": "/trip-dst",
     # A new coach trip keeping the file of an import that found nothing (S064).
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",

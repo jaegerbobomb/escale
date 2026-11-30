@@ -13,6 +13,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.clocks import ClockChange, clock_changes
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
 from escale_core.stays import cancelled, manage_link
@@ -522,6 +523,22 @@ def _connection_row(text: str) -> ft.Control:
     )
 
 
+def _clock_row(change: ClockChange) -> ft.Control:
+    """A clock change between the cards (S050): another time zone, or DST."""
+    icon = ft.Icons.PUBLIC if change.kind == "zone" else ft.Icons.SCHEDULE
+    return ft.Container(
+        ft.Row(
+            [
+                ft.Icon(icon, size=18, color=ft.Colors.TERTIARY),
+                ft.Text(change.text, size=13, weight=ft.FontWeight.W_600),
+            ],
+            spacing=9,
+        ),
+        padding=ft.Padding.symmetric(horizontal=16, vertical=4),
+        data={"clock_change": change.text},
+    )
+
+
 def next_segment(trip: Trip, now: datetime) -> ExtractedReservation | None:
     """The first reservation not finished yet; a cancelled one never is (S010c)."""
     for r in trip.reservations:
@@ -637,8 +654,13 @@ def trip_view(
             blocks.append(_boxed(list(pending)))
             pending.clear()
 
+    changes = clock_changes(trip.reservations)  # S050
     previous: ExtractedReservation | None = None
     for r, part in shown:
+        starts = _when(r, part)
+        while changes and starts is not None and changes[0].at <= starts[0]:
+            flush()
+            blocks.append(_clock_row(changes.pop(0)))
         is_next = upcoming is not None and upcoming[0] is r and upcoming[1] == part
         link = connection(previous, r) if previous is not None and part is None else None
         card = segment_card(
@@ -663,5 +685,6 @@ def trip_view(
             pending.append(card)
         previous = r
     flush()
+    blocks += [_clock_row(change) for change in changes]  # after the last card
     # A Column, not a ListView: scroll_to(scroll_key=...) only works when every item is built.
     return ft.Column(blocks, spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)
