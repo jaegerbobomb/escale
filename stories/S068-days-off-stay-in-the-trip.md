@@ -3,10 +3,10 @@ id: S068
 title: "Days without bookings stay in the trip"
 epic: browse
 depends_on: [S010a]
-status: todo
-estimate: S
+status: done
 bdd: true
-updated: "2026-11-29"
+updated: "2026-11-30"
+released_in: "0.45.0"
 ---
 
 ## User story
@@ -61,3 +61,4 @@ updated: "2026-11-29"
   matching (`LocationUtil::isSameLocation`, city level) is approximated by the town of
   the address or the station name.
 - 2026-11-29: validated by the maintainer (`todo`).
+- 2026-11-29, delivered in 0.45.0: `trips.group` follows the town the traveller is in (`_place`: a transport's arrival, a stay's or a table's town, an event's venue, a rental car's drop-off); same town joins within 20 days, another town within 3 days, nothing joins past a return home but within a day (as before). The demo's screens are unchanged (compared before and after). Explanation: `docs/explanation/how-trips-are-grouped.md`.
