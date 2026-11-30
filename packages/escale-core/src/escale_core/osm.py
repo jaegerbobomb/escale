@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import math
 import time
 import urllib.request
 from collections.abc import Awaitable, Callable, Mapping
@@ -25,6 +24,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.geo import distance_m
 from escale_core.stays import StayFields, edited, fields_of
 
 OSM_PLACES = "osm_places"
@@ -220,12 +220,7 @@ class Nominatim:
             return None
 
 
-def _distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Metres between two points (haversine, on a 6371 km sphere)."""
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = p2 - p1, math.radians(lon2 - lon1)
-    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * 6_371_000 * math.asin(math.sqrt(h))
+_distance = distance_m
 
 
 def _element(item: Mapping[str, Any], lat: float, lon: float) -> Candidate | None:

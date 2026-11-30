@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-11-30
+
+### Added
+- S037: the **Statistics** tab, empty until now, sums up a year of travel, or every year:
+  trips, distance and an estimate of the CO₂ by mode (flight, train, bus, ferry, rental
+  car), nights in a stay and countries. It is computed on the device, with KDE
+  Itinerary's emission factors; see `docs/explanation/how-statistics-are-computed.md`.
+  This completes the `browse` epic.
+
 ## [0.50.0] - 2026-11-30
 
 ### Added
@@ -563,7 +572,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.50.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.51.0...HEAD
+[0.51.0]: https://github.com/jaegerbobomb/escale/compare/v0.50.0...v0.51.0
 [0.50.0]: https://github.com/jaegerbobomb/escale/compare/v0.49.0...v0.50.0
 [0.49.0]: https://github.com/jaegerbobomb/escale/compare/v0.48.0...v0.49.0
 [0.48.0]: https://github.com/jaegerbobomb/escale/compare/v0.47.0...v0.48.0

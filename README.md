@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.50.0-informational)
+![Version](https://img.shields.io/badge/version-0.51.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -54,7 +54,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.50.0)
+## 🚆 What it does today (0.51.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -65,6 +65,8 @@ Escale is an independent project, not affiliated with KDE.
   split or delete; **My trips** lists upcoming and past ones; the current trip is a
   timeline with a "next" card, compact cards for what is over, a jump index and a
   detail page for every booking.
+- **Statistics** — per year: trips, distance and an estimate of the CO₂ by mode, nights
+  in a stay and countries, computed on your device.
 - **Fix or add anything by hand** — trains, flights, buses, ferries, stays, events,
   restaurant tables and rental cars (pick-up and drop-off cards), with KDE Itinerary's
   fields.
@@ -88,7 +90,7 @@ Escale is an independent project, not affiliated with KDE.
 ```mermaid
 flowchart LR
     F["✅ foundation"] --> I["🟡 import"] --> T["🟡 timeline"] --> O["outings"] --> S["🟡 sync"]
-    S --> B["🟡 browse"] --> L["live"] --> ST["stations"] --> C["comfort"] --> P["packaging"]
+    S --> B["✅ browse"] --> L["live"] --> ST["stations"] --> C["comfort"] --> P["packaging"]
 ```
 
 | Epic | What you get | Done |
@@ -97,14 +99,14 @@ flowchart LR
 | `timeline` | the current trip, tickets, editors for every kind of booking | 18 / 19 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
-| `browse` | all your trips, statistics | 7 / 8 |
+| `browse` | all your trips, statistics | 8 / 8 |
 | `outings` | a dinner and a concert as one evening out | 0 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 0 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 1 / 8 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 1 / 5 |
 
-Counted from the stories at 0.50.0 (split stories count through their parts). Each
+Counted from the stories at 0.51.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -220,7 +222,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S036b](stories/S036b-merge-and-split-trips.md) | Merge and split trips | browse | done |
 | [S036c](stories/S036c-move-a-booking.md) | Move a booking to another trip | browse | done |
 | [S036d](stories/S036d-delete-a-trip.md) | Delete a trip | browse | done |
-| [S037](stories/S037-travel-statistics.md) | Travel statistics | browse | proposed |
+| [S037](stories/S037-travel-statistics.md) | Travel statistics | browse | done |
 | [S038](stories/S038-segment-tracking-indicator.md) | Show whether a segment is tracked | live | proposed |
 | [S039](stories/S039-network-sources-preferences.md) | One switch per network source | live | proposed |
 | [S040](stories/S040-train-real-time.md) | Train delays and platform changes | live | proposed |
