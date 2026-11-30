@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-11-30
+
+### Changed
+- S032: outings follow your evenings. Bookings with no journey and no stay stay one
+  outing while the next starts within 4 hours, the same day, in the same town. A museum
+  in the morning and a dinner at night are now two outings, and so are a concert on
+  Saturday and a museum on Sunday, which used to make one "trip".
+
 ## [0.53.1] - 2026-11-30
 
 ### Added
@@ -612,7 +620,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.53.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.54.0...HEAD
+[0.54.0]: https://github.com/jaegerbobomb/escale/compare/v0.53.1...v0.54.0
 [0.53.1]: https://github.com/jaegerbobomb/escale/compare/v0.53.0...v0.53.1
 [0.53.0]: https://github.com/jaegerbobomb/escale/compare/v0.52.1...v0.53.0
 [0.52.1]: https://github.com/jaegerbobomb/escale/compare/v0.52.0...v0.52.1

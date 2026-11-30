@@ -16,8 +16,12 @@ to date. It follows the places, as KDE Itinerary does, rather than the calendar 
   it follows within a day.
 - **No trip is longer than 20 days** (KDE Itinerary's limit too).
 
-A dinner and a show on the same evening, with no transport and no stay, make an
-**outing** rather than a trip.
+Bookings with no journey and no stay make **outings** rather than trips: a dinner and
+a show on the same evening are one outing. They stay one while the next booking starts
+at most 4 hours after the previous one ends, the same day, in the same town. A museum
+in the morning and a dinner in the evening are two outings, and so are a concert on
+Saturday night and a museum on Sunday. An outing is named after its bookings
+("Le Grand Café + Concert at the Philharmonie").
 
 When the grouping is wrong anyway, merge or split the trips by hand (see
 [Merge or split trips, move a booking](../how-to/merge-or-split-trips.md)): your choice wins over these

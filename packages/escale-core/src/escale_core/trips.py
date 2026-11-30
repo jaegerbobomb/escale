@@ -29,6 +29,10 @@ two free days between a check-out and the next booking (S068)."""
 LONGEST_TRIP = timedelta(days=20)
 """No trip is longer: KDE Itinerary's ``MaximumTripDuration`` (S068)."""
 
+OUTING_GAP = timedelta(hours=4)
+"""Bookings with no stay and no journey are one outing while the next starts within this
+time of the previous one's end, the same day and in the same town (S032)."""
+
 _TRANSPORT = {"TrainReservation", "FlightReservation", "BusReservation", "BoatReservation"}
 
 
@@ -188,6 +192,33 @@ def _auto(timed: Sequence[_Timed]) -> list[list[_Timed]]:
     return groups
 
 
+def _local(items: Sequence[_Timed]) -> bool:
+    """No journey and no stay: what an outing is made of."""
+    kinds = {item.reservation.type for item in items}
+    return not kinds & (_TRANSPORT | {"LodgingReservation"})
+
+
+def _outings(items: Sequence[_Timed]) -> list[list[_Timed]]:
+    """``items`` (local bookings, in time order) as outings: close in time, on one day,
+    in one town (S032)."""
+    found: list[list[_Timed]] = []
+    for item in items:
+        if found:
+            last = found[-1]
+            _, there = _place(last[-1].reservation)
+            here, _ = _place(item.reservation)
+            close = (
+                item.start.date() == last[0].start.date()
+                and item.start - max(i.end for i in last) <= OUTING_GAP
+                and (there is None or here is None or _same(there, here))
+            )
+            if close:
+                last.append(item)
+                continue
+        found.append([item])
+    return found
+
+
 def _pinned(groups: list[list[_Timed]], ids: Mapping[str, str]) -> list[list[_Timed]]:
     """The groups once the user's merges and splits are applied (S036b): bookings with
     the same trip id are one trip, whatever Escale would do; within one of Escale's
@@ -219,7 +250,7 @@ def group(
         (_Timed(r, *s) for r in reservations if (s := span(r)) is not None),
         key=lambda item: (item.start, item.end),
     )
-    groups = _auto(timed)
+    groups = [part for g in _auto(timed) for part in (_outings(g) if _local(g) else [g])]
     trips = [_trip(items) for items in (_pinned(groups, ids) if ids else groups)]
     if not names:
         return trips
