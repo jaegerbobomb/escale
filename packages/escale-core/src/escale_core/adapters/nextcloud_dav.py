@@ -128,7 +128,9 @@ class NextcloudDav:
 
         def work() -> bool:
             status = put()
-            if status == 404:  # Nextcloud: a folder on the way is missing
+            # a folder on the way is missing: 409 Conflict, as RFC 4918 (9.7.1) says,
+            # or 404, as some Nextcloud servers answer
+            if status in (404, 409):
                 parts = path.split("/")[:-1]
                 for n in range(1, len(parts) + 1):
                     made = self._client.mkcol(self._file("/".join(parts[:n])) + "/", "")

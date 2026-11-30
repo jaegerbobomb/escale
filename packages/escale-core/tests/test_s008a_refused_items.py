@@ -9,7 +9,7 @@ import http.server
 import threading
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import pytest
 
@@ -98,3 +98,44 @@ def test_the_adapter_names_what_was_refused(refusing_server: str) -> None:
     with pytest.raises(ChangeRefused) as refused:
         asyncio.run(server.put_file("Escale/documents/x/t.pdf", b"%PDF", "application/pdf"))
     assert "t.pdf" in refused.value.detail and "400" in refused.value.detail
+
+
+class _ParentMissing409(http.server.BaseHTTPRequestHandler):
+    """A WebDAV server that answers a PUT into a missing folder with 409 Conflict, as
+    RFC 4918 (9.7.1) says it must (the maintainer's Nextcloud does; the one in CI
+    answers 404)."""
+
+    folders: ClassVar[set[str]] = set()
+
+    def _answer(self, status: int) -> None:
+        self.send_response(status)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_MKCOL(self) -> None:
+        self.folders.add(self.path.rstrip("/"))
+        self._answer(201)
+
+    def do_PUT(self) -> None:
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        parent = self.path.rsplit("/", 1)[0]
+        self._answer(201 if parent in self.folders else 409)
+
+    def log_message(self, *args: Any) -> None:
+        pass
+
+
+@pytest.fixture
+def parent_missing_409() -> Iterator[str]:
+    _ParentMissing409.folders = set()
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _ParentMissing409)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+    httpd.shutdown()
+
+
+def test_a_409_for_a_missing_folder_makes_the_folders(parent_missing_409: str) -> None:
+    server = NextcloudDav(parent_missing_409, "jane", "pw")
+    path = "Escale/documents/x/boarding-pass.pdf"
+    assert asyncio.run(server.put_file(path, b"%PDF", "application/pdf"))
+    assert any(f.endswith("/Escale/documents/x") for f in _ParentMissing409.folders)
