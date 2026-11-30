@@ -38,4 +38,4 @@ updated: "2026-11-30"
 - 2026-11-29: validated by the maintainer (`todo`), after trying the first APK.
 - 2026-11-30: split during the night the maintainer delegated ("je te laisse avancer sur
   les épiques, considère que je valide"): **S036a** rename a trip, **S036b** merge and
-  split, **S036c** delete a trip and move a booking to another trip.
+  split, **S036c** move a booking to another trip, **S036d** delete a trip.

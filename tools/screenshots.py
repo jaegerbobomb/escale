@@ -92,6 +92,7 @@ VIEWS: dict[str, str] = {
     # Renaming the London trip (S036a).
     "trip-rename": "/trip-rename",
     "trip-split": "/trip-split",
+    "trip-move": "/trip-move",
     # A new coach trip keeping the file of an import that found nothing (S064).
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",
