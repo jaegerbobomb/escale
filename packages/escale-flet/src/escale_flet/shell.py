@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import tempfile
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from datetime import datetime
 from enum import Enum, StrEnum
 from pathlib import Path
@@ -127,6 +127,9 @@ TABS: tuple[TabSpec, ...] = (
 
 Writer = Callable[[ExtractedReservation, Any], ExtractedReservation]
 """Writes an editor's fields into a booking (S017b, S029a)."""
+
+_FIRST_DATES = ("check_in_date", "departure_date", "start_date", "pickup_date")
+"""The date a new booking's editor starts on, by kind (S067)."""
 
 IMPORT_ENTRY = "Import a file…"
 MANUAL_ENTRY = "Add manually…"
@@ -275,6 +278,8 @@ class Shell:
         self.documents = documents
         """Downloads the documents this device lacks (S009b)."""
         self.preferences: Preferences | None = None
+        self._added_from: Trip | None = None
+        """The trip on screen when a booking is being added (S067)."""
         self._about: ft.DialogControl | None = None
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
@@ -495,6 +500,13 @@ class Shell:
         kind = found[0]
         if self.adding is not None:
             kind = replace(kind, title=kind.title.replace("Edit", "New", 1))
+            day = self._trip_day()
+            if values is None and day is not None:
+                blank = kind.read(target)
+                names = {f.name for f in fields(blank)}
+                first = next((n for n in _FIRST_DATES if n in names), None)
+                if first is not None:
+                    values = replace(blank, **{first: day})
         self.editing = True
         height = getattr(self._page, "height", None)
         self._editor = action_editor(
@@ -659,9 +671,21 @@ class Shell:
             self._nearby = None
 
     def new_booking(self, blank: ExtractedReservation) -> None:
-        """The editor of ``blank``, empty; saving adds it to the store."""
+        """The editor of ``blank``, empty but for the date of the trip on screen (S067);
+        saving adds it to the store."""
         self.adding = blank
+        self._added_from = self._shown()
         self.edit()
+
+    def _trip_day(self) -> str | None:
+        """Where a booking added from a trip starts: today when the trip is under way,
+        else its first day (S067)."""
+        trip = self._added_from
+        if trip is None:
+            return None
+        now = self.clock()
+        day = now if trip.start <= now <= trip.end else trip.start
+        return f"{day:%Y-%m-%d}"
 
     async def _save_new(self, new: ExtractedReservation) -> None:
         kept, self.adding, self.attachment = self.attachment, None, None
@@ -672,6 +696,14 @@ class Shell:
             await self.store.add(None, [new])
         self._regroup(group(await self.store.reservations()))
         trip = next((t for t in self.trips if new in t.reservations), None)
+        origin, self._added_from = self._added_from, None
+        elsewhere = (
+            origin is not None
+            and trip is not None
+            and not any(r in trip.reservations for r in origin.reservations)
+        )
+        if elsewhere and trip is not None and self._page is not None:  # S067
+            self._page.show_dialog(toast(f"Added to another trip: {trip.name}.", self.width))
         if trip is not None:
             if trip is self.trip:
                 self.selected, self.browsed = Tab.CURRENT, None
