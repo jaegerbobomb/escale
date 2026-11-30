@@ -33,7 +33,13 @@ from escale_core.statistics import summary, years
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
-from escale_core.trip_changes import delete_trip, merge_trips, move_booking, split_trip
+from escale_core.trip_changes import (
+    delete_booking,
+    delete_trip,
+    merge_trips,
+    move_booking,
+    split_trip,
+)
 from escale_core.trips import Trip, TripFilter, active_trip, browse, group
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_flet.about import about_dialog
@@ -1097,17 +1103,69 @@ class Shell:
     def _booking_menu(self) -> list[ft.Control]:
         """The detail's menu, last in its header bar: what applies to this booking."""
         shown = self._shown()
-        if shown is None or not [t for t in self.trips if t != shown]:
+        if shown is None:
             return []
-        item = ft.PopupMenuItem(content=menu_label("Move to Another Trip…"), on_click=self._on_move)
+        items: list[ft.PopupMenuItem] = []
+        if [t for t in self.trips if t != shown]:
+            items.append(
+                ft.PopupMenuItem(
+                    content=menu_label("Move to Another Trip…"), on_click=self._on_move
+                )
+            )
+        items.append(  # S036e
+            ft.PopupMenuItem(
+                content=menu_label("Delete Booking…"), on_click=self._on_delete_booking
+            )
+        )
         return [
             ft.PopupMenuButton(
                 icon=ft.Icons.MORE_VERT,
                 tooltip="Booking Menu",
-                items=[item],
+                items=items,
                 data={"booking_menu": True},
             )
         ]
+
+    def _on_delete_booking(self, _: Any) -> None:
+        """Delete the booking shown, after a confirmation (S036e)."""
+        booking = self.detail
+        if booking is None or self._page is None:
+            return
+        title = segment_ref_title(booking)
+
+        async def delete(_: Any) -> None:
+            if self._page is not None:
+                self._page.pop_dialog()
+            await delete_booking(self.store, booking)
+            shown = self._shown()
+            kept = [r for r in shown.reservations if r != booking] if shown else []
+            self.detail = None
+            if kept:
+                await self._regrouped(kept[0])
+            else:  # its trip is gone with it
+                self.browsed = None
+                self._regroup(await self._grouped())
+                self._apply()
+                self._update()
+                await self._synced()
+            if self._page is not None:
+                self._page.show_dialog(toast(f"Deleted {title}.", self.width))
+
+        self._page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                title=ft.Text(f"Delete {title}?", size=17, weight=ft.FontWeight.W_700),
+                content=ft.Text("It is deleted here and, at the next sync, from your calendar."),
+                actions=[
+                    ft.TextButton("Cancel", on_click=self._pop_dialog),
+                    ft.TextButton(
+                        "Delete", on_click=delete, style=ft.ButtonStyle(color=ft.Colors.ERROR)
+                    ),
+                ],
+                shape=ft.RoundedRectangleBorder(radius=14),
+                data={"delete_booking": True},
+            )
+        )
 
     def _on_move(self, _: Any) -> None:
         shown, booking = self._shown(), self.detail

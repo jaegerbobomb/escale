@@ -17,7 +17,7 @@ from escale_core.passwords import MemoryPasswords
 from escale_core.settings import SettingsFile
 from escale_core.store import InMemoryReservationStore
 from escale_flet.shell import Shell, Tab
-from escale_flet.testing import FakePage, click, tagged, texts, walk
+from escale_flet.testing import FakePage, click, tagged, texts
 
 
 def stay(ref: str, town: str, day: str) -> ExtractedReservation:
@@ -96,16 +96,15 @@ def test_from_my_trips_the_trip_stays_open(tmp_path: Path) -> None:
     assert [r.reference for r in world.shell.browsed.reservations] == ["L1"]
 
 
-def test_without_another_trip_there_is_no_menu(tmp_path: Path) -> None:
+def test_without_another_trip_there_is_nowhere_to_move(tmp_path: Path) -> None:
     world = World(tmp_path)
     asyncio.run(world.store.pin_trip(asyncio.run(world.store.reservations()), "one"))
     asyncio.run(world.shell.refresh())
     assert world.shell.trip is not None
     world.shell.open_detail(world.shell.trip.reservations[0])
     assert world.page.appbar is not None
-    actions = world.page.appbar.actions or []
-    found = [c for a in actions for c in walk(a) if isinstance(c.data, dict)]
-    assert not [c for c in found if c.data.get("booking_menu")]
+    menu = tagged(world.page.appbar.actions, "booking_menu")  # S036e: Delete is there
+    assert "Move to Another Trip…" not in [i.content.value for i in menu.items]
 
 
 def test_on_a_phone_it_is_a_sheet_and_follows_the_window(tmp_path: Path) -> None:

@@ -96,6 +96,8 @@ VIEWS: dict[str, str] = {
     "trip-delete": "/trip-delete",
     # The Statistics tab with the demo's trips, the London trip's year (S037).
     "statistics-year": "/statistics-year",
+    # The confirmation that deletes one booking, the first train (S036e).
+    "booking-delete": "/booking-delete",
     # A new coach trip keeping the file of an import that found nothing (S064).
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",
