@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escale — your trips, on your devices, on your terms</title>
+  <meta name="description" content="A privacy-first travel companion for GNOME and Android, compatible with KDE Itinerary. Tickets, hotels and events in one timeline per trip, synced through your own Nextcloud.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta property="og:title" content="Escale">
+  <meta property="og:description" content="Your trips, on your devices, on your terms. A GNOME travel companion, compatible with KDE Itinerary.">
+  <meta property="og:image" content="https://jaegerbobomb.github.io/escale/social-preview.png">
+  <meta property="og:url" content="https://jaegerbobomb.github.io/escale/">
+  <style>
+    @font-face { font-family: "Adwaita Sans"; src: url("fonts/AdwaitaSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Adwaita Sans"; src: url("fonts/AdwaitaSans-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface-2: #f6f5f4; --border: rgba(0,0,6,.08);
+      --fg: #241f31; --fg-2: #5e5c64; --accent: #3584e4; --accent-strong: #1c71d8;
+      --accent-fg: #ffffff; --yellow: #f6d32d; --green: #2ec27e;
+      --hero-a: #1c71d8; --hero-b: #3584e4; --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
+      --radius: 16px; --max: 1080px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1d1d20; --surface: #2e2e32; --surface-2: #26262a; --border: rgba(255,255,255,.08);
+        --fg: #ffffff; --fg-2: #c0bfbc; --accent: #78aeed; --accent-strong: #99c1f1;
+        --hero-a: #1a5fb4; --hero-b: #1c71d8; --shadow: 0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: "Adwaita Sans", Cantarell, "Inter", system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.55; font-size: 17px; }
+    a { color: var(--accent-strong); }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    header.top .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
+    header.top img { width: 32px; height: 32px; }
+    header.top .name { font-weight: 700; font-size: 18px; margin-right: auto; }
+    header.top nav a { color: var(--fg-2); text-decoration: none; margin-left: 20px; font-size: 15px; }
+    header.top nav a:hover { color: var(--fg); }
+    @media (max-width: 640px) { header.top nav a.opt { display: none; } }
+
+    .hero { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #fff; overflow: hidden; }
+    .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-top: 72px; padding-bottom: 0; }
+    .hero h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; margin: 0 0 16px; letter-spacing: -0.02em; }
+    .hero p.lead { font-size: 20px; opacity: .92; margin: 0 0 28px; max-width: 32em; }
+    .hero .appicon { width: 96px; height: 96px; margin-bottom: 20px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.25)); }
+    .hero .shots { align-self: end; display: flex; justify-content: center; gap: 16px; }
+    .hero .shots img { width: 260px; border-radius: 20px 20px 0 0; box-shadow: 0 -4px 40px rgba(0,0,0,.3); display: block; }
+    .hero .pad { padding-bottom: 72px; }
+    @media (max-width: 820px) { .hero .wrap { grid-template-columns: 1fr; } .hero .shots img { width: 240px; } }
+
+    .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: 16px; }
+    .btn.primary { background: #fff; color: #1a5fb4; }
+    .btn.ghost { background: rgba(255,255,255,.16); color: #fff; }
+    .btn:hover { filter: brightness(1.05); }
+    .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.18); margin-bottom: 18px; }
+
+    section { padding: 80px 0; }
+    section.alt { background: var(--surface-2); }
+    h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
+    .sub { color: var(--fg-2); font-size: 19px; margin: 0 0 40px; max-width: 40em; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+    .card .ico { font-size: 28px; line-height: 1; margin-bottom: 12px; }
+    .card h3 { margin: 0 0 6px; font-size: 19px; }
+    .card p { margin: 0; color: var(--fg-2); font-size: 16px; }
+
+    table.compat { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    table.compat th, table.compat td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 16px; }
+    table.compat th { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-2); background: var(--surface-2); }
+    table.compat td:last-child { white-space: nowrap; font-weight: 700; }
+    .ok { color: var(--green); } .soon { color: #e5a50a; }
+    @media (max-width: 640px) { table.compat td:nth-child(2) { display: none; } table.compat th:nth-child(2) { display: none; } }
+
+    .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-bottom: 72px; }
+    .feature:last-child { margin-bottom: 0; }
+    .feature.rev .text { order: 2; }
+    .feature img { width: 100%; max-width: 340px; display: block; margin: 0 auto; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .feature h3 { font-size: 26px; margin: 0 0 10px; }
+    .feature p { color: var(--fg-2); margin: 0 0 10px; }
+    @media (max-width: 760px) { .feature { grid-template-columns: 1fr; gap: 24px; } .feature.rev .text { order: 0; } }
+
+    .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .step { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .step b { display: block; font-size: 15px; }
+    .step span { color: var(--fg-2); font-size: 14px; }
+    .bar { height: 6px; border-radius: 3px; background: var(--border); margin-top: 10px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--accent); }
+
+    pre { background: #241f31; color: #f6f5f4; padding: 20px 22px; border-radius: 12px; overflow-x: auto; font-size: 14.5px; line-height: 1.6; }
+    pre .c { color: #9a9996; }
+    .note { background: var(--surface); border-left: 4px solid var(--yellow); padding: 14px 18px; border-radius: 8px; color: var(--fg-2); margin-top: 24px; }
+
+    footer { padding: 40px 0 56px; color: var(--fg-2); font-size: 14px; border-top: 1px solid var(--border); }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
+    footer img { width: 28px; height: 28px; }
+    footer a { color: var(--fg-2); }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <img src="icon.svg" alt="">
+    <span class="name">Escale</span>
+    <nav>
+      <a class="opt" href="#compatible">KDE Itinerary</a>
+      <a class="opt" href="#features">Features</a>
+      <a class="opt" href="#roadmap">Roadmap</a>
+      <a href="https://github.com/jaegerbobomb/escale">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="pad">
+      <img class="appicon" src="icon.svg" alt="Escale icon: a blue suitcase">
+      <div><span class="badge">Early development · version __VERSION__</span></div>
+      <h1>Your trips, on your devices, on your terms.</h1>
+      <p class="lead">A privacy-first travel companion for GNOME and Android. Train, bus and flight tickets, hotels and events in one timeline per trip — synced through <strong>your own Nextcloud</strong>, and <strong>compatible with KDE Itinerary</strong>.</p>
+      <div class="btns">
+        <a class="btn primary" href="#try">Try it on Linux</a>
+        <a class="btn ghost" href="https://github.com/jaegerbobomb/escale/releases/latest">Android test build</a>
+        <a class="btn ghost" href="https://github.com/jaegerbobomb/escale">Source code</a>
+      </div>
+    </div>
+    <div class="shots">
+      <picture>
+        <source srcset="screenshots/trip-380-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/trip-380-light.png" alt="Escale showing the current trip as a timeline, on a phone-sized window">
+      </picture>
+    </div>
+  </div>
+</div>
+
+<section id="why">
+  <div class="wrap">
+    <h2>Why Escale</h2>
+    <p class="sub">Your travel plans say a lot about you. Escale keeps them on your devices and your server — and still does what you expect from a travel app.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🔒</div><h3>Local first</h3><p>Everything works offline. The only network calls are the ones you switch on, source by source.</p></div>
+      <div class="card"><div class="ico">☁️</div><h3>No account of ours</h3><p>Your devices sync through your Nextcloud calendar and files. Escale hosts nothing and sees nothing.</p></div>
+      <div class="card"><div class="ico">🙋</div><h3>Nothing silent</h3><p>Every import is confirmed before it is saved. A disabled button always tells you why.</p></div>
+      <div class="card"><div class="ico">🎨</div><h3>At home on GNOME</h3><p>An Adwaita look that follows the GNOME guidelines, from a desktop window down to a phone.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="compatible" class="alt">
+  <div class="wrap">
+    <h2>Compatible with KDE Itinerary</h2>
+    <p class="sub">Not just inspired by it: Escale speaks KDE Itinerary's formats, so you can use Escale on GNOME and KDE Itinerary on Plasma or Android, on the same trips.</p>
+    <table class="compat">
+      <thead><tr><th>What</th><th>Shared with KDE Itinerary</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Reading tickets</td><td>KDE's own extraction engine, <code>kitinerary-extractor</code></td><td class="ok">✓ Done</td></tr>
+        <tr><td>Reservations</td><td>schema.org JSON-LD, stored as is</td><td class="ok">✓ Done</td></tr>
+        <tr><td>Calendar events</td><td>KDE Itinerary's event format, read and written</td><td class="ok">✓ Done</td></tr>
+        <tr><td>Ticket documents</td><td>the same folder layout, in your Nextcloud</td><td class="ok">✓ Done</td></tr>
+        <tr><td>Editors</td><td>the same fields for trains, flights, buses, ferries, hotels, events, restaurants</td><td class="ok">✓ Done</td></tr>
+        <tr><td><code>.itinerary</code> files</td><td>KDE Itinerary's export format, imported and exported</td><td class="ok">✓ Done</td></tr>
+        <tr><td>Round trip with KDE Itinerary</td><td>both apps on one Nextcloud</td><td class="soon">Being checked</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Escale is an independent project, not affiliated with KDE. Ticket extraction uses <a href="https://invent.kde.org/pim/kitinerary">KItinerary</a>.</p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>What it does today</h2>
+    <p class="sub">Escale runs on Linux, and every release comes with a test build for Android. Here is what already works.</p>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Import a ticket, check it, done</h3>
+        <p>PDF, Apple Wallet pass, e-mail… read on your machine, never sent anywhere. You see what was found before anything is saved. Open files with Escale from your file manager, or bring in a whole KDE Itinerary export.</p>
+      </div>
+      <picture>
+        <source srcset="screenshots/import-found-380-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/import-found-380-light.png" alt="The import sheet showing a train ticket found in a PDF" loading="lazy">
+      </picture>
+    </div>
+
+    <div class="feature rev">
+      <div class="text">
+        <h3>Every trip, at a glance</h3>
+        <p>Bookings are grouped into trips. The current one is a timeline with a "next" card, compact cards for what is behind you, and a detail page for every booking. Your ticket goes full screen, offline, in one tap.</p>
+      </div>
+      <picture>
+        <source srcset="screenshots/trips-380-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/trips-380-light.png" alt="My trips: upcoming and past trips" loading="lazy">
+      </picture>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Know where you sleep</h3>
+        <p>Address, room, contact, "Manage booking" on Booking.com or Airbnb, open in your map app — and stays completed or found nearby from OpenStreetMap, if you allow it.</p>
+      </div>
+      <picture>
+        <source srcset="screenshots/stay-detail-380-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/stay-detail-380-light.png" alt="A hotel's detail page" loading="lazy">
+      </picture>
+    </div>
+
+    <div class="feature rev">
+      <div class="text">
+        <h3>In step through your Nextcloud</h3>
+        <p>Bookings become calendar events in KDE Itinerary's format; changes come back from your other devices; ticket files follow in your <code>Escale</code> folder; optional reminders before each booking.</p>
+      </div>
+      <picture>
+        <source srcset="screenshots/preferences-connected-380-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/preferences-connected-380-light.png" alt="Preferences connected to a Nextcloud account" loading="lazy">
+      </picture>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap" class="alt">
+  <div class="wrap">
+    <h2>Where it is going</h2>
+    <p class="sub">Ten steps toward everything KDE Itinerary does on Android, in this order.</p>
+    <div class="roadmap">
+__ROADMAP__
+    </div>
+    <p class="note">Every feature starts as a user story you can read and discuss: <a href="https://github.com/jaegerbobomb/escale/tree/main/stories">stories</a> · <a href="https://github.com/jaegerbobomb/escale/blob/main/docs/explanation/roadmap.md">roadmap</a>.</p>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <h2>Try it on Linux</h2>
+    <p class="sub">No package yet: a Flatpak is planned. Until then, from the source:</p>
+<pre><span class="c"># Debian/Ubuntu: KDE's ticket extractor</span>
+sudo apt install libkpim5itinerary5
+<span class="c"># Escale, with uv (https://docs.astral.sh/uv/)</span>
+git clone https://github.com/jaegerbobomb/escale.git &amp;&amp; cd escale
+uv sync --all-packages --all-extras
+uv run escale</pre>
+    <p>Then <a href="https://github.com/jaegerbobomb/escale/blob/main/docs/how-to/import-a-ticket.md">import a ticket</a> or <a href="https://github.com/jaegerbobomb/escale/blob/main/docs/how-to/connect-your-nextcloud.md">connect your Nextcloud</a>. All guides are in <a href="https://github.com/jaegerbobomb/escale/tree/main/docs/how-to">docs/how-to</a>.</p>
+    <p class="note">Early development: fine to explore, not yet for your next holiday. Feedback and contributions are welcome — see <a href="https://github.com/jaegerbobomb/escale/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img src="icon.svg" alt="">
+    <span>Escale __VERSION__ · free software under the <a href="https://github.com/jaegerbobomb/escale/blob/main/LICENSE">GPL-3.0-or-later</a></span>
+    <a href="https://github.com/jaegerbobomb/escale">GitHub</a>
+    <a href="https://github.com/jaegerbobomb/escale/issues">Issues</a>
+    <a href="https://github.com/jaegerbobomb/escale/blob/main/CHANGELOG.md">Changelog</a>
+  </div>
+</footer>
+
+</body>
+</html>
