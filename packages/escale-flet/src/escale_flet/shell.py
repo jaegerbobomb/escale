@@ -32,6 +32,7 @@ from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
+from escale_core.trip_changes import merge_trips, split_trip
 from escale_core.trips import Trip, TripFilter, active_trip, browse, group
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_flet.about import about_dialog
@@ -57,6 +58,7 @@ from escale_flet.timeline import (
     trip_view,
 )
 from escale_flet.transit_editor import KINDS as TRANSIT
+from escale_flet.trip_split import split_dialog
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
 from escale_flet.venue_editor import KINDS as VENUES
 
@@ -284,6 +286,7 @@ class Shell:
         self._about: ft.DialogControl | None = None
         self._renaming: ft.DialogControl | None = None
         self._rename_field: ft.TextField | None = None
+        self._splitting: ft.DialogControl | None = None
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
@@ -437,6 +440,9 @@ class Shell:
             typed = self._rename_field.value if self._rename_field is not None else None
             self._close_rename(None)  # the same window, as the other presentation
             self._on_rename(None, typed)
+        elif self._splitting is not None and self._sheet() != was_sheet:
+            self._close_split(None)  # the same window, as the other presentation
+            self._on_split(None)
         elif self._about is not None and self._sheet() != was_sheet:
             self._close_about(None)  # the same window, as the other presentation
             self.open_about()
@@ -871,6 +877,7 @@ class Shell:
             items.append(
                 ft.PopupMenuItem(content=menu_label("Rename this trip…"), on_click=self._on_rename)
             )
+            items += self._merge_split_items()
             items.append(
                 ft.PopupMenuItem(
                     content=menu_label("Export this trip…"), on_click=self._export_trip
@@ -959,6 +966,83 @@ class Shell:
         if self._renaming is not None and self._page is not None:
             self._renaming = None
             self._page.pop_dialog()
+
+    # --- merge and split (S036b) ---
+
+    def _neighbours(self) -> tuple[Trip | None, Trip | None]:
+        """The trips just before and after the one shown, in time."""
+        shown = self._shown()
+        at = next((i for i, t in enumerate(self.trips) if t == shown), None)
+        if at is None:
+            return None, None
+        before = self.trips[at - 1] if at > 0 else None
+        after = self.trips[at + 1] if at + 1 < len(self.trips) else None
+        return before, after
+
+    def _merge_split_items(self) -> list[ft.PopupMenuItem]:
+        shown = self._shown()
+        before, after = self._neighbours()
+        items: list[ft.PopupMenuItem] = []
+        if before is not None:
+            items.append(
+                ft.PopupMenuItem(
+                    content=menu_label("Merge with previous trip"),
+                    on_click=lambda _: self.merge(before),
+                )
+            )
+        if after is not None:
+            items.append(
+                ft.PopupMenuItem(
+                    content=menu_label("Merge with next trip"),
+                    on_click=lambda _: self.merge(after),
+                )
+            )
+        if shown is not None and len(shown.reservations) > 1:
+            items.append(
+                ft.PopupMenuItem(content=menu_label("Split trip…"), on_click=self._on_split)
+            )
+        return items
+
+    async def merge(self, other: Trip) -> None:
+        """Make the trip shown and ``other`` one trip."""
+        shown = self._shown()
+        if shown is None:
+            return
+        first, second = sorted((shown, other), key=lambda t: t.start)
+        await merge_trips(self.store, first, second)
+        await self._regrouped(first.reservations[0])
+        if self._page is not None:
+            self._page.show_dialog(toast("Trips merged.", self.width))
+
+    def _on_split(self, _: Any) -> None:
+        trip = self._shown()
+        if trip is None or self._page is None:
+            return
+
+        async def split(before: ExtractedReservation) -> None:
+            self._close_split(None)
+            await split_trip(self.store, trip, before)
+            await self._regrouped(trip.reservations[0])
+            if self._page is not None:
+                self._page.show_dialog(toast("Trip split.", self.width))
+
+        self._splitting = split_dialog(trip, split, self._close_split, sheet=self._sheet())
+        self._page.show_dialog(self._splitting)
+
+    def _close_split(self, _: Any) -> None:
+        if self._splitting is not None and self._page is not None:
+            self._splitting = None
+            self._page.pop_dialog()
+
+    async def _regrouped(self, kept: ExtractedReservation) -> None:
+        """The trips after a merge or a split; the trip opened in "My trips" stays the
+        one holding ``kept``."""
+        self._regroup(await self._grouped())
+        if self.browsed is not None or self.selected == Tab.TRIPS:
+            self.browsed = next((t for t in self.trips if kept in t.reservations), None)
+        self._apply()
+        self._update()
+        await self._synced()
 
     # --- export (S052) ---
 
@@ -1073,8 +1157,10 @@ class Shell:
         self._update()
 
     async def _grouped(self) -> list[Trip]:
-        """The trips, with the names the user gave them (S036a)."""
-        return group(await self.store.reservations(), await self.store.trip_names())
+        """The trips, with the names the user gave them (S036a) and as the user merged
+        or split them (S036b)."""
+        store = self.store
+        return group(await store.reservations(), await store.trip_names(), await store.trip_ids())
 
     def _regroup(self, trips: list[Trip]) -> None:
         """The trips after a change; an opened trip stays open if it is still there."""

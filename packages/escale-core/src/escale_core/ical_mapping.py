@@ -34,6 +34,8 @@ ALARM = "X-ESCALE-ALARM"
 _TRANSPORTS = {"TrainReservation", "FlightReservation", "BusReservation", "BoatReservation"}
 _AHEAD = {"EventReservation", "FoodEstablishmentReservation"}
 TRIP = "X-ESCALE-TRIP"
+TRIP_ID = "X-ESCALE-ID"
+"""The parameter of ``X-ESCALE-TRIP`` naming a trip the user merged or split (S036b)."""
 STATE = "X-ESCALE-STATE"
 _PRODID = "-//Escale//Escale//EN"
 
@@ -45,7 +47,10 @@ class CalendarEntry:
     uid: str
     reservations: tuple[ExtractedReservation, ...]
     trip: str | None = None
-    """Trip id and name, when the user named or forced the grouping."""
+    """The trip's name, when the user named it (S036a)."""
+    trip_id: str | None = None
+    """The trip, when the user merged or split it (S036b): the ``X-ESCALE-ID`` parameter
+    of ``X-ESCALE-TRIP``."""
     state: str | None = None
     """``planned`` for a segment added from a search; ``None`` once confirmed."""
 
@@ -55,9 +60,10 @@ def new_entry(
     uid: str | None = None,
     trip: str | None = None,
     state: str | None = None,
+    trip_id: str | None = None,
 ) -> CalendarEntry:
     """An entry for ``reservations``, with a new ``KIT-`` uid unless one is given."""
-    return CalendarEntry(uid or f"KIT-{uuid.uuid4()}", tuple(reservations), trip, state)
+    return CalendarEntry(uid or f"KIT-{uuid.uuid4()}", tuple(reservations), trip, trip_id, state)
 
 
 def _m(value: object) -> Mapping[str, Any]:
@@ -162,8 +168,9 @@ def to_event(
     payload = [jsonld(r) for r in entry.reservations]
     compact = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     event.add(PAYLOAD, icalendar.vText(compact))  # escaped as TEXT, as libical writes it
-    if entry.trip:
-        event.add(TRIP, icalendar.vText(entry.trip))
+    if entry.trip or entry.trip_id:
+        params = {TRIP_ID: entry.trip_id} if entry.trip_id else {}
+        event.add(TRIP, icalendar.vText(entry.trip or ""), parameters=params)
     if entry.state:
         event.add(STATE, icalendar.vText(entry.state))
     before = reminder(first) if reminders else None
@@ -241,9 +248,16 @@ def from_event(event: icalendar.Component) -> CalendarEntry | None:
     return CalendarEntry(
         uid=str(event.get("UID", "")),
         reservations=reservations,
-        trip=_unescape(_serialised(trip)) if trip is not None else None,
+        trip=(_unescape(_serialised(trip)) or None) if trip is not None else None,
         state=_unescape(_serialised(state)) if state is not None else None,
+        trip_id=_param(trip, TRIP_ID),
     )
+
+
+def _param(value: object, name: str) -> str | None:
+    params = getattr(value, "params", None)
+    found = params.get(name) if params is not None else None
+    return str(found) if found else None
 
 
 def entries_in(ics: bytes | str) -> list[CalendarEntry]:

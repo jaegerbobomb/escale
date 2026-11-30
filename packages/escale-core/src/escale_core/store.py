@@ -61,6 +61,8 @@ class Outgoing:
     batch: tuple[ExtractedReservation, ...] = ()
     trip: str | None = None
     """The trip's name the user gave (S036a), written as ``X-ESCALE-TRIP``."""
+    trip_id: str | None = None
+    """The trip the user merged or split it into (S036b), with ``X-ESCALE-TRIP``."""
 
 
 class ReservationStore(Protocol):
@@ -119,6 +121,17 @@ class ReservationStore(Protocol):
         they go back to the outbox, to carry it to the calendar."""
         ...
 
+    async def trip_ids(self) -> dict[str, str]:
+        """The trips the user merged or split (S036b): booking identity -> trip id."""
+        ...
+
+    async def pin_trip(
+        self, reservations: Sequence[ExtractedReservation], trip_id: str | None
+    ) -> None:
+        """Put ``reservations`` in the trip ``trip_id`` whatever the grouping would do
+        (``None``: back to the grouping); they go back to the outbox."""
+        ...
+
     async def received(
         self,
         uid: str,
@@ -127,6 +140,7 @@ class ReservationStore(Protocol):
         batch: Sequence[ExtractedReservation],
         force: bool = False,
         trip: str | None = None,
+        trip_id: str | None = None,
     ) -> bool:
         """The calendar's version of an event replaces the local one; ``False`` (and
         nothing changed) while a local change of that event waits to be sent, unless
@@ -178,6 +192,8 @@ class _Row:
     while it differs."""
     trip: str | None = None
     """The trip's name the user gave (S036a)."""
+    trip_id: str | None = None
+    """The trip the user merged or split it into (S036b)."""
 
     @property
     def pending(self) -> bool:
@@ -253,11 +269,20 @@ class InMemoryReservationStore:
             if not row.pending or (row.uid is not None and row.uid in seen):
                 continue
             if row.uid is None:
-                found.append(Outgoing(row.reservation, batch=(row.reservation,), trip=row.trip))
+                found.append(
+                    Outgoing(
+                        row.reservation,
+                        batch=(row.reservation,),
+                        trip=row.trip,
+                        trip_id=row.trip_id,
+                    )
+                )
                 continue
             seen.add(row.uid)
             batch = tuple(r.reservation for r in self._rows.values() if r.uid == row.uid)
-            found.append(Outgoing(row.reservation, row.uid, row.href, row.etag, batch, row.trip))
+            found.append(
+                Outgoing(row.reservation, row.uid, row.href, row.etag, batch, row.trip, row.trip_id)
+            )
         return tuple(found)
 
     async def sent(
@@ -277,6 +302,17 @@ class InMemoryReservationStore:
             if row is not None:
                 row.trip, row.sent = name.strip() or None, None
 
+    async def trip_ids(self) -> dict[str, str]:
+        return {key: row.trip_id for key, row in self._rows.items() if row.trip_id}
+
+    async def pin_trip(
+        self, reservations: Sequence[ExtractedReservation], trip_id: str | None
+    ) -> None:
+        for r in reservations:
+            row = self._rows.get(identity(r))
+            if row is not None:
+                row.trip_id, row.sent = trip_id or None, None
+
     async def received(
         self,
         uid: str,
@@ -285,6 +321,7 @@ class InMemoryReservationStore:
         batch: Sequence[ExtractedReservation],
         force: bool = False,
         trip: str | None = None,
+        trip_id: str | None = None,
     ) -> bool:
         keys = {identity(r) for r in batch}
         mine = [k for k, row in self._rows.items() if row.href == href or k in keys]
@@ -298,7 +335,9 @@ class InMemoryReservationStore:
             key = identity(r)
             kept = documents.get(key, ())
             both = kept + tuple(d for d in r.subject_of if d not in kept)
-            self._rows[key] = _Row(_with_documents(r, both), uid, href, etag, jsonld(r), trip)
+            self._rows[key] = _Row(
+                _with_documents(r, both), uid, href, etag, jsonld(r), trip, trip_id
+            )
         return True
 
     async def removed(self, href: str, force: bool = False) -> bool:

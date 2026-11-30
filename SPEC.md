@@ -85,7 +85,9 @@ One reservation batch = one `VEVENT` in a dedicated calendar (default name
   events.
 - `UID`: prefixed `KIT-`, as KItinerary does.
 - `SUMMARY`, `DTSTART`, `DTEND`, `LOCATION` filled for any calendar client.
-- `X-ESCALE-TRIP`: trip id and name when the user named or forced a grouping.
+- `X-ESCALE-TRIP`: the trip's name when the user named it (S036a), with the trip id in
+  its `X-ESCALE-ID` parameter when the user merged or split trips (S036b), e.g.
+  `X-ESCALE-TRIP;X-ESCALE-ID=<id>:Wedding`.
 - `X-ESCALE-STATE`: `planned` for a segment added from a search, absent when confirmed.
 
 Sync: `sync-collection` report (RFC 6578) with the stored sync-token; writes with
