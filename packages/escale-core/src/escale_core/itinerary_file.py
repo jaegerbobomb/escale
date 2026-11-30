@@ -1,4 +1,4 @@
-"""Reading a KDE Itinerary export, an ``.itinerary`` file (S028).
+"""Reading (S028) and writing (S052) a KDE Itinerary export, an ``.itinerary`` file.
 
 The file is a zip laid out as KItinerary's ``File`` class writes it (read in its source,
 ``src/lib/file.cpp``, and in KDE Itinerary's ``src/app/importexport.cpp``):
@@ -18,17 +18,21 @@ that this also works where no extractor runs (Android).
 
 from __future__ import annotations
 
+import asyncio
+import io
 import json
 import mimetypes
 import re
+import uuid
 import zipfile
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from escale_core.documents import split
+from escale_core.documents import jsonld, split
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult
 from escale_core.importer import reservation_from_jsonld
+from escale_core.store import ReservationStore, identity
 
 SUFFIX = ".itinerary"
 MAX_ENTRY_BYTES = 64 * 1024 * 1024
@@ -117,3 +121,48 @@ def read_itinerary(path: Path) -> ExtractionResult:
         documents=tuple(documents),
         not_imported=tuple(left_out),
     )
+
+
+# --- writing (S052) ---
+
+_IDS = uuid.UUID("5b0c7a2e-4b8e-4c55-9a3f-0e5ca1e0e5ca")
+"""Namespace of the reservation ids: the same reservation exports to the same id."""
+
+
+def file_name(name: str) -> str:
+    """A document's file name as KItinerary's ``File::normalizeDocumentFileName``
+    writes it."""
+    found = name.rsplit("/", 1)[-1]
+    for c in "?* \\":
+        found = found.replace(c, "_")
+    return "file" if found in ("", "meta.json") else found
+
+
+def write_itinerary(
+    reservations: Sequence[ExtractedReservation], documents: Sequence[tuple[Document, bytes]]
+) -> bytes:
+    """An export as KItinerary's ``File`` writes one: ``reservations/<uuid>.json`` with
+    the JSON-LD (``subjectOf`` naming the documents) and ``documents/<id>/`` with
+    ``meta.json`` and the file."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for r in reservations:
+            name = uuid.uuid5(_IDS, identity(r))
+            z.writestr(f"reservations/{name}.json", json.dumps(jsonld(r), indent=2))
+        for doc, content in documents:
+            stored = file_name(doc.name)
+            meta = {"@type": "DigitalDocument", "name": stored, "encodingFormat": doc.mime_type}
+            z.writestr(f"documents/{doc.id}/meta.json", json.dumps(meta, indent=2))
+            z.writestr(f"documents/{doc.id}/{stored}", content)
+    return out.getvalue()
+
+
+async def export(store: ReservationStore, reservations: Sequence[ExtractedReservation]) -> bytes:
+    """``reservations`` and the documents they name that are on this device."""
+    wanted = {d for r in reservations for d in r.subject_of}
+    documents: list[tuple[Document, bytes]] = []
+    for doc in await store.documents():
+        path = store.document_path(doc.id) if doc.id in wanted else None
+        if path is not None and path.exists():
+            documents.append((doc, await asyncio.to_thread(path.read_bytes)))
+    return await asyncio.to_thread(write_itinerary, reservations, documents)
