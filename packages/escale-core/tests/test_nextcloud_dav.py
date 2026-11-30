@@ -223,3 +223,28 @@ def test_get_file_returns_the_bytes_unchanged(clean: None) -> None:
     assert asyncio.run(server.get_file(path)) is None
     asyncio.run(server.put_file(path, content, "application/pdf"))
     assert asyncio.run(server.get_file(path)) == content
+
+
+def test_delete_event_with_its_etag(clean: None) -> None:
+    """S036d: a stale ETag is refused, the right one deletes, a second delete is fine."""
+    server = NextcloudDav(URL, LOGIN, PASSWORD)
+    trips = asyncio.run(create_trips_calendar(server))
+    hotel = reservation_from_jsonld(
+        {
+            "@type": "LodgingReservation",
+            "reservationNumber": "ESC-D1",
+            "checkinTime": "2026-07-08T15:00:00+01:00",
+            "checkoutTime": "2026-07-10T11:00:00+01:00",
+            "reservationFor": {"@type": "LodgingBusiness", "name": "Hotel"},
+        },
+        (),
+    )
+    assert hotel is not None
+    entry = new_entry([hotel])
+    href = event_href(trips.url, entry.uid)
+    etag = asyncio.run(server.put_event(href, to_ics([entry]), None))
+    with pytest.raises(EventChanged):
+        asyncio.run(server.delete_event(href, '"stale"'))
+    asyncio.run(server.delete_event(href, etag))
+    assert asyncio.run(server.get_event(href)) is None
+    asyncio.run(server.delete_event(href, etag))  # already gone: fine

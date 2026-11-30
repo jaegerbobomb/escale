@@ -30,4 +30,5 @@ The rest of the trip it was in stays as it is.
 
 Your choices go with the bookings to your calendar, so your other devices group them
 the same way after their next sync. A booking you add later inside a merged or split
-trip joins the part it falls in. To undo a split, merge the two trips again.
+trip joins the part it falls in. To undo a split, merge the two trips again. To delete
+a trip, see [Delete a trip](delete-a-trip.md).

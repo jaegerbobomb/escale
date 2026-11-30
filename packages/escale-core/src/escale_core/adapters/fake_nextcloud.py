@@ -142,6 +142,22 @@ class FakeNextcloud:
         """The server lost its sync history: earlier tokens are refused."""
         self._epoch += 1
 
+    async def delete_event(self, href: str, etag: str | None) -> None:
+        self._check()
+        if any(part in href for part in self.refused):
+            raise ChangeRefused(f"DELETE {href.rsplit('/', 1)[-1]}: 403 Forbidden")
+        calendar, _, name = href.rpartition("/")
+        events = self.events.get(calendar + "/", {})
+        uid = name.removesuffix(".ics")
+        current = events.get(uid)
+        if current is None:
+            return
+        if etag is not None and current[1] != etag:
+            raise EventChanged
+        del events[uid]
+        self._version += 1
+        self._log.append((self._version, calendar + "/", uid))
+
     async def get_event(self, href: str) -> RemoteEvent | None:
         self._check()
         calendar, _, name = href.rpartition("/")

@@ -181,6 +181,25 @@ class NextcloudDav:
 
         return await self._run(work)
 
+    async def delete_event(self, href: str, etag: str | None) -> None:
+        headers = {"If-Match": etag} if etag else {}
+
+        def work() -> None:
+            response = self._client.request(href, "DELETE", "", headers)
+            if response.status == 412:
+                # Nextcloud also answers 412 when the event is already gone: If-Match
+                # fails on a missing resource (RFC 7232). Gone is what was asked.
+                if self._client.request(href).status == 404:
+                    return
+                raise EventChanged
+            if response.status == 401:
+                raise dav_error.AuthorizationError(href)
+            if response.status >= 400 and response.status != 404:  # 404: already gone
+                name = href.rstrip("/").rsplit("/", 1)[-1]
+                raise ChangeRefused(f"DELETE {name}: {response.status} {response.reason}")
+
+        await self._run(work)
+
     async def get_event(self, href: str) -> RemoteEvent | None:
         def work() -> RemoteEvent | None:
             response = self._client.request(href)

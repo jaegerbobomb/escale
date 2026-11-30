@@ -32,7 +32,7 @@ from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
-from escale_core.trip_changes import merge_trips, move_booking, split_trip
+from escale_core.trip_changes import delete_trip, merge_trips, move_booking, split_trip
 from escale_core.trips import Trip, TripFilter, active_trip, browse, group
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_flet.about import about_dialog
@@ -1006,7 +1006,55 @@ class Shell:
             items.append(
                 ft.PopupMenuItem(content=menu_label("Split trip…"), on_click=self._on_split)
             )
+        items.append(
+            ft.PopupMenuItem(content=menu_label("Delete this trip…"), on_click=self._on_delete)
+        )
         return items
+
+    # --- delete (S036d) ---
+
+    def _pop_dialog(self, _: Any) -> None:
+        if self._page is not None:
+            self._page.pop_dialog()
+
+    def _on_delete(self, _: Any) -> None:
+        trip = self._shown()
+        if trip is None or self._page is None:
+            return
+        count = len(trip.reservations)
+        bookings = "Its booking is" if count == 1 else f"Its {count} bookings are"
+
+        async def delete(_: Any) -> None:
+            if self._page is not None:
+                self._page.pop_dialog()
+            await delete_trip(self.store, trip)
+            self.detail, self.browsed = None, None
+            self._regroup(await self._grouped())
+            self._apply()
+            self._update()
+            if self._page is not None:
+                self._page.show_dialog(toast(f"Deleted {trip.name}.", self.width))
+            await self._synced()
+
+        self._page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                title=ft.Text(f"Delete {trip.name}?", size=17, weight=ft.FontWeight.W_700),
+                content=ft.Text(
+                    f"{bookings} deleted here and, at the next sync, from your calendar."
+                ),
+                actions=[
+                    ft.TextButton("Cancel", on_click=self._pop_dialog),
+                    ft.TextButton(
+                        "Delete",
+                        on_click=delete,
+                        style=ft.ButtonStyle(color=ft.Colors.ERROR),
+                    ),
+                ],
+                shape=ft.RoundedRectangleBorder(radius=14),
+                data={"delete_trip": True},
+            )
+        )
 
     async def merge(self, other: Trip) -> None:
         """Make the trip shown and ``other`` one trip."""

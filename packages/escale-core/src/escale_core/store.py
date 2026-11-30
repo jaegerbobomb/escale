@@ -125,6 +125,20 @@ class ReservationStore(Protocol):
         """The trips the user merged or split (S036b): booking identity -> trip id."""
         ...
 
+    async def delete(self, reservations: Sequence[ExtractedReservation]) -> None:
+        """Delete ``reservations`` (S036d). Their calendar events wait to be deleted
+        (``doomed_events``); an event that keeps other reservations waits to be written
+        again without them."""
+        ...
+
+    async def doomed_events(self) -> dict[str, str | None]:
+        """The calendar events to delete at the next sync: href -> ETag."""
+        ...
+
+    async def event_deleted(self, href: str) -> None:
+        """The event at ``href`` is no longer to delete: gone, or kept by the server."""
+        ...
+
     async def pin_trip(
         self, reservations: Sequence[ExtractedReservation], trip_id: str | None
     ) -> None:
@@ -209,6 +223,7 @@ class InMemoryReservationStore:
     _tokens: dict[str, str | None] = field(default_factory=dict)
     _files: dict[str, Path] = field(default_factory=dict)
     _uploaded: set[str] = field(default_factory=set)
+    _doomed: dict[str, str | None] = field(default_factory=dict)
     _folder: Path | None = None
     """Where downloaded documents go: a temporary folder, made when first needed."""
 
@@ -304,6 +319,23 @@ class InMemoryReservationStore:
 
     async def trip_ids(self) -> dict[str, str]:
         return {key: row.trip_id for key, row in self._rows.items() if row.trip_id}
+
+    async def delete(self, reservations: Sequence[ExtractedReservation]) -> None:
+        for r in reservations:
+            row = self._rows.pop(identity(r), None)
+            if row is None or row.href is None:
+                continue
+            kept = [other for other in self._rows.values() if other.href == row.href]
+            for other in kept:
+                other.sent = None  # written again without the deleted ones
+            if not kept:
+                self._doomed[row.href] = row.etag
+
+    async def doomed_events(self) -> dict[str, str | None]:
+        return dict(self._doomed)
+
+    async def event_deleted(self, href: str) -> None:
+        self._doomed.pop(href, None)
 
     async def pin_trip(
         self, reservations: Sequence[ExtractedReservation], trip_id: str | None
