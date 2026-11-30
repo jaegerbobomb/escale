@@ -230,6 +230,25 @@ def group(
     return named
 
 
+def destinations(
+    existing: Sequence[ExtractedReservation],
+    new: Sequence[ExtractedReservation],
+    names: Mapping[str, str] | None = None,
+    ids: Mapping[str, str] | None = None,
+) -> list[str | None]:
+    """For each of ``new`` (an import to confirm, S004): the name of the trip it would
+    join among ``existing``'s, or ``None`` when it would make a new trip."""
+    known = {identity(r) for r in existing}
+    trips = group([*existing, *new], names, ids)
+    found: list[str | None] = []
+    for r in new:
+        key = identity(r)
+        trip = next((t for t in trips if key in {identity(x) for x in t.reservations}), None)
+        joins = trip is not None and any(identity(x) in known for x in trip.reservations)
+        found.append(trip.name if trip is not None and joins else None)
+    return found
+
+
 def active_trip(trips: Sequence[Trip], now: datetime) -> Trip | None:
     """The trip in progress at ``now``, else the next one to start."""
     for trip in trips:

@@ -6,7 +6,7 @@ depends_on: [S002, S003]
 status: done
 estimate: M
 bdd: true
-updated: "2026-11-24"
+updated: "2026-11-30"
 released_in: "0.4.0"
 adr: [3]
 ---
@@ -62,6 +62,7 @@ adr: [3]
   - **Saving**: a `ReservationStore` port in the core with an in-memory implementation;
     an import is lost when the app closes. Persistence is S014 (SQLite).
   - **Trip**: the sheet shows "Add to: New trip" until trip grouping (S010).
+    Since 0.52.1 it names the trip the booking joins (see below).
   - **Add manually**: present and disabled until manual entry exists; enabled by S018
     (0.30.0), it opens the kinds of booking to add by hand.
 - Look taken from the mockup ("Import PDF & offline ticket", step 2): a bottom sheet
@@ -75,4 +76,9 @@ adr: [3]
 - Screenshots: `ESCALE_DEMO=1` makes `/import-found`, `/import-nothing` and
   `/import-phone` open the sheets on a synthetic ticket; only `tools/screenshots.py`
   sets it.
-
+- 2026-11-30 (the maintainer, on 0.52.0: "À l'import il met « New trip » même s'il va
+  être ajouté à un trip existant"): the sheet still showed "Add to: New trip" for every
+  booking, though grouping (S010a) has existed since 0.11. It now names the trip the
+  booking would join, with the name the user gave it (S036a) and their merges and
+  splits (S036b), and says "New trip" only for a booking that starts one
+  (`trips.destinations`). Red → green: `test_a_booking_that_joins_a_trip_names_it`.
