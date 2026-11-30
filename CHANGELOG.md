@@ -14,6 +14,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   refused one waits for the next sync, and Preferences › Calendar says which request
   failed and why ("The server refused a change. (PUT … : 400 …)").
 
+### Changed
+- S058a: releases are marked "latest", so that
+  <https://github.com/jaegerbobomb/escale/releases/latest> always opens the newest
+  (0.43.0 went out as a pre-release, which that link leaves out). The notes still say
+  the APK is a test build.
+
 ## [0.43.0] - 2026-11-29
 
 ### Added
