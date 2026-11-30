@@ -20,5 +20,5 @@ A dinner and a show on the same evening, with no transport and no stay, make an
 **outing** rather than a trip.
 
 When the grouping is wrong anyway, merge or split the trips by hand (see
-[Merge or split trips](../how-to/merge-or-split-trips.md)): your choice wins over these
+[Merge or split trips, move a booking](../how-to/merge-or-split-trips.md)): your choice wins over these
 rules, on every device.

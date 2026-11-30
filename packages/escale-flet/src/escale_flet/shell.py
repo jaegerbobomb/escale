@@ -32,7 +32,7 @@ from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
-from escale_core.trip_changes import merge_trips, split_trip
+from escale_core.trip_changes import merge_trips, move_booking, split_trip
 from escale_core.trips import Trip, TripFilter, active_trip, browse, group
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_flet.about import about_dialog
@@ -58,6 +58,7 @@ from escale_flet.timeline import (
     trip_view,
 )
 from escale_flet.transit_editor import KINDS as TRANSIT
+from escale_flet.trip_move import move_dialog
 from escale_flet.trip_split import split_dialog
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
 from escale_flet.venue_editor import KINDS as VENUES
@@ -287,6 +288,7 @@ class Shell:
         self._renaming: ft.DialogControl | None = None
         self._rename_field: ft.TextField | None = None
         self._splitting: ft.DialogControl | None = None
+        self._moving: ft.DialogControl | None = None
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
@@ -440,6 +442,9 @@ class Shell:
             typed = self._rename_field.value if self._rename_field is not None else None
             self._close_rename(None)  # the same window, as the other presentation
             self._on_rename(None, typed)
+        elif self._moving is not None and self._sheet() != was_sheet:
+            self._close_move(None)  # the same window, as the other presentation
+            self._on_move(None)
         elif self._splitting is not None and self._sheet() != was_sheet:
             self._close_split(None)  # the same window, as the other presentation
             self._on_split(None)
@@ -1034,6 +1039,45 @@ class Shell:
             self._splitting = None
             self._page.pop_dialog()
 
+    # --- move a booking (S036c) ---
+
+    def _booking_menu(self) -> list[ft.Control]:
+        """The detail's menu, last in its header bar: what applies to this booking."""
+        shown = self._shown()
+        if shown is None or not [t for t in self.trips if t != shown]:
+            return []
+        item = ft.PopupMenuItem(content=menu_label("Move to Another Trip…"), on_click=self._on_move)
+        return [
+            ft.PopupMenuButton(
+                icon=ft.Icons.MORE_VERT,
+                tooltip="Booking Menu",
+                items=[item],
+                data={"booking_menu": True},
+            )
+        ]
+
+    def _on_move(self, _: Any) -> None:
+        shown, booking = self._shown(), self.detail
+        if shown is None or booking is None or self._page is None:
+            return
+
+        async def move(target: Trip) -> None:
+            self._close_move(None)
+            await move_booking(self.store, booking, shown, target)
+            self.detail = None
+            await self._regrouped(next((r for r in shown.reservations if r != booking), booking))
+            if self._page is not None:
+                self._page.show_dialog(toast(f"Moved to {target.name}.", self.width))
+
+        others = [t for t in self.trips if t != shown]
+        self._moving = move_dialog(others, move, self._close_move, sheet=self._sheet())
+        self._page.show_dialog(self._moving)
+
+    def _close_move(self, _: Any) -> None:
+        if self._moving is not None and self._page is not None:
+            self._moving = None
+            self._page.pop_dialog()
+
     async def _regrouped(self, kept: ExtractedReservation) -> None:
         """The trips after a merge or a split; the trip opened in "My trips" stays the
         one holding ``kept``."""
@@ -1587,7 +1631,7 @@ class Shell:
             if self._editor_for(detail) is not None
             else []
         )
-        self.appbar.actions = [*edit, *self._ticket_action(wide=wide)]
+        self.appbar.actions = [*edit, *self._ticket_action(wide=wide), *self._booking_menu()]
 
     def _update(self) -> None:
         if self._page is not None:

@@ -40,3 +40,23 @@ async def merge_trips(store: ReservationStore, first: Trip, second: Trip) -> Non
     given = next((names[k] for r in both if (k := identity(r)) in names), "")
     await store.pin_trip(both, _new_id())
     await store.name_trip(both, given)
+
+
+async def move_booking(
+    store: ReservationStore, booking: ExtractedReservation, source: Trip, target: Trip
+) -> None:
+    """Move ``booking`` from ``source`` to ``target`` (S036c). The bookings left in
+    ``source`` keep a trip of their own, so that the grouping does not pull them along;
+    the booking takes the name the user gave ``target``, if any."""
+    ids, names = await store.trip_ids(), await store.trip_names()
+    pinned = {ids.get(identity(r)) for r in target.reservations}
+    target_id = pinned.pop() if len(pinned) == 1 and None not in pinned else None
+    if target_id is None:
+        target_id = _new_id()
+        await store.pin_trip(target.reservations, target_id)
+    left = tuple(r for r in source.reservations if r != booking)
+    if left:
+        await store.pin_trip(left, _new_id())
+    await store.pin_trip([booking], target_id)
+    given = next((names[k] for r in target.reservations if (k := identity(r)) in names), "")
+    await store.name_trip([booking], given)

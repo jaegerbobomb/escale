@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-11-30
+
+### Added
+- S036c: **Move to Another Trip…** in a booking's menu (⋮ in its header bar) moves a
+  misplaced booking to the trip it belongs to. The rest of its trip stays as it is, and
+  the move syncs to your other devices like a merge.
+- S036 has one more part: deleting a trip (S036d), which needs the calendar sync to
+  delete events, comes next.
+
 ## [0.48.0] - 2026-11-30
 
 ### Added
@@ -542,7 +551,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.48.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.49.0...HEAD
+[0.49.0]: https://github.com/jaegerbobomb/escale/compare/v0.48.0...v0.49.0
 [0.48.0]: https://github.com/jaegerbobomb/escale/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/jaegerbobomb/escale/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/jaegerbobomb/escale/compare/v0.45.0...v0.46.0

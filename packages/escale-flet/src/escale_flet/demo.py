@@ -326,6 +326,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-new-train": None,
     "/trip-rename": None,
     "/trip-split": None,
+    "/trip-move": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -355,6 +356,7 @@ its first train cancelled, ``/trip-later`` the trip an hour after that train arr
 (S010c); ``/trip-car`` the trip with a rental car (S031b); ``/trip-new-train`` a new
 train's editor opened from the London trip, on its first day (S067); ``/trip-rename``
 the window that renames it (S036a); ``/trip-split`` the window that splits it (S036b);
+``/trip-move`` the hotel's "Move to Another Trip" window (S036c);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
@@ -426,6 +428,7 @@ async def run(page: ft.Page) -> None:
         "/trip-new-train",
         "/trip-rename",
         "/trip-split",
+        "/trip-move",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -439,7 +442,7 @@ async def run(page: ft.Page) -> None:
             elements.append(RENTAL_CAR)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
-        if route.startswith("/my-trips"):
+        if route.startswith("/my-trips") or route == "/trip-move":
             more = [reservation_from_jsonld(e, ()) for e in [*MORE_TRIPS, FLIGHT]]
             await store.add(Document("more", "more.pdf", "application/pdf"), [r for r in more if r])
         # 40 minutes before the first train leaves; "later": an hour after it arrived.
@@ -498,6 +501,9 @@ async def run(page: ft.Page) -> None:
         shell._on_rename(None)  # S036a
     elif route == "/trip-split":
         shell._on_split(None)  # S036b
+    elif route == "/trip-move" and shell.trip is not None:
+        shell.open_detail(shell.trip.reservations[1])  # the hotel
+        shell._on_move(None)  # S036c
     elif route == "/trip-new-train":
         shell.new_booking(new_train())  # from the London trip: on its first day (S067)
     elif route == "/bus-editor" and shell.trip is not None:
