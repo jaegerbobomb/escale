@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.51.1] - 2026-11-30
+
+### Fixed
+- S009a: a ticket file sent to a folder that does not exist yet no longer stops with
+  "The server refused a change. (PUT boarding-pass.pdf: 409)". Some Nextcloud servers
+  answer 409 Conflict there, as WebDAV says they must (others answer 404): Escale now
+  makes the folders and sends the file again in both cases.
+
 ## [0.51.0] - 2026-11-30
 
 ### Added
@@ -572,7 +580,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.51.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.51.1...HEAD
+[0.51.1]: https://github.com/jaegerbobomb/escale/compare/v0.51.0...v0.51.1
 [0.51.0]: https://github.com/jaegerbobomb/escale/compare/v0.50.0...v0.51.0
 [0.50.0]: https://github.com/jaegerbobomb/escale/compare/v0.49.0...v0.50.0
 [0.49.0]: https://github.com/jaegerbobomb/escale/compare/v0.48.0...v0.49.0

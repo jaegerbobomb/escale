@@ -6,7 +6,7 @@ depends_on: [S008c]
 status: done
 estimate: S
 bdd: true
-updated: "2026-11-27"
+updated: "2026-11-30"
 adr: [4]
 released_in: "0.23.0"
 ---
@@ -69,3 +69,8 @@ released_in: "0.23.0"
   as the local store wrote it since S014; that it matches KDE Itinerary's own
   `meta.json` field for field is not checked against its source (not verified).
 - 2026-11-29 (found with S013's APK, shown by S066): uploading a real PDF failed with "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe2 in position 10". A PDF's second line holds binary bytes, and caldav 3.7 decodes every request body as UTF-8 to log it, even with debug logging off (`base_client._prepare_request`). The test PDFs were valid UTF-8, so nothing caught it; the sync stopped at the first document, on Linux too. Files now go up through niquests directly, as they already came down; the tests use a real PDF's bytes. Red → green: `test_a_binary_pdf_reaches_the_network`.
+- 2026-11-30 (the maintainer's phone, 0.51.0: "Sync failed today at 11:44: The server
+  refused a change. (PUT boarding-pass.pdf: 409)"): a PUT into a missing folder gets
+  `409 Conflict` from the maintainer's server, as RFC 4918 (9.7.1) says it must, where
+  the Nextcloud in CI answers `404`. Both now make the folders and send the file again.
+  Red → green: `test_a_409_for_a_missing_folder_makes_the_folders`.
