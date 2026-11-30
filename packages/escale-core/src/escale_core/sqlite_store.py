@@ -25,7 +25,7 @@ from escale_core.store import Outgoing, identity
 
 __all__ = ["SCHEMA_VERSION", "SqliteReservationStore", "default_data_dir", "identity"]
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -44,15 +44,17 @@ CREATE TABLE IF NOT EXISTS reservations (
     href TEXT,
     etag TEXT,
     sent TEXT,
-    trip_name TEXT
+    trip_name TEXT,
+    trip_id TEXT
 );
 """
 """Version 3 (S008b): ``uid``, ``href``, ``etag`` and ``sent`` (the JSON-LD the calendar
 has) on each reservation; identities include the travellers. Version 4 (S009a):
 ``uploaded`` on each document, and ``sent`` holds ``subjectOf`` too. Version 5 (S036a):
-``trip_name``, the name the user gave to the booking's trip."""
+``trip_name``, the name the user gave to the booking's trip. Version 6 (S036b):
+``trip_id``, the trip the user merged or split it into."""
 
-_SYNC_COLUMNS = ("uid", "href", "etag", "sent", "trip_name")
+_SYNC_COLUMNS = ("uid", "href", "etag", "sent", "trip_name", "trip_id")
 
 
 def default_data_dir(env: Mapping[str, str] = os.environ) -> Path:
@@ -240,9 +242,9 @@ class SqliteReservationStore:
         with self._lock:
             db = self._connect()
             rows = [
-                (raw, subject_of, uid, href, etag, trip)
-                for raw, subject_of, uid, href, etag, sent, trip in db.execute(
-                    "SELECT raw, subject_of, uid, href, etag, sent, trip_name"
+                (raw, subject_of, uid, href, etag, trip, trip_id)
+                for raw, subject_of, uid, href, etag, sent, trip, trip_id in db.execute(
+                    "SELECT raw, subject_of, uid, href, etag, sent, trip_name, trip_id"
                     " FROM reservations ORDER BY id"
                 )
                 if self._pending(raw, subject_of, sent)
@@ -255,16 +257,18 @@ class SqliteReservationStore:
             }
         found: list[Outgoing] = []
         seen: set[str] = set()
-        for raw, subject_of, uid, href, etag, trip in rows:
+        for raw, subject_of, uid, href, etag, trip, trip_id in rows:
             reservation = self._reservation(raw, subject_of)
             if reservation is None or (uid is not None and uid in seen):
                 continue
             if uid is None:
-                found.append(Outgoing(reservation, batch=(reservation,), trip=trip))
+                found.append(
+                    Outgoing(reservation, batch=(reservation,), trip=trip, trip_id=trip_id)
+                )
                 continue
             seen.add(uid)
             batch = tuple(b for b in (self._reservation(r, s) for r, s in batches[uid]) if b)
-            found.append(Outgoing(reservation, uid, href, etag, batch, trip))
+            found.append(Outgoing(reservation, uid, href, etag, batch, trip, trip_id))
         return tuple(found)
 
     def _sent(
@@ -305,6 +309,33 @@ class SqliteReservationStore:
     async def name_trip(self, reservations: Sequence[ExtractedReservation], name: str) -> None:
         await asyncio.to_thread(self._name_trip, reservations, name)
 
+    def _trip_ids(self) -> dict[str, str]:
+        with self._lock:
+            rows = (
+                self._connect()
+                .execute("SELECT identity, trip_id FROM reservations WHERE trip_id IS NOT NULL")
+                .fetchall()
+            )
+        return {key: trip_id for key, trip_id in rows}
+
+    async def trip_ids(self) -> dict[str, str]:
+        return await asyncio.to_thread(self._trip_ids)
+
+    def _pin_trip(self, reservations: Sequence[ExtractedReservation], trip_id: str | None) -> None:
+        with self._lock:
+            db = self._connect()
+            with db:
+                for r in reservations:
+                    db.execute(
+                        "UPDATE reservations SET trip_id = ?, sent = NULL WHERE identity = ?",
+                        (trip_id or None, identity(r)),
+                    )
+
+    async def pin_trip(
+        self, reservations: Sequence[ExtractedReservation], trip_id: str | None
+    ) -> None:
+        await asyncio.to_thread(self._pin_trip, reservations, trip_id)
+
     def _received(
         self,
         uid: str,
@@ -313,6 +344,7 @@ class SqliteReservationStore:
         batch: Sequence[ExtractedReservation],
         force: bool,
         trip: str | None = None,
+        trip_id: str | None = None,
     ) -> bool:
         keys = [identity(r) for r in batch]
         marks = ",".join("?" * len(keys))
@@ -334,8 +366,8 @@ class SqliteReservationStore:
                     both = kept + [d for d in r.subject_of if d not in kept]
                     db.execute(
                         "INSERT OR REPLACE INTO reservations"
-                        " (identity, raw, subject_of, uid, href, etag, sent, trip_name)"
-                        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        " (identity, raw, subject_of, uid, href, etag, sent, trip_name, trip_id)"
+                        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (
                             key,
                             json.dumps(dict(r.raw)),
@@ -345,6 +377,7 @@ class SqliteReservationStore:
                             etag,
                             json.dumps(payload(r.raw, r.subject_of)),
                             trip,
+                            trip_id,
                         ),
                     )
         return True
@@ -482,8 +515,9 @@ class SqliteReservationStore:
         batch: Sequence[ExtractedReservation],
         force: bool = False,
         trip: str | None = None,
+        trip_id: str | None = None,
     ) -> bool:
-        return await asyncio.to_thread(self._received, uid, href, etag, batch, force, trip)
+        return await asyncio.to_thread(self._received, uid, href, etag, batch, force, trip, trip_id)
 
     async def removed(self, href: str, force: bool = False) -> bool:
         return await asyncio.to_thread(self._removed, href, force)

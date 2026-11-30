@@ -154,17 +154,9 @@ def _trip(items: Sequence[_Timed]) -> Trip:
     )
 
 
-def group(
-    reservations: Iterable[ExtractedReservation], names: Mapping[str, str] | None = None
-) -> list[Trip]:
-    """Trips and outings, in time order; reservations without any time are left out.
-    ``names``: the names the user gave (booking identity -> name, S036a); a trip with
-    one is called so instead of its town."""
-    timed = sorted(
-        (_Timed(r, *s) for r in reservations if (s := span(r)) is not None),
-        key=lambda item: (item.start, item.end),
-    )
-    trips: list[Trip] = []
+def _auto(timed: Sequence[_Timed]) -> list[list[_Timed]]:
+    """Escale's own grouping (S010a, S068), on reservations in time order."""
+    groups: list[list[_Timed]] = []
     current: list[_Timed] = []
     origin: str | None = None
     here: str | None = None
@@ -182,7 +174,7 @@ def group(
                 and (waiting or _same(starts_in, here) or gap <= OTHER_TOWN_GAP)
             )
             if not joins:
-                trips.append(_trip(current))
+                groups.append(current)
                 current, origin, here, back_home = [], None, None, False
         if not current:
             origin, _ = _ends(item.reservation)
@@ -192,7 +184,43 @@ def group(
         if origin is not None and arrival == origin and len(current) > 1:
             back_home = True
     if current:
-        trips.append(_trip(current))
+        groups.append(current)
+    return groups
+
+
+def _pinned(groups: list[list[_Timed]], ids: Mapping[str, str]) -> list[list[_Timed]]:
+    """The groups once the user's merges and splits are applied (S036b): bookings with
+    the same trip id are one trip, whatever Escale would do; within one of Escale's
+    groups, a booking without an id goes with the pinned booking before it (or the
+    first one after it, if none comes before)."""
+    found: dict[object, list[_Timed]] = {}
+    for n, items in enumerate(groups):
+        pins = [ids.get(identity(item.reservation)) for item in items]
+        key: object = next((p for p in pins if p), ("auto", n))
+        for item, pin in zip(items, pins, strict=True):
+            key = pin or key
+            found.setdefault(key, []).append(item)
+    return sorted(
+        (sorted(items, key=lambda i: (i.start, i.end)) for items in found.values()),
+        key=lambda items: (items[0].start, items[0].end),
+    )
+
+
+def group(
+    reservations: Iterable[ExtractedReservation],
+    names: Mapping[str, str] | None = None,
+    ids: Mapping[str, str] | None = None,
+) -> list[Trip]:
+    """Trips and outings, in time order; reservations without any time are left out.
+    ``names``: the names the user gave (booking identity -> name, S036a); a trip with
+    one is called so instead of its town. ``ids``: the trips the user merged or split
+    (booking identity -> trip id, S036b), which win over Escale's grouping."""
+    timed = sorted(
+        (_Timed(r, *s) for r in reservations if (s := span(r)) is not None),
+        key=lambda item: (item.start, item.end),
+    )
+    groups = _auto(timed)
+    trips = [_trip(items) for items in (_pinned(groups, ids) if ids else groups)]
     if not names:
         return trips
     named: list[Trip] = []

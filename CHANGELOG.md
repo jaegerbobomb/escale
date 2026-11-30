@@ -6,6 +6,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-11-30
+
+### Added
+- S036b: **Merge with previous trip**, **Merge with next trip** and **Split trip…** in
+  the main menu fix a trip Escale grouped wrong. The choice wins over Escale's grouping,
+  bookings added later join the part they fall in, and it travels with the trip's
+  calendar events (`X-ESCALE-TRIP;X-ESCALE-ID=…`), so your other Escale devices group
+  them the same way. On a phone the split window is a bottom sheet.
+
+### Changed
+- The local database moves to schema 6 (a `trip_id` column); it is migrated on start.
+
 ## [0.47.0] - 2026-11-30
 
 ### Added
@@ -530,7 +542,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.47.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.48.0...HEAD
+[0.48.0]: https://github.com/jaegerbobomb/escale/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/jaegerbobomb/escale/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/jaegerbobomb/escale/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/jaegerbobomb/escale/compare/v0.44.1...v0.45.0

@@ -113,11 +113,23 @@ class Sync:
         dropped for it (S008c), and the reservation named in the report."""
         for entry in entries_in(event.ics):
             kept = await self._store.received(
-                entry.uid, event.href, event.etag, entry.reservations, force, entry.trip
+                entry.uid,
+                event.href,
+                event.etag,
+                entry.reservations,
+                force,
+                entry.trip,
+                entry.trip_id,
             )
             if not kept:
                 await self._store.received(
-                    entry.uid, event.href, event.etag, entry.reservations, True, entry.trip
+                    entry.uid,
+                    event.href,
+                    event.etag,
+                    entry.reservations,
+                    True,
+                    entry.trip,
+                    entry.trip_id,
                 )
             run.received += 1
             if force or not kept:
@@ -171,7 +183,9 @@ class Sync:
                 current = await server.get_event(outgoing.href)
                 kept = user_alarms(current.ics) if current is not None else []
             try:
-                entry = new_entry(list(batch), uid=outgoing.uid, trip=outgoing.trip)
+                entry = new_entry(
+                    list(batch), uid=outgoing.uid, trip=outgoing.trip, trip_id=outgoing.trip_id
+                )
                 ics = to_ics([entry], self._reminders(), kept)
             except ValueError:
                 continue  # no date: no calendar event
