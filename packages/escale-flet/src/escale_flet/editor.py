@@ -46,7 +46,7 @@ def _entry_row(field: ft.TextField) -> ft.Control:
     return ft.Container(field, padding=ft.Padding.symmetric(horizontal=16, vertical=2))
 
 
-def _picker_button(
+def picker_button(
     name: str,
     hint: str,
     field: ft.TextField,
@@ -166,7 +166,7 @@ def action_editor[F](
             )
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):
-                field.suffix_icon = _picker_button(name, hint, field, check, show)
+                field.suffix_icon = picker_button(name, hint, field, check, show)
             if rows:
                 rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
             rows.append(_entry_row(field))
