@@ -94,6 +94,8 @@ VIEWS: dict[str, str] = {
     "trip-split": "/trip-split",
     "trip-move": "/trip-move",
     "trip-delete": "/trip-delete",
+    # The Statistics tab with the demo's trips, the London trip's year (S037).
+    "statistics-year": "/statistics-year",
     # A new coach trip keeping the file of an import that found nothing (S064).
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",

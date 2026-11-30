@@ -301,6 +301,30 @@ MORE_TRIPS: list[dict[str, Any]] = [
 ]
 """Other synthetic trips for "My trips" (S035): an outing, a trip to come, two past ones."""
 
+PLACES_GEO: dict[str, tuple[float, float, str]] = {
+    "Paris Gare du Nord": (48.8809, 2.3553, "FR"),
+    "London St Pancras": (51.5319, -0.1263, "GB"),
+    "Paris Charles de Gaulle": (49.0097, 2.5479, "FR"),
+    "London Heathrow": (51.4700, -0.4543, "GB"),
+}
+"""Rounded coordinates for the Statistics demo (S037): distances need them."""
+
+
+def with_geo(element: Any) -> Any:
+    """``element`` with ``geo`` and a country on the places of ``PLACES_GEO``."""
+    if isinstance(element, list):
+        return [with_geo(e) for e in element]
+    if not isinstance(element, dict):
+        return element
+    found = {k: with_geo(v) for k, v in element.items()}
+    known = PLACES_GEO.get(found.get("name", ""))
+    if known is not None:
+        lat, lon, country = known
+        found["geo"] = {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon}
+        found["address"] = {**found.get("address", {}), "addressCountry": country}
+    return found
+
+
 ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/import-found": [SAMPLE],
     "/import-nothing": [],
@@ -328,6 +352,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-split": None,
     "/trip-move": None,
     "/trip-delete": None,
+    "/statistics-year": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -358,7 +383,8 @@ its first train cancelled, ``/trip-later`` the trip an hour after that train arr
 train's editor opened from the London trip, on its first day (S067); ``/trip-rename``
 the window that renames it (S036a); ``/trip-split`` the window that splits it (S036b);
 ``/trip-move`` the hotel's "Move to Another Trip" window (S036c); ``/trip-delete``
-the confirmation that deletes the trip (S036d);
+the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
+London trip's year (S037);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
@@ -432,6 +458,7 @@ async def run(page: ft.Page) -> None:
         "/trip-split",
         "/trip-move",
         "/trip-delete",
+        "/statistics-year",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -443,10 +470,13 @@ async def run(page: ft.Page) -> None:
             }
         if route == "/trip-car":
             elements.append(RENTAL_CAR)
+        if route == "/statistics-year":
+            elements = with_geo(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
-        if route.startswith("/my-trips") or route == "/trip-move":
-            more = [reservation_from_jsonld(e, ()) for e in [*MORE_TRIPS, FLIGHT]]
+        if route.startswith("/my-trips") or route in ("/trip-move", "/statistics-year"):
+            others = [*MORE_TRIPS, FLIGHT]
+            more = [reservation_from_jsonld(e, ()) for e in with_geo(others)]
             await store.add(Document("more", "more.pdf", "application/pdf"), [r for r in more if r])
         # 40 minutes before the first train leaves; "later": an hour after it arrived.
         start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["departureTime"])
@@ -547,6 +577,8 @@ async def run(page: ft.Page) -> None:
         server.reachable = False
         shell.open_detail(shell.trip.reservations[1])
         page.show_dialog(toast(NOT_ON_DEVICE, page.width, duration=60_000))
+    elif route == "/statistics-year":
+        shell.select(Tab.STATISTICS)  # S037
     elif route.startswith("/my-trips"):
         shell.select(Tab.TRIPS)
         if route == "/my-trips-opened" and shell.trip is not None:

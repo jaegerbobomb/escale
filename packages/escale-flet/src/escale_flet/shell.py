@@ -29,6 +29,7 @@ from escale_core.itinerary_file import export as export_itinerary
 from escale_core.maps import map_links
 from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion, stay_fields
 from escale_core.settings import NetworkSources, SettingsFile
+from escale_core.statistics import summary, years
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
@@ -44,6 +45,7 @@ from escale_flet.manual_entry import kind_chooser
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.rename_trip import rename_dialog
+from escale_flet.statistics_view import statistics_page, year_choice
 from escale_flet.stay_editor import STAY
 from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars, menu_label
 from escale_flet.ticket_view import MAX_WIDTH as TICKET_WIDTH
@@ -299,6 +301,9 @@ class Shell:
         self.browsed: Trip | None = None
         """The trip opened from "My trips", as a pushed page (S035, ADR-0007)."""
         self.trip_kind: TripFilter = "all"
+        self.stats_year: int | bool | None = False
+        """The year the Statistics tab shows (S037); ``None``: all years; ``False``: not
+        chosen yet (this year if it has trips, else the most recent)."""
         self.trip_query = ""
         self._trip_search = search_field(self._on_trip_query)
         self._trip_sections = ft.Container(expand=True)
@@ -1283,6 +1288,11 @@ class Shell:
     def _on_close_trip(self, _: Any) -> None:
         self.close_trip()
 
+    def _on_stats_year(self, year: int | None) -> None:
+        self.stats_year = year
+        self._apply()
+        self._update()
+
     def _on_trip_kind(self, kind: TripFilter) -> None:
         self.trip_kind = kind
         self._apply()
@@ -1596,6 +1606,16 @@ class Shell:
                 self.trip_kind, self._on_trip_kind, self._trip_search, self._columns() == 1
             )
             self.body.content = trips_page(bar, self._trip_sections)
+            self.body.alignment = ft.Alignment.TOP_CENTER
+        elif self.selected == Tab.STATISTICS and self.trips:
+            choices = years(self.trips)
+            if self.stats_year is False or self.stats_year not in [*choices, None]:
+                now = self.clock().year
+                self.stats_year = now if now in choices else choices[0]
+            chosen = self.stats_year if isinstance(self.stats_year, int) else None
+            self.body.content = statistics_page(
+                summary(self.trips, chosen), year_choice(choices, chosen, self._on_stats_year)
+            )
             self.body.alignment = ft.Alignment.TOP_CENTER
         else:
             self.body.content = _empty_view(_spec(self.selected))
