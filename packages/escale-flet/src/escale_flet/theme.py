@@ -118,6 +118,9 @@ def build_theme(t: Tokens) -> ft.Theme:
             # bottom sheets: lifted off the window, as libadwaita's dialogs
             surface_container_low=t.headerbar_bg,
             tertiary_container=t.outing,
+            # the outings' band, as the accent's: one purple in both variants, white on it
+            tertiary_fixed=LIGHT.outing,
+            on_tertiary_fixed=t.on_accent_bg,
         ),
         scaffold_bgcolor=t.window_bg,
         appbar_theme=ft.AppBarTheme(
@@ -147,6 +150,11 @@ def build_theme(t: Tokens) -> ft.Theme:
 OUTING = ft.Colors.TERTIARY_CONTAINER
 """Outings' purple, light or dark with the theme (S035); no Material widget of Escale
 uses the tertiary container otherwise."""
+
+OUTING_BAND = ft.Colors.TERTIARY_FIXED
+"""The band and border of an outing's next card (S032): the light variant's purple in
+both, as the accent's blue, so that white text stays readable on it."""
+ON_OUTING_BAND = ft.Colors.ON_TERTIARY_FIXED
 
 LIGHT_THEME = build_theme(LIGHT)
 DARK_THEME = build_theme(DARK)

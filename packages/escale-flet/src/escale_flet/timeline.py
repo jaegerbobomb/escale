@@ -21,6 +21,7 @@ from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.trips import Trip, span
 from escale_flet.import_sheet import headline, travellers
+from escale_flet.theme import ON_OUTING_BAND, OUTING, OUTING_BAND
 
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -102,12 +103,14 @@ def _strong(text: str, size: float = 15) -> ft.Text:
 
 
 def chip(text: str, tone: str = "neutral") -> ft.Control:
-    """A pill badge: neutral, success (confirmed, on time), accent or error (cancelled)."""
+    """A pill badge: neutral, success (confirmed, on time), accent, error (cancelled) or
+    outing (S032)."""
     colours = {
         "error": (ft.Colors.with_opacity(0.15, ft.Colors.ERROR), ft.Colors.ERROR),
         "neutral": (ft.Colors.with_opacity(0.07, ft.Colors.ON_SURFACE), ft.Colors.ON_SURFACE),
         "success": (ft.Colors.with_opacity(0.15, ft.Colors.TERTIARY), ft.Colors.TERTIARY),
         "accent": (ft.Colors.with_opacity(0.15, ft.Colors.PRIMARY), ft.Colors.PRIMARY),
+        "outing": (ft.Colors.with_opacity(0.15, OUTING), OUTING),
     }
     bg, fg = colours[tone]
     return ft.Container(
@@ -420,16 +423,19 @@ def segment_card(
     highlighted: bool = False,
     on_link: OnLink | None = None,
     part: str | None = None,
+    outing: bool = False,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
     row of a boxed list. A click opens its detail (S011); ``highlighted`` marks the card
-    the user jumped or came back to. ``part``: a rental car's pick-up or drop-off."""
+    the user jumped or came back to. ``part``: a rental car's pick-up or drop-off;
+    ``outing``: the card is in an outing, in the outings' purple rather than blue (S032)."""
     kind = density(r, now, part)
     ref = segment_ref(r) + ("#dropoff" if part == "dropoff" else "")
     data = {"segment": ref, "next": is_next, "highlighted": highlighted, "density": kind}
     click = (lambda _: on_open(r)) if on_open is not None else None
-    tint = ft.Colors.with_opacity(0.10, ft.Colors.PRIMARY) if highlighted else None
+    tone = OUTING if outing else ft.Colors.PRIMARY
+    tint = ft.Colors.with_opacity(0.10, tone) if highlighted else None
     key = ft.ScrollKey(ref)  # type: ignore[call-arg]  # dataclass field, stubs disagree
     if kind == "compact":
         return ft.Container(
@@ -448,7 +454,9 @@ def segment_card(
         band = "CANCELLED"
     elif is_next:
         content = body
-        accent, on_accent = ft.Colors.PRIMARY, ft.Colors.ON_PRIMARY
+        accent, on_accent = (
+            (OUTING_BAND, ON_OUTING_BAND) if outing else (ft.Colors.PRIMARY, ft.Colors.ON_PRIMARY)
+        )
         start, _ = _when(r, part) or (now, now)
         wait = start - now
         band = "NEXT · " + (f"leaves in {duration(wait)}" if wait > timedelta(0) else "now")
@@ -564,8 +572,11 @@ def _header(trip: Trip, trailing: ft.Control | None = None) -> ft.Control:
     caption = [date_range(trip.start, trip.end)]
     if names:
         caption.append(f"{len(names)} traveller{'s' if len(names) > 1 else ''}")
+    under: ft.Control = _dim(" · ".join(caption), 13)
+    if trip.kind == "outing":  # S032
+        under = ft.Row([chip("Outing", "outing"), under], spacing=8, wrap=True, run_spacing=4)
     texts = ft.Column(
-        [ft.Text(trip.name, size=26, weight=ft.FontWeight.W_700), _dim(" · ".join(caption), 13)],
+        [ft.Text(trip.name, size=26, weight=ft.FontWeight.W_700), under],
         spacing=2,
         expand=True,
     )
@@ -682,6 +693,7 @@ def trip_view(
             segment_ref(r) == highlight and part != "dropoff",
             on_link,
             part,
+            trip.kind == "outing",
         )
         if is_next or density(r, now, part) == "disruption":
             flush()
