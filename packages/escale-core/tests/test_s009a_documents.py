@@ -22,7 +22,7 @@ from escale_core.importer import reservation_from_jsonld
 from escale_core.nextcloud import ServerUnreachable
 from escale_core.passwords import MemoryPasswords
 from escale_core.settings import SettingsFile
-from escale_core.sqlite_store import SqliteReservationStore
+from escale_core.sqlite_store import SCHEMA_VERSION, SqliteReservationStore
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.sync import Sync
 
@@ -317,6 +317,6 @@ def test_a_version_3_database_is_migrated(tmp_path: Path) -> None:
     db.commit()
     db.close()
     again = SqliteReservationStore(folder_)
-    assert again.schema_version() == 4
+    assert again.schema_version() == SCHEMA_VERSION  # through every later version too
     [(document, path)] = asyncio.run(again.unsent_documents())
     assert document == DOC and path.read_bytes() == PDF

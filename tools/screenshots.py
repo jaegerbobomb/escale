@@ -89,6 +89,8 @@ VIEWS: dict[str, str] = {
     "new-ferry": "/new-ferry",
     # ... a new train opened from the London trip: its date is the trip's (S067).
     "trip-new-train": "/trip-new-train",
+    # Renaming the London trip (S036a).
+    "trip-rename": "/trip-rename",
     # A new coach trip keeping the file of an import that found nothing (S064).
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",

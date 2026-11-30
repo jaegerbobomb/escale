@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.46.0-informational)
+![Version](https://img.shields.io/badge/version-0.47.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -54,16 +54,16 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.46.0)
+## 🚆 What it does today (0.47.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
   KDE Itinerary export (`.itinerary`). A failed import keeps its file for a manual entry.
 - **Export trips** — one trip or all of them as an `.itinerary` file that KDE Itinerary
   (or Escale on another device) imports.
-- **See your trips** — bookings grouped into trips; **My trips** lists upcoming and past
-  ones; the current trip is a timeline with a "next" card, compact cards for what is
-  over, a jump index and a detail page for every booking.
+- **See your trips** — bookings grouped into trips, which you can rename; **My trips**
+  lists upcoming and past ones; the current trip is a timeline with a "next" card,
+  compact cards for what is over, a jump index and a detail page for every booking.
 - **Fix or add anything by hand** — trains, flights, buses, ferries, stays, events,
   restaurant tables and rental cars (pick-up and drop-off cards), with KDE Itinerary's
   fields.
@@ -96,14 +96,14 @@ flowchart LR
 | `timeline` | the current trip, tickets, editors for every kind of booking | 18 / 19 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
-| `browse` | all your trips, statistics | 3 / 5 |
+| `browse` | all your trips, statistics | 4 / 7 |
 | `outings` | a dinner and a concert as one evening out | 0 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 0 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 1 / 8 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 1 / 5 |
 
-Counted from the stories at 0.46.0 (split stories count through their parts). Each
+Counted from the stories at 0.47.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -214,7 +214,10 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S033](stories/S033-create-an-outing-by-hand.md) | Create an outing by hand | outings | proposed |
 | [S034](stories/S034-outing-walks-and-last-ride.md) | Walks and the last ride home | outings | proposed |
 | [S035](stories/S035-my-trips-list.md) | My trips list | browse | done |
-| [S036](stories/S036-manage-trips.md) | Rename, merge, split, delete trips | browse | todo |
+| [S036](stories/S036-manage-trips.md) | Rename, merge, split, delete trips | browse | split |
+| [S036a](stories/S036a-rename-a-trip.md) | Rename a trip | browse | done |
+| [S036b](stories/S036b-merge-and-split-trips.md) | Merge and split trips | browse | todo |
+| [S036c](stories/S036c-delete-a-trip.md) | Delete a trip, move a booking | browse | todo |
 | [S037](stories/S037-travel-statistics.md) | Travel statistics | browse | proposed |
 | [S038](stories/S038-segment-tracking-indicator.md) | Show whether a segment is tracked | live | proposed |
 | [S039](stories/S039-network-sources-preferences.md) | One switch per network source | live | proposed |
