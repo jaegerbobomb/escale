@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.55.2] - 2026-11-30
+
+### Fixed
+
+- The "NEXT" band counts a long wait in days ("starts in 11 days", not "275 h 00"),
+  and only a journey "leaves": a stay, an event or a table "starts" (S020).
+
 ## [0.55.1] - 2026-11-30
 
 ### Fixed
@@ -635,7 +642,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.55.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.55.2...HEAD
+[0.55.2]: https://github.com/jaegerbobomb/escale/compare/v0.55.1...v0.55.2
 [0.55.1]: https://github.com/jaegerbobomb/escale/compare/v0.55.0...v0.55.1
 [0.55.0]: https://github.com/jaegerbobomb/escale/compare/v0.54.0...v0.55.0
 [0.54.0]: https://github.com/jaegerbobomb/escale/compare/v0.53.1...v0.54.0
