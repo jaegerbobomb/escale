@@ -59,6 +59,8 @@ class Outgoing:
     href: str | None = None
     etag: str | None = None
     batch: tuple[ExtractedReservation, ...] = ()
+    trip: str | None = None
+    """The trip's name the user gave (S036a), written as ``X-ESCALE-TRIP``."""
 
 
 class ReservationStore(Protocol):
@@ -108,6 +110,15 @@ class ReservationStore(Protocol):
         """``batch``, as it is here, is now the calendar event ``uid`` at ``href``."""
         ...
 
+    async def trip_names(self) -> dict[str, str]:
+        """The names the user gave to trips (S036a): booking identity -> name."""
+        ...
+
+    async def name_trip(self, reservations: Sequence[ExtractedReservation], name: str) -> None:
+        """Give ``name`` to the trip of ``reservations`` (an empty name takes it away);
+        they go back to the outbox, to carry it to the calendar."""
+        ...
+
     async def received(
         self,
         uid: str,
@@ -115,6 +126,7 @@ class ReservationStore(Protocol):
         etag: str | None,
         batch: Sequence[ExtractedReservation],
         force: bool = False,
+        trip: str | None = None,
     ) -> bool:
         """The calendar's version of an event replaces the local one; ``False`` (and
         nothing changed) while a local change of that event waits to be sent, unless
@@ -164,6 +176,8 @@ class _Row:
     sent: Mapping[str, Any] | None = None
     """The JSON-LD the calendar has, ``subjectOf`` included; the row waits to be sent
     while it differs."""
+    trip: str | None = None
+    """The trip's name the user gave (S036a)."""
 
     @property
     def pending(self) -> bool:
@@ -239,11 +253,11 @@ class InMemoryReservationStore:
             if not row.pending or (row.uid is not None and row.uid in seen):
                 continue
             if row.uid is None:
-                found.append(Outgoing(row.reservation, batch=(row.reservation,)))
+                found.append(Outgoing(row.reservation, batch=(row.reservation,), trip=row.trip))
                 continue
             seen.add(row.uid)
             batch = tuple(r.reservation for r in self._rows.values() if r.uid == row.uid)
-            found.append(Outgoing(row.reservation, row.uid, row.href, row.etag, batch))
+            found.append(Outgoing(row.reservation, row.uid, row.href, row.etag, batch, row.trip))
         return tuple(found)
 
     async def sent(
@@ -254,6 +268,15 @@ class InMemoryReservationStore:
             if row is not None:
                 row.uid, row.href, row.etag, row.sent = uid, href, etag, jsonld(r)
 
+    async def trip_names(self) -> dict[str, str]:
+        return {key: row.trip for key, row in self._rows.items() if row.trip}
+
+    async def name_trip(self, reservations: Sequence[ExtractedReservation], name: str) -> None:
+        for r in reservations:
+            row = self._rows.get(identity(r))
+            if row is not None:
+                row.trip, row.sent = name.strip() or None, None
+
     async def received(
         self,
         uid: str,
@@ -261,6 +284,7 @@ class InMemoryReservationStore:
         etag: str | None,
         batch: Sequence[ExtractedReservation],
         force: bool = False,
+        trip: str | None = None,
     ) -> bool:
         keys = {identity(r) for r in batch}
         mine = [k for k, row in self._rows.items() if row.href == href or k in keys]
@@ -274,7 +298,7 @@ class InMemoryReservationStore:
             key = identity(r)
             kept = documents.get(key, ())
             both = kept + tuple(d for d in r.subject_of if d not in kept)
-            self._rows[key] = _Row(_with_documents(r, both), uid, href, etag, jsonld(r))
+            self._rows[key] = _Row(_with_documents(r, both), uid, href, etag, jsonld(r), trip)
         return True
 
     async def removed(self, href: str, force: bool = False) -> bool:

@@ -9,12 +9,13 @@ another town within three days (S068), and none past 20 days, as in KDE Itinerar
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
+from escale_core.store import identity
 
 TripKind = Literal["trip", "outing"]
 
@@ -153,8 +154,12 @@ def _trip(items: Sequence[_Timed]) -> Trip:
     )
 
 
-def group(reservations: Iterable[ExtractedReservation]) -> list[Trip]:
-    """Trips and outings, in time order; reservations without any time are left out."""
+def group(
+    reservations: Iterable[ExtractedReservation], names: Mapping[str, str] | None = None
+) -> list[Trip]:
+    """Trips and outings, in time order; reservations without any time are left out.
+    ``names``: the names the user gave (booking identity -> name, S036a); a trip with
+    one is called so instead of its town."""
     timed = sorted(
         (_Timed(r, *s) for r in reservations if (s := span(r)) is not None),
         key=lambda item: (item.start, item.end),
@@ -188,7 +193,13 @@ def group(reservations: Iterable[ExtractedReservation]) -> list[Trip]:
             back_home = True
     if current:
         trips.append(_trip(current))
-    return trips
+    if not names:
+        return trips
+    named: list[Trip] = []
+    for trip in trips:
+        given = next((names[k] for r in trip.reservations if (k := identity(r)) in names), None)
+        named.append(replace(trip, name=given) if given else trip)
+    return named
 
 
 def active_trip(trips: Sequence[Trip], now: datetime) -> Trip | None:

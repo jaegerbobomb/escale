@@ -42,6 +42,7 @@ from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
+from escale_flet.rename_trip import rename_dialog
 from escale_flet.stay_editor import STAY
 from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars, menu_label
 from escale_flet.ticket_view import MAX_WIDTH as TICKET_WIDTH
@@ -281,6 +282,8 @@ class Shell:
         self._added_from: Trip | None = None
         """The trip on screen when a booking is being added (S067)."""
         self._about: ft.DialogControl | None = None
+        self._renaming: ft.DialogControl | None = None
+        self._rename_field: ft.TextField | None = None
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
@@ -430,6 +433,10 @@ class Shell:
             self._show_preferences()
         elif self.editing and self._editor is not None and self._sheet() != was_sheet:
             self._fit_editor()
+        elif self._renaming is not None and self._sheet() != was_sheet:
+            typed = self._rename_field.value if self._rename_field is not None else None
+            self._close_rename(None)  # the same window, as the other presentation
+            self._on_rename(None, typed)
         elif self._about is not None and self._sheet() != was_sheet:
             self._close_about(None)  # the same window, as the other presentation
             self.open_about()
@@ -694,7 +701,7 @@ class Shell:
             await self.store.add(kept.document, [new], kept.source)
         else:
             await self.store.add(None, [new])
-        self._regroup(group(await self.store.reservations()))
+        self._regroup(await self._grouped())
         trip = next((t for t in self.trips if new in t.reservations), None)
         origin, self._added_from = self._added_from, None
         elsewhere = (
@@ -733,7 +740,7 @@ class Shell:
     async def _replaced(self, old: ExtractedReservation, new: ExtractedReservation) -> None:
         """Store ``new`` in place of ``old``, then show its detail again."""
         await self.store.replace(old, new)
-        self._regroup(group(await self.store.reservations()))
+        self._regroup(await self._grouped())
         shown = self._shown()
         kept = [r for r in shown.reservations if r == new] if shown else []
         self.detail = kept[0] if kept else None
@@ -783,7 +790,7 @@ class Shell:
             self._synced_at(SyncOutcome(self.clock(), said))
         if getattr(report, "received", 0):
             titles = [segment_ref_title(r) for r in getattr(report, "changed_elsewhere", ())]
-            self._regroup(group(await self.store.reservations()))
+            self._regroup(await self._grouped())
             shown = self._shown()
             if self.detail is not None and (shown is None or self.detail not in shown.reservations):
                 self.detail = None
@@ -801,7 +808,7 @@ class Shell:
             self._update()
         if self.documents is not None:
             # then past trips' copies go, over the size limit (S009c)
-            await self.documents.clean(group(await self.store.reservations()), self.clock())
+            await self.documents.clean(await self._grouped(), self.clock())
 
     def _synced_at(self, outcome: SyncOutcome) -> None:
         self.last_sync = outcome
@@ -861,6 +868,9 @@ class Shell:
             return []
         items: list[ft.PopupMenuItem] = []
         if self._shown() is not None:
+            items.append(
+                ft.PopupMenuItem(content=menu_label("Rename this trip…"), on_click=self._on_rename)
+            )
             items.append(
                 ft.PopupMenuItem(
                     content=menu_label("Export this trip…"), on_click=self._export_trip
@@ -923,6 +933,32 @@ class Shell:
     def _on_about_dismissed(self, e: Any) -> None:
         if getattr(e, "control", self._about) is self._about:
             self._about = None  # Esc, a click outside or a swipe: already gone
+
+    # --- rename (S036a) ---
+
+    def _on_rename(self, _: Any, typed: str | None = None) -> None:
+        trip = self._shown()
+        if trip is None or self._page is None:
+            return
+
+        async def rename(name: str) -> None:
+            await self.store.name_trip(trip.reservations, name)
+            self._close_rename(None)
+            self._regroup(await self._grouped())
+            self._apply()
+            self._update()
+            await self._synced()
+
+        name = trip.name if typed is None else typed
+        self._renaming, self._rename_field = rename_dialog(
+            name, rename, self._close_rename, sheet=self._sheet()
+        )
+        self._page.show_dialog(self._renaming)
+
+    def _close_rename(self, _: Any) -> None:
+        if self._renaming is not None and self._page is not None:
+            self._renaming = None
+            self._page.pop_dialog()
 
     # --- export (S052) ---
 
@@ -1032,9 +1068,13 @@ class Shell:
 
     async def refresh(self) -> None:
         """Reload the stored reservations and show the active trip in "Current"."""
-        self._regroup(group(await self.store.reservations()))
+        self._regroup(await self._grouped())
         self._apply()
         self._update()
+
+    async def _grouped(self) -> list[Trip]:
+        """The trips, with the names the user gave them (S036a)."""
+        return group(await self.store.reservations(), await self.store.trip_names())
 
     def _regroup(self, trips: list[Trip]) -> None:
         """The trips after a change; an opened trip stays open if it is still there."""

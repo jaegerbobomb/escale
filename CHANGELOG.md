@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-11-30
+
+### Added
+- S036a: **Rename this trip…** in the main menu gives a trip your own name ("Wedding"
+  rather than "Lyon"). The name is kept on this device and travels with the trip's
+  calendar events (`X-ESCALE-TRIP`), so your other Escale devices show it too; KDE
+  Itinerary ignores it. On a phone the dialog is a bottom sheet.
+- S036 is split: merging and splitting trips (S036b) and deleting a trip or moving a
+  booking (S036c) come next.
+
+### Changed
+- The local database moves to schema 5 (a `trip_name` column); it is migrated on start.
+
 ## [0.46.0] - 2026-11-30
 
 ### Added
@@ -517,7 +530,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/jaegerbobomb/escale/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/jaegerbobomb/escale/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/jaegerbobomb/escale/compare/v0.44.1...v0.45.0
 [0.44.1]: https://github.com/jaegerbobomb/escale/compare/v0.44.0...v0.44.1

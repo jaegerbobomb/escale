@@ -324,6 +324,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-later": None,
     "/trip-car": None,
     "/trip-new-train": None,
+    "/trip-rename": None,
     "/new-ferry": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
@@ -351,7 +352,8 @@ kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 editor, ``/new-restaurant`` a new table's (S031a); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
 (S010c); ``/trip-car`` the trip with a rental car (S031b); ``/trip-new-train`` a new
-train's editor opened from the London trip, on its first day (S067); ``/stay-complete`` the
+train's editor opened from the London trip, on its first day (S067); ``/trip-rename``
+the window that renames it (S036a); ``/stay-complete`` the
 hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby`` the places to stay
 near London (S023b); ``/bus-editor`` a coach trip's editor, ``/new-ferry`` a new ferry
 crossing's (S030);
@@ -421,6 +423,7 @@ async def run(page: ft.Page) -> None:
         "/trip-later",
         "/trip-car",
         "/trip-new-train",
+        "/trip-rename",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -489,6 +492,8 @@ async def run(page: ft.Page) -> None:
     elif route == "/new-bus-attached":
         shell.attachment = await shell.importer.preview(ticket)
         shell.new_booking(new_bus())
+    elif route == "/trip-rename":
+        shell._on_rename(None)  # S036a
     elif route == "/trip-new-train":
         shell.new_booking(new_train())  # from the London trip: on its first day (S067)
     elif route == "/bus-editor" and shell.trip is not None:

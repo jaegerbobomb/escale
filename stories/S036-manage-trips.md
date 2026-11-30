@@ -3,10 +3,10 @@ id: S036
 title: "Rename, merge, split, delete trips"
 epic: browse
 depends_on: [S035]
-status: todo
+status: split
 estimate: M
 bdd: true
-updated: "2026-11-29"
+updated: "2026-11-30"
 ---
 
 ## User story
@@ -36,3 +36,6 @@ updated: "2026-11-29"
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
 - 2026-11-29: validated by the maintainer (`todo`), after trying the first APK.
+- 2026-11-30: split during the night the maintainer delegated ("je te laisse avancer sur
+  les épiques, considère que je valide"): **S036a** rename a trip, **S036b** merge and
+  split, **S036c** delete a trip and move a booking to another trip.
