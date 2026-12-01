@@ -3,10 +3,9 @@ id: S055
 title: "Discount cards and passes"
 epic: comfort
 depends_on: [S015]
-status: proposed
-estimate: M
+status: split
 bdd: true
-updated: "2026-11-25"
+updated: "2026-12-01"
 ---
 
 ## User story
@@ -28,3 +27,9 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-12-01: the maintainer chose to keep passes on the device and in the Nextcloud
+  `Escale` folder ("Sur l'appareil + Nextcloud"). Split during the night they delegated:
+  **S055a** the page and the program memberships (rail cards) kept on the device,
+  **S055b** their copy on Nextcloud (ADR-0012), **S055c** wallet passes that belong to
+  no trip (`.pkpass`).
+

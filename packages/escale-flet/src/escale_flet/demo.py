@@ -26,6 +26,7 @@ from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Importer, reservation_from_jsonld
 from escale_core.osm import Candidate
+from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.passwords import MemoryPasswords
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.sources import OSM_PLACES, WEATHER
@@ -404,6 +405,35 @@ DST_TRIP: list[dict[str, Any]] = [
 ]
 """A weekend in Paris across the end of summer time (S050)."""
 
+RAIL_CARD: dict[str, Any] = {
+    "@type": "ProgramMembership",
+    "programName": "Carte Avantage Jeune",
+    "membershipNumber": "29090100112345678",
+    "member": {"@type": "Person", "name": "Jane Doe"},
+    "validFrom": "2026-03-15T00:00:00+01:00",
+    "validUntil": "2027-03-14T23:59:59+01:00",
+    "token": "qrCode:CAJ-29090100112345678-JANE-DOE",
+}
+"""A synthetic rail card (S055a); the number and code mean nothing."""
+CARDS: tuple[dict[str, Any], ...] = (
+    RAIL_CARD,
+    {
+        "@type": "ProgramMembership",
+        "programName": "Interrail Global Pass",
+        "membershipNumber": "IR-4471-0093",
+        "member": {"@type": "Person", "name": "Jane Doe"},
+        "validUntil": "2026-12-31T23:59:59+01:00",
+    },
+    {
+        "@type": "ProgramMembership",
+        "programName": "Railcard 16-25",
+        "membershipNumber": "RC 8120 5543",
+        "member": {"@type": "Person", "name": "Jane Doe"},
+        "validUntil": "2025-06-30T23:59:59+01:00",
+    },
+)
+
+
 ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/import-found": [SAMPLE],
     "/import-nothing": [],
@@ -451,6 +481,9 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/stay-detail": None,
     "/stay-editor": None,
     "/preferences": None,
+    "/import-card": [RAIL_CARD],
+    "/passes": None,
+    "/pass": None,
     "/preferences-refused": None,
     "/preferences-connected": None,
     "/preferences-sync-failed": None,
@@ -602,6 +635,8 @@ async def run(page: ft.Page) -> None:
         "/preferences-weather",
         "/trip-stay",
         "/new-restaurant-travellers",
+        "/passes",
+        "/pass",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -690,8 +725,16 @@ async def run(page: ft.Page) -> None:
         await account.connect("cloud.example.org", "jane", "demo-app-password")
     if account.calendars:
         await account.choose(account.calendars[0])
+    book = PassBook(ticket.parent)
+    if route in ("/passes", "/pass"):
+        for element in CARDS:
+            card = pass_from_jsonld(
+                element, hashlib.sha256(json.dumps(element).encode()).hexdigest()
+            )
+            if card is not None:
+                book.add(card)
     shell = Shell(
-        importer=Importer(FakeExtractor(elements or []), store),
+        importer=Importer(FakeExtractor(elements or []), store, book),
         choose_file=choose_file,
         clock=clock,
         account=account,
@@ -787,6 +830,10 @@ async def run(page: ft.Page) -> None:
             shell.open_trip(shell.trip)
     elif route == "/about":
         shell.open_about()
+    elif route in ("/passes", "/pass"):
+        shell.open_passes()  # S055a
+        if route == "/pass" and shell.passes_page is not None:
+            shell.passes_page.open(book.all(shell.clock())[0])
     elif route == "/changed-elsewhere":
         text = changed_elsewhere(["The Hoxton, Holborn"])
         page.show_dialog(toast(text, page.width, duration=60_000))

@@ -6,7 +6,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from escale_core.passes import Pass
 
 
 @dataclass(frozen=True)
@@ -54,8 +57,10 @@ class ExtractionResult:
     export (S028), where ``document`` is ``None``."""
     not_imported: tuple[str, ...] = ()
     """What the file holds that Escale leaves out, in words ("2 passes")."""
+    passes: tuple[Pass, ...] = ()
+    """Rail cards and other program memberships the file holds (S055a)."""
 
     @property
     def nothing_recognised(self) -> bool:
-        """Extraction ran and found no reservation in the file."""
-        return self.error is None and not self.reservations
+        """Extraction ran and found neither a reservation nor a card in the file."""
+        return self.error is None and not self.reservations and not self.passes

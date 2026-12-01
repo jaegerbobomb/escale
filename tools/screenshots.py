@@ -110,6 +110,10 @@ VIEWS: dict[str, str] = {
     "preferences-weather": "/preferences-weather",
     "watched-ticket": "/watched-ticket",
     "preferences-watched": "/preferences-watched",
+    # Passes & programs: a rail card found by an import, the list, one card (S055a).
+    "import-card": "/import-card",
+    "passes": "/passes",
+    "pass": "/pass",
     # A planned outing: its window, then the outing with a dinner booked since (S033).
     "new-outing": "/new-outing",
     "outing-planned": "/outing-planned",

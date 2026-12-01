@@ -27,8 +27,9 @@ reservation reaches the phone through the sync.
 In KDE Itinerary, export your data to an `.itinerary` file (its export function),
 then import that file in Escale as above. Escale reads it itself, without the ticket
 extractor. The sheet lists the reservations it found, says how many documents (PDFs,
-pictures) come with them, and names what it leaves out: Apple Wallet passes, program
-memberships (rail cards, loyalty programs), health certificates and KDE Itinerary's
+pictures) come with them, and the rail cards and other program memberships it holds
+(kept in Passes & programs: see [Keep your rail cards](keep-your-rail-cards.md)). It
+names what it leaves out: Apple Wallet passes, health certificates and KDE Itinerary's
 settings. Escale groups the reservations into trips by itself; a file imported twice
 adds nothing the second time.
 

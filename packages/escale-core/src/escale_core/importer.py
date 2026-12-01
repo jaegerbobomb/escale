@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from escale_core.adapters.kitinerary_cli import ExtractorError, ExtractorNotFoundError
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult, Stop
+from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.store import ReservationStore
 
 
@@ -128,7 +129,10 @@ async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
         for r in (reservation_from_jsonld(element, (document.id,)) for element in elements)
         if r is not None
     )
-    return ExtractionResult(document=document, reservations=reservations, source=path)
+    passes = tuple(p for p in (pass_from_jsonld(e) for e in elements) if p is not None)
+    return ExtractionResult(
+        document=document, reservations=reservations, source=path, passes=passes
+    )
 
 
 class Importer:
@@ -137,9 +141,13 @@ class Importer:
     Nothing is written before ``confirm``; a result with no reservation saves nothing.
     """
 
-    def __init__(self, extractor: Extractor, store: ReservationStore) -> None:
+    def __init__(
+        self, extractor: Extractor, store: ReservationStore, passes: PassBook | None = None
+    ) -> None:
         self._extractor = extractor
         self._store = store
+        self.passes = passes
+        """Where the rail cards an import finds are kept (S055a)."""
 
     @property
     def store(self) -> ReservationStore:
@@ -153,6 +161,10 @@ class Importer:
         return await extract(path, self._extractor)
 
     async def confirm(self, result: ExtractionResult) -> None:
+        if result.passes and self.passes is not None:
+            book = self.passes
+            for card in result.passes:
+                await asyncio.to_thread(book.add, card)
         if not result.reservations:
             return
         if result.documents:

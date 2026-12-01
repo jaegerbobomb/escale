@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-01
+
+### Added
+
+- Passes & programs, in the main menu: rail cards and other program memberships,
+  imported like a ticket or from a KDE Itinerary export, listed with their member,
+  number and validity (an expired one dimmed, last). A card opens its barcode on white,
+  and can be removed. The same card imported again replaces the old one. Cards are kept
+  on the device; their Nextcloud copy is S055b (S055a).
+
 ## [0.64.0] - 2026-12-01
 
 ### Added
@@ -748,7 +758,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.64.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/jaegerbobomb/escale/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/jaegerbobomb/escale/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/jaegerbobomb/escale/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/jaegerbobomb/escale/compare/v0.61.3...v0.62.0

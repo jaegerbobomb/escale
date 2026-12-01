@@ -9,7 +9,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
-from escale_core.tickets import ticket_of
+from escale_core.tickets import Barcode, ticket_of
 from escale_flet.barcode import png
 from escale_flet.import_sheet import format_when, headline, route, travellers
 
@@ -30,6 +30,25 @@ def _seat(r: ExtractedReservation) -> str | None:
     return " · ".join(p for p in parts if p) or None
 
 
+def barcode_box(code: Barcode, label: str) -> ft.Control | None:
+    """The code on white, sharp, as a scanner wants it; ``None`` if it cannot be drawn."""
+    image = png(code)
+    if image is None:
+        return None
+    return ft.Container(
+        ft.Image(
+            src=base64.b64encode(image).decode(),
+            fit=ft.BoxFit.CONTAIN,
+            filter_quality=ft.FilterQuality.NONE,
+            semantics_label=label,
+        ),
+        bgcolor=ft.Colors.WHITE,
+        padding=16,
+        border_radius=12,
+        data={"barcode": code},
+    )
+
+
 def ticket_view(r: ExtractedReservation, open_document: Action | None) -> ft.Control:
     """The ticket: what it is for, the barcode on white, its number; else the document."""
     ticket = ticket_of(r)
@@ -43,22 +62,9 @@ def ticket_view(r: ExtractedReservation, open_document: Action | None) -> ft.Con
     names = travellers(r)
     if names:
         lines.append(ft.Text(", ".join(names), opacity=0.7))
-    image = png(ticket.barcode) if ticket.barcode else None
-    if image is not None:
-        lines.append(
-            ft.Container(
-                ft.Image(
-                    src=base64.b64encode(image).decode(),
-                    fit=ft.BoxFit.CONTAIN,
-                    filter_quality=ft.FilterQuality.NONE,
-                    semantics_label="Ticket barcode",
-                ),
-                bgcolor=ft.Colors.WHITE,
-                padding=16,
-                border_radius=12,
-                data={"barcode": ticket.barcode},
-            )
-        )
+    box = barcode_box(ticket.barcode, "Ticket barcode") if ticket.barcode else None
+    if box is not None:
+        lines.append(box)
         if ticket.number:
             lines.append(
                 ft.Text(ticket.number, theme_style=ft.TextThemeStyle.TITLE_MEDIUM, selectable=True)
