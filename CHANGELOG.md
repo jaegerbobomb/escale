@@ -6,6 +6,21 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-01
+
+### Added
+
+- Add a flight by hand: **Add manually… → Flight** opens the flight editor empty. Each
+  airport is typed as its IATA code (`CDG`), its name shown under the field, and the
+  times are entered in each airport's own time zone. The airport table (about 8,900
+  airports) ships with the app: airports from Wikidata (CC0), time zones computed from
+  OpenStreetMap data (ODbL), credited in About (S029b, investigation #52).
+
+### Changed
+
+- The flight editor's airports can be changed by their IATA code; a new airport reads
+  the flight's times in its time zone.
+
 ## [0.66.0] - 2026-12-01
 
 ### Added
@@ -767,7 +782,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.66.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.67.0...HEAD
+[0.67.0]: https://github.com/jaegerbobomb/escale/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/jaegerbobomb/escale/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/jaegerbobomb/escale/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/jaegerbobomb/escale/compare/v0.63.0...v0.64.0

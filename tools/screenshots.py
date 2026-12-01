@@ -89,6 +89,8 @@ VIEWS: dict[str, str] = {
     # A coach trip's editor, and a new ferry crossing's (S030).
     "bus-editor": "/bus-editor",
     "new-ferry": "/new-ferry",
+    # A flight added by hand, its airports chosen by IATA code (S029b).
+    "new-flight": "/new-flight",
     # ... a new train opened from the London trip: its date is the trip's (S067).
     "trip-new-train": "/trip-new-train",
     # Renaming the London trip (S036a).

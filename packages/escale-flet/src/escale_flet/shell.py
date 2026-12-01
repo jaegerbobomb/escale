@@ -24,6 +24,7 @@ from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
+from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
 from escale_core.importer import Importer
 from escale_core.itinerary_file import export as export_itinerary
@@ -703,6 +704,7 @@ class Shell:
             "ferry": new_boat,
             "event": new_event,
             "restaurant": new_restaurant,
+            "flight": new_flight,  # S029b
         }.get(key)
         if blank is not None:
             self.new_booking(blank())

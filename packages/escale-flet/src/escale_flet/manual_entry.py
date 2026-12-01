@@ -18,7 +18,7 @@ from escale_flet.theme import clear_of_system_bars
 
 KINDS: tuple[tuple[str, str, ft.IconData, bool], ...] = (
     ("stay", "Stay", ft.Icons.HOTEL_OUTLINED, True),
-    ("flight", "Flight", ft.Icons.FLIGHT_OUTLINED, False),  # S029b
+    ("flight", "Flight", ft.Icons.FLIGHT_OUTLINED, True),  # S029b
     ("train", "Train", ft.Icons.TRAIN_OUTLINED, True),  # S012
     ("bus", "Bus", ft.Icons.DIRECTIONS_BUS_OUTLINED, True),  # S030
     ("ferry", "Ferry", ft.Icons.DIRECTIONS_BOAT_OUTLINED, True),  # S030

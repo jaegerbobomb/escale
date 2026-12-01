@@ -21,5 +21,15 @@ is not an airline code followed by a number.
 A boarding time later than the departure's time of day, by up to four hours, is taken
 as the evening before (a flight just after midnight).
 
-The airports cannot be changed here yet. **Cancel**, or Esc, leaves the flight as it
-was. Fields you leave untouched keep what the import found.
+Each airport is its IATA code (`CDG`, `LHR`); the airport's name shows under the field,
+or "Unknown airport code" when Escale does not know it (the flight cannot be saved
+then). Changing an airport reads the flight's times in the new airport's time zone.
+**Cancel**, or Esc, leaves the flight as it was. Fields you leave untouched keep what
+the import found, an airport Escale does not know included.
+
+## Add a flight by hand
+
+For a flight no ticket gave Escale: **Add** ▾ → **Add manually…** → **Flight**. The same
+editor opens empty: type the departure and arrival airports' codes, then the dates and
+times in each airport's local time, and **Save**. The flight joins the trip of those
+days, or starts a new one.

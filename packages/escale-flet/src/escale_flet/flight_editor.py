@@ -1,5 +1,5 @@
 """The flight editor (S029a): KDE Itinerary's ``FlightEditor`` fields, in an action
-dialog. The airports are shown in the section titles, not edited (S029b)."""
+dialog. Each airport is chosen by its IATA code, its name shown under it (S029b)."""
 
 from __future__ import annotations
 
@@ -7,23 +7,17 @@ from typing import Any
 
 from escale_core.extraction import ExtractedReservation
 from escale_core.flight_edit import FlightFields, fields_of, problems
-from escale_flet.editor import DATE, TIME, EditorKind
-
-
-def _code(r: ExtractedReservation, key: str) -> str:
-    trip = r.raw.get("reservationFor")
-    airport = trip.get(key) if isinstance(trip, dict) else None
-    code = airport.get("iataCode") if isinstance(airport, dict) else None
-    return f" · {code}" if isinstance(code, str) and code else ""
+from escale_flet.editor import AIRPORT, DATE, TIME, EditorKind
 
 
 def flight_kind(r: ExtractedReservation) -> EditorKind[FlightFields]:
-    """The editor for ``r``: its airports name the departure and arrival sections."""
+    """The flight editor; the same for every flight (``r`` kept for the signature)."""
     groups: Any = (
         ("Flight", (("flight_number", "Flight number", "AF 718"),)),
         (
-            "Departure" + _code(r, "departureAirport"),
+            "Departure",
             (
+                ("departure_airport", "Airport", AIRPORT),
                 ("departure_date", "Date", DATE),
                 ("departure_time", "Time", TIME),
                 ("boarding_time", "Boarding time", TIME),
@@ -32,8 +26,9 @@ def flight_kind(r: ExtractedReservation) -> EditorKind[FlightFields]:
             ),
         ),
         (
-            "Arrival" + _code(r, "arrivalAirport"),
+            "Arrival",
             (
+                ("arrival_airport", "Airport", AIRPORT),
                 ("arrival_date", "Date", DATE),
                 ("arrival_time", "Time", TIME),
                 ("arrival_terminal", "Terminal", ""),

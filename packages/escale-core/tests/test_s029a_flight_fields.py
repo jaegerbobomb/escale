@@ -36,11 +36,13 @@ def test_fields_read_the_reservation() -> None:
     f = fields_of(flight())
     assert f == FlightFields(
         flight_number="AF 718",
+        departure_airport="CDG",  # S029b
         departure_terminal="",
         departure_gate="",
         boarding_time="",
         departure_date="2026-09-14",
         departure_time="10:25",
+        arrival_airport="LHR",
         arrival_terminal="",
         arrival_date="2026-09-14",
         arrival_time="10:45",

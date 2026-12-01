@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.66.0-informational)
+![Version](https://img.shields.io/badge/version-0.67.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.66.0)
+## 🚆 What it does today (0.67.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -76,9 +76,9 @@ Escale is an independent project, not affiliated with KDE.
   the clocks go forward or back during a trip.
 - **Statistics** — per year: trips, distance and an estimate of the CO₂ by mode, nights
   in a stay and countries, computed on your device.
-- **Fix or add anything by hand** — trains, flights, buses, ferries, stays, events,
-  restaurant tables and rental cars (pick-up and drop-off cards), with KDE Itinerary's
-  fields.
+- **Fix or add anything by hand** — trains, flights (airports by their IATA code, in
+  their time zone), buses, ferries, stays, events, restaurant tables and rental cars
+  (pick-up and drop-off cards), with KDE Itinerary's fields.
 - **Sync with your Nextcloud** — bookings become calendar events in KDE Itinerary's
   format, changes come back from other devices, a conflict keeps the server's version,
   ticket files follow in your `Escale` folder (old ones trimmed past a size limit), and
@@ -105,7 +105,7 @@ flowchart LR
 | Epic | What you get | Done |
 |---|---|---|
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
-| `timeline` | the current trip, tickets, editors for every kind of booking | 19 / 20 |
+| `timeline` | the current trip, tickets, editors for every kind of booking | 21 / 21 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
 | `browse` | all your trips, statistics | 9 / 9 |
@@ -115,7 +115,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 9 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.66.0 (split stories count through their parts). Each
+Counted from the stories at 0.67.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -217,7 +217,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S028](stories/S028-import-a-kde-itinerary-file.md) | Import a KDE Itinerary file | import | done |
 | [S029](stories/S029-flight-segment-editor.md) | Flight segment editor | timeline | split |
 | [S029a](stories/S029a-edit-a-flight.md) | Edit a flight | timeline | done |
-| [S029b](stories/S029b-add-a-flight.md) | Add a flight by hand | timeline | todo |
+| [S029b](stories/S029b-add-a-flight.md) | Add a flight by hand | timeline | done |
 | [S030](stories/S030-bus-and-ferry-editors.md) | Bus and ferry editors | timeline | done |
 | [S031](stories/S031-event-restaurant-car-editors.md) | Event, restaurant and car editors | timeline | split |
 | [S031a](stories/S031a-event-and-restaurant-editors.md) | Event and restaurant editors | timeline | done |
