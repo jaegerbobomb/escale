@@ -15,6 +15,22 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Restore the downloads of earlier builds
+      # Each build downloaded Flet's Python build manifest (GitHub releases), Gradle's
+      # plugins and libraries (Maven Central) and Dart packages again, and failed when
+      # one of them did not answer: "HTTP Error 618: jwt:expired" for the manifest, 429
+      # Too Many Requests from Maven Central. Kept between builds, they are not asked
+      # again: flet-cli reads the manifest from ~/.flet/cache/python-build when it is
+      # there, without any request, and Gradle resolves fixed versions from its cache.
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.flet/cache
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+          ~/.pub-cache
+        key: apk-downloads-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+        restore-keys: apk-downloads-${{ runner.os }}-
     - uses: astral-sh/setup-uv@v7
       with:
         python-version: "3.12"
@@ -40,9 +56,24 @@ runs:
         echo "$BUILD_INFO" > packaging/android/build-info.txt
         number=$(git rev-list --count HEAD)
         flet=$(uv run python -c "import flet.version as v; print(v.flet_version)")
-        uv run --with "flet-cli==$flet" flet build apk packaging/android \
-          --arch arm64-v8a --build-version "$(cat VERSION)" --build-number "$number" \
-          --output build/apk --log-format github --yes --verbose
+        build() {
+          uv run --with "flet-cli==$flet" flet build apk packaging/android \
+            --arch arm64-v8a --build-version "$(cat VERSION)" --build-number "$number" \
+            --output build/apk --log-format github --yes --verbose 2>&1 | tee build-apk.log
+        }
+        # A second build only when a download was refused upstream: GitHub's release
+        # assets ("jwt:expired", status 618; serious_python's Gradle script asks for its
+        # Python and libdart_bridge on every build) or Maven Central (429). A failure
+        # of anything else, the code above all, is never built again.
+        if ! build; then
+          if grep -qE "jwt:expired|status code: 618|HTTP Error 618|status code 429|Too Many Requests" build-apk.log; then
+            echo "::warning::A download was refused upstream; building once more in 60 s"
+            sleep 60
+            build
+          else
+            exit 1
+          fi
+        fi
         echo "apk=$(ls build/apk/*.apk | head -1)" >> "$GITHUB_OUTPUT"
     - name: Check the APK's signature
       shell: bash
