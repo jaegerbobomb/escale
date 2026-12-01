@@ -17,8 +17,8 @@ from typing import Any
 import flet as ft
 
 from escale_core.account import Account
-from escale_core.osm import OSM_PLACES
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile
+from escale_core.sources import SOURCES
 from escale_flet.stay_view import facts, primary
 from escale_flet.theme import clear_of_system_bars
 from escale_flet.timeline import day_label
@@ -33,18 +33,6 @@ _HELP = (
     "Escale keeps your trips in a calendar of your Nextcloud and your tickets in its "
     "files. Create an app password in Nextcloud, under Settings › Security."  # noqa: RUF001
 )
-
-
-_SOURCES = (
-    (
-        OSM_PLACES,
-        "Places from OpenStreetMap",
-        "Completes a stay's address and contact, and finds places to stay nearby. Sends "
-        "the hotel's name and town, or the place searched, to Nominatim "
-        "(nominatim.openstreetmap.org) and Overpass (overpass-api.de).",
-    ),
-)
-"""Key, title, and what it sends to whom."""
 
 
 @dataclass(frozen=True)
@@ -213,17 +201,18 @@ class Preferences:
         """Fetch the calendars of an account restored from the keyring."""
         await self._act(self.account.load_calendars)(None)
 
-    # --- network sources (S023a) ---
+    # --- network sources (S023a, S039) ---
 
     def _sources(self) -> list[ft.Control]:
         sources = self.sources
         if sources is None:
             return []
         rows: list[ft.Control] = []
-        for key, title, subtitle in _SOURCES:
+        for source in SOURCES:  # S039: declared in the core, with what each sends
+            key = source.key
             switch = ft.Switch(value=sources.enabled(key), data=key)
             switch.on_change = lambda _, s=switch, k=key: sources.set(k, bool(s.value))
-            rows.append(_switch_row(title, subtitle, switch))
+            rows.append(_switch_row(source.title, source.sends, switch))
         note = (
             "Each one is off until you turn it on; Escale sends nothing to a service that is off."
         )

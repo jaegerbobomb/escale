@@ -11,13 +11,13 @@ import pytest
 
 from escale_core.importer import reservation_from_jsonld
 from escale_core.osm import (
-    OSM_PLACES,
     Nominatim,
     candidates,
     completed,
     needs_completion,
 )
 from escale_core.settings import NetworkSources, SettingsFile
+from escale_core.sources import OSM_PLACES
 
 ANSWER: list[dict[str, Any]] = [
     {

@@ -13,8 +13,9 @@ from pytest_bdd import given, scenarios, then, when
 
 from escale_core.extraction import Document
 from escale_core.importer import reservation_from_jsonld
-from escale_core.osm import OSM_PLACES, Candidate
+from escale_core.osm import Candidate
 from escale_core.settings import NetworkSources, SettingsFile
+from escale_core.sources import OSM_PLACES
 from escale_core.store import InMemoryReservationStore
 from escale_flet.demo import LONDON_TRIP
 from escale_flet.shell import Shell

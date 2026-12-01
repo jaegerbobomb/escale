@@ -77,7 +77,7 @@ def test_nearby_locates_the_town_then_asks_overpass() -> None:
     async def no_wait(_: float) -> None:
         return None
 
-    osm = OpenStreetMap(Nominatim(fetch, no_wait), Overpass(fetch))
+    osm = OpenStreetMap(Nominatim(fetch, no_wait), Overpass(fetch), allowed=lambda: True)
 
     async def go() -> list[Candidate]:
         return await osm.nearby("Lyon", 2000)
@@ -99,5 +99,5 @@ def test_an_unknown_place_finds_nothing() -> None:
     async def no_wait(_: float) -> None:
         return None
 
-    osm = OpenStreetMap(Nominatim(fetch, no_wait), Overpass(fetch))
+    osm = OpenStreetMap(Nominatim(fetch, no_wait), Overpass(fetch), allowed=lambda: True)
     assert asyncio.run(osm.nearby("Nowhere", 2000)) == []
