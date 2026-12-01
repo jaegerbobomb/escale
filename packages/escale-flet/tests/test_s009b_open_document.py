@@ -129,3 +129,31 @@ def test_a_sync_cleans_past_documents(tmp_path: Path, monkeypatch: pytest.Monkey
     monkeypatch.setattr(shell.documents, "clean", clean)
     asyncio.run(shell.synchronise())
     assert seen == [(1, CHECK_IN - timedelta(hours=1))]
+
+
+def test_on_a_phone_the_document_goes_through_the_share_sheet(tmp_path: Path) -> None:
+    """Android refuses a file:// link handed to another app (FileUriExposedException, seen
+    on the phone opening an .eml): there the file is shared, which grants the chosen app
+    a content:// link, as "Open with"."""
+    shell, page, _, opened = setting(tmp_path)
+    page.platform = ft.PagePlatform.ANDROID
+    shared: list[tuple[Path, str]] = []
+
+    async def share_file(path: Path, mime_type: str) -> None:
+        shared.append((path, mime_type))
+
+    shell.share_file = share_file
+    assert shell.trip is not None
+    shell.open_detail(shell.trip.reservations[0])
+    click(action(shell.body, "Booking document"))
+    assert opened == []
+    [(path, mime_type)] = shared
+    assert path.read_bytes() == PDF and mime_type == "application/pdf"
+
+
+def test_an_email_is_shared_as_one(tmp_path: Path) -> None:
+    from escale_flet.shell import mime_type_of
+
+    assert mime_type_of(Path("Merci  Votre réservation.eml")) == "message/rfc822"
+    assert mime_type_of(Path("ticket.pkpass")) == "application/vnd.apple.pkpass"
+    assert mime_type_of(Path("noname")) == "application/octet-stream"

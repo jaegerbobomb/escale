@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.61.2] - 2026-11-30
+
+### Fixed
+
+- On a phone, "Booking document" no longer fails with "FileUriExposedException": the
+  file is handed over through the share sheet, where Android lets you pick the app that
+  opens it (S009b).
+
 ## [0.61.1] - 2026-11-30
 
 ### Fixed
@@ -708,7 +716,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.61.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.61.2...HEAD
+[0.61.2]: https://github.com/jaegerbobomb/escale/compare/v0.61.1...v0.61.2
 [0.61.1]: https://github.com/jaegerbobomb/escale/compare/v0.61.0...v0.61.1
 [0.61.0]: https://github.com/jaegerbobomb/escale/compare/v0.60.1...v0.61.0
 [0.60.1]: https://github.com/jaegerbobomb/escale/compare/v0.60.0...v0.60.1

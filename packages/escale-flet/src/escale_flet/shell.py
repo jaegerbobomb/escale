@@ -8,6 +8,7 @@ keeps the selected tab across layouts.
 from __future__ import annotations
 
 import logging
+import mimetypes
 import tempfile
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, fields, replace
@@ -216,6 +217,19 @@ NOT_ON_DEVICE = (
 """The toast when a document cannot be downloaded now (S009b)."""
 
 
+_MIME_TYPES = {
+    ".eml": "message/rfc822",
+    ".pkpass": "application/vnd.apple.pkpass",
+    ".pdf": "application/pdf",
+}
+
+
+def mime_type_of(path: Path) -> str:
+    """The type the receiving app is told, from the file's extension."""
+    found = _MIME_TYPES.get(path.suffix.lower()) or mimetypes.guess_type(path.name)[0]
+    return found or "application/octet-stream"
+
+
 def shares_with_sheet(platform: ft.PagePlatform | None) -> bool:
     """Phones have a share sheet; elsewhere Escale copies the text instead (S016)."""
     return platform in (ft.PagePlatform.ANDROID, ft.PagePlatform.IOS)
@@ -358,6 +372,8 @@ class Shell:
         self.save_file: FileSaver = save_file or self._save_file
         self.share: Sharer = share or self._share_text
         self.launch: Callable[[str], Awaitable[None]] = launch or self._launch_url
+        self.share_file: Callable[[Path, str], Awaitable[None]] = self._share_file
+        """On a phone, a document goes through the share sheet, "Open with" (S009b)."""
         self.can_launch: Callable[[str], Awaitable[bool]] = can_launch or self._can_launch_url
         self.sources = sources
         """The online services the user allowed (S023a)."""
@@ -1578,7 +1594,10 @@ class Shell:
                 if self._page is not None:
                     self._page.show_dialog(toast(NOT_ON_DEVICE, self.width))
                 return
-            await self.launch(path.as_uri())
+            if self._phone():  # Android refuses a file:// link handed to another app
+                await self.share_file(path, mime_type_of(path))
+            else:
+                await self.launch(path.as_uri())
 
         return open_it
 
@@ -1597,6 +1616,19 @@ class Shell:
                 self._page.show_dialog(toast(message, self.width))
 
         return share_it
+
+    async def _share_file(self, path: Path, mime_type: str) -> None:
+        """The system's share sheet with the file: on Android it hands the chosen app a
+        content:// link (share_plus's FileProvider), which a file:// one cannot be."""
+        if not isinstance(self._page, ft.Page):
+            return
+        try:
+            await ft.Share().share_files(
+                [ft.ShareFile(path=str(path), mime_type=mime_type, name=path.name)], title=path.name
+            )
+        except Exception:
+            log.exception("sharing a document failed")
+            self._page.show_dialog(toast("Could not open the document", self.width))
 
     async def _launch_url(self, url: str) -> None:
         """A link handed to the system: browser, dialler, mail app (S017a)."""
