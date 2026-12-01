@@ -10,10 +10,11 @@ The file is a zip laid out as KItinerary's ``File`` class writes it (read in its
 - ``custom/<domain>/<id>``: KDE Itinerary's own data (trips, transfers, program
   memberships, health certificates, settings, …).
 
-Escale takes the reservations and the documents, ids unchanged, and says what it leaves
-out. KDE Itinerary keeps no batch in the file: it puts batches together again on import,
-and so does Escale's store, by identity. Only the standard ``zipfile`` module is used, so
-that this also works where no extractor runs (Android).
+Escale takes the reservations, the documents and the program memberships (S055a), ids
+unchanged, and says what it leaves out. KDE Itinerary keeps no batch in the file: it
+puts batches together again on import, and so does Escale's store, by identity. Only the
+standard ``zipfile`` module is used, so that this also works where no extractor runs
+(Android).
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from typing import Any
 from escale_core.documents import jsonld, split
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult
 from escale_core.importer import reservation_from_jsonld
+from escale_core.passes import Pass, pass_from_jsonld
 from escale_core.store import ReservationStore, identity
 
 SUFFIX = ".itinerary"
@@ -46,6 +48,7 @@ _LEFT_OUT = (
     (re.compile(r"^custom/org\.kde\.itinerary/health-certificates/[^/]+$"), "health certificate"),
 )
 _SETTINGS = re.compile(r"^custom/org\.kde\.itinerary/settings/")
+_PROGRAM = re.compile(r"^custom/org\.kde\.itinerary/programs/([^/]+)$")
 
 
 def _json(z: zipfile.ZipFile, info: zipfile.ZipInfo) -> Any:
@@ -91,6 +94,7 @@ def read_itinerary(path: Path) -> ExtractionResult:
             infos = sorted(z.infolist(), key=lambda i: i.filename)
             reservations: list[ExtractedReservation] = []
             documents: list[tuple[Document, bytes]] = []
+            passes: list[Pass] = []
             counts = {word: 0 for _, word in _LEFT_OUT}
             settings = False
             for info in infos:
@@ -106,6 +110,10 @@ def read_itinerary(path: Path) -> ExtractionResult:
                         documents.append(found)
                 elif _SETTINGS.match(name):
                     settings = True
+                elif (program := _PROGRAM.match(name)) and (
+                    card := _card(_json(z, info), program[1])
+                ):
+                    passes.append(card)  # S055a; other kinds are counted below
                 else:
                     for pattern, word in _LEFT_OUT:
                         if pattern.match(name):
@@ -120,7 +128,13 @@ def read_itinerary(path: Path) -> ExtractionResult:
         reservations=tuple(reservations),
         documents=tuple(documents),
         not_imported=tuple(left_out),
+        passes=tuple(passes),
     )
+
+
+def _card(found: Any, program_id: str) -> Pass | None:
+    element = _element(found)
+    return pass_from_jsonld(element, program_id) if element else None
 
 
 # --- writing (S052) ---

@@ -57,6 +57,7 @@ from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.outing_dialog import outing_dialog
+from escale_flet.passes_view import PassesPage
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.rename_trip import rename_dialog
@@ -323,6 +324,8 @@ class Shell:
         self.documents = documents
         """Downloads the documents this device lacks (S009b)."""
         self.preferences: Preferences | None = None
+        self.passes_page: PassesPage | None = None
+        """Passes & programs, while open (S055a)."""
         self._added_from: Trip | None = None
         """The trip on screen when a booking is being added (S067)."""
         self._about: ft.DialogControl | None = None
@@ -1019,6 +1022,10 @@ class Shell:
             items.append(
                 ft.PopupMenuItem(content=menu_label("Export all trips…"), on_click=self._export_all)
             )
+        if self.importer.passes is not None:
+            items.append(
+                ft.PopupMenuItem(content=menu_label("Passes & programs"), on_click=self._on_passes)
+            )
         items.append(
             ft.PopupMenuItem(content=menu_label("Preferences"), on_click=self._on_preferences)
         )
@@ -1028,6 +1035,34 @@ class Shell:
                 icon=ft.Icons.MENU, tooltip="Main Menu", items=items, data={"primary_menu": True}
             )
         ]
+
+    # --- passes & programs (S055a) ---
+
+    def _on_passes(self, _: Any) -> None:
+        self.open_passes()
+
+    def open_passes(self) -> None:
+        book = self.importer.passes
+        if book is None or self._page is None:
+            return
+        self.passes_page = PassesPage(book, self.clock, self._close_passes)
+        height = getattr(self._page, "height", None)
+        self._page.show_dialog(
+            self.passes_page.dialog(
+                self._on_passes_dismissed,
+                sheet=self._sheet(),
+                height=min(_editor_height(height, self._sheet()), 560),
+            )
+        )
+        self._update()
+
+    def _close_passes(self, _: Any) -> None:
+        if self.passes_page is not None and self._page is not None:
+            self.passes_page = None
+            self._page.pop_dialog()
+
+    def _on_passes_dismissed(self, _: Any) -> None:
+        self.passes_page = None  # Esc, a click outside or a swipe: already gone
 
     # --- Android's back (S071) ---
 

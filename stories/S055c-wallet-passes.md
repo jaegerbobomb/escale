@@ -1,0 +1,35 @@
+---
+id: S055c
+title: "Wallet passes that belong to no trip"
+epic: comfort
+depends_on: [S055a]
+status: proposed
+estimate: M
+bdd: true
+updated: "2026-12-01"
+---
+
+## User story
+
+> **As a** traveller, **I want** a `.pkpass` that is not a trip (a museum pass, a
+> loyalty card) kept with my rail cards, **so that** every card is in one place.
+
+## Technical description
+
+- An imported `.pkpass` with no reservation in it is kept whole and listed in Passes &
+  programs, with its barcode, its colours and its validity; KDE Itinerary keeps it as
+  a "generic pass" (`GenericPkPass`) and exports it under `passes/`.
+- To check before coding: what the extractor returns for such a pass, and how KDE
+  Itinerary's export names it.
+
+## Acceptance Criteria
+
+### Scenario: Museum pass
+
+* **Given** a museum's annual pass as a `.pkpass`
+* **When** the user imports it
+* **Then** it is listed in Passes & programs with its barcode
+
+## Notes
+
+- Split from S055 on 2026-12-01.

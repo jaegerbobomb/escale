@@ -18,6 +18,7 @@ from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.documents import Documents
 from escale_core.importer import Importer
 from escale_core.osm import OpenStreetMap
+from escale_core.passes import PassBook
 from escale_core.passwords import PasswordStore
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, default_config_dir
 from escale_core.sources import OSM_PLACES, WEATHER
@@ -117,7 +118,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     sync = Sync(store, account, lambda: settings.option(REMINDERS, True))
     sources = NetworkSources(settings)
     shell = Shell(
-        importer=Importer(KitineraryCli(), store),
+        importer=Importer(KitineraryCli(), store, PassBook(data_dir)),
         account=account,
         sync=sync.run,
         documents=Documents(store, account),

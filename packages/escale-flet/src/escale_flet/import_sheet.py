@@ -13,6 +13,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation, ExtractionResult
+from escale_core.passes import Pass
 from escale_flet.theme import clear_of_system_bars
 
 Action = Callable[[ft.Event[Any] | None], Awaitable[None] | None]
@@ -161,22 +162,52 @@ def confirmation_sheet(
             [cancel, _manual_entry_button(on_manual)],
         )
     count = len(result.reservations)
+    cards = len(result.passes)
     notes = ["Check before adding: nothing is saved automatically."]
     if result.documents:  # a KDE Itinerary export (S028)
         n = len(result.documents)
         notes.append(f"With {n} document{'s' if n > 1 else ''}.")
     if result.not_imported:
         notes.append(f"Not imported: {', '.join(result.not_imported)}.")
+    if count:
+        title = "Reservation found" if count == 1 else f"{count} reservations found"
+    else:  # only rail cards (S055a)
+        title = "Card found" if cards == 1 else f"{cards} cards found"
     return _sheet(
-        "Reservation found" if count == 1 else f"{count} reservations found",
+        title,
         [
             *(ft.Text(n, color=ft.Colors.ON_SURFACE_VARIANT) for n in notes),
             *(
                 _card(r, trips[i] if i < len(trips) else None)
                 for i, r in enumerate(result.reservations)
             ),
+            *(_pass_card(p) for p in result.passes),
         ],
-        [cancel, ft.FilledButton("Add to trip", on_click=on_confirm)],
+        [cancel, ft.FilledButton("Add to trip" if count else "Add", on_click=on_confirm)],
+    )
+
+
+def _pass_card(card: Pass) -> ft.Control:
+    """A rail card the file holds, kept in Passes & programs on "Add" (S055a)."""
+    lines: list[ft.Control] = [
+        ft.Text(card.name, theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
+        ft.Divider(height=8),
+    ]
+    if card.member:
+        lines.append(_row("Member", card.member))
+    if card.number:
+        lines.append(_row("Number", card.number))
+    if card.valid_until is not None:
+        until = card.valid_until
+        lines.append(_row("Valid until", f"{until.day} {_MONTHS[until.month - 1]} {until.year}"))
+    lines.append(_row("Add to", "Passes & programs"))
+    return ft.Container(
+        ft.Column(lines, spacing=6),
+        padding=16,
+        bgcolor=ft.Colors.SURFACE_CONTAINER,
+        border=ft.Border.all(1, ft.Colors.OUTLINE),
+        border_radius=12,
+        data={"found_pass": card.id},
     )
 
 
