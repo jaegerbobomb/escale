@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-11-30
+
+### Added
+
+- On Linux, a watched folder (Preferences › Watched folder, off by default, your
+  Downloads folder unless you choose another): a ticket, pass or e-mail saved there
+  raises a notice with Import, once per file. Nothing is imported without you (S053).
+
 ## [0.58.0] - 2026-11-30
 
 ### Added
@@ -667,7 +675,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.58.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.59.0...HEAD
+[0.59.0]: https://github.com/jaegerbobomb/escale/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/jaegerbobomb/escale/compare/v0.57.0...v0.58.0
 [0.57.0]: https://github.com/jaegerbobomb/escale/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/jaegerbobomb/escale/compare/v0.55.2...v0.56.0

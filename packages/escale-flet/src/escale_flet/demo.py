@@ -7,6 +7,7 @@ runs unless the variable is set.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -32,10 +33,11 @@ from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.venue_edit import new_restaurant
+from escale_core.watched import WatchedFolder
 from escale_flet.import_sheet import phone_sheet
 from escale_flet.preferences import SyncOutcome
 from escale_flet.shell import NOT_ON_DEVICE, WELCOMED, Shell, Tab, changed_elsewhere, toast
-from escale_flet.testing import tagged
+from escale_flet.testing import tagged, walk
 
 SAMPLE: dict[str, Any] = {
     "@context": "http://schema.org",
@@ -396,6 +398,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-dst": None,
     "/trip-border": None,
     "/welcome": None,
+    "/watched-ticket": None,
+    "/preferences-watched": None,
     "/new-outing": None,
     "/outing-planned": None,
     "/new-ferry": None,
@@ -431,7 +435,9 @@ the window that renames it (S036a); ``/trip-split`` the window that splits it (S
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
-``/welcome`` the first launch's welcome page (S059); ``/trip-border`` the London trip
+``/welcome`` the first launch's welcome page (S059); ``/watched-ticket`` the toast
+of a ticket saved in the watched folder (S053), ``/preferences-watched`` the preferences
+scrolled to it; ``/trip-border`` the London trip
 with its stations' countries, so the border cards show
 (S049a);
 ``/new-outing`` the "New outing" window, ``/outing-planned`` the outing "Birthday" it
@@ -573,6 +579,11 @@ async def run(page: ft.Page) -> None:
     sources = NetworkSources(settings)
     if route != "/welcome":
         settings.save_option(WELCOMED, True)  # only "/welcome" shows the first launch
+    if route == "/watched-ticket":  # S053: a ticket just saved in the watched folder
+        downloads = ticket.parent / "Downloads"
+        downloads.mkdir()
+        (downloads / "boarding-pass.pdf").write_bytes(b"%PDF-1.4 demo")
+        settings.save_watched(WatchedFolder(True, str(downloads), 1.0))
     if route in ("/stay-complete", "/stays-nearby"):
         sources.set(OSM_PLACES, True)
     account = Account(
@@ -663,6 +674,9 @@ async def run(page: ft.Page) -> None:
         planned = next((t for t in shell.trips if t.name == "Birthday"), None)
         if planned is not None:
             shell.open_trip(planned)
+    elif route == "/watched-ticket":
+        await shell.watch_folder()
+        await shell.watch_folder()  # its size held still: offered
     elif route == "/statistics-year":
         shell.select(Tab.STATISTICS)  # S037
     elif route.startswith("/my-trips"):
@@ -686,6 +700,12 @@ async def run(page: ft.Page) -> None:
                 url="cloud.example.org", login="jane", password="demo-app-password"
             )
             shell.preferences.render()
+        if route == "/preferences-watched":  # S053: scrolled to the watched folder
+            for _ in range(3):  # until the sheet has its height
+                await asyncio.sleep(0.5)
+                for found in walk(getattr(page, "_dialogs", None)):
+                    if isinstance(found, ft.Column) and found.scroll is not None:
+                        await found.scroll_to(offset=-1, duration=0)
     elif route.startswith("/flight-") and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         if route.startswith("/flight-editor"):
