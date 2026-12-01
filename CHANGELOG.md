@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-11-30
+
+### Added
+
+- Under the Travellers field, the names already on your bookings are suggested as you
+  type; a click completes the name. Case does not matter: "jane doe" is "Jane Doe", a
+  name typed twice is kept once, and a trip counts each traveller once (S073).
+
 ## [0.62.0] - 2026-11-30
 
 ### Changed
@@ -731,7 +739,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.62.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.63.0...HEAD
+[0.63.0]: https://github.com/jaegerbobomb/escale/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/jaegerbobomb/escale/compare/v0.61.3...v0.62.0
 [0.61.3]: https://github.com/jaegerbobomb/escale/compare/v0.61.2...v0.61.3
 [0.61.2]: https://github.com/jaegerbobomb/escale/compare/v0.61.1...v0.61.2

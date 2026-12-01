@@ -422,6 +422,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/event-editor": None,
     "/event-editor-travellers": None,
     "/new-restaurant": None,
+    "/new-restaurant-travellers": None,
     "/stay-complete": None,
     "/stays-nearby": None,
     "/trip-cancelled": None,
@@ -470,7 +471,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/event-editor`` the museum's
 editor (``/event-editor-travellers`` scrolled to its travellers),
-``/new-restaurant`` a new table's (S031a); ``/trip-cancelled`` the trip with
+``/new-restaurant`` a new table's (S031a), with "ja" typed in its travellers
+(``/new-restaurant-travellers``, S073); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
 (S010c); ``/trip-car`` the trip with a rental car (S031b); ``/trip-new-train`` a new
 train's editor opened from the London trip, on its first day (S067); ``/trip-rename``
@@ -599,6 +601,7 @@ async def run(page: ft.Page) -> None:
         "/event-editor-travellers",
         "/preferences-weather",
         "/trip-stay",
+        "/new-restaurant-travellers",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -738,8 +741,13 @@ async def run(page: ft.Page) -> None:
         shell.edit()
         if route == "/event-editor-travellers":  # the travellers' field, at the end
             await _scroll_dialog_down(page)
-    elif route == "/new-restaurant":
+    elif route in ("/new-restaurant", "/new-restaurant-travellers"):
         shell.new_booking(new_restaurant())
+        if route == "/new-restaurant-travellers":  # S073: "ja" typed, Jane Doe suggested
+            field = tagged(getattr(page, "_dialogs", None), "field", "under_name")
+            field.value = "ja"
+            field.on_change(None)
+            await _scroll_dialog_down(page)
     elif route == "/train-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         shell.edit()

@@ -8,6 +8,7 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from escale_core.importer import parse_datetime
+from escale_core.travellers import same_people
 
 
 def local_moment(day: str, time: str, original: object) -> datetime | None:
@@ -114,7 +115,7 @@ def names(value: object) -> str:
 
 
 def put_names(raw: dict[str, Any], text: str) -> None:
-    people = [{"@type": "Person", "name": n.strip()} for n in text.split(",") if n.strip()]
+    people = [{"@type": "Person", "name": n} for n in same_people(text.split(","))]  # S073
     if people:
         raw["underName"] = people[0] if len(people) == 1 else people
     else:

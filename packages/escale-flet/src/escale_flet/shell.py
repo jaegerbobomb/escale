@@ -36,6 +36,7 @@ from escale_core.statistics import summary, years
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
+from escale_core.travellers import known_travellers
 from escale_core.trip_changes import (
     delete_booking,
     delete_trip,
@@ -599,6 +600,7 @@ class Shell:
             initial=values,
             show=self._show_picker,
             note=self._attached(),
+            known_travellers=known_travellers(r for t in self.trips for r in t.reservations),
         )
         self._page.show_dialog(self._editor)
         self._update()
