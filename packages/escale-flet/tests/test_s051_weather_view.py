@@ -9,7 +9,10 @@ from typing import Any, cast
 
 import flet as ft
 
+from escale_core.account import Account
+from escale_core.adapters.fake_nextcloud import FakeNextcloud
 from escale_core.importer import reservation_from_jsonld
+from escale_core.passwords import MemoryPasswords
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.sources import WEATHER
 from escale_core.store import InMemoryReservationStore
@@ -17,7 +20,7 @@ from escale_core.trips import group
 from escale_core.weather import DayWeather, Hour, MetNorway
 from escale_flet.demo import LONDON_TRIP, with_geo
 from escale_flet.shell import WELCOMED, Shell
-from escale_flet.testing import FakePage, walk
+from escale_flet.testing import FakePage, texts, walk
 from escale_flet.timeline import segment_ref, trip_view
 
 LEAVES = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["departureTime"])
@@ -74,6 +77,7 @@ def world(tmp_path: Path, on: bool) -> tuple[Shell, Fetch]:
         sources=sources,
         options=settings,
         weather=MetNorway(fetch, allowed=lambda: sources.enabled(WEATHER)),
+        account=Account(settings, MemoryPasswords(), lambda *_: FakeNextcloud()),
     )
     shell.mount(cast(ft.Page, FakePage(width=1000)))
     asyncio.run(shell.refresh())
@@ -103,3 +107,49 @@ def test_a_trip_opened_from_my_trips_gains_its_weather(tmp_path: Path) -> None:
     shell.select(Tab.TRIPS)
     shell.open_trip(shell.trips[0])
     assert chips(shell.body) == {"ESC-T1": "15–20 °C"}
+
+
+def note(shell: Shell) -> str:
+    asyncio.run(shell.open_preferences())
+    page = cast(FakePage, shell._page)
+    [row] = [
+        c for c in walk(page.dialog) if isinstance(c.data, dict) and c.data.get("source") == WEATHER
+    ]
+    return " ".join(texts(row))
+
+
+def test_preferences_say_when_the_weather_failed(tmp_path: Path) -> None:
+    class Broken(Fetch):
+        def __call__(self, url: str, headers: dict[str, str]) -> Any:
+            raise OSError("CERTIFICATE_VERIFY_FAILED")
+
+    shell, _ = world(tmp_path, on=True)
+    shell.weather = MetNorway(Broken(), allowed=lambda: True)
+    asyncio.run(shell.load_weather())
+    assert "Weather failed" in note(shell) and "CERTIFICATE_VERIFY_FAILED" in note(shell)
+
+
+def test_preferences_say_when_no_place_has_coordinates(tmp_path: Path) -> None:
+    settings = SettingsFile(tmp_path / "settings.json")
+    settings.save_option(WELCOMED, True)
+    sources = NetworkSources(settings)
+    sources.set(WEATHER, True)
+    store = InMemoryReservationStore()
+    found = [reservation_from_jsonld(e, ()) for e in LONDON_TRIP]  # no geo
+    asyncio.run(store.add(None, [r for r in found if r]))
+    shell = Shell(
+        store=store,
+        clock=lambda: LEAVES - timedelta(minutes=40),
+        sources=sources,
+        options=settings,
+        weather=MetNorway(Fetch(), allowed=lambda: True),
+        account=Account(settings, MemoryPasswords(), lambda *_: FakeNextcloud()),
+    )
+    shell.mount(cast(ft.Page, FakePage(width=1000)))
+    asyncio.run(shell.refresh())
+    assert "no booking with coordinates" in note(shell).lower()
+
+
+def test_preferences_say_when_it_last_worked(tmp_path: Path) -> None:
+    shell, _ = world(tmp_path, on=True)
+    assert "1 forecast" in note(shell)

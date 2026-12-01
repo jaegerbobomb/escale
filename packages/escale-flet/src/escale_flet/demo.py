@@ -399,6 +399,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-dst": None,
     "/trip-border": None,
     "/trip-weather": None,
+    "/preferences-weather": None,
     "/welcome": None,
     "/watched-ticket": None,
     "/preferences-watched": None,
@@ -438,7 +439,8 @@ the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statist
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
 ``/trip-weather`` the London trip with the weather source on (S051, a made-up
-forecast); ``/welcome`` the first launch's welcome page (S059); ``/watched-ticket`` the toast
+forecast), ``/preferences-weather`` its preferences with how the weather last went;
+``/welcome`` the first launch's welcome page (S059); ``/watched-ticket`` the toast
 of a ticket saved in the watched folder (S053), ``/preferences-watched`` the preferences
 scrolled to it; ``/trip-border`` the London trip
 with its stations' countries, so the border cards show
@@ -542,6 +544,7 @@ async def run(page: ft.Page) -> None:
         "/booking-delete",
         "/trip-border",
         "/trip-weather",
+        "/preferences-weather",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -553,7 +556,7 @@ async def run(page: ft.Page) -> None:
             }
         if route == "/trip-car":
             elements.append(RENTAL_CAR)
-        if route in ("/statistics-year", "/trip-border", "/trip-weather"):
+        if route in ("/statistics-year", "/trip-border", "/trip-weather", "/preferences-weather"):
             elements = with_geo(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
@@ -610,7 +613,7 @@ async def run(page: ft.Page) -> None:
         settings.save_watched(WatchedFolder(True, str(downloads), 1.0))
     if route in ("/stay-complete", "/stays-nearby"):
         sources.set(OSM_PLACES, True)
-    if route == "/trip-weather":
+    if route in ("/trip-weather", "/preferences-weather"):
         sources.set(WEATHER, True)
     account = Account(
         settings,
@@ -727,7 +730,7 @@ async def run(page: ft.Page) -> None:
                 url="cloud.example.org", login="jane", password="demo-app-password"
             )
             shell.preferences.render()
-        if route == "/preferences-watched":  # S053: scrolled to the watched folder
+        if route in ("/preferences-watched", "/preferences-weather"):  # scrolled down
             for _ in range(3):  # until the sheet has its height
                 await asyncio.sleep(0.5)
                 for found in walk(getattr(page, "_dialogs", None)):

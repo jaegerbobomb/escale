@@ -155,3 +155,36 @@ def test_an_odd_answer_gives_no_hours() -> None:
 def test_the_text_of_a_day() -> None:
     assert DayWeather(13.6, 22.4, "rain").text == "14–22 °C"
     assert DayWeather(-0.4, 0.4, None).text == "0 °C"
+
+
+def test_requests_go_through_the_stack_nextcloud_uses(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On Android, urllib finds no certificate store; niquests (Nextcloud's HTTP client,
+    through caldav) does. Weather and OpenStreetMap use it too."""
+    import escale_core.http
+    from escale_core.osm import Nominatim
+
+    seen: list[str] = []
+
+    def get_json(url: str, headers: dict[str, str], data: bytes | None = None) -> Any:
+        seen.append(url)
+        return answer(NOW) if "met.no" in url else []
+
+    monkeypatch.setattr(escale_core.http, "get_json", get_json)
+    asyncio.run(MetNorway(allowed=lambda: True).forecast(*LYON))
+
+    async def no_wait(_: float) -> None:
+        return None
+
+    asyncio.run(Nominatim(sleep=no_wait).search("Hôtel du Nord", "Paris"))
+    assert [u.split("?")[0] for u in seen] == [
+        "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+        "https://nominatim.openstreetmap.org/search",
+    ]
+
+
+def test_the_places_a_trip_would_ask_for() -> None:
+    from escale_core.weather import weather_places
+
+    soon = train_to_lyon(NOW + timedelta(days=1))
+    later = train_to_lyon(NOW + timedelta(days=21))
+    assert [r.reference for r, *_ in weather_places([soon, later], NOW)] == ["T1"]

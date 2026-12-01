@@ -8,15 +8,14 @@ The forecast covers about nine days: a day out of it has no weather.
 from __future__ import annotations
 
 import asyncio
-import json
 import time
-import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, tzinfo
 from typing import Any
 from urllib.parse import urlencode
 
+from escale_core import http
 from escale_core.clocks import places
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import coordinates
@@ -92,9 +91,7 @@ def day_weather(
 
 
 def _get(url: str, headers: dict[str, str]) -> Any:
-    request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=15) as answer:
-        return json.loads(answer.read().decode())
+    return http.get_json(url, headers)
 
 
 class MetNorway:
@@ -139,19 +136,26 @@ def _where(r: ExtractedReservation) -> tuple[datetime, float, float] | None:
     return None
 
 
+def weather_places(
+    reservations: Sequence[ExtractedReservation], now: datetime
+) -> list[tuple[ExtractedReservation, datetime, float, float]]:
+    """The bookings a forecast is asked for: a place with coordinates, on a day within
+    the forecast's range."""
+    found: list[tuple[ExtractedReservation, datetime, float, float]] = []
+    for r in reservations:
+        where = _where(r)
+        if where is not None and now - timedelta(days=1) <= where[0] <= now + AHEAD:
+            found.append((r, *where))
+    return found
+
+
 async def trip_weather(
     reservations: Sequence[ExtractedReservation], met: MetNorway, now: datetime
 ) -> list[tuple[ExtractedReservation, DayWeather]]:
     """The weather of each booking whose place has coordinates and whose day is within
     the forecast; nothing when the source is off."""
     found: list[tuple[ExtractedReservation, DayWeather]] = []
-    for r in reservations:
-        where = _where(r)
-        if where is None:
-            continue
-        moment, lat, lon = where
-        if not now - timedelta(days=1) <= moment <= now + AHEAD:
-            continue
+    for r, moment, lat, lon in weather_places(reservations, now):
         try:
             forecast = await met.forecast(lat, lon)
         except SourceOff:
