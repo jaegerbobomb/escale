@@ -34,7 +34,7 @@ from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.venue_edit import new_restaurant
 from escale_flet.import_sheet import phone_sheet
 from escale_flet.preferences import SyncOutcome
-from escale_flet.shell import NOT_ON_DEVICE, Shell, Tab, changed_elsewhere, toast
+from escale_flet.shell import NOT_ON_DEVICE, WELCOMED, Shell, Tab, changed_elsewhere, toast
 from escale_flet.testing import tagged
 
 SAMPLE: dict[str, Any] = {
@@ -395,6 +395,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/booking-delete": None,
     "/trip-dst": None,
     "/trip-border": None,
+    "/welcome": None,
     "/new-outing": None,
     "/outing-planned": None,
     "/new-ferry": None,
@@ -430,7 +431,8 @@ the window that renames it (S036a); ``/trip-split`` the window that splits it (S
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
-``/trip-border`` the London trip with its stations' countries, so the border cards show
+``/welcome`` the first launch's welcome page (S059); ``/trip-border`` the London trip
+with its stations' countries, so the border cards show
 (S049a);
 ``/new-outing`` the "New outing" window, ``/outing-planned`` the outing "Birthday" it
 made, with a dinner booked since (S033);
@@ -569,6 +571,8 @@ async def run(page: ft.Page) -> None:
     server = FakeNextcloud(["Personal", "Work"], password_ok=route != "/preferences-refused")
     settings = SettingsFile(ticket.parent / "settings.json")
     sources = NetworkSources(settings)
+    if route != "/welcome":
+        settings.save_option(WELCOMED, True)  # only "/welcome" shows the first launch
     if route in ("/stay-complete", "/stays-nearby"):
         sources.set(OSM_PLACES, True)
     account = Account(

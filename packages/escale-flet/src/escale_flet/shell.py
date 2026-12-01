@@ -73,6 +73,7 @@ from escale_flet.trip_move import move_dialog
 from escale_flet.trip_split import split_dialog
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
 from escale_flet.venue_editor import KINDS as VENUES
+from escale_flet.welcome import welcome_page
 
 log = logging.getLogger(__name__)
 
@@ -96,6 +97,10 @@ class Tab(StrEnum):
     CURRENT = "current"
     TRIPS = "trips"
     STATISTICS = "statistics"
+
+
+WELCOMED = "welcomed"
+"""The device option set once the welcome page was answered (S059)."""
 
 
 class Layout(Enum):
@@ -856,6 +861,32 @@ class Shell:
             self.preferences.render()
 
     # --- preferences (S006b) ---
+
+    # --- first launch (S059) ---
+
+    def _welcoming(self) -> bool:
+        """A first launch: never welcomed, no account set up, no trip."""
+        return (
+            self.selected == Tab.CURRENT
+            and self.options is not None
+            and not self.options.option(WELCOMED, False)
+            and not self.trips
+            and self.account is not None
+            and not self.account.saved.url
+        )
+
+    def _welcomed(self) -> None:
+        if self.options is not None:
+            self.options.save_option(WELCOMED, True)
+        self._apply()
+        self._update()
+
+    def _on_welcome_skip(self, _: Any) -> None:
+        self._welcomed()
+
+    async def _on_welcome_connect(self, _: Any) -> None:
+        self._welcomed()
+        await self.open_preferences()
 
     async def open_preferences(self) -> None:
         if self.account is None or self._page is None:
@@ -1731,6 +1762,11 @@ class Shell:
                 summary(self.trips, chosen), year_choice(choices, chosen, self._on_stats_year)
             )
             self.body.alignment = ft.Alignment.TOP_CENTER
+        elif self._welcoming():
+            self.body.content = welcome_page(
+                self.sources, self._on_welcome_connect, self._on_welcome_skip
+            )
+            self.body.alignment = ft.Alignment.CENTER
         else:
             self.body.content = _empty_view(_spec(self.selected))
             self.body.alignment = ft.Alignment.CENTER

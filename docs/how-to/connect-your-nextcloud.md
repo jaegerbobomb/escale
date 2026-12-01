@@ -8,7 +8,9 @@ other account is involved.
    password** for Escale. Use it instead of your own password: you can revoke it there
    at any time without changing your login.
 2. In Escale, open the main menu (☰, at the right of the header bar) and choose
-   **Preferences**.
+   **Preferences**. On the very first launch, **Connect Nextcloud…** on the welcome
+   page opens it too; **Use Without Sync** keeps everything on the device, and you can
+   connect later from the same menu.
 3. Fill in **Server** (the address you open Nextcloud at, such as `cloud.example.org`;
    `https://` is added when you leave it out), **Login** and **App password**, then click
    **Connect**, or press Return.

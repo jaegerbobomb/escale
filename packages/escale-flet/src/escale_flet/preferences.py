@@ -35,6 +35,19 @@ _HELP = (
 )
 
 
+def sources_group(sources: NetworkSources) -> ft.Control:
+    """The "Online services" group: a switch per source, with what it sends (S039);
+    in Preferences and on the welcome page (S059)."""
+    rows: list[ft.Control] = []
+    for source in SOURCES:
+        key = source.key
+        switch = ft.Switch(value=sources.enabled(key), data=key)
+        switch.on_change = lambda _, s=switch, k=key: sources.set(k, bool(s.value))
+        rows.append(_switch_row(source.title, source.sends, switch))
+    note = "Each one is off until you turn it on; Escale sends nothing to a service that is off."
+    return _group("Online services", facts(rows), note)
+
+
 @dataclass(frozen=True)
 class SyncOutcome:
     """How the last sync run ended (S066)."""
@@ -204,19 +217,7 @@ class Preferences:
     # --- network sources (S023a, S039) ---
 
     def _sources(self) -> list[ft.Control]:
-        sources = self.sources
-        if sources is None:
-            return []
-        rows: list[ft.Control] = []
-        for source in SOURCES:  # S039: declared in the core, with what each sends
-            key = source.key
-            switch = ft.Switch(value=sources.enabled(key), data=key)
-            switch.on_change = lambda _, s=switch, k=key: sources.set(k, bool(s.value))
-            rows.append(_switch_row(source.title, source.sends, switch))
-        note = (
-            "Each one is off until you turn it on; Escale sends nothing to a service that is off."
-        )
-        return [_group("Online services", facts(rows), note)]
+        return [] if self.sources is None else [sources_group(self.sources)]
 
     # --- reminders (S065) ---
 
