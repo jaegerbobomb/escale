@@ -1,0 +1,51 @@
+"""The welcome page of a first launch (S059): connect Nextcloud or go on without sync,
+and the online services, each off."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+import flet as ft
+
+from escale_core.settings import NetworkSources
+from escale_flet.preferences import sources_group
+
+TITLE = "Welcome to Escale"
+TEXT = (
+    "Your tickets and bookings, in one timeline. Sync them with your Nextcloud, or keep "
+    "them on this device: nothing leaves it unless you choose."
+)
+CONNECT = "Connect Nextcloud…"
+SKIP = "Use Without Sync"
+
+
+def welcome_page(
+    sources: NetworkSources | None,
+    on_connect: Callable[[Any], Any],
+    on_skip: Callable[[Any], Any],
+) -> ft.Control:
+    """libadwaita's status page, with the two choices as pill buttons."""
+    pill = ft.RoundedRectangleBorder(radius=20)
+    parts: list[ft.Control] = [
+        ft.Icon(ft.Icons.LUGGAGE_OUTLINED, size=72, opacity=0.5),
+        ft.Text(TITLE, theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
+        ft.Text(TEXT, opacity=0.7, text_align=ft.TextAlign.CENTER),
+        ft.Container(height=8),
+        ft.FilledButton(CONNECT, on_click=on_connect, style=ft.ButtonStyle(shape=pill)),
+        ft.TextButton(SKIP, on_click=on_skip, style=ft.ButtonStyle(shape=pill)),
+    ]
+    if sources is not None:
+        parts += [ft.Container(height=16), sources_group(sources)]
+    return ft.Container(
+        ft.Column(
+            parts,
+            spacing=12,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            scroll=ft.ScrollMode.AUTO,
+            tight=True,
+        ),
+        width=440,
+        padding=ft.Padding.symmetric(horizontal=16, vertical=24),
+        data={"welcome": True},
+    )

@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.57.0-informational)
+![Version](https://img.shields.io/badge/version-0.58.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.57.0)
+## 🚆 What it does today (0.58.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -108,9 +108,9 @@ flowchart LR
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 1 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, Matrix location sharing | 3 / 9 |
-| `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 1 / 5 |
+| `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.57.0 (split stories count through their parts). Each
+Counted from the stories at 0.58.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -253,7 +253,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S058](stories/S058-signed-release-apk.md) | Signed release APK from a tag | packaging | split |
 | [S058a](stories/S058a-release-each-version.md) | A GitHub release for each version | packaging | done |
 | [S058b](stories/S058b-release-key-in-secrets.md) | Releases signed with a private key | packaging | todo |
-| [S059](stories/S059-first-run-screen.md) | First-run screen | packaging | proposed |
+| [S059](stories/S059-first-run-screen.md) | First-run screen | packaging | done |
 | [S060](stories/S060-ios-build.md) | iOS build | packaging | proposed |
 | [S061](stories/S061-detail-and-editor-follow-the-hig.md) | Detail and editor follow the GNOME HIG | timeline | done |
 | [S062](stories/S062-transport-detail-looks-like-the-mockup.md) | Transport detail looks like the mockup | timeline | done |
