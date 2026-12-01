@@ -27,9 +27,10 @@ from escale_core.flights import follow_link
 from escale_core.importer import Importer
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.maps import map_links
-from escale_core.osm import OSM_PLACES, Candidate, completed, needs_completion, stay_fields
+from escale_core.osm import Candidate, completed, needs_completion, stay_fields
 from escale_core.outings import create_outing
 from escale_core.settings import NetworkSources, SettingsFile
+from escale_core.sources import OSM_PLACES
 from escale_core.statistics import summary, years
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore

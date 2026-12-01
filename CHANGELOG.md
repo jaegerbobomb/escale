@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-11-30
+
+### Changed
+
+- Online services are declared in the core with what each sends and to whom, and the
+  OpenStreetMap adapter itself refuses to send anything while its source is off. A test
+  fails if a core module can reach the network without being declared (S039).
+
 ## [0.56.0] - 2026-11-30
 
 ### Added
@@ -651,7 +659,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.56.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.57.0...HEAD
+[0.57.0]: https://github.com/jaegerbobomb/escale/compare/v0.56.0...v0.57.0
 [0.56.0]: https://github.com/jaegerbobomb/escale/compare/v0.55.2...v0.56.0
 [0.55.2]: https://github.com/jaegerbobomb/escale/compare/v0.55.1...v0.55.2
 [0.55.1]: https://github.com/jaegerbobomb/escale/compare/v0.55.0...v0.55.1

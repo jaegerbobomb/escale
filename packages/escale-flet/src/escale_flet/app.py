@@ -20,6 +20,7 @@ from escale_core.importer import Importer
 from escale_core.osm import OpenStreetMap
 from escale_core.passwords import PasswordStore
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, default_config_dir
+from escale_core.sources import OSM_PLACES
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
 from escale_core.sync import Sync
 from escale_flet import demo
@@ -98,13 +99,14 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     account = Account(settings, passwords_for(page), NextcloudDav)
     await restore_account(page, account)
     sync = Sync(store, account, lambda: settings.option(REMINDERS, True))
+    sources = NetworkSources(settings)
     shell = Shell(
         importer=Importer(KitineraryCli(), store),
         account=account,
         sync=sync.run,
         documents=Documents(store, account),
-        sources=NetworkSources(settings),
-        places=OpenStreetMap(),
+        sources=sources,
+        places=OpenStreetMap(allowed=lambda: sources.enabled(OSM_PLACES)),
         options=settings,
     )
     shell.mount(page)

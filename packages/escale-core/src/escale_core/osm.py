@@ -5,7 +5,7 @@ Nominatim (nominatim.openstreetmap.org) is searched for lodgings with the stay's
 its town, as KDE Itinerary does; the chosen candidate fills the stay's **empty** fields
 only. Nominatim's usage policy: an identifying user agent, at most one request per
 second, results cached. Nothing is sent while the source "Places from OpenStreetMap" is
-off (``settings.NetworkSources``).
+off (``settings.NetworkSources``): ``OpenStreetMap`` raises ``SourceOff`` first (S039).
 
 Nearby: the place typed is located with Nominatim, then Overpass (overpass-api.de) lists
 the lodgings within a radius around it, nearest first.
@@ -25,10 +25,9 @@ from urllib.parse import urlencode
 
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import distance_m
+from escale_core.sources import OSM_PLACES, SourceOff
 from escale_core.stays import StayFields, edited, fields_of
 
-OSM_PLACES = "osm_places"
-"""The network source's key in the settings."""
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 ATTRIBUTION = "© OpenStreetMap contributors"
 LODGINGS = {
@@ -321,14 +320,27 @@ class OpenStreetMap:
     """What Escale asks OpenStreetMap: a stay by name (Nominatim), or the places to stay
     around a place (Nominatim, then Overpass)."""
 
-    def __init__(self, nominatim: Nominatim | None = None, overpass: Overpass | None = None):
+    def __init__(
+        self,
+        nominatim: Nominatim | None = None,
+        overpass: Overpass | None = None,
+        allowed: Callable[[], bool] = lambda: False,
+    ):
+        """``allowed``: whether the user turned the source on, asked before each search."""
         self.nominatim = nominatim or Nominatim()
         self.overpass = overpass or Overpass()
+        self._allowed = allowed
+
+    def _check(self) -> None:
+        if not self._allowed():
+            raise SourceOff(OSM_PLACES)
 
     async def search(self, name: str, town: str) -> list[Candidate]:
+        self._check()
         return await self.nominatim.search(name, town)
 
     async def nearby(self, place: str, radius: int) -> list[Candidate]:
+        self._check()
         where = await self.nominatim.locate(place)
         if where is None:
             return []

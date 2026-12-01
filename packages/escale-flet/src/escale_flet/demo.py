@@ -24,9 +24,10 @@ from escale_core.adapters.fake_nextcloud import FakeNextcloud
 from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Importer, reservation_from_jsonld
-from escale_core.osm import OSM_PLACES, Candidate
+from escale_core.osm import Candidate
 from escale_core.passwords import MemoryPasswords
 from escale_core.settings import NetworkSources, SettingsFile
+from escale_core.sources import OSM_PLACES
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
