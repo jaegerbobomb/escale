@@ -420,6 +420,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/bus-editor": None,
     "/train-editor": None,
     "/event-editor": None,
+    "/event-editor-travellers": None,
     "/new-restaurant": None,
     "/stay-complete": None,
     "/stays-nearby": None,
@@ -467,7 +468,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 ``/flight-editor-date`` with its departure's date picker open; ``/add-manually`` the
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/event-editor`` the museum's
-editor, ``/new-restaurant`` a new table's (S031a); ``/trip-cancelled`` the trip with
+editor (``/event-editor-travellers`` scrolled to its travellers),
+``/new-restaurant`` a new table's (S031a); ``/trip-cancelled`` the trip with
 its first train cancelled, ``/trip-later`` the trip an hour after that train arrived
 (S010c); ``/trip-car`` the trip with a rental car (S031b); ``/trip-new-train`` a new
 train's editor opened from the London trip, on its first day (S067); ``/trip-rename``
@@ -521,6 +523,15 @@ def demo_forecast(url: str, headers: dict[str, str]) -> dict[str, Any]:
             }
         )
     return {"properties": {"timeseries": series}}
+
+
+async def _scroll_dialog_down(page: ft.Page) -> None:
+    """The open dialog's scrolling list, to its end (for a screenshot)."""
+    for _ in range(3):  # until a sheet has its height
+        await asyncio.sleep(0.5)
+        for found in walk(getattr(page, "_dialogs", None)):
+            if isinstance(found, ft.Column) and found.scroll is not None:
+                await found.scroll_to(offset=-1, duration=0)
 
 
 def demo_export(path: Path) -> Path:
@@ -583,6 +594,7 @@ async def run(page: ft.Page) -> None:
         "/booking-delete",
         "/trip-border",
         "/trip-weather",
+        "/event-editor-travellers",
         "/preferences-weather",
     )
     if route in trip_routes:
@@ -715,9 +727,11 @@ async def run(page: ft.Page) -> None:
         shell.open_detail(shell.trip.reservations[-1])
     elif route == "/stay-detail" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])
-    elif route == "/event-editor" and shell.trip is not None:
+    elif route in ("/event-editor", "/event-editor-travellers") and shell.trip is not None:
         shell.open_detail(next(r for r in shell.trip.reservations if r.reference == "ESC-E1"))
         shell.edit()
+        if route == "/event-editor-travellers":  # the travellers' field, at the end
+            await _scroll_dialog_down(page)
     elif route == "/new-restaurant":
         shell.new_booking(new_restaurant())
     elif route == "/train-editor" and shell.trip is not None:
@@ -775,11 +789,7 @@ async def run(page: ft.Page) -> None:
             )
             shell.preferences.render()
         if route in ("/preferences-watched", "/preferences-weather"):  # scrolled down
-            for _ in range(3):  # until the sheet has its height
-                await asyncio.sleep(0.5)
-                for found in walk(getattr(page, "_dialogs", None)):
-                    if isinstance(found, ft.Column) and found.scroll is not None:
-                        await found.scroll_to(offset=-1, duration=0)
+            await _scroll_dialog_down(page)
     elif route.startswith("/flight-") and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         if route.startswith("/flight-editor"):

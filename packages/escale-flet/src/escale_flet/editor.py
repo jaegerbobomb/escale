@@ -42,6 +42,11 @@ class EditorKind[F]:
     problems: Callable[[F, ExtractedReservation], list[str]]
 
 
+TRAVELLERS_HELP = "Several travellers? Separate their names with commas."
+"""Under the travellers' field: ``editing.names`` splits it at commas (S005 will give
+each traveller a booking of their own)."""
+
+
 def _entry_row(field: ft.TextField) -> ft.Control:
     return ft.Container(field, padding=ft.Padding.symmetric(horizontal=16, vertical=2))
 
@@ -164,6 +169,8 @@ def action_editor[F](
                 on_submit=do_save,
                 data={"field": name},
             )
+            if name == "under_name":  # several travellers in one field, split at commas
+                field.helper = TRAVELLERS_HELP
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):
                 field.suffix_icon = picker_button(name, hint, field, check, show)
