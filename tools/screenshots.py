@@ -100,6 +100,7 @@ VIEWS: dict[str, str] = {
     "booking-delete": "/booking-delete",
     # A weekend in Paris when the clocks go back; the London trip shows its two zones (S050).
     "trip-dst": "/trip-dst",
+    "trip-border": "/trip-border",
     # A planned outing: its window, then the outing with a dinner booked since (S033).
     "new-outing": "/new-outing",
     "outing-planned": "/outing-planned",

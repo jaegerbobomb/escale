@@ -76,7 +76,8 @@ def zone_of_country(country: str) -> str | None:
     return found[0] if len(found) == 1 else None
 
 
-def _country(place: Mapping[str, Any]) -> str | None:
+def country_of(place: Mapping[str, Any]) -> str | None:
+    """A place's country as KItinerary gives it: an ISO code or a name."""
     country = _m(place.get("address")).get("addressCountry")
     if isinstance(country, Mapping):
         country = country.get("identifier") or country.get("name")
@@ -93,7 +94,7 @@ def _zone(moment: datetime | None, place: Mapping[str, Any]) -> ZoneInfo | None:
     country's when it has a single one."""
     if moment is not None and isinstance(moment.tzinfo, ZoneInfo):
         return moment.tzinfo
-    country = _country(place)
+    country = country_of(place)
     name = zone_of_country(country) if country else None
     try:
         return ZoneInfo(name) if name else None
@@ -101,8 +102,10 @@ def _zone(moment: datetime | None, place: Mapping[str, Any]) -> ZoneInfo | None:
         return None
 
 
-def _moments(r: ExtractedReservation) -> list[tuple[datetime, ZoneInfo | None]]:
-    """When the traveller is somewhere, with that place's zone, for one booking."""
+def places(r: ExtractedReservation) -> list[tuple[datetime, Mapping[str, Any]]]:
+    """Where the traveller is, and when, for one booking: a journey's two ends, a stay,
+    a car's pick-up and drop-off, an event's venue. Times without an offset are left
+    out."""
     raw = r.raw
     target = _m(raw.get("reservationFor"))
     pairs: list[tuple[object, Mapping[str, Any]]] = []
@@ -124,12 +127,17 @@ def _moments(r: ExtractedReservation) -> list[tuple[datetime, ZoneInfo | None]]:
         pairs = [(target.get("startDate"), place), (target.get("endDate"), place)]
     else:
         pairs = [(raw.get("startTime") or target.get("startDate"), target)]
-    found: list[tuple[datetime, ZoneInfo | None]] = []
+    found: list[tuple[datetime, Mapping[str, Any]]] = []
     for value, place in pairs:
         moment = parse_datetime(value)
         if moment is not None and moment.utcoffset() is not None:
-            found.append((moment, _zone(moment, place)))
+            found.append((moment, place))
     return found
+
+
+def _moments(r: ExtractedReservation) -> list[tuple[datetime, ZoneInfo | None]]:
+    """When the traveller is somewhere, with that place's zone, for one booking."""
+    return [(moment, _zone(moment, place)) for moment, place in places(r)]
 
 
 def _amount(delta: timedelta) -> str:

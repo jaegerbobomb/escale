@@ -14,6 +14,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.clocks import ClockChange, clock_changes
+from escale_core.countries import BorderCrossing, border_crossings
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
 from escale_core.outings import is_planned
@@ -565,6 +566,42 @@ def _clock_row(change: ClockChange) -> ft.Control:
     )
 
 
+_FACT_ICONS = {
+    "Currency": ft.Icons.PAYMENTS_OUTLINED,
+    "Plugs": ft.Icons.POWER_OUTLINED,
+    "Traffic": ft.Icons.DIRECTIONS_CAR_OUTLINED,
+}
+
+
+def _border_card(crossing: BorderCrossing) -> ft.Control:
+    """Where the trip enters another country (S049a): what changes there."""
+    lines: list[ft.Control] = [
+        ft.Row(
+            [
+                ft.Icon(ft.Icons.FLAG_OUTLINED, size=18, color=ft.Colors.SECONDARY),
+                ft.Text(crossing.title, size=14, weight=ft.FontWeight.W_700),
+            ],
+            spacing=9,
+        )
+    ]
+    for fact in crossing.facts:
+        icon = _FACT_ICONS.get(fact.split(" ", 1)[0].rstrip(":"), ft.Icons.INFO_OUTLINE)
+        lines.append(
+            ft.Row(
+                [ft.Icon(icon, size=16, color=ft.Colors.ON_SURFACE_VARIANT), _dim(fact, 13)],
+                spacing=9,
+            )
+        )
+    return ft.Container(
+        ft.Column(lines, spacing=6, tight=True),
+        bgcolor=ft.Colors.SURFACE_CONTAINER,
+        border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
+        border_radius=LIST_RADIUS,
+        padding=ft.Padding.symmetric(horizontal=16, vertical=12),
+        data={"border": crossing.title},
+    )
+
+
 def next_segment(trip: Trip, now: datetime) -> ExtractedReservation | None:
     """The first reservation not finished yet; a cancelled one never is (S010c), nor a
     planned outing, which is not something to leave for (S033)."""
@@ -687,13 +724,17 @@ def trip_view(
             blocks.append(_boxed(list(pending)))
             pending.clear()
 
-    changes = clock_changes(trip.reservations)  # S050
+    # between the cards: borders (S049a), then clock changes (S050), each at its time
+    markers: list[tuple[datetime, int, ft.Control]] = [
+        (c.at, 0, _border_card(c)) for c in border_crossings(trip.reservations)
+    ] + [(c.at, 1, _clock_row(c)) for c in clock_changes(trip.reservations)]
+    markers.sort(key=lambda m: (m[0], m[1]))
     previous: ExtractedReservation | None = None
     for r, part in shown:
         starts = _when(r, part)
-        while changes and starts is not None and changes[0].at <= starts[0]:
+        while markers and starts is not None and markers[0][0] <= starts[0]:
             flush()
-            blocks.append(_clock_row(changes.pop(0)))
+            blocks.append(markers.pop(0)[2])
         is_next = upcoming is not None and upcoming[0] is r and upcoming[1] == part
         link = connection(previous, r) if previous is not None and part is None else None
         card = segment_card(
@@ -719,6 +760,6 @@ def trip_view(
             pending.append(card)
         previous = r
     flush()
-    blocks += [_clock_row(change) for change in changes]  # after the last card
+    blocks += [marker for _, _, marker in markers]  # after the last card
     # A Column, not a ListView: scroll_to(scroll_key=...) only works when every item is built.
     return ft.Column(blocks, spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)
