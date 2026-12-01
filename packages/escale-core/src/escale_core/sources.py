@@ -15,6 +15,8 @@ from importlib.metadata import PackageNotFoundError, version
 
 OSM_PLACES = "osm_places"
 WEATHER = "weather"
+TRANSPORT = "transport"
+"""Not a source: the HTTP client (``escale_core.http``) the declared modules call."""
 ACCOUNT = "account"
 """Not a source: the user's own Nextcloud, reached once they set up the account."""
 
@@ -50,6 +52,7 @@ SOURCES: tuple[Source, ...] = (
 NETWORK_MODULES: Mapping[str, str] = {
     "osm": OSM_PLACES,
     "weather": WEATHER,
+    "http": TRANSPORT,
     "adapters.nextcloud_dav": ACCOUNT,
 }
 """Every core module that can reach the network -> its source, or the account."""

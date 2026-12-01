@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.60.1] - 2026-11-30
+
+### Fixed
+
+- The weather (and OpenStreetMap) now use the same HTTP client as the Nextcloud sync,
+  which works on Android, where Python's own could not check certificates. Preferences
+  says under "Weather from MET Norway" how the last forecasts went (S051).
+
 ## [0.60.0] - 2026-11-30
 
 ### Added
@@ -684,7 +692,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.60.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.60.1...HEAD
+[0.60.1]: https://github.com/jaegerbobomb/escale/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/jaegerbobomb/escale/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/jaegerbobomb/escale/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/jaegerbobomb/escale/compare/v0.57.0...v0.58.0

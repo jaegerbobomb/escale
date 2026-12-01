@@ -13,12 +13,21 @@ from pytest_bdd import given, scenarios, then, when
 
 import escale_core
 from escale_core.osm import Nominatim, OpenStreetMap, Overpass
-from escale_core.sources import ACCOUNT, NETWORK_MODULES, OSM_PLACES, SOURCES, SourceOff
+from escale_core.sources import (
+    ACCOUNT,
+    NETWORK_MODULES,
+    OSM_PLACES,
+    SOURCES,
+    TRANSPORT,
+    SourceOff,
+)
 
 scenarios("S039.feature")
 
 NETWORK = re.compile(
-    r"^\s*(import|from)\s+(urllib\.request|http\.client|socket|caldav|httpx|requests|aiohttp)\b",
+    r"^\s*(import|from)\s+"
+    r"(urllib\.request|http\.client|socket|caldav|httpx|requests|aiohttp|niquests|escale_core\.http)\b"
+    r"|^\s*from\s+escale_core\s+import\s+(.*,\s*)?http\b",
     re.M,
 )
 
@@ -88,7 +97,7 @@ def modules(world: dict[str, Any]) -> None:
 @then("every module that can reach the network is declared with its source or as the account")
 def declared(world: dict[str, Any]) -> None:
     assert world["reaching"] == set(NETWORK_MODULES)
-    keys = {s.key for s in SOURCES} | {ACCOUNT}
+    keys = {s.key for s in SOURCES} | {ACCOUNT, TRANSPORT}
     assert set(NETWORK_MODULES.values()) <= keys
 
 
@@ -113,7 +122,7 @@ def test_each_source_says_what_it_sends_and_to_whom() -> None:
 def test_the_hosts_a_module_calls_are_its_source_s() -> None:
     root = Path(escale_core.__file__).parent
     for module, key in NETWORK_MODULES.items():
-        if key == ACCOUNT:
+        if key in (ACCOUNT, TRANSPORT):
             continue
         text = (root / (module.replace(".", "/") + ".py")).read_text()
         constants = re.findall(r'^[A-Z_]+ = "https://([^/"]+)', text, re.M)

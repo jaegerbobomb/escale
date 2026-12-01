@@ -30,7 +30,7 @@ from escale_core.maps import map_links
 from escale_core.osm import Candidate, completed, needs_completion, stay_fields
 from escale_core.outings import create_outing
 from escale_core.settings import NetworkSources, SettingsFile
-from escale_core.sources import OSM_PLACES
+from escale_core.sources import OSM_PLACES, WEATHER
 from escale_core.statistics import summary, years
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
@@ -45,7 +45,7 @@ from escale_core.trip_changes import (
 from escale_core.trips import Trip, TripFilter, active_trip, browse, destinations, group
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import FolderWatch
-from escale_core.weather import DayWeather, MetNorway, trip_weather
+from escale_core.weather import DayWeather, MetNorway, trip_weather, weather_places
 from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, action_editor
@@ -367,6 +367,8 @@ class Shell:
         self.weather = weather
         """MET Norway's forecasts (S051); asked only while its source is on."""
         self._weather: dict[str, DayWeather] = {}
+        self.weather_note: str | None = None
+        """How the last forecasts went, shown under the source in Preferences (S051)."""
         """The day's forecast of the trips on screen, by segment."""
         """The watched folder's looks (S053), once started."""
         """The device's options, such as calendar reminders (S065)."""
@@ -939,6 +941,7 @@ class Shell:
             lambda: self.last_sync,
             self.clock,
             None if self._phone() else self._pick_folder,
+            lambda: {WEATHER: self.weather_note} if self.weather_note else {},
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:
@@ -1436,16 +1439,31 @@ class Shell:
     async def load_weather(self) -> None:
         """The forecasts of the current and the opened trip (S051); the timeline is shown
         first and gains its chips when they arrive. A failure shows nothing."""
-        if self.weather is None:
+        if self.weather is None or self.sources is None or not self.sources.enabled(WEATHER):
             return
+        now = self.clock()
+        when = f"today at {now:%H:%M}"
+        trips = {id(t): t for t in (self.trip, self.browsed) if t is not None}.values()
         found: dict[str, DayWeather] = {}
-        for trip in {id(t): t for t in (self.trip, self.browsed) if t is not None}.values():
+        asked = [p for t in trips for p in weather_places(t.reservations, now)]
+        if not asked:
+            self.weather_note = (
+                "Nothing to forecast: no booking with coordinates in the next nine days "
+                "among the trips on screen."
+            )
+        for trip in trips:
             try:
-                pairs = await trip_weather(trip.reservations, self.weather, self.clock())
-            except Exception:
+                pairs = await trip_weather(trip.reservations, self.weather, now)
+            except Exception as e:
                 log.exception("weather failed")
-                continue
+                self.weather_note = f"Weather failed {when}: {e}"
+                break
             found.update((segment_ref(r), w) for r, w in pairs)
+        else:
+            if asked:
+                count = len(found)
+                plural = "" if count == 1 else "s"
+                self.weather_note = f"Updated {when}: {count} forecast{plural}."
         if found != self._weather:
             self._weather = found
             self._apply()

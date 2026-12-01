@@ -9,7 +9,7 @@ button. Under 450 px it is a bottom sheet, as the stay editor.
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
@@ -36,15 +36,20 @@ _HELP = (
 )
 
 
-def sources_group(sources: NetworkSources) -> ft.Control:
+def sources_group(sources: NetworkSources, notes: Mapping[str, str] | None = None) -> ft.Control:
     """The "Online services" group: a switch per source, with what it sends (S039);
-    in Preferences and on the welcome page (S059)."""
+    in Preferences and on the welcome page (S059). ``notes``: how a source last went,
+    by key (S051: the weather)."""
     rows: list[ft.Control] = []
     for source in SOURCES:
         key = source.key
         switch = ft.Switch(value=sources.enabled(key), data=key)
         switch.on_change = lambda _, s=switch, k=key: sources.set(k, bool(s.value))
-        rows.append(_switch_row(source.title, source.sends, switch))
+        found = (notes or {}).get(key) if sources.enabled(key) else None
+        subtitle = f"{source.sends}\n{found}" if found else source.sends
+        row = _switch_row(source.title, subtitle, switch)
+        row.data = {"source": key}
+        rows.append(row)
     note = "Each one is off until you turn it on; Escale sends nothing to a service that is off."
     return _group("Online services", facts(rows), note)
 
@@ -130,8 +135,11 @@ class Preferences:
         last_sync: Callable[[], SyncOutcome | None] | None = None,
         clock: Callable[[], datetime] | None = None,
         pick_folder: Callable[[], Awaitable[str | None]] | None = None,
+        source_notes: Callable[[], Mapping[str, str]] | None = None,
     ) -> None:
         self.account = account
+        self.source_notes = source_notes
+        """How the online services last went, by source (S051)."""
         self.pick_folder = pick_folder
         """The system's folder chooser; the watched folder (S053) is shown with it only,
         that is not on a phone."""
@@ -222,7 +230,10 @@ class Preferences:
     # --- network sources (S023a, S039) ---
 
     def _sources(self) -> list[ft.Control]:
-        return [] if self.sources is None else [sources_group(self.sources)]
+        if self.sources is None:
+            return []
+        notes = self.source_notes() if self.source_notes is not None else None
+        return [sources_group(self.sources, notes)]
 
     # --- watched folder (S053) ---
 

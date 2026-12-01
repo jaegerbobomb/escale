@@ -14,14 +14,13 @@ the lodgings within a radius around it, nearest first.
 from __future__ import annotations
 
 import asyncio
-import json
 import time
-import urllib.request
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, fields, replace
 from typing import Any
 from urllib.parse import urlencode
 
+from escale_core import http
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import distance_m
 from escale_core.sources import OSM_PLACES, SourceOff, user_agent
@@ -156,9 +155,7 @@ def completed(r: ExtractedReservation, c: Candidate) -> ExtractedReservation:
 
 
 def _get(url: str, headers: dict[str, str], data: bytes | None = None) -> Any:
-    request = urllib.request.Request(url, headers=headers, data=data)
-    with urllib.request.urlopen(request, timeout=15) as answer:
-        return json.loads(answer.read().decode())
+    return http.get_json(url, headers, data)
 
 
 class Nominatim:

@@ -59,3 +59,15 @@ released_in: "0.60.0"
   Preferences; the chip in `timeline.weather_chip`. Not tried against the live service
   (it cannot be reached from the session): to check on a device before ADR-0011 is
   accepted. How-to: `docs/how-to/see-the-weather.md`.
+- 2026-12-01, fixed in 0.60.1: the maintainer saw no forecast on the phone with the
+  source on. Likely cause, not confirmed on the device: Python's `urllib` finds no
+  certificate store on Android, so every HTTPS request failed and the failure was only
+  logged. The weather and OpenStreetMap now go through `escale_core.http`, on niquests,
+  the client the Nextcloud sync already uses there (through caldav). Preferences now
+  says under the source how the last forecasts went: "Updated today at 08:12: 2
+  forecasts.", "Weather failed …: <reason>", or "Nothing to forecast: no booking with
+  coordinates …", the other likely cause. Tests:
+  `test_requests_go_through_the_stack_nextcloud_uses`,
+  `test_preferences_say_when_the_weather_failed`,
+  `test_preferences_say_when_no_place_has_coordinates`,
+  `test_preferences_say_when_it_last_worked`.
