@@ -3,10 +3,9 @@ id: S049
 title: "Country change card"
 epic: comfort
 depends_on: [S010b]
-status: proposed
-estimate: M
+status: split
 bdd: true
-updated: "2026-11-25"
+updated: "2026-12-01"
 ---
 
 ## User story
@@ -28,3 +27,7 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-12-01: split during the night the maintainer delegated ("tu peux enchaîner sur
+  d'autres épiques et les passer en todo si tu le sens"): **S049a** the card, from a
+  local table, and **S049b** the currency converter, whose rates need the network
+  (S039, investigation #9). The time zone part is S050's clock row, already there.

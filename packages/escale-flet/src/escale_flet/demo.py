@@ -393,6 +393,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/statistics-year": None,
     "/booking-delete": None,
     "/trip-dst": None,
+    "/trip-border": None,
     "/new-outing": None,
     "/outing-planned": None,
     "/new-ferry": None,
@@ -428,6 +429,8 @@ the window that renames it (S036a); ``/trip-split`` the window that splits it (S
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
+``/trip-border`` the London trip with its stations' countries, so the border cards show
+(S049a);
 ``/new-outing`` the "New outing" window, ``/outing-planned`` the outing "Birthday" it
 made, with a dinner booked since (S033);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
@@ -505,6 +508,7 @@ async def run(page: ft.Page) -> None:
         "/trip-delete",
         "/statistics-year",
         "/booking-delete",
+        "/trip-border",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -516,7 +520,7 @@ async def run(page: ft.Page) -> None:
             }
         if route == "/trip-car":
             elements.append(RENTAL_CAR)
-        if route == "/statistics-year":
+        if route in ("/statistics-year", "/trip-border"):
             elements = with_geo(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])

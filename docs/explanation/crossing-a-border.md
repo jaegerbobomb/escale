@@ -1,0 +1,36 @@
+# Crossing a border
+
+When a trip enters another country, the timeline shows a card where it happens, for
+example "Entering United Kingdom" after a train from Paris. The card lists only what is
+different from the country you left:
+
+- **the currency**, when it is another one (GBP after the euro);
+- **the plugs**, when some of yours will not fit the sockets there. The card names the
+  country's plug types and which of yours need an adapter;
+- **the side traffic drives on**, when it changes.
+
+When nothing differs, there is no card: Paris to Brussels keeps the euro, the same
+plugs and the same side of the road. The time difference is not on the card: it is the
+clock line next to it (see [Time zones and clock changes](time-zones-and-clock-changes.md)).
+
+## Where the countries come from
+
+Escale reads the country of each place of your bookings: the stations or airports of a
+journey, a hotel, an event's venue, a rental car's pick-up and drop-off. KDE Itinerary's
+extractor usually gives it. A place without a country is skipped, so a booking without
+any gives no card rather than a guess.
+
+## Where the facts come from
+
+The currency, plugs and driving side of each country are in a table that ships with
+Escale, made from [Wikidata](https://www.wikidata.org) (public domain, CC0). Nothing is
+asked online when the card is shown. The table is rebuilt from time to time with
+`tools/countries_from_wikidata.py`; a fact Wikidata is unsure about is left out.
+
+## Which plugs fit
+
+Plug types do not need to be the same letter to fit. A flat two-pin Europlug (type C)
+fits most European sockets; the round French and German plugs (types E and F) are
+almost always made to fit both countries' sockets. So France to Germany or Italy needs
+no adapter, but France to Switzerland does for the larger French plugs, and France to
+the United Kingdom does for all of them.
