@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.61.1] - 2026-11-30
+
+### Fixed
+
+- Importing a KDE Itinerary file whose bookings mix times with and without a time zone
+  no longer fails with "can't compare offset-naive and offset-aware datetimes": a time
+  without zone is read as local time (S028).
+
 ## [0.61.0] - 2026-11-30
 
 ### Added
@@ -700,7 +708,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.61.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.61.1...HEAD
+[0.61.1]: https://github.com/jaegerbobomb/escale/compare/v0.61.0...v0.61.1
 [0.61.0]: https://github.com/jaegerbobomb/escale/compare/v0.60.1...v0.61.0
 [0.60.1]: https://github.com/jaegerbobomb/escale/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/jaegerbobomb/escale/compare/v0.59.0...v0.60.0

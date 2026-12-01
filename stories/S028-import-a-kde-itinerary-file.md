@@ -6,7 +6,7 @@ depends_on: [S004, S014]
 status: done
 estimate: M
 bdd: true
-updated: "2026-11-28"
+updated: "2026-12-01"
 released_in: "0.27.0"
 ---
 
@@ -51,3 +51,9 @@ released_in: "0.27.0"
   download on other devices.
 - The confirmation sheet now scrolls: an export can hold many reservations.
 - 2026-11-29 (found with S013's APK): the phone refused every import before a file was even chosen, although this story reads the archive "so it also works on Android". On a phone the file is now chosen first (no extension filter: Android's picker knows no MIME type for `.itinerary`, so it would grey it out — documented behaviour of MIME filtering, not checked on a device), an `.itinerary` is imported, and a ticket still gets "Import on your computer". Red → green: `test_on_a_phone_an_itinerary_file_is_imported`.
+- 2026-12-01, fixed in 0.61.1: importing a `.itinerary` on the phone failed with "can't
+  compare offset-naive and offset-aware datetimes" in `trips.group`. KDE Itinerary
+  writes some times with neither offset nor zone ("floating": local wherever read);
+  `parse_datetime` returned them naive. They now get the device's offset for that date,
+  wall time unchanged; the booking's JSON is kept as it was. Red → green test:
+  `test_a_floating_time_groups_with_zoned_ones`.

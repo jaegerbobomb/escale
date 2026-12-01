@@ -207,3 +207,40 @@ def test_a_ticket_is_still_read_by_the_extractor(tmp_path: Path) -> None:
     importer = Importer(FakeExtractor([element]), InMemoryReservationStore())
     result = asyncio.run(importer.preview(pdf))
     assert result.document is not None and len(result.reservations) == 1
+
+
+def test_a_floating_time_groups_with_zoned_ones() -> None:
+    """KDE Itinerary writes a time without offset nor zone ("floating", local wherever it
+    is read) for some bookings; grouping it with zoned ones raised "can't compare
+    offset-naive and offset-aware datetimes" (seen on a phone, importing a .itinerary)."""
+    from escale_core.importer import parse_datetime, reservation_from_jsonld
+    from escale_core.trips import destinations, group
+
+    zoned = reservation_from_jsonld(
+        {
+            "@type": "LodgingReservation",
+            "reservationNumber": "H1",
+            "reservationFor": {"@type": "LodgingBusiness", "name": "Hôtel"},
+            "checkinTime": "2026-12-10T15:00:00+00:00",
+            "checkoutTime": "2026-12-17T11:00:00+00:00",
+        },
+        (),
+    )
+    floating = reservation_from_jsonld(
+        {
+            "@type": "EventReservation",
+            "reservationNumber": "E1",
+            "reservationFor": {
+                "@type": "Event",
+                "name": "Musée",
+                "startDate": "2026-12-12T10:00:00",
+            },
+        },
+        (),
+    )
+    assert zoned is not None and floating is not None
+    assert len(group([zoned, floating])) == 1
+    assert destinations([zoned], [floating]) == [group([zoned])[0].name]
+    moment = parse_datetime("2026-12-12T10:00:00")
+    assert moment is not None and moment.utcoffset() is not None
+    assert (moment.hour, moment.minute) == (10, 0)  # the wall time is kept
