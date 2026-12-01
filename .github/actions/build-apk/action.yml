@@ -15,6 +15,22 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Restore the downloads of earlier builds
+      # Each build downloaded Flet's Python build manifest (GitHub releases), Gradle's
+      # plugins and libraries (Maven Central) and Dart packages again, and failed when
+      # one of them did not answer: "HTTP Error 618: jwt:expired" for the manifest, 429
+      # Too Many Requests from Maven Central. Kept between builds, they are not asked
+      # again: flet-cli reads the manifest from ~/.flet/cache/python-build when it is
+      # there, without any request, and Gradle resolves fixed versions from its cache.
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.flet/cache
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+          ~/.pub-cache
+        key: apk-downloads-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+        restore-keys: apk-downloads-${{ runner.os }}-
     - uses: astral-sh/setup-uv@v7
       with:
         python-version: "3.12"
