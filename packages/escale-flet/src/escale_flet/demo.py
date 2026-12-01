@@ -477,6 +477,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/new-outing": None,
     "/outing-planned": None,
     "/new-ferry": None,
+    "/new-flight": None,
     "/new-bus-attached": None,
     "/stay-detail": None,
     "/stay-editor": None,
@@ -750,6 +751,23 @@ async def run(page: ft.Page) -> None:
         shell.add_manually()
     elif route == "/new-stay":
         shell.new_booking(new_stay())
+    elif route == "/new-flight":  # S029b: airports typed, their names shown
+        from escale_core.flight_edit import new_flight
+
+        shell.new_booking(new_flight())
+        typed = {
+            "flight_number": "AF 1080",
+            "departure_airport": "CDG",
+            "departure_date": "2027-03-12",
+            "departure_time": "07:15",
+            "arrival_airport": "LHR",
+            "arrival_date": "2027-03-12",
+            "arrival_time": "07:40",
+        }
+        for name, value in typed.items():
+            field = tagged(getattr(page, "_dialogs", None), "field", name)
+            field.value = value
+            field.on_change(None)
     elif route == "/new-ferry":
         shell.new_booking(new_boat())
     elif route == "/new-bus-attached":

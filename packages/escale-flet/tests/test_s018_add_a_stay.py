@@ -158,7 +158,7 @@ def test_the_chooser_offers_the_kinds_that_have_an_editor(world: World) -> None:
     ]
     assert rows == [
         ("stay", False),
-        ("flight", True),
+        ("flight", False),  # S029b
         ("train", False),  # S012
         ("bus", False),  # S030
         ("ferry", False),

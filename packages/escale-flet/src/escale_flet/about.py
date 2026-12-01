@@ -22,6 +22,11 @@ PROJECT = "https://github.com/jaegerbobomb/escale"
 ISSUES = PROJECT + "/issues"
 LICENCE = "GPL-3.0-or-later"
 SUMMARY = "A privacy-first travel companion, compatible with KDE Itinerary."
+DATA_CREDITS = (
+    "Airports, airlines and countries: Wikidata (CC0). "
+    "Airport time zones: \u00a9 OpenStreetMap contributors (ODbL)."
+)
+"""The tables shipped with the app and what their licences ask (S029b)."""
 
 
 def version_text() -> str:
@@ -83,6 +88,12 @@ def about_dialog(
             ),
             ft.Text(
                 f"Free software under the {LICENCE} licence.",
+                size=12.5,
+                color=ft.Colors.ON_SURFACE_VARIANT,
+                text_align=ft.TextAlign.CENTER,
+            ),
+            ft.Text(
+                DATA_CREDITS,
                 size=12.5,
                 color=ft.Colors.ON_SURFACE_VARIANT,
                 text_align=ft.TextAlign.CENTER,

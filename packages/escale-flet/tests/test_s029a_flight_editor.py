@@ -110,10 +110,16 @@ def save_disabled(world: World) -> None:
 
 
 def test_the_editor_names_the_airports(world: World) -> None:
+    """S029b: each airport is a field with its IATA code, its name under it."""
     world.open_editor()
     shown = texts(world.page.dialog)
     assert "Edit Flight" in shown
-    assert "Departure · CDG" in shown and "Arrival · LHR" in shown
+    departure = tagged(world.page.dialog, "field", "departure_airport")
+    assert departure.value == "CDG" and "Charles de Gaulle" in departure.helper
+    world.type_in("arrival_airport", "xqz")
+    arrival = tagged(world.page.dialog, "field", "arrival_airport")
+    assert arrival.helper == "Unknown airport code"
+    assert "Unknown airport code: XQZ." in texts(world.page.dialog)
 
 
 def test_cancel_changes_nothing(world: World) -> None:

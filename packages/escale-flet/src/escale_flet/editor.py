@@ -21,6 +21,7 @@ from typing import Any, cast
 
 import flet as ft
 
+from escale_core.airports import airport
 from escale_core.extraction import ExtractedReservation
 from escale_core.travellers import complete, suggest
 from escale_flet.theme import clear_of_system_bars
@@ -31,6 +32,16 @@ WIDTH = 560
 DATE = "YYYY-MM-DD"
 TIME = "HH:MM"
 """Hints of the fields that get a date or a time picker."""
+AIRPORT = "IATA code, e.g. CDG"
+"""Hint of an airport's field: the airport's name is shown under it (S029b)."""
+
+
+def airport_helper(code: str) -> str | None:
+    """Under an airport's field: the airport the code names, or that it names none."""
+    if not code.strip():
+        return None
+    found = airport(code)
+    return found.name if found is not None else "Unknown airport code"
 
 
 @dataclass(frozen=True)
@@ -46,6 +57,16 @@ class EditorKind[F]:
 TRAVELLERS_HELP = "Several travellers? Separate their names with commas."
 """Under the travellers' field: ``editing.names`` splits it at commas (S005 will give
 each traveller a booking of their own)."""
+
+
+def _with_helper(field: ft.TextField, check: Callable[[Any], None]) -> Callable[[Any], None]:
+    def changed(e: Any) -> None:
+        field.helper = airport_helper(field.value or "")
+        with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
+            field.update()
+        check(e)
+
+    return changed
 
 
 def _entry_row(field: ft.TextField) -> ft.Control:
@@ -224,6 +245,10 @@ def action_editor[F](
                 data={"field": name},
             )
             suggestions: ft.Control | None = None
+            if hint == AIRPORT:  # S029b
+                field.capitalization = ft.TextCapitalization.CHARACTERS
+                field.helper = airport_helper(field.value or "")
+                field.on_change = _with_helper(field, check)
             if name == "under_name":  # several travellers in one field, split at commas
                 field.helper = TRAVELLERS_HELP
                 suggestions = _suggestions(field, known_travellers, check)
