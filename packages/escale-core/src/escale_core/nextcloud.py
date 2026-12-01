@@ -100,6 +100,20 @@ class NextcloudServer(Protocol):
         (S009b)."""
         ...
 
+    async def list_files(self, folder: str) -> list[str]:
+        """The names of the files in ``folder``, not its subfolders; none when the
+        folder is not there (S055b)."""
+        ...
+
+    async def replace_file(self, path: str, content: bytes, content_type: str) -> None:
+        """Write the file at ``path``, over the one there if any, and the folders it
+        needs (S055b: a card changes when it is renewed)."""
+        ...
+
+    async def delete_file(self, path: str) -> None:
+        """Delete the file at ``path``; nothing when it is not there (S055b)."""
+        ...
+
     async def put_event(self, href: str, ics: bytes, etag: str | None) -> str | None:
         """Write a calendar object: a new one when ``etag`` is ``None``, else the one
         with that ETag; ``EventChanged`` otherwise. Returns its new ETag, if given."""

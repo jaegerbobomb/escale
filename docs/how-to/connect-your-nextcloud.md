@@ -36,6 +36,10 @@ reservation's event, so that the event never points to a missing file. A documen
 changes, so each one is uploaded once, even when you import the same file again on
 another device.
 
+Your rail cards (Passes & programs) go to `Escale/programs/`, one file each, and come
+back on your other devices at their next sync (see
+[Keep your rail cards](keep-your-rail-cards.md)).
+
 On your other devices, a ticket's document downloads when you open it, and the
 documents of your current trip download after each sync, so that they open without
 network at the gate. If a document is not on the device yet and the server cannot be

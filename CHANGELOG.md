@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-01
+
+### Added
+
+- Rail cards follow you: each sync puts them in the `Escale/programs` folder of your
+  Nextcloud, one file each, and brings in those added on your other devices; a card
+  removed on one device is removed everywhere, and when two devices changed the same
+  card the server's version wins (S055b, ADR-0012 proposed).
+
 ## [0.65.0] - 2026-12-01
 
 ### Added
@@ -758,7 +767,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.65.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.66.0...HEAD
+[0.66.0]: https://github.com/jaegerbobomb/escale/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/jaegerbobomb/escale/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/jaegerbobomb/escale/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/jaegerbobomb/escale/compare/v0.62.0...v0.63.0

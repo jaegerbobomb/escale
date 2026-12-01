@@ -867,6 +867,8 @@ class Shell:
             if said and detail:
                 said = f"{said} ({detail})"  # which request, which item, which status
             self._synced_at(SyncOutcome(self.clock(), said))
+        if getattr(report, "cards", 0) and self.passes_page is not None:
+            self.passes_page.render()  # cards from another device (S055b)
         if getattr(report, "received", 0):
             titles = [segment_ref_title(r) for r in getattr(report, "changed_elsewhere", ())]
             self._regroup(await self._grouped())

@@ -248,3 +248,20 @@ def test_delete_event_with_its_etag(clean: None) -> None:
     asyncio.run(server.delete_event(href, etag))
     assert asyncio.run(server.get_event(href)) is None
     asyncio.run(server.delete_event(href, etag))  # already gone: fine
+
+
+def test_cards_are_listed_replaced_and_deleted(clean: None) -> None:
+    """S055b: a folder lists its files only; a file is overwritten; a delete twice is
+    fine; a missing folder lists nothing."""
+    server = NextcloudDav(URL, LOGIN, PASSWORD)
+    asyncio.run(connect(server))
+    folder = "Escale/programs"
+    assert asyncio.run(server.list_files(folder)) == []
+    asyncio.run(server.replace_file(f"{folder}/a b.json", b'{"v": 1}', "application/json"))
+    asyncio.run(server.replace_file(f"{folder}/a b.json", b'{"v": 2}', "application/json"))
+    asyncio.run(server.put_file(f"{folder}/sub/c.json", b"{}", "application/json"))
+    assert asyncio.run(server.list_files(folder)) == ["a b.json"]
+    assert asyncio.run(server.get_file(f"{folder}/a b.json")) == b'{"v": 2}'
+    asyncio.run(server.delete_file(f"{folder}/a b.json"))
+    asyncio.run(server.delete_file(f"{folder}/a b.json"))
+    assert asyncio.run(server.list_files(folder)) == []

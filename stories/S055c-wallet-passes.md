@@ -19,8 +19,10 @@ updated: "2026-12-01"
 - An imported `.pkpass` with no reservation in it is kept whole and listed in Passes &
   programs, with its barcode, its colours and its validity; KDE Itinerary keeps it as
   a "generic pass" (`GenericPkPass`) and exports it under `passes/`.
-- To check before coding: what the extractor returns for such a pass, and how KDE
-  Itinerary's export names it.
+- The extractor (KItinerary 5.24.5) returns nothing for such a pass (checked
+  2026-12-01 on a synthetic `generic` pass with a QR code): Escale reads its
+  `pass.json` itself, with `zipfile`, as it reads `.itinerary` files (S028). To check
+  before coding: how KDE Itinerary's export names a generic pass under `passes/`.
 
 ## Acceptance Criteria
 
