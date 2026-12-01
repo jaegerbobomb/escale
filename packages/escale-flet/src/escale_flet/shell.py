@@ -27,6 +27,8 @@ from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flights import follow_link
 from escale_core.importer import Importer
 from escale_core.itinerary_file import export as export_itinerary
+from escale_core.kml import MIME_TYPE as KML_TYPE
+from escale_core.kml import trip_kml
 from escale_core.maps import map_links
 from escale_core.osm import Candidate, completed, needs_completion, stay_fields
 from escale_core.outings import create_outing
@@ -1010,6 +1012,9 @@ class Shell:
                     content=menu_label("Export this trip…"), on_click=self._export_trip
                 )
             )
+            items.append(
+                ft.PopupMenuItem(content=menu_label("Show on a map…"), on_click=self._show_on_map)
+            )
         if self.trips:
             items.append(
                 ft.PopupMenuItem(content=menu_label("Export all trips…"), on_click=self._export_all)
@@ -1347,6 +1352,25 @@ class Shell:
         trip = self._shown()
         if trip is not None:
             await self.export([trip], f"{trip.name} {trip.start:%Y-%m-%d}.itinerary")
+
+    async def _show_on_map(self, _: Any) -> None:
+        """The trip's places as KML, for the maps app (S054): shared on a phone, saved on
+        the desktop."""
+        trip, page = self._shown(), self._page
+        if trip is None or page is None:
+            return
+        content = trip_kml(trip)
+        if content is None:
+            page.show_dialog(toast("No place of this trip has coordinates.", self.width))
+            return
+        name = f"{trip.name} {trip.start:%Y-%m-%d}.kml"
+        if self._phone():
+            folder = Path(tempfile.mkdtemp(prefix="escale-map-"))
+            path = folder / name.replace("/", "-")
+            path.write_bytes(content)
+            await self.share_file(path, KML_TYPE)
+        elif await self.save_file(name, content):
+            page.show_dialog(toast("Map saved: open it with your maps app.", self.width))
 
     async def _export_all(self, _: Any) -> None:
         await self.export(self.trips, f"Escale {self.clock():%Y-%m-%d}.itinerary")
