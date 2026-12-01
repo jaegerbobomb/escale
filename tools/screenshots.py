@@ -105,6 +105,7 @@ VIEWS: dict[str, str] = {
     "trip-border": "/trip-border",
     "welcome": "/welcome",
     "trip-weather": "/trip-weather",
+    "trip-stay": "/trip-stay",
     "preferences-weather": "/preferences-weather",
     "watched-ticket": "/watched-ticket",
     "preferences-watched": "/preferences-watched",

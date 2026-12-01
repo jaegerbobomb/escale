@@ -117,7 +117,7 @@ def timeline_shown(world: World) -> None:
     assert world.shell is not None and world.shell.detail is None
     assert (
         len([c for c in walk(world.shell.body) if isinstance(c.data, dict) and "segment" in c.data])
-        == 5
+        == 6  # the stay's check-out is an element of its own (S072)
     )
 
 

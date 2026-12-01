@@ -74,14 +74,19 @@ def three_in_order(world: World) -> None:
     assert world.shell is not None
     shown = texts(world.shell.body)
     assert "London" in shown
-    assert [c.data["segment"] for c in cards(world.shell)] == ["ESC-T1", "ESC-H1", "ESC-T2"]
+    assert [c.data["segment"] for c in cards(world.shell)] == [
+        "ESC-T1",
+        "ESC-H1",
+        "ESC-H1#checkout",  # S072: a stay's check-out is an element of its own
+        "ESC-T2",
+    ]
 
 
 @then("that train's card is highlighted as next")
 def next_highlighted(world: World) -> None:
     assert world.shell is not None
     found = cards(world.shell)
-    assert [c.data["next"] for c in found] == [True, False, False]
+    assert [c.data["next"] for c in found] == [True, False, False, False]
     assert "NEXT · leaves in 40 min" in texts(found[0])
 
 
@@ -141,4 +146,4 @@ def test_refresh_shows_new_reservations(world: World) -> None:
     shell = world.show_current()
     world.store_all(LONDON_TRIP)
     asyncio.run(shell.refresh())
-    assert len(cards(shell)) == 3
+    assert len(cards(shell)) == 4  # with the stay's check-out (S072)

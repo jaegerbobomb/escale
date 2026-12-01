@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-11-30
+
+### Changed
+
+- A stay is now its card at check-in and a "Check-out" element at check-out. During a
+  stay, NEXT moves to the bookings of the stay's days, then to the check-out, instead of
+  staying on the hotel; the band says "check-in in" and "check-out in" (S072).
+
 ## [0.61.3] - 2026-11-30
 
 ### Changed
@@ -723,7 +731,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.61.3...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.62.0...HEAD
+[0.62.0]: https://github.com/jaegerbobomb/escale/compare/v0.61.3...v0.62.0
 [0.61.3]: https://github.com/jaegerbobomb/escale/compare/v0.61.2...v0.61.3
 [0.61.2]: https://github.com/jaegerbobomb/escale/compare/v0.61.1...v0.61.2
 [0.61.1]: https://github.com/jaegerbobomb/escale/compare/v0.61.0...v0.61.1
