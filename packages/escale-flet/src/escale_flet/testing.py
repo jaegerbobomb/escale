@@ -51,6 +51,10 @@ class FakePage:
     def update(self) -> None:
         self.updates += 1
 
+    def run_task(self, handler: Any, *args: Any) -> None:
+        """As Flet's: the coroutine runs, here at once (tests have no running loop)."""
+        asyncio.run(handler(*args))
+
     def show_dialog(self, dialog: ft.DialogControl) -> None:
         dialog.open = True
         self.dialogs.append(dialog)

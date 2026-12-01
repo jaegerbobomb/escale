@@ -45,6 +45,7 @@ from escale_core.trip_changes import (
 from escale_core.trips import Trip, TripFilter, active_trip, browse, destinations, group
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import FolderWatch
+from escale_core.weather import DayWeather, MetNorway, trip_weather
 from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, action_editor
@@ -293,6 +294,7 @@ class Shell:
         sources: NetworkSources | None = None,
         places: Places | None = None,
         options: SettingsFile | None = None,
+        weather: MetNorway | None = None,
         save_file: FileSaver | None = None,
     ) -> None:
         if importer is None:
@@ -362,6 +364,10 @@ class Shell:
         self.places = places
         self.options = options
         self._watch: FolderWatch | None = None
+        self.weather = weather
+        """MET Norway's forecasts (S051); asked only while its source is on."""
+        self._weather: dict[str, DayWeather] = {}
+        """The day's forecast of the trips on screen, by segment."""
         """The watched folder's looks (S053), once started."""
         """The device's options, such as calendar reminders (S065)."""
         """OpenStreetMap's search, used only while its source is on (S023a)."""
@@ -959,6 +965,8 @@ class Shell:
     def _on_close_preferences(self, _: Any) -> None:
         self._close_preferences()
         self._update()
+        if self.weather is not None and self._page is not None:
+            self._page.run_task(self.load_weather)  # the weather source may be on now
 
     def _on_preferences_dismissed(self, _: Any) -> None:
         self.preferences = None  # Esc, a click outside or a swipe: already gone
@@ -1423,6 +1431,25 @@ class Shell:
         self._regroup(await self._grouped())
         self._apply()
         self._update()
+        await self.load_weather()
+
+    async def load_weather(self) -> None:
+        """The forecasts of the current and the opened trip (S051); the timeline is shown
+        first and gains its chips when they arrive. A failure shows nothing."""
+        if self.weather is None:
+            return
+        found: dict[str, DayWeather] = {}
+        for trip in {id(t): t for t in (self.trip, self.browsed) if t is not None}.values():
+            try:
+                pairs = await trip_weather(trip.reservations, self.weather, self.clock())
+            except Exception:
+                log.exception("weather failed")
+                continue
+            found.update((segment_ref(r), w) for r, w in pairs)
+        if found != self._weather:
+            self._weather = found
+            self._apply()
+            self._update()
 
     async def _grouped(self) -> list[Trip]:
         """The trips, with the names the user gave them (S036a) and as the user merged
@@ -1450,6 +1477,8 @@ class Shell:
         self.browsed, self.detail, self.highlight = trip, None, None
         self._apply()
         self._update()
+        if self.weather is not None and self._page is not None:
+            self._page.run_task(self.load_weather)
 
     def close_trip(self) -> None:
         self.browsed, self.detail = None, None
@@ -1765,6 +1794,7 @@ class Shell:
                 self.highlight,
                 self._jump_control(),
                 self.launch,
+                self._weather,
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:

@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-11-30
+
+### Added
+
+- The weather of a trip's places on their cards, for the next nine days or so: the
+  day's lowest and highest temperature and an icon. It comes from MET Norway, a new
+  online service that stays off until you turn it on; only the places' coordinates are
+  sent (S051, ADR-0011 proposed).
+
 ## [0.59.0] - 2026-11-30
 
 ### Added
@@ -675,7 +684,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.59.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.60.0...HEAD
+[0.60.0]: https://github.com/jaegerbobomb/escale/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/jaegerbobomb/escale/compare/v0.58.0...v0.59.0
 [0.58.0]: https://github.com/jaegerbobomb/escale/compare/v0.57.0...v0.58.0
 [0.57.0]: https://github.com/jaegerbobomb/escale/compare/v0.56.0...v0.57.0
