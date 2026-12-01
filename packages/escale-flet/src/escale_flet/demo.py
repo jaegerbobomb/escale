@@ -329,6 +329,43 @@ def with_geo(element: Any) -> Any:
     return found
 
 
+DAKAR_TRIP: list[dict[str, Any]] = [
+    {
+        "@type": "FlightReservation",
+        "reservationNumber": "ESC-AF1",
+        "reservationFor": {
+            "@type": "Flight",
+            "flightNumber": "718",
+            "airline": {"@type": "Airline", "iataCode": "AF", "name": "Air France"},
+            "departureAirport": {
+                "@type": "Airport",
+                "iataCode": "CDG",
+                "name": "Paris Charles de Gaulle",
+                "address": {"@type": "PostalAddress", "addressCountry": "FR"},
+            },
+            "arrivalAirport": {
+                "@type": "Airport",
+                "iataCode": "DSS",
+                "name": "Dakar Blaise Diagne",
+                "address": {
+                    "@type": "PostalAddress",
+                    "addressLocality": "Dakar",
+                    "addressCountry": "SN",
+                },
+            },
+            "departureTime": "2026-12-10T10:35:00+01:00",
+            "arrivalTime": "2026-12-10T14:20:00+00:00",
+        },
+    },
+    {
+        **_stay("ESC-D1", "Hôtel Terrou-Bi", "Dakar", "2026-12-10", "2026-12-17"),
+        "checkinTime": "2026-12-10T15:00:00+00:00",  # Dakar is on UTC
+        "checkoutTime": "2026-12-17T11:00:00+00:00",
+    },
+]
+"""A trip to Dakar for the border card's exchange rate (S049b): the CFA franc."""
+
+
 DST_TRIP: list[dict[str, Any]] = [
     {
         "@type": "LodgingReservation",
@@ -397,6 +434,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/statistics-year": None,
     "/booking-delete": None,
     "/trip-dst": None,
+    "/trip-dakar": None,
     "/trip-border": None,
     "/trip-weather": None,
     "/preferences-weather": None,
@@ -438,6 +476,7 @@ the window that renames it (S036a); ``/trip-split`` the window that splits it (S
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
+``/trip-dakar`` a flight to Dakar, with the CFA franc's rate on the border card (S049b);
 ``/trip-weather`` the London trip with the weather source on (S051, a made-up
 forecast), ``/preferences-weather`` its preferences with how the weather last went;
 ``/welcome`` the first launch's welcome page (S059); ``/watched-ticket`` the toast
@@ -570,6 +609,11 @@ async def run(page: ft.Page) -> None:
             start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["arrivalTime"])
             start += timedelta(minutes=100)
         clock = lambda: start - timedelta(minutes=40)  # noqa: E731
+    elif route == "/trip-dakar":  # S049b
+        found = [reservation_from_jsonld(e, ("demo",)) for e in DAKAR_TRIP]
+        await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
+        leaves = datetime.fromisoformat("2026-12-10T08:00:00+01:00")
+        clock = lambda: leaves  # noqa: E731
     elif route == "/trip-dst":
         found = [reservation_from_jsonld(e, ("demo",)) for e in DST_TRIP]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])

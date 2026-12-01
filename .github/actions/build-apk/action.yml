@@ -21,6 +21,11 @@ runs:
     - name: Install the workspace
       shell: bash
       run: uv sync --all-packages --locked
+    - name: Refresh the exchange rates
+      shell: bash
+      # The ECB's reference rates of the day, shipped in the app (S049b); when the ECB
+      # does not answer, the table in the repository is kept.
+      run: python3 tools/rates_from_ecb.py || echo "::warning::ECB rates not refreshed"
     - name: Build the APK
       id: build
       shell: bash

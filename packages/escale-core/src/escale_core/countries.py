@@ -17,6 +17,7 @@ from importlib import resources
 
 from escale_core.clocks import country_of, places
 from escale_core.extraction import ExtractedReservation
+from escale_core.rates import Rates, rate_line
 
 
 @dataclass(frozen=True)
@@ -87,10 +88,11 @@ def _fits(plug: str, sockets: str) -> bool:
     return any(s in sockets for s in FITS.get(plug, plug))
 
 
-def _facts(left: Country, entered: Country) -> tuple[str, ...]:
+def _facts(left: Country, entered: Country, rates: Rates) -> tuple[str, ...]:
     facts: list[str] = []
     if entered.currency and left.currency and entered.currency != left.currency:
-        facts.append(f"Currency: {entered.currency}")
+        rate = rate_line(rates, left.currency, entered.currency)  # S049b
+        facts.append(f"Currency: {entered.currency}" + (f" · {rate}" if rate else ""))
     unfit = "".join(p for p in left.plugs if not _fits(p, entered.plugs))
     if entered.plugs and unfit:
         kind = "type" if len(entered.plugs) == 1 else "types"
@@ -103,9 +105,12 @@ def _facts(left: Country, entered: Country) -> tuple[str, ...]:
     return tuple(facts)
 
 
-def border_crossings(reservations: Sequence[ExtractedReservation]) -> list[BorderCrossing]:
+def border_crossings(
+    reservations: Sequence[ExtractedReservation], rates: Rates | None = None
+) -> list[BorderCrossing]:
     """The borders a trip crosses, in time order, with what changes; a crossing where
-    nothing in the table differs is left out."""
+    nothing in the table differs is left out. ``rates``: the shipped ones by default."""
+    rates = rates or Rates.shipped()
     seen: list[tuple[datetime, Country]] = []
     for r in reservations:
         for moment, place in places(r):
@@ -118,7 +123,7 @@ def border_crossings(reservations: Sequence[ExtractedReservation]) -> list[Borde
     here: Country | None = None
     for moment, found in seen:
         if here is not None and found.code != here.code:
-            facts = _facts(here, found)
+            facts = _facts(here, found, rates)
             if facts:
                 crossings.append(BorderCrossing(moment, found, facts))
         here = found

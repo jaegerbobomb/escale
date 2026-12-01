@@ -100,6 +100,7 @@ VIEWS: dict[str, str] = {
     "booking-delete": "/booking-delete",
     # A weekend in Paris when the clocks go back; the London trip shows its two zones (S050).
     "trip-dst": "/trip-dst",
+    "trip-dakar": "/trip-dakar",
     "trip-border": "/trip-border",
     "welcome": "/welcome",
     "trip-weather": "/trip-weather",

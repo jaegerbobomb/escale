@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-11-30
+
+### Added
+
+- The border card gives an approximate exchange rate next to the currency, from the one
+  left: "Currency: XOF · 1 EUR ≈ 656 XOF". The rates ship with Escale (the euro's fixed
+  parities and the ECB's reference rates of the build); nothing is asked online (S049b).
+
 ## [0.60.1] - 2026-11-30
 
 ### Fixed
@@ -692,7 +700,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.60.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.61.0...HEAD
+[0.61.0]: https://github.com/jaegerbobomb/escale/compare/v0.60.1...v0.61.0
 [0.60.1]: https://github.com/jaegerbobomb/escale/compare/v0.60.0...v0.60.1
 [0.60.0]: https://github.com/jaegerbobomb/escale/compare/v0.59.0...v0.60.0
 [0.59.0]: https://github.com/jaegerbobomb/escale/compare/v0.58.0...v0.59.0
