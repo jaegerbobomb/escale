@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
@@ -19,6 +19,7 @@ import flet as ft
 from escale_core.account import Account
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile
 from escale_core.sources import SOURCES
+from escale_core.watched import WatchedFolder
 from escale_flet.stay_view import facts, primary
 from escale_flet.theme import clear_of_system_bars
 from escale_flet.timeline import day_label
@@ -128,8 +129,12 @@ class Preferences:
         on_reminders: Callable[[], Awaitable[object]] | None = None,
         last_sync: Callable[[], SyncOutcome | None] | None = None,
         clock: Callable[[], datetime] | None = None,
+        pick_folder: Callable[[], Awaitable[str | None]] | None = None,
     ) -> None:
         self.account = account
+        self.pick_folder = pick_folder
+        """The system's folder chooser; the watched folder (S053) is shown with it only,
+        that is not on a phone."""
         self.last_sync = last_sync
         """How the last sync ended (S066); no status line without it."""
         self.clock = clock or (lambda: datetime.now().astimezone())
@@ -192,7 +197,7 @@ class Preferences:
 
     def render(self) -> None:
         page = self._account() if self.account.connected else self._form()
-        self.body.controls = [*page, *self._reminders(), *self._sources()]
+        self.body.controls = [*page, *self._reminders(), *self._sources(), *self._watched()]
         with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
             self.body.update()
 
@@ -218,6 +223,53 @@ class Preferences:
 
     def _sources(self) -> list[ft.Control]:
         return [] if self.sources is None else [sources_group(self.sources)]
+
+    # --- watched folder (S053) ---
+
+    def _watched(self) -> list[ft.Control]:
+        options, pick = self.options, self.pick_folder
+        if options is None or pick is None:
+            return []
+        saved = options.watched()
+        switch = ft.Switch(value=saved.on, data="watched")
+
+        def turn(_: Any) -> None:
+            now = self.clock().timestamp()
+            options.save_watched(WatchedFolder.turned(options.watched(), bool(switch.value), now))
+
+        switch.on_change = turn
+
+        async def choose(_: Any) -> None:
+            chosen = await pick()
+            if chosen:
+                options.save_watched(replace(options.watched(), folder=chosen))
+                self.render()
+
+        folder = ft.Container(
+            ft.Row(
+                [
+                    ft.Column(
+                        [
+                            ft.Text("Folder", size=14),
+                            ft.Text(saved.folder, size=12.5, color=ft.Colors.ON_SURFACE_VARIANT),
+                        ],
+                        spacing=2,
+                        tight=True,
+                        expand=True,
+                    ),
+                    ft.TextButton("Choose…", on_click=choose, data={"choose_folder": True}),
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            padding=ft.Padding.symmetric(horizontal=16, vertical=10),
+        )
+        row = _switch_row(
+            "Offer tickets saved in a folder",
+            "A ticket, pass or e-mail saved there is offered for import; nothing is "
+            "imported without you.",
+            switch,
+        )
+        return [_group("Watched folder", facts([row, folder]))]
 
     # --- reminders (S065) ---
 

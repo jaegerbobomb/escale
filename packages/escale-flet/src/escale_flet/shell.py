@@ -44,6 +44,7 @@ from escale_core.trip_changes import (
 )
 from escale_core.trips import Trip, TripFilter, active_trip, browse, destinations, group
 from escale_core.venue_edit import new_event, new_restaurant
+from escale_core.watched import FolderWatch
 from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, action_editor
@@ -360,6 +361,8 @@ class Shell:
         """The online services the user allowed (S023a)."""
         self.places = places
         self.options = options
+        self._watch: FolderWatch | None = None
+        """The watched folder's looks (S053), once started."""
         """The device's options, such as calendar reminders (S065)."""
         """OpenStreetMap's search, used only while its source is on (S023a)."""
         self.selected = Tab.CURRENT
@@ -888,6 +891,35 @@ class Shell:
         self._welcomed()
         await self.open_preferences()
 
+    # --- watched folder (S053) ---
+
+    def _phone(self) -> bool:
+        page = self._page
+        return page is not None and page.platform in PHONES and not page.web
+
+    async def _pick_folder(self) -> str | None:
+        return await ft.FilePicker().get_directory_path(dialog_title="Watched Folder")
+
+    async def watch_folder(self) -> None:
+        """One look at the watched folder: a toast for each new ticket, whose action
+        opens the import confirmation (S053). Never on a phone."""
+        page = self._page
+        if page is None or self.options is None or self._phone():
+            return
+        if self._watch is None:
+            self._watch = FolderWatch(self.options)
+        for path in self._watch.scan():
+            notice = toast(
+                f"New ticket in {path.parent.name}: {path.name}", page.width, duration=15_000
+            )
+            notice.action = "Import"
+
+            async def open_it(_: Any = None, path: Path = path) -> None:
+                await self.open_file(path)
+
+            notice.on_action = open_it
+            page.show_dialog(notice)
+
     async def open_preferences(self) -> None:
         if self.account is None or self._page is None:
             return
@@ -900,6 +932,7 @@ class Shell:
             self._reminders_changed,
             lambda: self.last_sync,
             self.clock,
+            None if self._phone() else self._pick_folder,
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:

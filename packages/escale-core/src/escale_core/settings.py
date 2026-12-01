@@ -13,8 +13,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from escale_core.watched import WatchedFolder, default_folder
+
 _ACCOUNT = "nextcloud"
 _OPTIONS = "options"
+_WATCHED = "watched_folder"
 REMINDERS = "calendar_reminders"
 """Whether the events Escale writes carry its reminders (S065); on by default."""
 
@@ -61,6 +64,24 @@ class SettingsFile:
             data.pop(_ACCOUNT, None)
         else:
             data[_ACCOUNT] = asdict(account)
+        self._write(data)
+
+    def watched(self) -> WatchedFolder:
+        """The watched folder (S053): off, on ``~/Downloads``, until set."""
+        saved = self._read().get(_WATCHED)
+        if not isinstance(saved, dict):
+            return WatchedFolder(folder=default_folder())
+        offered = saved.get("offered")
+        return WatchedFolder(
+            on=saved.get("on") is True,
+            folder=str(saved.get("folder") or default_folder()),
+            since=float(saved.get("since") or 0.0),
+            offered=tuple(str(k) for k in offered) if isinstance(offered, list) else (),
+        )
+
+    def save_watched(self, watched: WatchedFolder) -> None:
+        data = self._read()
+        data[_WATCHED] = {**asdict(watched), "offered": list(watched.offered)}
         self._write(data)
 
     def option(self, name: str, default: bool) -> bool:

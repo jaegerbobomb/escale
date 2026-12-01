@@ -62,6 +62,21 @@ async def keep_in_sync(shell: Shell) -> None:
         await asyncio.sleep(SYNC_EVERY_S)
 
 
+WATCH_EVERY_S = 5
+"""How often the watched folder is looked at (S053)."""
+
+
+async def keep_watching(shell: Shell) -> None:
+    """The watched folder (S053): a look every ``WATCH_EVERY_S``; the shell does nothing
+    while it is off, or on a phone."""
+    while True:
+        try:
+            await shell.watch_folder()
+        except Exception:
+            log.exception("watched folder failed")
+        await asyncio.sleep(WATCH_EVERY_S)
+
+
 def _secure_storage() -> SecureStorage:
     from flet_secure_storage import SecureStorage as FletSecureStorage
 
@@ -112,6 +127,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     shell.mount(page)
     await shell.refresh()
     page.run_task(keep_in_sync, shell)
+    page.run_task(keep_watching, shell)
     if opened is not None:
         await shell.open_file(opened)
 

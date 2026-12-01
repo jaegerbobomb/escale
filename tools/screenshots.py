@@ -102,6 +102,8 @@ VIEWS: dict[str, str] = {
     "trip-dst": "/trip-dst",
     "trip-border": "/trip-border",
     "welcome": "/welcome",
+    "watched-ticket": "/watched-ticket",
+    "preferences-watched": "/preferences-watched",
     # A planned outing: its window, then the outing with a dinner booked since (S033).
     "new-outing": "/new-outing",
     "outing-planned": "/outing-planned",
