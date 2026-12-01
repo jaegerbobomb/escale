@@ -81,6 +81,7 @@ VIEWS: dict[str, str] = {
     "stays-nearby": "/stays-nearby",
     # The museum's editor, and a new restaurant table's (S031a).
     "event-editor": "/event-editor",
+    "event-editor-travellers": "/event-editor-travellers",
     "new-restaurant": "/new-restaurant",
     # The first train's editor (S012).
     "train-editor": "/train-editor",

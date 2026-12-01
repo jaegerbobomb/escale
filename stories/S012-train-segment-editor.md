@@ -5,7 +5,7 @@ epic: timeline
 depends_on: [S011, S008]
 status: done
 bdd: true
-updated: "2026-11-28"
+updated: "2026-12-01"
 released_in: "0.33.0"
 ---
 
@@ -62,3 +62,9 @@ released_in: "0.33.0"
 - Delivered in 0.33.0, on S030's editor (`escale_core.transit_edit`,
   `escale_flet.transit_editor`): `TrainFields` adds the coach and the class to the
   bus's fields; the number field is now `number` for both.
+- 2026-12-01, completed in 0.61.3 (the maintainer: "un indicateur visuel pour qu'on
+  sache que la ',' sépare les voyageurs"): the field "Under the name of" of every editor
+  (train, bus, ferry, stay, event, table) is now "Travellers", with "Several travellers?
+  Separate their names with commas." under it and an example as its placeholder. Giving
+  each traveller a booking of their own stays S005. Test:
+  `test_the_travellers_field_says_commas_separate_names`.

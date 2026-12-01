@@ -163,3 +163,14 @@ def test_a_train_can_be_added_by_hand(world: World) -> None:
         "seatNumber": "64",
         "seatSection": "7",
     }
+
+
+def test_the_travellers_field_says_commas_separate_names(world: World) -> None:
+    """Several travellers go in one field, split at commas (``editing.names``); the
+    field says so, until S005 gives each traveller a place of their own."""
+    world.open_detail()
+    world.open_editor()
+    field = tagged(world.page.dialog, "field", "under_name")
+    assert field.label == "Travellers"
+    assert "comma" in str(field.helper)
+    assert field.value == "Jane Doe, Alex Martin"

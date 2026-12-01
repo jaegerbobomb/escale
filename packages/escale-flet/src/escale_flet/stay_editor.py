@@ -45,7 +45,13 @@ _GROUPS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
             ("website", "Website", "https://"),
         ),
     ),
-    ("Booking", (("reference", "Booking reference", ""), ("under_name", "Under the name of", ""))),
+    (
+        "Booking",
+        (
+            ("reference", "Booking reference", ""),
+            ("under_name", "Travellers", "Ada Lovelace, Alan Turing"),
+        ),
+    ),
 )
 
 STAY = EditorKind("Edit Stay", _GROUPS, fields_of, problems)

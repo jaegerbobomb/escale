@@ -36,7 +36,10 @@ def _when(end: str, label: str) -> Rows:
 
 _BOOKING = (
     "Booking",
-    (("reference", "Booking reference", ""), ("under_name", "Under the name of", "")),
+    (
+        ("reference", "Booking reference", ""),
+        ("under_name", "Travellers", "Ada Lovelace, Alan Turing"),
+    ),
 )
 
 EVENT: EditorKind[EventFields] = EditorKind(
