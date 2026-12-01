@@ -116,4 +116,5 @@ def test_the_page_offers_the_online_services_off(tmp_path: Path) -> None:
     world = World(tmp_path)
     page = world.welcome()
     switches = [c for c in walk(page) if isinstance(c, ft.Switch)]
-    assert [s.data for s in switches] == ["osm_places"] and not switches[0].value
+    assert [s.data for s in switches] == ["osm_places", "weather"]
+    assert not any(s.value for s in switches)

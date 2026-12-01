@@ -28,12 +28,13 @@ from escale_core.importer import Importer, reservation_from_jsonld
 from escale_core.osm import Candidate
 from escale_core.passwords import MemoryPasswords
 from escale_core.settings import NetworkSources, SettingsFile
-from escale_core.sources import OSM_PLACES
+from escale_core.sources import OSM_PLACES, WEATHER
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.venue_edit import new_restaurant
 from escale_core.watched import WatchedFolder
+from escale_core.weather import MetNorway
 from escale_flet.import_sheet import phone_sheet
 from escale_flet.preferences import SyncOutcome
 from escale_flet.shell import NOT_ON_DEVICE, WELCOMED, Shell, Tab, changed_elsewhere, toast
@@ -397,6 +398,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/booking-delete": None,
     "/trip-dst": None,
     "/trip-border": None,
+    "/trip-weather": None,
     "/welcome": None,
     "/watched-ticket": None,
     "/preferences-watched": None,
@@ -435,7 +437,8 @@ the window that renames it (S036a); ``/trip-split`` the window that splits it (S
 the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statistics tab, the
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
-``/welcome`` the first launch's welcome page (S059); ``/watched-ticket`` the toast
+``/trip-weather`` the London trip with the weather source on (S051, a made-up
+forecast); ``/welcome`` the first launch's welcome page (S059); ``/watched-ticket`` the toast
 of a ticket saved in the watched folder (S053), ``/preferences-watched`` the preferences
 scrolled to it; ``/trip-border`` the London trip
 with its stations' countries, so the border cards show
@@ -457,6 +460,26 @@ for a document not on the device (S009b); ``/my-trips`` "My trips" with the Lond
 a flight, an outing and past trips, ``/my-trips-opened`` the London trip opened from it
 (S035); ``/import-itinerary`` the confirmation of a KDE Itinerary export (S028).
 """
+
+
+def demo_forecast(url: str, headers: dict[str, str]) -> dict[str, Any]:
+    """A made-up Locationforecast answer around the London trip (S051): nothing is asked."""
+    start = datetime.fromisoformat("2026-07-07T00:00:00+00:00")
+    series = []
+    for h in range(9 * 24):
+        at = start + timedelta(hours=h)
+        warm = 14 + 8 * max(0.0, 1 - abs(at.hour - 14) / 9)
+        code = "partlycloudy_day" if at.day % 2 else "lightrain"
+        series.append(
+            {
+                "time": at.isoformat(),
+                "data": {
+                    "instant": {"details": {"air_temperature": round(warm, 1)}},
+                    "next_1_hours": {"summary": {"symbol_code": code}},
+                },
+            }
+        )
+    return {"properties": {"timeseries": series}}
 
 
 def demo_export(path: Path) -> Path:
@@ -518,6 +541,7 @@ async def run(page: ft.Page) -> None:
         "/statistics-year",
         "/booking-delete",
         "/trip-border",
+        "/trip-weather",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -529,7 +553,7 @@ async def run(page: ft.Page) -> None:
             }
         if route == "/trip-car":
             elements.append(RENTAL_CAR)
-        if route in ("/statistics-year", "/trip-border"):
+        if route in ("/statistics-year", "/trip-border", "/trip-weather"):
             elements = with_geo(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
@@ -586,6 +610,8 @@ async def run(page: ft.Page) -> None:
         settings.save_watched(WatchedFolder(True, str(downloads), 1.0))
     if route in ("/stay-complete", "/stays-nearby"):
         sources.set(OSM_PLACES, True)
+    if route == "/trip-weather":
+        sources.set(WEATHER, True)
     account = Account(
         settings,
         MemoryPasswords(lasting=True),
@@ -604,6 +630,7 @@ async def run(page: ft.Page) -> None:
         documents=Documents(store, account),
         sources=sources,
         places=DemoPlaces(),
+        weather=MetNorway(demo_forecast, allowed=lambda: sources.enabled(WEATHER)),
         options=settings,
     )
     shell.mount(page)

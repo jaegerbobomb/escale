@@ -20,9 +20,10 @@ from escale_core.importer import Importer
 from escale_core.osm import OpenStreetMap
 from escale_core.passwords import PasswordStore
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, default_config_dir
-from escale_core.sources import OSM_PLACES
+from escale_core.sources import OSM_PLACES, WEATHER
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
 from escale_core.sync import Sync
+from escale_core.weather import MetNorway
 from escale_flet import demo
 from escale_flet.phone_passwords import SecurePasswords, SecureStorage
 from escale_flet.shell import Shell
@@ -122,6 +123,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         documents=Documents(store, account),
         sources=sources,
         places=OpenStreetMap(allowed=lambda: sources.enabled(OSM_PLACES)),
+        weather=MetNorway(allowed=lambda: sources.enabled(WEATHER)),
         options=settings,
     )
     shell.mount(page)

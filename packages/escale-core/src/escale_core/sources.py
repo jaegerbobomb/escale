@@ -11,8 +11,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, version
 
 OSM_PLACES = "osm_places"
+WEATHER = "weather"
 ACCOUNT = "account"
 """Not a source: the user's own Nextcloud, reached once they set up the account."""
 
@@ -36,13 +38,30 @@ SOURCES: tuple[Source, ...] = (
         "(nominatim.openstreetmap.org) and Overpass (overpass-api.de).",
         ("nominatim.openstreetmap.org", "overpass-api.de"),
     ),
+    Source(
+        WEATHER,
+        "Weather from MET Norway",
+        "Shows the forecast of your trips' places for the next days. Sends the places' "
+        "coordinates to MET Norway (api.met.no). Data from MET Norway, CC BY 4.0.",
+        ("api.met.no",),
+    ),
 )
 
 NETWORK_MODULES: Mapping[str, str] = {
     "osm": OSM_PLACES,
+    "weather": WEATHER,
     "adapters.nextcloud_dav": ACCOUNT,
 }
 """Every core module that can reach the network -> its source, or the account."""
+
+
+def user_agent() -> str:
+    """How Escale names itself to the services it asks, as their terms require."""
+    try:
+        number = version("escale-core")
+    except PackageNotFoundError:
+        number = "dev"
+    return f"Escale/{number} (+https://github.com/jaegerbobomb/escale)"
 
 
 class SourceOff(Exception):

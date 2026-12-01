@@ -1,0 +1,157 @@
+"""S051 — the weather of a trip's places, from MET Norway, only once the user turned the
+source on."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import pytest
+from pytest_bdd import given, scenarios, then
+
+from escale_core.importer import reservation_from_jsonld
+from escale_core.sources import SourceOff
+from escale_core.weather import DayWeather, MetNorway, day_weather, hours, trip_weather
+
+scenarios("S051.feature")
+
+PARIS = ZoneInfo("Europe/Paris")
+NOW = datetime(2026, 7, 7, 9, 0, tzinfo=PARIS)
+LYON = (45.7605, 4.8597)
+
+
+def answer(start: datetime, days: int = 9, base: float = 12.0) -> dict[str, Any]:
+    """An answer in Locationforecast 2.0's ``compact`` form: hourly, from ``start``."""
+    series = []
+    for h in range(days * 24):
+        at = start.astimezone(UTC) + timedelta(hours=h)
+        local = at.astimezone(PARIS).hour
+        series.append(
+            {
+                "time": at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "data": {
+                    "instant": {"details": {"air_temperature": base + local / 2}},
+                    "next_1_hours": {
+                        "summary": {"symbol_code": "rain" if local < 12 else "clearsky_day"}
+                    },
+                },
+            }
+        )
+    return {"type": "Feature", "properties": {"timeseries": series}}
+
+
+class Fetch:
+    def __init__(self, start: datetime = NOW) -> None:
+        self.calls: list[tuple[str, dict[str, str]]] = []
+        self.start = start
+
+    def __call__(self, url: str, headers: dict[str, str]) -> Any:
+        self.calls.append((url, headers))
+        return answer(self.start)
+
+
+def train_to_lyon(arrives: datetime) -> Any:
+    r = reservation_from_jsonld(
+        {
+            "@type": "TrainReservation",
+            "reservationNumber": "T1",
+            "reservationFor": {
+                "@type": "TrainTrip",
+                "departureStation": {"@type": "TrainStation", "name": "Paris Gare de Lyon"},
+                "arrivalStation": {
+                    "@type": "TrainStation",
+                    "name": "Lyon Part-Dieu",
+                    "geo": {"@type": "GeoCoordinates", "latitude": LYON[0], "longitude": LYON[1]},
+                },
+                "departureTime": (arrives - timedelta(hours=2)).isoformat(),
+                "arrivalTime": arrives.isoformat(),
+            },
+        },
+        (),
+    )
+    assert r is not None
+    return r
+
+
+def run(on: bool, arrives: datetime, fetch: Fetch) -> list[tuple[Any, DayWeather]]:
+    met = MetNorway(fetch, allowed=lambda: on)
+    return asyncio.run(trip_weather([train_to_lyon(arrives)], met, NOW))
+
+
+@pytest.fixture
+def world() -> dict[str, Any]:
+    return {"fetch": Fetch()}
+
+
+@given("the weather source is on and an arrival in Lyon tomorrow")
+def on_tomorrow(world: dict[str, Any]) -> None:
+    world["found"] = run(True, NOW + timedelta(days=1, hours=6), world["fetch"])
+
+
+@given("the weather source is off and an arrival in Lyon tomorrow")
+def off_tomorrow(world: dict[str, Any]) -> None:
+    world["found"] = run(False, NOW + timedelta(days=1, hours=6), world["fetch"])
+
+
+@given("the weather source is on and an arrival in Lyon in three weeks")
+def on_later(world: dict[str, Any]) -> None:
+    world["found"] = run(True, NOW + timedelta(days=21), world["fetch"])
+
+
+@then("the arrival card shows tomorrow's forecast for Lyon")
+def shown(world: dict[str, Any]) -> None:
+    [(r, weather)] = world["found"]
+    assert r.reference == "T1"
+    assert (weather.low, weather.high) == (12.0, 23.5)  # 00:00 and 23:00, local
+    assert weather.symbol == "clearsky_day"  # at 15:00, its time
+    [(url, headers)] = world["fetch"].calls
+    assert url.startswith("https://api.met.no/weatherapi/locationforecast/2.0/compact?")
+    assert "lat=45.7605" in url and "lon=4.8597" in url
+    assert headers["User-Agent"].startswith("Escale/")
+
+
+@then("no request is made and the card shows no forecast")
+def off(world: dict[str, Any]) -> None:
+    assert world["found"] == [] and world["fetch"].calls == []
+
+
+@then("the card shows no forecast")
+def nothing(world: dict[str, Any]) -> None:
+    assert world["found"] == []
+
+
+# --- details ---
+
+
+def test_coordinates_are_sent_with_four_decimals_and_cached() -> None:
+    fetch = Fetch()
+    met = MetNorway(fetch, allowed=lambda: True)
+    asyncio.run(met.forecast(45.760512345, 4.859712345))
+    asyncio.run(met.forecast(45.76051, 4.85971))
+    [(url, _)] = fetch.calls
+    assert "lat=45.7605&lon=4.8597" in url
+
+
+def test_off_refuses_before_any_request() -> None:
+    fetch = Fetch()
+    with pytest.raises(SourceOff):
+        asyncio.run(MetNorway(fetch, allowed=lambda: False).forecast(*LYON))
+    assert fetch.calls == []
+
+
+def test_a_day_outside_the_answer_has_no_weather() -> None:
+    found = hours(answer(NOW, days=2))
+    assert day_weather(found, date(2026, 7, 20), PARIS, None) is None
+    assert day_weather(found, date(2026, 7, 8), PARIS, None) is not None
+
+
+def test_an_odd_answer_gives_no_hours() -> None:
+    assert hours({"properties": {}}) == []
+    assert hours({"properties": {"timeseries": [{"time": "nope", "data": {}}]}}) == []
+
+
+def test_the_text_of_a_day() -> None:
+    assert DayWeather(13.6, 22.4, "rain").text == "14–22 °C"
+    assert DayWeather(-0.4, 0.4, None).text == "0 °C"

@@ -21,6 +21,7 @@ from escale_core.outings import is_planned
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.trips import Trip, span
+from escale_core.weather import DayWeather
 from escale_flet.import_sheet import headline, travellers
 from escale_flet.theme import ON_OUTING_BAND, OUTING, OUTING_BAND
 
@@ -406,6 +407,42 @@ def _recovery(r: ExtractedReservation, on_link: OnLink | None) -> list[ft.Contro
     ]
 
 
+_WEATHER_ICONS = (
+    ("thunder", ft.Icons.THUNDERSTORM),
+    ("snow", ft.Icons.AC_UNIT),
+    ("sleet", ft.Icons.AC_UNIT),
+    ("rain", ft.Icons.UMBRELLA),
+    ("fog", ft.Icons.FOGGY),
+    ("partlycloudy", ft.Icons.FILTER_DRAMA),
+    ("fair", ft.Icons.FILTER_DRAMA),
+    ("cloudy", ft.Icons.CLOUD_OUTLINED),
+    ("clearsky_night", ft.Icons.BEDTIME),
+    ("clearsky", ft.Icons.WB_SUNNY),
+)
+"""MET Norway's symbol codes, by the first word found in them, to an icon."""
+
+
+def weather_chip(ref: str, weather: DayWeather) -> ft.Control:
+    """The day's weather on a card (S051): an icon and its temperatures."""
+    code = weather.symbol or ""
+    icon = next((i for word, i in _WEATHER_ICONS if word in code), ft.Icons.THERMOSTAT)
+    return ft.Container(
+        ft.Row(
+            [
+                ft.Icon(icon, size=15, color=ft.Colors.ON_SURFACE_VARIANT),
+                ft.Text(weather.text, size=12, weight=ft.FontWeight.W_700),
+            ],
+            spacing=5,
+            tight=True,
+        ),
+        bgcolor=ft.Colors.with_opacity(0.07, ft.Colors.ON_SURFACE),
+        padding=ft.Padding.symmetric(horizontal=10, vertical=4),
+        border_radius=12,
+        data={"weather": ref, "text": weather.text},
+        tooltip="Forecast from MET Norway",
+    )
+
+
 def _accented(
     band: str, band_colour: str, on_band: str, body: ft.Control, tint: str | None
 ) -> ft.Control:
@@ -435,6 +472,7 @@ def segment_card(
     on_link: OnLink | None = None,
     part: str | None = None,
     outing: bool = False,
+    weather: DayWeather | None = None,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
@@ -458,6 +496,8 @@ def segment_card(
             data=data,
         )
     body = _segment_body(r, now, on_ticket, part)
+    if weather is not None:  # S051
+        body = ft.Column([body, ft.Row([weather_chip(ref, weather)])], spacing=8, tight=True)
     content: ft.Control
     if kind == "disruption":
         content = ft.Column([body, *_recovery(r, on_link)], spacing=12, tight=True)
@@ -703,7 +743,9 @@ def trip_view(
     highlight: str | None = None,
     trailing: ft.Control | None = None,
     on_link: OnLink | None = None,
+    weather: Mapping[str, DayWeather] | None = None,
 ) -> ft.Column:
+    """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051)."""
     shown = elements(trip)
     upcoming = next(
         (
@@ -747,6 +789,7 @@ def trip_view(
             on_link,
             part,
             trip.kind == "outing",
+            (weather or {}).get(segment_ref(r)) if part != "dropoff" else None,
         )
         if is_next or density(r, now, part) == "disruption":
             flush()

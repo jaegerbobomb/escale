@@ -19,13 +19,12 @@ import time
 import urllib.request
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, fields, replace
-from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 from urllib.parse import urlencode
 
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import distance_m
-from escale_core.sources import OSM_PLACES, SourceOff
+from escale_core.sources import OSM_PLACES, SourceOff, user_agent
 from escale_core.stays import StayFields, edited, fields_of
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
@@ -156,14 +155,6 @@ def completed(r: ExtractedReservation, c: Candidate) -> ExtractedReservation:
     return new
 
 
-def _user_agent() -> str:
-    try:
-        number = version("escale-core")
-    except PackageNotFoundError:
-        number = "dev"
-    return f"Escale/{number} (+https://github.com/jaegerbobomb/escale)"
-
-
 def _get(url: str, headers: dict[str, str], data: bytes | None = None) -> Any:
     request = urllib.request.Request(url, headers=headers, data=data)
     with urllib.request.urlopen(request, timeout=15) as answer:
@@ -193,7 +184,7 @@ class Nominatim:
             if self._last is not None and (wait := 1.0 - (self._now() - self._last)) > 0:
                 await self._sleep(wait)
             self._last = self._now()
-            headers = {"User-Agent": _user_agent(), "Accept": "application/json"}
+            headers = {"User-Agent": user_agent(), "Accept": "application/json"}
             try:
                 answer = await asyncio.to_thread(self._fetch, url, headers)
             except ValueError as e:  # not JSON
@@ -305,7 +296,7 @@ class Overpass:
             f'nwr(around:{radius},{lat!r},{lon!r})[tourism~"^({kinds})$"][name];'
             "out center tags 50;"
         )
-        headers = {"User-Agent": _user_agent(), "Accept": "application/json"}
+        headers = {"User-Agent": user_agent(), "Accept": "application/json"}
         data = urlencode({"data": query}).encode()
         try:
             answer = await asyncio.to_thread(self._fetch, OVERPASS, headers, data)
