@@ -438,6 +438,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-dakar": None,
     "/trip-border": None,
     "/trip-weather": None,
+    "/trip-stay": None,
     "/preferences-weather": None,
     "/welcome": None,
     "/watched-ticket": None,
@@ -479,6 +480,7 @@ the confirmation that deletes the trip (S036d); ``/statistics-year`` the Statist
 London trip's year (S037); ``/booking-delete`` the confirmation that deletes the
 first train (S036e); ``/trip-dst`` a weekend in Paris when the clocks go back (S050);
 ``/trip-dakar`` a flight to Dakar, with the CFA franc's rate on the border card (S049b);
+``/trip-stay`` the London trip on its second morning, the hotel checked in (S072);
 ``/trip-weather`` the London trip with the weather source on (S051, a made-up
 forecast), ``/preferences-weather`` its preferences with how the weather last went;
 ``/welcome`` the first launch's welcome page (S059); ``/watched-ticket`` the toast
@@ -596,6 +598,7 @@ async def run(page: ft.Page) -> None:
         "/trip-weather",
         "/event-editor-travellers",
         "/preferences-weather",
+        "/trip-stay",
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
@@ -621,6 +624,9 @@ async def run(page: ft.Page) -> None:
             start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["arrivalTime"])
             start += timedelta(minutes=100)
         clock = lambda: start - timedelta(minutes=40)  # noqa: E731
+        if route == "/trip-stay":  # S072: during the stay, before the Tate Modern
+            during = datetime.fromisoformat("2026-07-09T09:00:00+01:00")
+            clock = lambda: during  # noqa: E731
     elif route == "/trip-dakar":  # S049b
         found = [reservation_from_jsonld(e, ("demo",)) for e in DAKAR_TRIP]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
