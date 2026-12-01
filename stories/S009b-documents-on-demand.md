@@ -6,7 +6,7 @@ depends_on: [S009a]
 status: done
 estimate: S
 bdd: true
-updated: "2026-11-27"
+updated: "2026-12-01"
 adr: [4]
 released_in: "0.24.0"
 ---
@@ -51,3 +51,10 @@ released_in: "0.24.0"
   checked on Nextcloud 31 by `test_get_file_returns_the_bytes_unchanged`.
 - Toast wording to validate on the screenshots: "This document is not on this device
   yet. It downloads when the server can be reached."
+- 2026-12-01, fixed in 0.61.2: on the phone, "Booking document" failed with Android's
+  `FileUriExposedException` (seen opening a saved `.eml`): a `file://` link may not be
+  handed to another app. On a phone the document now goes through the share sheet
+  (`ft.Share().share_files`, share_plus's FileProvider gives the chosen app a
+  `content://` link), with its type (`message/rfc822` for an e-mail); the desktop keeps
+  opening it with the system. Red → green test:
+  `test_on_a_phone_the_document_goes_through_the_share_sheet`.
