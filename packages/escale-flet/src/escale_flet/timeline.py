@@ -20,6 +20,7 @@ from escale_core.importer import parse_datetime
 from escale_core.outings import is_planned
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
+from escale_core.travellers import same_people
 from escale_core.trips import Trip, span
 from escale_core.weather import DayWeather
 from escale_flet.import_sheet import headline, travellers
@@ -696,11 +697,7 @@ def next_segment(trip: Trip, now: datetime) -> ExtractedReservation | None:
 
 
 def _header(trip: Trip, trailing: ft.Control | None = None) -> ft.Control:
-    names: list[str] = []
-    for r in trip.reservations:
-        for name in travellers(r):
-            if name not in names:
-                names.append(name)
+    names = same_people(n for r in trip.reservations for n in travellers(r))  # S073: case aside
     caption = [date_range(trip.start, trip.end)]
     if names:
         caption.append(f"{len(names)} traveller{'s' if len(names) > 1 else ''}")

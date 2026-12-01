@@ -17,11 +17,12 @@ import contextlib
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, fields, replace
 from datetime import datetime, time
-from typing import Any
+from typing import Any, cast
 
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.travellers import complete, suggest
 from escale_flet.theme import clear_of_system_bars
 
 Groups = Sequence[tuple[str, Sequence[tuple[str, str, str]]]]
@@ -114,6 +115,58 @@ def _picker(
     return clock
 
 
+def _suggestions(
+    field: ft.TextField, known: Sequence[str], check: Callable[[Any], None]
+) -> ft.Control:
+    """The known travellers matching what is typed, as chips; a click completes the name
+    (S073). Refreshed as the field changes."""
+    row = ft.Row(spacing=6, run_spacing=6, wrap=True)
+    box = ft.Container(row, padding=ft.Padding.only(left=16, right=16, bottom=10))
+
+    def refresh() -> None:
+        found = suggest(field.value or "", known)
+        row.controls = [_suggestion(n) for n in found]
+        box.visible = bool(found)
+        with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
+            box.update()
+
+    def _suggestion(name: str) -> ft.Control:
+        def take(_: Any) -> None:
+            field.value = complete(field.value or "", name)
+            refresh()
+            check(None)
+            with contextlib.suppress(RuntimeError, AssertionError):
+                field.update()
+
+        return ft.Container(
+            ft.Row(
+                [
+                    ft.Icon(ft.Icons.PERSON_ADD_ALT_1_OUTLINED, size=15),
+                    ft.Text(name, size=13, weight=ft.FontWeight.W_600),
+                ],
+                spacing=5,
+                tight=True,
+            ),
+            bgcolor=ft.Colors.with_opacity(0.08, ft.Colors.ON_SURFACE),
+            padding=ft.Padding.symmetric(horizontal=10, vertical=5),
+            border_radius=14,
+            on_click=take,
+            ink=True,
+            data={"suggest": name},
+        )
+
+    previous = field.on_change
+
+    def changed(e: Any) -> None:
+        if previous is not None:
+            cast(Any, previous)(e)
+        refresh()
+
+    field.on_change = changed
+    refresh()
+    return box
+
+
 def action_editor[F](
     kind: EditorKind[F],
     r: ExtractedReservation,
@@ -125,6 +178,7 @@ def action_editor[F](
     initial: F | None = None,
     show: Callable[[ft.DialogControl], None] | None = None,
     note: str | None = None,
+    known_travellers: Sequence[str] = (),
 ) -> ft.AlertDialog | ft.BottomSheet:
     """A floating dialog, or a bottom sheet on a phone (``sheet``), as libadwaita's
     AdwDialog presents itself. ``data["values"]`` gives the fields as typed so far;
@@ -169,14 +223,18 @@ def action_editor[F](
                 on_submit=do_save,
                 data={"field": name},
             )
+            suggestions: ft.Control | None = None
             if name == "under_name":  # several travellers in one field, split at commas
                 field.helper = TRAVELLERS_HELP
+                suggestions = _suggestions(field, known_travellers, check)
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):
                 field.suffix_icon = picker_button(name, hint, field, check, show)
             if rows:
                 rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
             rows.append(_entry_row(field))
+            if suggestions is not None:
+                rows.append(suggestions)
         groups.append(
             ft.Column(
                 [
