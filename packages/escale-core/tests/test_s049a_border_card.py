@@ -7,11 +7,18 @@ from typing import Any
 import pytest
 from pytest_bdd import given, parsers, scenarios, then
 
-from escale_core.countries import border_crossings, country
+from escale_core.countries import border_crossings as _crossings
+from escale_core.countries import country
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import reservation_from_jsonld
+from escale_core.rates import Rates
 
 scenarios("S049a.feature")
+
+
+def border_crossings(reservations: Any) -> Any:
+    """Without exchange rates (S049b), so that the shipped table does not matter here."""
+    return _crossings(reservations, Rates({}))
 
 
 def place(kind: str, town: str, country: str | None) -> dict[str, Any]:

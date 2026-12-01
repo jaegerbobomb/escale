@@ -4,7 +4,8 @@ When a trip enters another country, the timeline shows a card where it happens, 
 example "Entering United Kingdom" after a train from Paris. The card lists only what is
 different from the country you left:
 
-- **the currency**, when it is another one (GBP after the euro);
+- **the currency**, when it is another one, with an approximate rate from the one you
+  left: "Currency: XOF · 1 EUR ≈ 656 XOF";
 - **the plugs**, when some of yours will not fit the sockets there. The card names the
   country's plug types and which of yours need an adapter;
 - **the side traffic drives on**, when it changes.
@@ -34,3 +35,17 @@ fits most European sockets; the round French and German plugs (types E and F) ar
 almost always made to fit both countries' sockets. So France to Germany or Italy needs
 no adapter, but France to Switzerland does for the larger French plugs, and France to
 the United Kingdom does for all of them.
+
+## Where the exchange rates come from
+
+The rates ship with Escale too; nothing is asked online. They are:
+
+- the euro's fixed parities, which never move: the CFA francs (XOF, XAF: 655.957 for
+  one euro), the CFP franc, the Comorian franc, the Cape Verdean escudo and the
+  convertible mark;
+- the European Central Bank's reference rates (about thirty currencies), as they were
+  the day your version of Escale was built. They are a few days or weeks old when you
+  travel: enough to know roughly what a price is, not to change money.
+
+A currency missing from both shows without a rate. Between two currencies other than
+the euro, the rate goes through the euro.

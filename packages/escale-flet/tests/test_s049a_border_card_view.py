@@ -41,8 +41,8 @@ def test_the_card_comes_after_the_train_with_what_changes() -> None:
     assert [c.data["border"] for c in cards] == ["Entering United Kingdom", "Entering France"]
     card = cards[0]
     lines = texts(card)
-    for line in ("Currency: GBP", "Plugs: type G; C and E need an adapter"):
-        assert line in lines, line
+    assert any(line.startswith("Currency: GBP") for line in lines)  # a rate may follow
+    assert "Plugs: type G; C and E need an adapter" in lines
     assert "Traffic drives on the left" in lines
 
 
