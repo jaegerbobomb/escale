@@ -8,7 +8,7 @@ import hashlib
 import mimetypes
 import tempfile
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -32,7 +32,11 @@ _ENDS: dict[str, tuple[str, str]] = {
 
 
 def parse_datetime(value: object) -> datetime | None:
-    """A schema.org date-time, as a string or as kitinerary's ``QDateTime`` object."""
+    """A schema.org date-time, as a string or as kitinerary's ``QDateTime`` object.
+
+    A time with neither offset nor zone is "floating" in KDE Itinerary: local wherever it
+    is read. It gets the device's offset for that date, its wall time unchanged, so that
+    it can be compared with the others (a naive one raised TypeError in the grouping)."""
     zone: str | None = None
     if isinstance(value, Mapping):
         zone = value.get("timezone")
@@ -47,9 +51,17 @@ def parse_datetime(value: object) -> datetime | None:
         try:
             tz = ZoneInfo(zone)
         except (ZoneInfoNotFoundError, ValueError):
-            return parsed
+            return _floating(parsed)
         return parsed.astimezone(tz) if parsed.tzinfo else parsed.replace(tzinfo=tz)
-    return parsed
+    return _floating(parsed)
+
+
+def _floating(parsed: datetime) -> datetime:
+    """``parsed`` with the device's offset when it has none."""
+    try:
+        return parsed if parsed.tzinfo is not None else parsed.astimezone()
+    except (OverflowError, OSError, ValueError):  # out of the platform's range
+        return parsed.replace(tzinfo=UTC)
 
 
 def _text(value: object) -> str | None:
