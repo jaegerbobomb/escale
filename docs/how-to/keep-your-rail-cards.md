@@ -25,5 +25,10 @@ Valid cards come first; an expired one is dimmed and says when it expired.
 
 Open the card, choose **Remove this card…**, then **Remove**.
 
-The cards are kept on this device only for now; their copy on your Nextcloud comes
-with a later version.
+## On your other devices
+
+With your Nextcloud connected ([Connect your Nextcloud](connect-your-nextcloud.md)),
+each sync puts your cards in the `Escale/programs` folder of your files and brings in
+those added on your other devices. A card removed on one device is removed everywhere.
+If the same card was changed on two devices before they synced, the version that
+reached Nextcloud first is kept.

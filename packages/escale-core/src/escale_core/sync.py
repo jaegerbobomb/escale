@@ -1,7 +1,8 @@
 """Keeping the local store and the user's calendar in step (S008, ADR-0004).
 
 Each run first receives what changed on the calendar (S008b: ``sync-collection`` with the
-stored token), uploads the documents the server does not have (S009a), then sends the
+stored token), uploads the documents the server does not have (S009a), brings the rail
+cards in step (S055b), then sends the
 store's outbox (S008a), as events in KDE Itinerary's format (S007). Documents go before
 events, so that an event never names a document the server lacks. Nothing happens
 without an account and a chosen calendar; an unreachable server leaves everything for
@@ -33,6 +34,8 @@ from escale_core.nextcloud import (
     RemoteEvent,
     event_href,
 )
+from escale_core.pass_sync import PassSync
+from escale_core.passes import PassBook
 from escale_core.store import ReservationStore
 
 
@@ -49,6 +52,8 @@ class SyncReport:
     """Documents put on the server (S009a)."""
     detail: str | None = None
     """What failed, to show with ``problem`` (S066): the request, the item, the status."""
+    cards: int = 0
+    """Rail cards sent, received or removed (S055b)."""
 
 
 @dataclass
@@ -56,6 +61,7 @@ class _Run:
     received: int = 0
     sent: int = 0
     uploaded: int = 0
+    cards: int = 0
     changed_elsewhere: list[ExtractedReservation] = field(default_factory=list)
     settled: set[str] = field(default_factory=set)
     """Hrefs whose conflict this run already resolved: not sent again."""
@@ -75,6 +81,7 @@ class _Run:
             problem,
             self.uploaded,
             detail,
+            self.cards,
         )
 
 
@@ -84,9 +91,12 @@ class Sync:
         store: ReservationStore,
         account: Account,
         reminders: Callable[[], bool] = lambda: True,
+        passes: PassBook | None = None,
     ) -> None:
-        """``reminders``: whether the events written carry Escale's reminders (S065)."""
+        """``reminders``: whether the events written carry Escale's reminders (S065);
+        ``passes``: the rail cards to keep in step with the server's (S055b)."""
         self._store, self._account, self._reminders = store, account, reminders
+        self._passes = passes
         self._running = asyncio.Lock()
 
     async def run(self) -> SyncReport:
@@ -103,6 +113,8 @@ class Sync:
                 await self._store.relocate(calendar)
                 await self._pull(server, calendar, run)
                 await self._upload(server, run)
+                if self._passes is not None:  # S055b
+                    run.cards = await PassSync(self._passes).run(server)
                 await self._delete(server, run)
                 await self._push(server, calendar, run)
             except NextcloudError as e:

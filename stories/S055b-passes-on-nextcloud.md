@@ -3,8 +3,8 @@ id: S055b
 title: "Passes & programs on Nextcloud"
 epic: comfort
 depends_on: [S055a, S009a]
-status: todo
-estimate: S
+status: done
+released_in: 0.66.0
 bdd: true
 adr: [12]
 updated: "2026-12-01"
@@ -21,8 +21,9 @@ updated: "2026-12-01"
   same JSON as on the device, named as in KDE Itinerary's export (ADR-0012). The calendar is for what has a date; a card is not
   an event.
 - A sync run sends the cards the server lacks, takes the ones the device lacks, and
-  removes on the server a card removed on the device (and the other way round, through
-  a list of removed ids kept on the device until the server has them gone).
+  removes on the server a card removed on the device (and the other way round). It
+  tells them apart with a fingerprint per id of what both sides held after the last
+  run, kept on the device; when both changed a card, the server's version wins.
 - Offline or without an account, the cards stay on the device and go at the next run.
 
 ## Acceptance Criteria
@@ -42,3 +43,4 @@ updated: "2026-12-01"
 ## Notes
 
 - Split from S055 on 2026-12-01 (the maintainer's choice: device + Nextcloud).
+- Implemented the same night as S055a; ADR-0012 records the layout (proposed).

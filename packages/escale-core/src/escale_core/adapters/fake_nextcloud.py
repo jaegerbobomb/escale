@@ -106,6 +106,28 @@ class FakeNextcloud:
         self._check()
         return self.files.get(path)
 
+    async def list_files(self, folder: str) -> list[str]:
+        self._check()
+        prefix = folder.rstrip("/") + "/"
+        return sorted(
+            p[len(prefix) :]
+            for p in self.files
+            if p.startswith(prefix) and "/" not in p[len(prefix) :]
+        )
+
+    async def replace_file(self, path: str, content: bytes, content_type: str) -> None:
+        self._check()
+        self._refuse(path)
+        parts = path.split("/")
+        self.folders.update("/".join(parts[:n]) for n in range(1, len(parts)))
+        self.files[path] = content
+        self.written.append(path)
+
+    async def delete_file(self, path: str) -> None:
+        self._check()
+        self._refuse(path)
+        self.files.pop(path, None)
+
     def _etag(self) -> str:
         self._version += 1
         return f'"{self._version}"'

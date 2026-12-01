@@ -118,12 +118,37 @@ class PassBook:
         kept = next((p for p in self.all() if p.id == card.id or p.same_card(card)), None)
         if kept is not None:
             card = Pass(kept.id, card.raw)
+        self.write(card)
+        return card
+
+    def remove(self, pass_id: str) -> None:
+        self._path(pass_id).unlink(missing_ok=True)
+
+    def write(self, card: Pass) -> None:
+        """Keep ``card`` under its own id, as it is: a copy from the server (S055b)."""
         self._folder.mkdir(parents=True, exist_ok=True)
         path = self._path(card.id)
         partial = path.with_suffix(".part")
         partial.write_text(json.dumps(dict(card.raw), indent=2, ensure_ascii=False))
         partial.replace(path)
-        return card
 
-    def remove(self, pass_id: str) -> None:
-        self._path(pass_id).unlink(missing_ok=True)
+    @property
+    def _state(self) -> Path:
+        return self._folder.parent / "programs-synced.json"
+
+    def synced(self) -> dict[str, str]:
+        """Id -> fingerprint of each card as it was on the server after the last sync
+        run (S055b); empty before the first one."""
+        try:
+            found = json.loads(self._state.read_text())
+        except (OSError, ValueError):
+            return {}
+        if not isinstance(found, dict):
+            return {}
+        return {k: v for k, v in found.items() if isinstance(k, str) and isinstance(v, str)}
+
+    def save_synced(self, state: Mapping[str, str]) -> None:
+        self._state.parent.mkdir(parents=True, exist_ok=True)
+        partial = self._state.with_suffix(".part")
+        partial.write_text(json.dumps(dict(state), indent=2, sort_keys=True))
+        partial.replace(self._state)

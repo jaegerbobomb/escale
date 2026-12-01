@@ -107,7 +107,7 @@ KDE Itinerary. Done before the rich screens because it carries the most risk.
 
 - [ ] Country change card (currency with converter, time zone, plugs, driving side) (S049); time zone and DST markers (S050)
 - [ ] Weather at arrival (S051), watched folder on Linux (S053), `.itinerary` export (S052)
-- [ ] Discount cards and passes in one page (S055: rail cards on the device done in S055a; Nextcloud copy S055b, wallet passes S055c)
+- [ ] Discount cards and passes in one page (S055: rail cards on the device and on Nextcloud done in S055a and S055b; wallet passes S055c)
 - [ ] Share a location or an arrival in a Matrix room (S056)
 - [ ] A map of the trip inside Escale (flet-map), its places and segments, tiles from an opt-in source with an offline cache (S054)
 

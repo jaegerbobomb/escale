@@ -13,6 +13,7 @@
 | [0009](0009-incoming-shares-through-an-escale-flet-extension.md) | Incoming shares through Escale's own Flet extension | accepted | 2026-11-28 |
 | [0010](0010-application-id.md) | Application ID `io.github.jaegerbobomb.Escale` | accepted | 2026-11-28 |
 | [0011](0011-weather-from-met-norway.md) | Weather forecasts from MET Norway | proposed | 2026-12-01 |
+| [0012](0012-rail-cards-as-files-on-nextcloud.md) | Rail cards as files on Nextcloud, not calendar events | proposed | 2026-12-01 |
 
 These seven record the decisions taken while planning, before any code. New ADRs start
 as `proposed` (template: `.story-spec/modules/adr/templates/NNNN-title.md`).

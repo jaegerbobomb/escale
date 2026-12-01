@@ -115,10 +115,11 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     settings = SettingsFile(config_dir / "settings.json")
     account = Account(settings, passwords_for(page), NextcloudDav)
     await restore_account(page, account)
-    sync = Sync(store, account, lambda: settings.option(REMINDERS, True))
+    passes = PassBook(data_dir)
+    sync = Sync(store, account, lambda: settings.option(REMINDERS, True), passes)
     sources = NetworkSources(settings)
     shell = Shell(
-        importer=Importer(KitineraryCli(), store, PassBook(data_dir)),
+        importer=Importer(KitineraryCli(), store, passes),
         account=account,
         sync=sync.run,
         documents=Documents(store, account),

@@ -9,7 +9,8 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 from typing import Any, TypeVar
-from urllib.parse import quote, urljoin
+from urllib.parse import quote, unquote, urljoin
+from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 
 import niquests
@@ -39,6 +40,8 @@ _SYNC_COLLECTION = """<?xml version="1.0" encoding="utf-8"?>
   <d:prop><d:getetag/><c:calendar-data/></d:prop>
 </d:sync-collection>"""
 TIMEOUT_S = 20
+_PROPFIND = b"""<?xml version="1.0" encoding="utf-8"?>
+<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/></d:prop></d:propfind>"""
 
 
 class NextcloudDav:
@@ -131,12 +134,7 @@ class NextcloudDav:
             # a folder on the way is missing: 409 Conflict, as RFC 4918 (9.7.1) says,
             # or 404, as some Nextcloud servers answer
             if status in (404, 409):
-                parts = path.split("/")[:-1]
-                for n in range(1, len(parts) + 1):
-                    made = self._client.mkcol(self._file("/".join(parts[:n])) + "/", "")
-                    if made.status not in (201, 405):  # 405: already there
-                        folder = "/".join(parts[:n])
-                        raise ChangeRefused(f"MKCOL {folder}: {made.status} {made.reason}")
+                self._make_folders(path)
                 status = put()
             if status == 412:  # already there: a document never changes
                 return False
@@ -164,6 +162,80 @@ class NextcloudDav:
             return bytes(response.content or b"")
 
         return await self._run(work)
+
+    def _status(self, response: niquests.Response, what: str) -> int:
+        status = response.status_code or 0
+        if status == 401:
+            raise dav_error.AuthorizationError(what)
+        if status == 429:
+            raise dav_error.RateLimitError(what)
+        return status
+
+    async def list_files(self, folder: str) -> list[str]:
+        def work() -> list[str]:
+            response = niquests.request(
+                "PROPFIND",
+                self._file(folder.rstrip("/")) + "/",
+                data=_PROPFIND,
+                headers={"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+                auth=(self._login, self._password),
+                timeout=TIMEOUT_S,
+            )
+            status = self._status(response, folder)
+            if status == 404:
+                return []
+            if status != 207:
+                raise dav_error.NotFoundError(f"PROPFIND {folder}: {status}")
+            names: list[str] = []
+            for item in ElementTree.fromstring(response.content or b"").iter("{DAV:}response"):
+                href = item.findtext("{DAV:}href") or ""
+                folder_type = item.find(".//{DAV:}resourcetype/{DAV:}collection")
+                name = unquote(href.rstrip("/").rsplit("/", 1)[-1])
+                if folder_type is None and name:
+                    names.append(name)
+            return sorted(names)
+
+        return await self._run(work)
+
+    async def replace_file(self, path: str, content: bytes, content_type: str) -> None:
+        def put() -> int:
+            response = niquests.put(
+                self._file(path),
+                data=content,
+                headers={"Content-Type": content_type},
+                auth=(self._login, self._password),
+                timeout=TIMEOUT_S,
+            )
+            return self._status(response, path)
+
+        def work() -> None:
+            status = put()
+            if status in (404, 409):  # a folder on the way is missing, as in put_file
+                self._make_folders(path)
+                status = put()
+            if status >= 400 or status == 0:
+                raise ChangeRefused(f"PUT {path.rsplit('/', 1)[-1]}: {status}")
+
+        await self._run(work)
+
+    async def delete_file(self, path: str) -> None:
+        def work() -> None:
+            response = niquests.delete(
+                self._file(path), auth=(self._login, self._password), timeout=TIMEOUT_S
+            )
+            status = self._status(response, path)
+            if status >= 400 and status != 404:
+                raise ChangeRefused(f"DELETE {path.rsplit('/', 1)[-1]}: {status}")
+
+        await self._run(work)
+
+    def _make_folders(self, path: str) -> None:
+        parts = path.split("/")[:-1]
+        for n in range(1, len(parts) + 1):
+            made = self._client.mkcol(self._file("/".join(parts[:n])) + "/", "")
+            if made.status not in (201, 405):  # 405: already there
+                folder = "/".join(parts[:n])
+                raise ChangeRefused(f"MKCOL {folder}: {made.status} {made.reason}")
 
     async def put_event(self, href: str, ics: bytes, etag: str | None) -> str | None:
         headers = {"Content-Type": "text/calendar; charset=utf-8"}
