@@ -10,7 +10,7 @@ import flet as ft
 
 from escale_core.importer import reservation_from_jsonld
 from escale_core.trips import group
-from escale_flet.demo import LONDON_TRIP, LONDON_TRIP_FULL
+from escale_flet.demo import LONDON_TRIP, LONDON_TRIP_FULL, MORE_TRIPS
 from escale_flet.testing import texts, walk
 from escale_flet.timeline import connection, initials, trip_view
 
@@ -138,3 +138,21 @@ def test_an_event_elsewhere_than_its_name_shows_the_venue() -> None:
     assert r is not None
     [trip] = group([r])
     assert "Barbican Theatre · Silk Street" in texts(trip_view(trip, LEAVES))
+
+
+def band(view: ft.Control) -> str:
+    [card] = [c for c in walk(view) if isinstance(c.data, dict) and c.data.get("next")]
+    return next(t for t in texts(card) if t.startswith("NEXT"))
+
+
+def test_a_wait_of_more_than_a_day_counts_in_days() -> None:
+    assert band(view(LEAVES - timedelta(hours=26, minutes=10))) == "NEXT · leaves in 1 day 2 h"
+    assert band(view(LEAVES - timedelta(days=11, hours=11))) == "NEXT · leaves in 11 days"
+
+
+def test_a_booking_that_is_not_a_journey_starts_rather_than_leaves() -> None:
+    found = [reservation_from_jsonld(e, ()) for e in MORE_TRIPS[:2]]
+    [outing] = group([r for r in found if r])
+    concert = datetime.fromisoformat("2026-07-18T19:30:00+02:00")
+    shown = trip_view(outing, concert - timedelta(hours=2))
+    assert band(shown) == "NEXT · starts in 2 h 00"

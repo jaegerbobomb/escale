@@ -6,7 +6,7 @@ depends_on: [S010b]
 status: done
 estimate: M
 bdd: false
-updated: "2026-11-25"
+updated: "2026-11-30"
 released_in: "0.10.0"
 adr: [1]
 ---
@@ -68,3 +68,9 @@ close to it, with what the data already allows:
 - Completed in 0.11.1 (defect seen on the S011 screenshots): the restaurant's and the
   museum's rows repeated the place name under the title. An outing's row now shows its
   time, then the venue only when it differs from the title, and the street.
+- Completed in 0.55.2 (seen on the S033 screenshots, the maintainer agreed): the band
+  read "leaves in 275 h 00" for a dinner eleven days away. A wait of a day or more now
+  counts in days ("1 day 2 h", "11 days"; the hours only within 3 days), and only a
+  journey "leaves": anything else "starts", a rental car's return is a "drop-off".
+  Tests: `test_a_wait_of_more_than_a_day_counts_in_days`,
+  `test_a_booking_that_is_not_a_journey_starts_rather_than_leaves`.

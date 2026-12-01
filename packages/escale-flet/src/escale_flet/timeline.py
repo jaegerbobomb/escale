@@ -77,6 +77,16 @@ def duration(delta: timedelta) -> str:
     return f"{hours} h {minutes:02d}" if hours else f"{minutes} min"
 
 
+def wait_text(delta: timedelta) -> str:
+    """How long until the next segment: ``40 min``, ``3 h 05``, ``1 day 2 h``,
+    ``11 days``; a wait of a day or more counts in days, the hours only within 3 days."""
+    if delta < timedelta(days=1):
+        return duration(delta)
+    days, rest = divmod(int(delta.total_seconds()) // 3600, 24)
+    text = f"{days} day{'s' if days > 1 else ''}"
+    return f"{text} {rest} h" if rest and days < 3 else text
+
+
 def _day(moment: datetime) -> str:
     return f"{_DAYS[moment.weekday()]} {moment.day} {_MONTHS[moment.month - 1]}"
 
@@ -459,7 +469,9 @@ def segment_card(
         )
         start, _ = _when(r, part) or (now, now)
         wait = start - now
-        band = "NEXT · " + (f"leaves in {duration(wait)}" if wait > timedelta(0) else "now")
+        # a journey leaves; anything else (a stay, an event, a table) starts (S020)
+        verb = "leaves" if r.type in _TRANSPORT else "drop-off" if part == "dropoff" else "starts"
+        band = "NEXT · " + (f"{verb} in {wait_text(wait)}" if wait > timedelta(0) else "now")
     else:
         return ft.Container(
             body,
