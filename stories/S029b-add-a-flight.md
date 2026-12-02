@@ -55,3 +55,4 @@ updated: "2026-11-28"
   investigation.
 - 2026-12-01: investigation #52 done during the delegated night (see the issue): the
   table is built from Wikidata and timezonefinder; English names only in v1.
+- 2026-12-02: the ODbL credit (About, CSV header) validated by the maintainer.

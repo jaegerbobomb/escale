@@ -6,7 +6,7 @@ depends_on: [S039, S010b]
 status: done
 bdd: true
 adr: [11]
-updated: "2026-12-01"
+updated: "2026-12-02"
 released_in: "0.60.0"
 ---
 
@@ -46,6 +46,12 @@ released_in: "0.60.0"
 * **Given** the weather source is on and an arrival in Lyon in three weeks
 * **Then** the card shows no forecast
 
+### Scenario: An hour later
+
+* **Given** a forecast received for Lyon
+* **When** the trip is shown again more than an hour later
+* **Then** Escale asks MET Norway with "If-Modified-Since" and keeps the forecast on a 304
+
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
@@ -71,3 +77,7 @@ released_in: "0.60.0"
   `test_preferences_say_when_the_weather_failed`,
   `test_preferences_say_when_no_place_has_coordinates`,
   `test_preferences_say_when_it_last_worked`.
+- 2026-12-02: completed after reading MET Norway's revised terms (2026-11-05): a kept
+  answer is checked again with `If-Modified-Since`, `Expires` is honoured when longer
+  than an hour, a 203 (deprecated) is logged, and the credit links the CC BY 4.0
+  licence. ADR-0011 accepted.

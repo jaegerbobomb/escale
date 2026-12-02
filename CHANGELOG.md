@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.67.1] - 2026-12-02
+
+### Fixed
+
+- Weather follows MET Norway's revised terms (2026-11-05): a forecast kept for an hour
+  is then checked again with `If-Modified-Since` (nothing is downloaded when unchanged),
+  a longer `Expires` is honoured, a deprecated product (203) is logged, and the credit
+  under the source links the CC BY 4.0 licence (S051, ADR-0011 accepted).
+
+### Changed
+
+- ADR-0011 (weather from MET Norway) and ADR-0012 (rail cards on Nextcloud) accepted;
+  S055c (wallet passes with no trip) moved to todo.
+
 ## [0.67.0] - 2026-12-01
 
 ### Added
@@ -782,7 +796,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.67.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.67.1...HEAD
+[0.67.1]: https://github.com/jaegerbobomb/escale/compare/v0.67.0...v0.67.1
 [0.67.0]: https://github.com/jaegerbobomb/escale/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/jaegerbobomb/escale/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/jaegerbobomb/escale/compare/v0.64.0...v0.65.0
