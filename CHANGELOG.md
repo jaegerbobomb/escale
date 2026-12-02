@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-02
+
+### Added
+
+- With "Live trains from Transitous" on, the timeline shows a late train's booked time
+  struck through and its expected time in red, a changed platform in red, and a train
+  the operator cancelled as a red Cancelled card; the NEXT band counts down to the
+  expected departure. While the app is open, a train leaving within three hours or
+  under way is asked again every two minutes (S040b).
+
 ## [0.70.0] - 2026-12-02
 
 ### Added
@@ -824,7 +834,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.70.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.71.0...HEAD
+[0.71.0]: https://github.com/jaegerbobomb/escale/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/jaegerbobomb/escale/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/jaegerbobomb/escale/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/jaegerbobomb/escale/compare/v0.67.1...v0.68.0

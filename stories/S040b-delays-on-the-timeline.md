@@ -3,8 +3,8 @@ id: S040b
 title: "Delays, platforms and cancellations on the timeline"
 epic: live
 depends_on: [S040a, S038]
-status: todo
-estimate: M
+status: done
+released_in: 0.71.0
 bdd: true
 updated: "2026-12-02"
 ---
@@ -34,8 +34,18 @@ updated: "2026-12-02"
 
 * **Given** a tracked train
 * **When** the train is reported cancelled
-* **Then** the card switches to the disruption density with "Find alternatives"
+* **Then** the card switches to the disruption density, saying the operator cancelled it
+
+### Scenario: Platform change
+
+* **Given** a tracked train booked from platform 4
+* **When** Transitous gives platform 7
+* **Then** the card shows platform 7 as changed
 
 ## Notes
 
 - Split from S040 on 2026-12-02 (the original S040 criteria).
+- 2026-12-02: "Find alternatives" is S042 (alternative connections); until then the
+  cancelled card says so and keeps "Manage booking" when the seller has a link (S020),
+  rather than a button that leads nowhere (ADR-0008).
+- 2026-12-02: the NEXT band counts down to the expected departure of a late train.

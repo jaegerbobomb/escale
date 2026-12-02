@@ -115,6 +115,8 @@ class LiveSource(Protocol):
     async def live(self, r: ExtractedReservation) -> Live: ...
 
 
+POLL_AHEAD = timedelta(hours=3)
+"""A train is asked about every ``app.LIVE_EVERY_S`` from this long before it leaves."""
 LIVE_AFTER = timedelta(minutes=30)
 """A train is still asked about this long after it was due to arrive (S038)."""
 NOT_TRACKED = {
@@ -1633,6 +1635,18 @@ class Shell:
             )
         ]
 
+    def live_due(self) -> bool:
+        """Whether the periodic ask is due (S040b): the source is on and a train or bus
+        of the trip on screen leaves within ``POLL_AHEAD`` or is under way."""
+        if not self._live_on():
+            return False
+        now = self.clock()
+        for r in self._followed():
+            leaves = r.departure.time if r.departure else None
+            if leaves is not None and leaves - now <= POLL_AHEAD:
+                return True
+        return False
+
     async def _on_refresh_live(self, _: Any) -> None:
         await self.load_live()
 
@@ -2010,6 +2024,7 @@ class Shell:
                 self._jump_control(),
                 self.launch,
                 self._weather,
+                self._live if self._live_on() else None,
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:

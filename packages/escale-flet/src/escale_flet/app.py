@@ -80,6 +80,22 @@ async def keep_watching(shell: Shell) -> None:
         await asyncio.sleep(WATCH_EVERY_S)
 
 
+LIVE_EVERY_S = 120
+"""How often the trains of the trip on screen are asked again, when due (S040b)."""
+
+
+async def keep_live(shell: Shell) -> None:
+    """Live data while the app runs (S040b): an ask every ``LIVE_EVERY_S`` when a train
+    or bus leaves within the next hours or is under way; nothing in the background."""
+    while True:
+        await asyncio.sleep(LIVE_EVERY_S)
+        try:
+            if shell.live_due():
+                await shell.load_live()
+        except Exception:
+            log.exception("live data failed")
+
+
 def _secure_storage() -> SecureStorage:
     from flet_secure_storage import SecureStorage as FletSecureStorage
 
@@ -134,6 +150,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     await shell.refresh()
     page.run_task(keep_in_sync, shell)
     page.run_task(keep_watching, shell)
+    page.run_task(keep_live, shell)
     if opened is not None:
         await shell.open_file(opened)
 

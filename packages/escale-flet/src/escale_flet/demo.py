@@ -456,6 +456,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-jump": None,
     "/trip-detail": None,
     "/trip-live": None,
+    "/trip-delayed": None,
+    "/trip-cancelled-live": None,
     "/flight-detail": None,
     "/flight-editor": None,
     "/flight-editor-date": None,
@@ -607,7 +609,11 @@ def enabled() -> bool:
 
 
 class DemoLive:
-    """Transitous for the screenshots: every train found, on time (S038)."""
+    """Transitous for the screenshots: every train found, on time (S038); the first one
+    15 min late from platform 7 (``late``) or cancelled (``cancelled``) (S040b)."""
+
+    def __init__(self, late: bool = False, cancelled: bool = False) -> None:
+        self.late, self.cancelled = late, cancelled
 
     async def live(self, r: Any) -> Live:
         from escale_core.transitous import Stop, trackable
@@ -615,7 +621,16 @@ class DemoLive:
         if not trackable(r) or r.departure is None or r.arrival is None:
             return Live(False, "not covered")
         leaves, arrives = r.departure.time, r.arrival.time
-        return Live(True, departure=Stop(leaves, leaves, "4"), arrival=Stop(arrives, arrives, None))
+        first = r.reference == "ESC-T1"
+        if first and self.cancelled:
+            return Live(True, cancelled=True, real_time=True)
+        delay = timedelta(minutes=15) if first and self.late else timedelta(0)
+        return Live(
+            True,
+            departure=Stop(leaves, leaves + delay if leaves else None, "7" if delay else "4"),
+            arrival=Stop(arrives, arrives + delay if arrives else None, None),
+            real_time=True,
+        )
 
 
 async def run(page: ft.Page) -> None:
@@ -643,6 +658,8 @@ async def run(page: ft.Page) -> None:
         "/trip-jump",
         "/trip-detail",
         "/trip-live",
+        "/trip-delayed",
+        "/trip-cancelled-live",
         "/stay-detail",
         "/stay-editor",
         "/train-editor",
@@ -749,7 +766,7 @@ async def run(page: ft.Page) -> None:
         sources.set(OSM_PLACES, True)
     if route in ("/trip-weather", "/preferences-weather"):
         sources.set(WEATHER, True)
-    if route == "/trip-live":  # S038: the live source on, the train found
+    if route in ("/trip-live", "/trip-delayed", "/trip-cancelled-live"):  # S038, S040b
         sources.set(TRANSIT_LIVE, True)
     account = Account(
         settings,
@@ -784,7 +801,7 @@ async def run(page: ft.Page) -> None:
         sources=sources,
         places=DemoPlaces(),
         weather=MetNorway(demo_forecast, allowed=lambda: sources.enabled(WEATHER)),
-        live=DemoLive(),
+        live=DemoLive(late=route == "/trip-delayed", cancelled=route == "/trip-cancelled-live"),
         options=settings,
     )
     shell.mount(page)

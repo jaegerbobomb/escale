@@ -20,6 +20,8 @@ from escale_core.importer import parse_datetime
 from escale_core.outings import is_planned
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
+from escale_core.transitous import Live
+from escale_core.transitous import Stop as LiveStop
 from escale_core.travellers import same_people
 from escale_core.trips import Trip, span
 from escale_core.weather import DayWeather
@@ -162,23 +164,59 @@ def _avatar(name: str, index: int) -> ft.Control:
 # --- segment rows ---
 
 
-def _stop(time: datetime | None, name: str | None, platform: str | None) -> ft.Control:
+_LATE = timedelta(minutes=1)
+"""A gap from the timetable this large shows as a delay (S040b)."""
+
+
+def _stop(
+    time: datetime | None, name: str | None, platform: str | None, live: LiveStop | None = None
+) -> ft.Control:
+    """A departure or an arrival; with live data (S040b): a delay as the booked time
+    struck through and the expected one in red, a platform Transitous moved as changed."""
+    expected = live.expected if live is not None else None
+    late = time is not None and expected is not None and abs(expected - time) >= _LATE
+    clock: ft.Control = ft.Text(
+        f"{time:%H:%M}" if time else "--:--", size=26, weight=ft.FontWeight.W_700
+    )
+    if late and time is not None and expected is not None:
+        clock = ft.Column(
+            [
+                ft.Text(
+                    f"{time:%H:%M}",
+                    size=13,
+                    style=ft.TextStyle(decoration=ft.TextDecoration.LINE_THROUGH),
+                    color=ft.Colors.ON_SURFACE_VARIANT,
+                    data={"scheduled": True},
+                ),
+                ft.Text(
+                    f"{expected.astimezone(time.tzinfo):%H:%M}",
+                    size=26,
+                    weight=ft.FontWeight.W_700,
+                    color=ft.Colors.ERROR,
+                    data={"expected": True},
+                ),
+            ],
+            spacing=0,
+            tight=True,
+        )
+    moved = live.platform if live is not None and live.platform else None
+    badges: list[ft.Control] = []
+    if moved and platform and moved != platform:
+        badges.append(chip(f"Platform {moved}", "error"))
+        badges[-1].data = {"platform_changed": moved}
+    elif moved or platform:
+        badges.append(chip(f"Platform {moved or platform}"))
     return ft.Row(
         [
-            ft.Text(
-                f"{time:%H:%M}" if time else "--:--",
-                size=26,
-                weight=ft.FontWeight.W_700,
-                width=86,
-            ),
+            ft.Container(clock, width=86),
             ft.Text(name or "?", size=15, expand=True),
-            *([chip(f"Platform {platform}")] if platform else []),
+            *badges,
         ],
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
     )
 
 
-def _transport(r: ExtractedReservation) -> list[ft.Control]:
+def _transport(r: ExtractedReservation, live: Live | None = None) -> list[ft.Control]:
     trip = _m(r.raw.get("reservationFor"))
     dep_platform = trip.get("departurePlatform")
     arr_platform = trip.get("arrivalPlatform")
@@ -187,12 +225,14 @@ def _transport(r: ExtractedReservation) -> list[ft.Control]:
             r.departure.time if r.departure else None,
             r.departure.name if r.departure else None,
             dep_platform if isinstance(dep_platform, str) else None,
+            live.departure if live is not None else None,
         ),
         ft.Container(width=2, height=14, bgcolor=ft.Colors.OUTLINE, margin=ft.Margin.only(left=26)),
         _stop(
             r.arrival.time if r.arrival else None,
             r.arrival.name if r.arrival else None,
             arr_platform if isinstance(arr_platform, str) else None,
+            live.arrival if live is not None else None,
         ),
     ]
     facts: list[ft.Control] = []
@@ -349,7 +389,11 @@ def _checkout_body(r: ExtractedReservation, now: datetime) -> ft.Control:
 
 
 def _segment_body(
-    r: ExtractedReservation, now: datetime, on_ticket: OnTicket | None, part: str | None = None
+    r: ExtractedReservation,
+    now: datetime,
+    on_ticket: OnTicket | None,
+    part: str | None = None,
+    live: Live | None = None,
 ) -> ft.Control:
     if part == "checkout":
         return _checkout_body(r, now)
@@ -374,7 +418,7 @@ def _segment_body(
         )
     lines: list[ft.Control] = [ft.Row(title_row, vertical_alignment=ft.CrossAxisAlignment.CENTER)]
     if r.type in _TRANSPORT:
-        lines += _transport(r)
+        lines += _transport(r, live)
     elif r.type == "LodgingReservation":
         lines += _lodging(r, start, end)
     else:
@@ -386,13 +430,16 @@ def segment_ref(r: ExtractedReservation) -> str:
     return r.reference or headline(r)
 
 
-def density(r: ExtractedReservation, now: datetime, part: str | None = None) -> str:
-    """``compact`` once the segment is over, ``disruption`` when it is cancelled, else
-    ``detailed`` (S010c)."""
+def density(
+    r: ExtractedReservation, now: datetime, part: str | None = None, live: Live | None = None
+) -> str:
+    """``compact`` once the segment is over, ``disruption`` when it is cancelled, by the
+    booking or by the operator in Transitous (S040b), else ``detailed`` (S010c)."""
     timing = _when(r, part)
     if timing is not None and timing[1] < now:
         return "compact"
-    return "disruption" if cancelled(r) else "detailed"
+    gone = cancelled(r) or (live is not None and live.cancelled)
+    return "disruption" if gone else "detailed"
 
 
 def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = None) -> ft.Control:
@@ -502,13 +549,14 @@ def segment_card(
     part: str | None = None,
     outing: bool = False,
     weather: DayWeather | None = None,
+    live: Live | None = None,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
     row of a boxed list. A click opens its detail (S011); ``highlighted`` marks the card
     the user jumped or came back to. ``part``: a rental car's pick-up or drop-off;
     ``outing``: the card is in an outing, in the outings' purple rather than blue (S032)."""
-    kind = density(r, now, part)
+    kind = density(r, now, part, live)
     ref = segment_ref(r) + (f"#{part}" if part in _LATER_PARTS else "")
     data = {"segment": ref, "next": is_next, "highlighted": highlighted, "density": kind}
     click = (lambda _: on_open(r)) if on_open is not None else None
@@ -524,12 +572,21 @@ def segment_card(
             on_click=click,
             data=data,
         )
-    body = _segment_body(r, now, on_ticket, part)
+    body = _segment_body(r, now, on_ticket, part, live)
     if weather is not None:  # S051
         body = ft.Column([body, ft.Row([weather_chip(ref, weather)])], spacing=8, tight=True)
     content: ft.Control
     if kind == "disruption":
-        content = ft.Column([body, *_recovery(r, on_link)], spacing=12, tight=True)
+        said: list[ft.Control] = []
+        if live is not None and live.cancelled and not cancelled(r):  # S040b
+            said.append(
+                ft.Text(
+                    "Cancelled by the operator (Transitous)",
+                    color=ft.Colors.ERROR,
+                    weight=ft.FontWeight.W_600,
+                )
+            )
+        content = ft.Column([body, *said, *_recovery(r, on_link)], spacing=12, tight=True)
         accent, on_accent = ft.Colors.ERROR, ft.Colors.ON_ERROR
         band = "CANCELLED"
     elif is_next:
@@ -538,6 +595,8 @@ def segment_card(
             (OUTING_BAND, ON_OUTING_BAND) if outing else (ft.Colors.PRIMARY, ft.Colors.ON_PRIMARY)
         )
         start, _ = _when(r, part) or (now, now)
+        if part is None and live is not None and live.departure and live.departure.expected:
+            start = live.departure.expected  # a delayed train leaves later (S040b)
         wait = start - now
         # a journey leaves; anything else (a stay, an event, a table) starts (S020)
         verb = (
@@ -789,8 +848,10 @@ def trip_view(
     trailing: ft.Control | None = None,
     on_link: OnLink | None = None,
     weather: Mapping[str, DayWeather] | None = None,
+    live: Mapping[str, Live] | None = None,
 ) -> ft.Column:
-    """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051)."""
+    """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051);
+    ``live``: Transitous's live data by segment (S040b)."""
     shown = elements(trip)
     upcoming = next(
         (
@@ -835,8 +896,9 @@ def trip_view(
             part,
             trip.kind == "outing",
             (weather or {}).get(segment_ref(r)) if part not in _LATER_PARTS else None,
+            (live or {}).get(segment_ref(r)) if part is None else None,
         )
-        if is_next or density(r, now, part) == "disruption":
+        if is_next or density(r, now, part, (live or {}).get(segment_ref(r))) == "disruption":
             flush()
             if link:
                 blocks.append(_connection_row(link))

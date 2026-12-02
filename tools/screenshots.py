@@ -45,6 +45,9 @@ VIEWS: dict[str, str] = {
     "trip-jump": "/trip-jump",
     "trip-detail": "/trip-detail",
     "trip-live": "/trip-live",
+    # Live data on the timeline: a train 15 min late, platform changed; one cancelled (S040b).
+    "trip-delayed": "/trip-delayed",
+    "trip-cancelled-live": "/trip-cancelled-live",
     # A flight's detail, with "Share flight" (S016).
     "flight-detail": "/flight-detail",
     # The hotel's detail: address, room, contact, "Manage booking" (S017a).
