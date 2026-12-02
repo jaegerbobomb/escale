@@ -21,7 +21,8 @@ from escale_core.osm import OpenStreetMap
 from escale_core.passes import PassBook
 from escale_core.passwords import PasswordStore
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, default_config_dir
-from escale_core.sources import OSM_PLACES, TRANSIT_LIVE, WEATHER
+from escale_core.shared_place import GoogleLinks
+from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
 from escale_core.sync import Sync
 from escale_core.transitous import Transitous
@@ -144,6 +145,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         places=OpenStreetMap(allowed=lambda: sources.enabled(OSM_PLACES)),
         weather=MetNorway(allowed=lambda: sources.enabled(WEATHER)),
         live=Transitous(allowed=lambda: sources.enabled(TRANSIT_LIVE)),
+        google_links=GoogleLinks(allowed=lambda: sources.enabled(GOOGLE_LINKS)),
         options=settings,
     )
     shell.mount(page)

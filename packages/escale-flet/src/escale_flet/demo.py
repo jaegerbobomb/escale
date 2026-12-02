@@ -428,6 +428,8 @@ MUSEUM_PASS: dict[str, Any] = {
     "generic": {"primaryFields": [{"key": "member", "label": "Member", "value": "Jane Doe"}]},
 }
 """A synthetic wallet pass with no trip (S055c), as a .pkpass's pass.json."""
+SHARED_TEXT = "Hôtel du Nord\n102 Quai de Jemmapes, 75010 Paris\nhttps://maps.app.goo.gl/AbCdEf123"
+"""A place as shared from a maps app (S019); the link is a made-up one."""
 CARDS: tuple[dict[str, Any], ...] = (
     RAIL_CARD,
     {
@@ -456,6 +458,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-jump": None,
     "/trip-detail": None,
     "/trip-live": None,
+    "/shared-paste": None,
+    "/shared-found": None,
     "/trip-delayed": None,
     "/trip-cancelled-live": None,
     "/flight-detail": None,
@@ -852,6 +856,12 @@ async def run(page: ft.Page) -> None:
         await shell.show_ticket(shell.trip.reservations[0])
     elif route == "/trip-jump":
         await shell.jump("ESC-E1")
+    elif route == "/shared-paste":  # S019: the paste window, a share pasted
+        shell.open_shared()
+        field = tagged(getattr(page, "_dialogs", None), "field", "shared_place")
+        field.value = SHARED_TEXT
+    elif route == "/shared-found":  # S019: what Escale understood
+        await shell.read_shared(SHARED_TEXT)
     elif route == "/trip-live" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
     elif route == "/trip-detail" and shell.trip is not None:

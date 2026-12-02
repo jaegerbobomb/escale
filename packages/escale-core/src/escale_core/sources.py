@@ -16,6 +16,7 @@ from importlib.metadata import PackageNotFoundError, version
 OSM_PLACES = "osm_places"
 WEATHER = "weather"
 TRANSIT_LIVE = "transit_live"
+GOOGLE_LINKS = "google_links"
 TRANSPORT = "transport"
 """Not a source: the HTTP client (``escale_core.http``) the declared modules call."""
 ACCOUNT = "account"
@@ -58,12 +59,21 @@ SOURCES: tuple[Source, ...] = (
         "\u00a9 OpenStreetMap contributors.",
         ("api.transitous.org",),
     ),
+    Source(
+        GOOGLE_LINKS,
+        "Google Maps links",
+        "Reads a place shared from Google Maps as a stay. Sends each shared short link "
+        "(maps.app.goo.gl) to Google once, without following its redirect: no cookie, no "
+        "page read.",
+        ("maps.app.goo.gl",),
+    ),
 )
 
 NETWORK_MODULES: Mapping[str, str] = {
     "osm": OSM_PLACES,
     "weather": WEATHER,
     "transitous": TRANSIT_LIVE,
+    "shared_place": GOOGLE_LINKS,
     "http": TRANSPORT,
     "adapters.nextcloud_dav": ACCOUNT,
 }

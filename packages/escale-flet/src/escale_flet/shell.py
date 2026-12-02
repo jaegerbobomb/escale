@@ -34,7 +34,9 @@ from escale_core.maps import map_links
 from escale_core.osm import Candidate, completed, needs_completion, stay_fields
 from escale_core.outings import create_outing
 from escale_core.settings import NetworkSources, SettingsFile
-from escale_core.sources import OSM_PLACES, TRANSIT_LIVE, WEATHER
+from escale_core.shared_place import GoogleLinks, ShortLink
+from escale_core.shared_place import parse as parse_shared
+from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER, SourceOff
 from escale_core.statistics import summary, years
 from escale_core.stays import cancelled, new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
@@ -63,6 +65,9 @@ from escale_flet.passes_view import PassesPage
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.rename_trip import rename_dialog
+from escale_flet.shared_view import LINKS_OFF, paste_dialog, place_sheet
+from escale_flet.shared_view import NOTHING as SHARED_NOTHING
+from escale_flet.shared_view import OFFLINE as SHARED_OFFLINE
 from escale_flet.statistics_view import statistics_page, year_choice
 from escale_flet.stay_editor import STAY
 from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars, menu_label
@@ -180,11 +185,13 @@ _FIRST_DATES = ("check_in_date", "departure_date", "start_date", "pickup_date")
 """The date a new booking's editor starts on, by kind (S067)."""
 
 IMPORT_ENTRY = "Import a file…"
+SHARED_ENTRY = "From a shared place…"
 MANUAL_ENTRY = "Add manually…"
 OUTING_ENTRY = "New outing…"
 ADD_MENU_ENTRIES: tuple[str, ...] = (
     "Search a train…",
     IMPORT_ENTRY,
+    SHARED_ENTRY,
     "Scan or paste…",
     "New trip…",
     OUTING_ENTRY,
@@ -303,10 +310,13 @@ def _add_menu_items(
     on_import: Callable[[Any], Awaitable[None]],
     on_manual: Callable[[Any], None],
     on_outing: Callable[[Any], None] | None = None,
+    on_shared: Callable[[Any], None] | None = None,
 ) -> list[ft.PopupMenuItem]:
     actions: dict[str, Callable[[Any], Any]] = {IMPORT_ENTRY: on_import, MANUAL_ENTRY: on_manual}
     if on_outing is not None:
         actions[OUTING_ENTRY] = on_outing  # S033
+    if on_shared is not None:
+        actions[SHARED_ENTRY] = on_shared  # S019
     return [
         ft.PopupMenuItem(content=menu_label(entry), on_click=actions[entry])
         if entry in actions
@@ -336,6 +346,7 @@ class Shell:
         weather: MetNorway | None = None,
         save_file: FileSaver | None = None,
         live: LiveSource | None = None,
+        google_links: GoogleLinks | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -412,6 +423,9 @@ class Shell:
         """MET Norway's forecasts (S051); asked only while its source is on."""
         self.live = live
         """Transitous's live data (S040a); asked only while its source is on."""
+        self.google_links = google_links
+        """Reads where a Google Maps short link leads (S019), while its source is on."""
+        self._pasting: ft.DialogControl | None = None
         self._live: dict[str, Live] = {}
         """The live data of the segments on screen, by segment (S038)."""
         self._weather: dict[str, DayWeather] = {}
@@ -464,7 +478,10 @@ class Shell:
                     icon=ft.Icons.ARROW_DROP_DOWN,
                     tooltip="Add…",
                     items=_add_menu_items(
-                        self._on_import, self._on_add_manually, self._on_new_outing
+                        self._on_import,
+                        self._on_add_manually,
+                        self._on_new_outing,
+                        self._on_shared,
                     ),
                     data={"add_menu": True},
                 ),
@@ -475,7 +492,9 @@ class Shell:
         self.add_menu_compact = ft.PopupMenuButton(
             icon=ft.Icons.ADD,
             tooltip="Add…",
-            items=_add_menu_items(self._on_import, self._on_add_manually, self._on_new_outing),
+            items=_add_menu_items(
+                self._on_import, self._on_add_manually, self._on_new_outing, self._on_shared
+            ),
             data={"add_menu": True},
         )
         self.appbar = ft.AppBar(center_title=True, actions_padding=ft.Padding.only(right=8))
@@ -1575,6 +1594,85 @@ class Shell:
             self._weather = found
             self._apply()
             self._update()
+
+    # --- a shared place (S019) ---
+
+    def _on_shared(self, _: Any) -> None:
+        self.open_shared()
+
+    def open_shared(self) -> None:
+        if self._page is None:
+            return
+
+        async def go(text: str) -> None:
+            self._close_shared(None)
+            await self.read_shared(text)
+
+        dialog, _ = paste_dialog(go, self._close_shared, sheet=self._sheet())
+        self._pasting = dialog
+        self._page.show_dialog(dialog)
+
+    def _close_shared(self, _: Any) -> None:
+        if self._pasting is not None and self._page is not None:
+            self._pasting = None
+            self._page.pop_dialog()
+
+    async def read_shared(self, text: str) -> None:
+        """What the pasted text names, as a sheet to add it as a stay (S019)."""
+        page = self._page
+        if page is None:
+            return
+        found = parse_shared(text)
+        why = SHARED_NOTHING
+        if isinstance(found, ShortLink):
+            short, found = found, None
+            if (
+                self.google_links is None
+                or self.sources is None
+                or not self.sources.enabled(GOOGLE_LINKS)
+            ):
+                why = LINKS_OFF
+            else:
+                try:
+                    found = await self.google_links.resolve(short)
+                except (OSError, SourceOff):
+                    why = SHARED_OFFLINE
+        if found is not None and not found.latitude and self._osm_on() and self.places:
+            found = await self._located(found)
+
+        def stay(_: Any) -> None:
+            self._close_sheet(None)
+            if found is not None:
+                self.adding = new_stay()
+                self.edit(stay_fields(found))
+
+        def manual(_: Any) -> None:
+            self._close_sheet(None)
+            self.attachment = None
+            self.add_manually()
+
+        page.show_dialog(place_sheet(found, stay, manual, self._close_sheet, why))
+
+    async def _located(self, c: Candidate) -> Candidate:
+        """``c`` with OpenStreetMap's coordinates when its name and town find it (the
+        "Places from OpenStreetMap" source, on); unchanged otherwise."""
+        assert self.places is not None
+        try:
+            hits = await self.places.search(c.name, c.city or c.country)
+        except (OSError, SourceOff):
+            return c
+        hit = next((h for h in hits if h.latitude and h.longitude), None)
+        if hit is None:
+            return c
+        return replace(
+            c,
+            latitude=hit.latitude,
+            longitude=hit.longitude,
+            street=c.street or hit.street,
+            postal_code=c.postal_code or hit.postal_code,
+            city=c.city or hit.city,
+            country=c.country or hit.country,
+        )
 
     # --- live data (S038, S040a) ---
 

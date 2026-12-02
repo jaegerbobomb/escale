@@ -3,10 +3,10 @@ id: S019
 title: "Import a shared place (Google Maps, CoMaps, OpenStreetMap)"
 epic: import
 depends_on: [S018]
-status: todo
-estimate: M
+status: done
+released_in: 0.72.0
 bdd: true
-updated: "2026-11-24"
+updated: "2026-12-02"
 ---
 
 ## User story
@@ -128,3 +128,9 @@ flowchart LR
   link is the only way, so it became an opt-in source with a single, non-followed
   request.
 - 2026-11-24: validated by the maintainer (`todo`).
+- 2026-12-02: second sample from the maintainer (Horizons Lodges Lompoul): same format,
+  kept as a fixture. Done with these choices: the entry is "Add → From a shared
+  place…", a paste (receiving Android shares is S025b); the "Address lookup" is the
+  existing "Places from OpenStreetMap" source (S023a); OpenStreetMap links
+  (`openstreetmap.org/node/…`) are left for later, no sample asked for them. Checked
+  against the real short link: one request, not followed, gives the name and town.
