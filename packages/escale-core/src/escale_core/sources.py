@@ -15,6 +15,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 OSM_PLACES = "osm_places"
 WEATHER = "weather"
+TRANSIT_LIVE = "transit_live"
 TRANSPORT = "transport"
 """Not a source: the HTTP client (``escale_core.http``) the declared modules call."""
 ACCOUNT = "account"
@@ -48,11 +49,21 @@ SOURCES: tuple[Source, ...] = (
         "(creativecommons.org/licenses/by/4.0), summarised by Escale per day.",
         ("api.met.no",),
     ),
+    Source(
+        TRANSIT_LIVE,
+        "Live trains from Transitous",
+        "Shows delays, platforms and cancellations of your trains and buses. Sends their "
+        "stations' coordinates or names and their times to Transitous "
+        "(api.transitous.org). Data from Transitous's sources (transitous.org/sources), "
+        "\u00a9 OpenStreetMap contributors.",
+        ("api.transitous.org",),
+    ),
 )
 
 NETWORK_MODULES: Mapping[str, str] = {
     "osm": OSM_PLACES,
     "weather": WEATHER,
+    "transitous": TRANSIT_LIVE,
     "http": TRANSPORT,
     "adapters.nextcloud_dav": ACCOUNT,
 }

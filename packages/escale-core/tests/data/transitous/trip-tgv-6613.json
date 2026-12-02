@@ -1,0 +1,69 @@
+{
+ "legs": [
+  {
+   "mode": "HIGHSPEED_RAIL",
+   "from": {
+    "name": "Paris Gare de Lyon Hall 1 - 2",
+    "stopId": "fr-horaires-sncf_FR::LMU:6451bcf0-cb0a-11e8-8bfa-f784c1c7c611:",
+    "lat": 48.844944999999996,
+    "lon": 2.373481,
+    "tz": "Europe/Paris",
+    "departure": "2026-12-02T10:52:00Z",
+    "scheduledDeparture": "2026-12-02T10:52:00Z",
+    "track": "13",
+    "cancelled": false
+   },
+   "to": {
+    "name": "Lyon Perrache",
+    "stopId": "fr-horaires-sncf_FR::LMU:8d3fa4b0-cb0a-11e8-8bfa-f784c1c7c611:",
+    "lat": 45.74850800000001,
+    "lon": 4.8257769999999995,
+    "tz": "Europe/Paris",
+    "arrival": "2026-12-02T13:25:00Z",
+    "scheduledArrival": "2026-12-02T13:10:00Z",
+    "track": "B",
+    "cancelled": false
+   },
+   "startTime": "2026-12-02T10:52:00Z",
+   "endTime": "2026-12-02T13:25:00Z",
+   "scheduledStartTime": "2026-12-02T10:52:00Z",
+   "scheduledEndTime": "2026-12-02T13:10:00Z",
+   "realTime": true,
+   "headsign": "",
+   "agencyName": "SNCF VOYAGEURS",
+   "tripId": "20261202_11:52_fr-horaires-sncf_FR:ServiceJourney::SN6613FERRE_13544616",
+   "routeShortName": "TGV INOUI 6613",
+   "tripShortName": "6613",
+   "displayName": "TGV INOUI 6613",
+   "cancelled": false,
+   "intermediateStops": [
+    {
+     "name": "Le Creusot-TGV",
+     "stopId": "fr-horaires-sncf_FR::LMU:938664d0-cb0a-11e8-8bfa-f784c1c7c611:",
+     "lat": 46.76533900000001,
+     "lon": 4.49943,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-02T12:12:00Z",
+     "departure": "2026-12-02T12:15:00Z",
+     "scheduledArrival": "2026-12-02T12:12:00Z",
+     "scheduledDeparture": "2026-12-02T12:15:00Z",
+     "track": "3",
+     "cancelled": false
+    },
+    {
+     "name": "Lyon Part Dieu",
+     "stopId": "fr-horaires-sncf_FR::LMU:6af3bc70-cb0a-11e8-8bfa-f784c1c7c611:",
+     "lat": 45.76059600000001,
+     "lon": 4.859409,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-02T13:11:00Z",
+     "departure": "2026-12-02T13:17:00Z",
+     "scheduledArrival": "2026-12-02T12:56:00Z",
+     "scheduledDeparture": "2026-12-02T13:02:00Z",
+     "track": "E",
+     "cancelled": false
+    }
+   ]
+  }
+ ]
+}

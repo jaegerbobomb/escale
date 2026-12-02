@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-02
+
+### Added
+
+- A new online service, off by default: "Live trains from Transitous". It finds a
+  train or bus booking in Transitous (its departure stop, then the departure at the
+  booked time and train number) and reads its live departure, arrival, platforms,
+  cancellation and whether the data is real time. A refresh asks one request per
+  train. The timeline shows it in the next versions (S038, S040b) (S040a).
+
 ## [0.68.0] - 2026-12-02
 
 ### Added
@@ -805,7 +815,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.68.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.69.0...HEAD
+[0.69.0]: https://github.com/jaegerbobomb/escale/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/jaegerbobomb/escale/compare/v0.67.1...v0.68.0
 [0.67.1]: https://github.com/jaegerbobomb/escale/compare/v0.67.0...v0.67.1
 [0.67.0]: https://github.com/jaegerbobomb/escale/compare/v0.66.0...v0.67.0

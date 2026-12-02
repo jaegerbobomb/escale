@@ -8,6 +8,12 @@ off until you turn it on, and Escale sends nothing to a source that is off.
 |---|---|---|---|
 | Places from OpenStreetMap | Completes a stay's address and contact; finds places to stay nearby | The hotel's name and town, or the place searched | Nominatim (nominatim.openstreetmap.org), Overpass (overpass-api.de) |
 | Weather from MET Norway | Shows the forecast of your trips' places for the next days | The places' coordinates (4 decimals) | MET Norway (api.met.no) |
+| Live trains from Transitous | Finds your trains and buses and reads their live times, platforms and cancellations | A station's coordinates (4 decimals) or name, a day and a time; then the trip found | Transitous (api.transitous.org) |
+
+Transitous is run by volunteers for free and open-source apps, on a best-effort basis.
+Its data comes from the operators listed on transitous.org/sources and from
+OpenStreetMap. Coverage measured on 2026-12-02: SNCF trains (TGV, OUIGO, TER), RER and
+Transilien, NS in real time; SNCB in part; Eurostar timetables without real time.
 
 ## Not sources
 
