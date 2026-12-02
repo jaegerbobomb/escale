@@ -16,7 +16,7 @@ from escale_flet.ticket_view import barcode_box
 
 WIDTH = 480
 EMPTY_TITLE = "No passes yet"
-EMPTY_TEXT = "Import a rail card's file (PDF, pass) to keep it here, with its barcode."
+EMPTY_TEXT = "Import a rail card or a wallet pass (PDF, .pkpass) to keep it here, with its barcode."
 
 
 def day(moment: datetime) -> str:
@@ -32,15 +32,20 @@ def validity(card: Pass, now: datetime) -> str | None:
 
 
 def facts(card: Pass, now: datetime) -> list[str]:
-    """What the card says under its name: the member, its number, its validity."""
-    return [f for f in (card.member, card.number, validity(card, now)) if f]
+    """What the card says under its name: a wallet pass's description (S055c), the
+    member, its number, its validity."""
+    said = card.raw.get("description") if card.wallet is not None else None
+    described = said if isinstance(said, str) and said.strip() else None
+    return [f for f in (described, card.member, card.number, validity(card, now)) if f]
 
 
 def pass_row(card: Pass, now: datetime, on_open: Callable[[Pass], Any]) -> ft.Control:
     expired = card.expired(now)
     return ft.Container(
         ft.ListTile(
-            leading=ft.Icon(ft.Icons.CARD_MEMBERSHIP),
+            leading=ft.Icon(
+                ft.Icons.WALLET if card.wallet is not None else ft.Icons.CARD_MEMBERSHIP
+            ),
             title=ft.Text(card.name, weight=ft.FontWeight.W_600),
             subtitle=ft.Text(" · ".join(facts(card, now))),
             trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),

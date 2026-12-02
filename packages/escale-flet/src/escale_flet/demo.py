@@ -28,6 +28,7 @@ from escale_core.importer import Importer, reservation_from_jsonld
 from escale_core.osm import Candidate
 from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.passwords import MemoryPasswords
+from escale_core.pkpass import generic_pass
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.sources import OSM_PLACES, WEATHER
 from escale_core.stays import new_stay
@@ -415,6 +416,17 @@ RAIL_CARD: dict[str, Any] = {
     "token": "qrCode:CAJ-29090100112345678-JANE-DOE",
 }
 """A synthetic rail card (S055a); the number and code mean nothing."""
+MUSEUM_PASS: dict[str, Any] = {
+    "formatVersion": 1,
+    "passTypeIdentifier": "pass.org.example.museum",
+    "serialNumber": "M-2026-0042",
+    "organizationName": "Musée d'Orsay",
+    "description": "Annual pass",
+    "expirationDate": "2027-06-30T23:59:59+02:00",
+    "barcodes": [{"format": "PKBarcodeFormatQR", "message": "DEMO-MUSEUM-0042"}],
+    "generic": {"primaryFields": [{"key": "member", "label": "Member", "value": "Jane Doe"}]},
+}
+"""A synthetic wallet pass with no trip (S055c), as a .pkpass's pass.json."""
 CARDS: tuple[dict[str, Any], ...] = (
     RAIL_CARD,
     {
@@ -483,6 +495,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/stay-editor": None,
     "/preferences": None,
     "/import-card": [RAIL_CARD],
+    "/import-wallet": [],
     "/passes": None,
     "/pass": None,
     "/preferences-refused": None,
@@ -600,6 +613,11 @@ async def run(page: ft.Page) -> None:
     async def choose_file() -> Path | None:
         if page.route.rstrip("/") == "/import-itinerary":
             return demo_export(ticket.parent / "export.itinerary")
+        if page.route.rstrip("/") == "/import-wallet":  # S055c: a pass with no trip
+            wallet = ticket.parent / "museum.pkpass"
+            with zipfile.ZipFile(wallet, "w") as z:
+                z.writestr("pass.json", json.dumps(MUSEUM_PASS))
+            return wallet
         return ticket
 
     route = page.route.rstrip("/")
@@ -728,6 +746,12 @@ async def run(page: ft.Page) -> None:
         await account.choose(account.calendars[0])
     book = PassBook(ticket.parent)
     if route in ("/passes", "/pass"):
+        wallet_file = ticket.parent / "museum.pkpass"
+        with zipfile.ZipFile(wallet_file, "w") as z:
+            z.writestr("pass.json", json.dumps(MUSEUM_PASS))
+        wallet = generic_pass(wallet_file)
+        if wallet is not None:
+            book.add(wallet)
         for element in CARDS:
             card = pass_from_jsonld(
                 element, hashlib.sha256(json.dumps(element).encode()).hexdigest()

@@ -4,6 +4,11 @@ A card is schema.org ``ProgramMembership`` as KItinerary writes it (``programNam
 ``membershipNumber``, ``member``, ``validFrom``, ``validUntil``, ``token``), kept whole
 in its own JSON file, ``programs/<id>.json`` under the data folder, as KDE Itinerary keeps
 each one in a file of its own (``custom/org.kde.itinerary/programs/<id>`` in its export).
+
+A wallet pass that belongs to no trip (S055c) is a card too: ``GenericPkPass``, KDE
+Itinerary's name for it (``name``, ``pkpassPassTypeIdentifier``, ``pkpassSerialNumber``,
+``validUntil``), with the barcode as ``token``; its ``.pkpass`` is kept whole under
+``passes/<type>/<serial>.pkpass``, KDE Itinerary's layout.
 """
 
 from __future__ import annotations
@@ -20,6 +25,8 @@ from typing import Any
 from escale_core.tickets import Barcode, parse_token
 
 TYPE = "ProgramMembership"
+WALLET = "GenericPkPass"
+TYPES = frozenset({TYPE, WALLET})
 _ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 """What an id may be: it names a file."""
 
@@ -42,7 +49,7 @@ class Pass:
 
     @property
     def name(self) -> str:
-        return _text(self.raw.get("programName")) or "Card"
+        return _text(self.raw.get("programName")) or _text(self.raw.get("name")) or "Card"
 
     @property
     def number(self) -> str | None:
@@ -70,8 +77,18 @@ class Pass:
         until = self.valid_until
         return until is not None and until < now
 
+    @property
+    def wallet(self) -> tuple[str, str] | None:
+        """A wallet pass's type and serial number (S055c), which name it."""
+        kind = _text(self.raw.get("pkpassPassTypeIdentifier"))
+        serial = _text(self.raw.get("pkpassSerialNumber"))
+        return (kind, serial) if kind and serial else None
+
     def same_card(self, other: Pass) -> bool:
-        """The same program and number: a renewal replaces the old card."""
+        """The same program and number, or the same wallet pass: a renewal replaces the
+        old card."""
+        if self.wallet is not None or other.wallet is not None:
+            return self.wallet == other.wallet
         return (
             self.number is not None
             and self.name.casefold() == other.name.casefold()
@@ -81,9 +98,9 @@ class Pass:
 
 def pass_from_jsonld(element: Mapping[str, Any], id: str | None = None) -> Pass | None:
     """A card from a JSON-LD element; ``None`` if it is not one, or names nothing."""
-    if element.get("@type") != TYPE:
+    if element.get("@type") not in TYPES:
         return None
-    if not any(_text(element.get(k)) for k in ("programName", "membershipNumber", "token")):
+    if not any(_text(element.get(k)) for k in ("programName", "membershipNumber", "token", "name")):
         return None
     chosen = id if id is not None and _ID.match(id) else str(uuid.uuid4())
     return Pass(chosen, dict(element))
@@ -123,6 +140,16 @@ class PassBook:
 
     def remove(self, pass_id: str) -> None:
         self._path(pass_id).unlink(missing_ok=True)
+
+    def keep_file(self, card: Pass, source: Path) -> Path | None:
+        """Keep a wallet pass's ``.pkpass`` whole, as KDE Itinerary does (S055c)."""
+        named = card.wallet
+        if named is None or not all(_ID.match(part) for part in named):
+            return None
+        kept = self._folder.parent / "passes" / named[0] / f"{named[1]}.pkpass"
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_bytes(source.read_bytes())
+        return kept
 
     def write(self, card: Pass) -> None:
         """Keep ``card`` under its own id, as it is: a copy from the server (S055b)."""

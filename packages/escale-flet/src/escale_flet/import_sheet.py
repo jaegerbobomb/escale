@@ -193,6 +193,9 @@ def _pass_card(card: Pass) -> ft.Control:
         ft.Text(card.name, theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
         ft.Divider(height=8),
     ]
+    said = card.raw.get("description") if card.wallet is not None else None
+    if isinstance(said, str) and said.strip():  # a wallet pass (S055c)
+        lines.append(_row("Pass", said.strip()))
     if card.member:
         lines.append(_row("Member", card.member))
     if card.number:

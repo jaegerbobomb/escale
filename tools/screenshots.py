@@ -114,6 +114,7 @@ VIEWS: dict[str, str] = {
     "preferences-watched": "/preferences-watched",
     # Passes & programs: a rail card found by an import, the list, one card (S055a).
     "import-card": "/import-card",
+    "import-wallet": "/import-wallet",
     "passes": "/passes",
     "pass": "/pass",
     # A planned outing: its window, then the outing with a dinner booked since (S033).

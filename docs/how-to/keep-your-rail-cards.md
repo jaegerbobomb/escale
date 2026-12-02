@@ -1,7 +1,8 @@
 # Keep your rail cards
 
 Escale keeps your discount cards and passes (a rail card, an Interrail pass, a loyalty
-programme) with their barcode, so you can show them at a ticket check, offline.
+programme, a museum's annual pass in Apple Wallet's `.pkpass` format) with their
+barcode, so you can show them at a ticket check, offline.
 
 ## Add a card
 
@@ -10,8 +11,10 @@ programme) with their barcode, so you can show them at a ticket check, offline.
    cards too.
 2. The sheet says **Card found**, with its member, number and validity. Choose **Add**.
 
-Importing the same card again (same programme and number), a renewal for instance,
-replaces the old one.
+A `.pkpass` that is a booking (a boarding pass, a train ticket) goes to your trips as
+before; one that belongs to no trip becomes a card. Importing the same card again
+(same programme and number, or the same pass), a renewal for instance, replaces the
+old one.
 
 ## Show a card
 

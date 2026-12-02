@@ -130,6 +130,11 @@ async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
         if r is not None
     )
     passes = tuple(p for p in (pass_from_jsonld(e) for e in elements) if p is not None)
+    if not reservations and not passes and path.suffix.lower() == ".pkpass":
+        from escale_core.pkpass import generic_pass  # a pass that is no trip (S055c)
+
+        card = generic_pass(path)
+        passes = (card,) if card is not None else ()
     return ExtractionResult(
         document=document, reservations=reservations, source=path, passes=passes
     )
@@ -164,7 +169,9 @@ class Importer:
         if result.passes and self.passes is not None:
             book = self.passes
             for card in result.passes:
-                await asyncio.to_thread(book.add, card)
+                kept = await asyncio.to_thread(book.add, card)
+                if kept.wallet is not None and result.source is not None:
+                    await asyncio.to_thread(book.keep_file, kept, result.source)
         if not result.reservations:
             return
         if result.documents:
