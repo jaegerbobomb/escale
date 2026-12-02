@@ -44,6 +44,7 @@ VIEWS: dict[str, str] = {
     # Jump index: jumped to the museum (S011); a segment's detail (S011).
     "trip-jump": "/trip-jump",
     "trip-detail": "/trip-detail",
+    "trip-live": "/trip-live",
     # A flight's detail, with "Share flight" (S016).
     "flight-detail": "/flight-detail",
     # The hotel's detail: address, room, contact, "Manage booking" (S017a).

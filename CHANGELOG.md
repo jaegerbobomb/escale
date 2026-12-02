@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-02
+
+### Added
+
+- Each train, bus and flight says in its detail whether it is followed live ("Live")
+  or why not: flights are not followed yet, live trains are off, Transitous does not
+  know this train, or no network. A trip's header bar gains **Refresh**, greyed out
+  with its reason when there is nothing to ask (S038).
+
 ## [0.69.0] - 2026-12-02
 
 ### Added
@@ -815,7 +824,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.69.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.70.0...HEAD
+[0.70.0]: https://github.com/jaegerbobomb/escale/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/jaegerbobomb/escale/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/jaegerbobomb/escale/compare/v0.67.1...v0.68.0
 [0.67.1]: https://github.com/jaegerbobomb/escale/compare/v0.67.0...v0.67.1

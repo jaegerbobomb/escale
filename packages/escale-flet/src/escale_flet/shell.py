@@ -12,7 +12,7 @@ import mimetypes
 import tempfile
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, fields, replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Any, Protocol
@@ -34,11 +34,12 @@ from escale_core.maps import map_links
 from escale_core.osm import Candidate, completed, needs_completion, stay_fields
 from escale_core.outings import create_outing
 from escale_core.settings import NetworkSources, SettingsFile
-from escale_core.sources import OSM_PLACES, WEATHER
+from escale_core.sources import OSM_PLACES, TRANSIT_LIVE, WEATHER
 from escale_core.statistics import summary, years
-from escale_core.stays import new_stay
+from escale_core.stays import cancelled, new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
+from escale_core.transitous import Live, trackable
 from escale_core.travellers import known_travellers
 from escale_core.trip_changes import (
     delete_booking,
@@ -77,6 +78,7 @@ from escale_flet.timeline import (
     trip_view,
 )
 from escale_flet.transit_editor import KINDS as TRANSIT
+from escale_flet.transport_view import LIVE
 from escale_flet.trip_move import move_dialog
 from escale_flet.trip_split import split_dialog
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
@@ -106,6 +108,22 @@ class Tab(StrEnum):
     TRIPS = "trips"
     STATISTICS = "statistics"
 
+
+class LiveSource(Protocol):
+    """What the timeline asks of Transitous (S040a): a booking's live data."""
+
+    async def live(self, r: ExtractedReservation) -> Live: ...
+
+
+LIVE_AFTER = timedelta(minutes=30)
+"""A train is still asked about this long after it was due to arrive (S038)."""
+NOT_TRACKED = {
+    "flight": "Not tracked: flights are not followed yet",
+    "off": "Not tracked: live trains are off in Preferences",
+    "not covered": "Not tracked: Transitous does not know this train",
+    "offline": "Not tracked: no network at the last refresh",
+}
+"""Why a segment is not followed live, by ``Live.reason`` (S038, ADR-0005)."""
 
 WELCOMED = "welcomed"
 """The device option set once the welcome page was answered (S059)."""
@@ -315,6 +333,7 @@ class Shell:
         options: SettingsFile | None = None,
         weather: MetNorway | None = None,
         save_file: FileSaver | None = None,
+        live: LiveSource | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -389,6 +408,10 @@ class Shell:
         self._watch: FolderWatch | None = None
         self.weather = weather
         """MET Norway's forecasts (S051); asked only while its source is on."""
+        self.live = live
+        """Transitous's live data (S040a); asked only while its source is on."""
+        self._live: dict[str, Live] = {}
+        """The live data of the segments on screen, by segment (S038)."""
         self._weather: dict[str, DayWeather] = {}
         self.weather_note: str | None = None
         """How the last forecasts went, shown under the source in Preferences (S051)."""
@@ -1516,6 +1539,7 @@ class Shell:
         self._apply()
         self._update()
         await self.load_weather()
+        await self.load_live()
 
     async def load_weather(self) -> None:
         """The forecasts of the current and the opened trip (S051); the timeline is shown
@@ -1547,6 +1571,81 @@ class Shell:
                 self.weather_note = f"Updated {when}: {count} forecast{plural}."
         if found != self._weather:
             self._weather = found
+            self._apply()
+            self._update()
+
+    # --- live data (S038, S040a) ---
+
+    def _live_on(self) -> bool:
+        return (
+            self.live is not None
+            and self.sources is not None
+            and self.sources.enabled(TRANSIT_LIVE)
+        )
+
+    def _followed(self) -> list[ExtractedReservation]:
+        """The trains and buses of the trip on screen that are not over yet."""
+        shown = self._shown()
+        if shown is None:
+            return []
+        soon = self.clock() - LIVE_AFTER
+        found = []
+        for r in shown.reservations:
+            ends = r.arrival.time if r.arrival and r.arrival.time else None
+            ends = ends or (r.departure.time if r.departure else None)
+            if trackable(r) and ends is not None and ends >= soon and not cancelled(r):
+                found.append(r)
+        return found
+
+    def tracking(self, r: ExtractedReservation) -> str | None:
+        """Whether a segment is followed live, or why not; ``None`` for what Transitous
+        does not cover by nature (a stay, an event)."""
+        if r.type == "FlightReservation":
+            return NOT_TRACKED["flight"]
+        if not trackable(r):
+            return None
+        if not self._live_on():
+            return NOT_TRACKED["off"]
+        found = self._live.get(segment_ref(r))
+        if found is None:
+            return "Not asked yet: Refresh to ask Transitous"
+        if found.tracked:
+            return LIVE
+        return NOT_TRACKED.get(found.reason or "", NOT_TRACKED["not covered"])
+
+    def _refresh_action(self) -> list[ft.Control]:
+        """ "Refresh", in the header bar of a trip; disabled with its reason (S038)."""
+        if self._shown() is None:
+            return []
+        if not self._live_on():
+            why: str | None = "Nothing to refresh: live trains are off in Preferences"
+        elif not self._followed():
+            why = "Nothing to refresh: no train or bus in this trip is followed live"
+        else:
+            why = None
+        return [
+            ft.IconButton(
+                ft.Icons.REFRESH,
+                tooltip=why or "Refresh live data",
+                disabled=why is not None,
+                on_click=self._on_refresh_live,
+                data={"refresh": True},
+            )
+        ]
+
+    async def _on_refresh_live(self, _: Any) -> None:
+        await self.load_live()
+
+    async def load_live(self) -> None:
+        """The live data of the trip on screen's trains and buses (S038); nothing is
+        asked while the source is off."""
+        if not self._live_on() or self.live is None:
+            return
+        found = dict(self._live)
+        for r in self._followed():
+            found[segment_ref(r)] = await self.live.live(r)
+        if found != self._live:
+            self._live = found
             self._apply()
             self._update()
 
@@ -1893,6 +1992,7 @@ class Shell:
                     titled=self.layout == Layout.WIDE,
                     on_map=self._open_place(self.detail),
                     on_complete=self._complete_from_osm(self.detail),
+                    tracking=self.tracking(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,
@@ -1961,7 +2061,11 @@ class Shell:
         # Main actions at the start of the header bar, the rest at the end (ADR-0008).
         self.appbar.leading = add
         self.appbar.leading_width = 150 if wide else None
-        self.appbar.actions = [*self._ticket_action(wide=wide), *self._primary_menu()]
+        self.appbar.actions = [
+            *self._refresh_action(),
+            *self._ticket_action(wide=wide),
+            *self._primary_menu(),
+        ]
         if pushed and shown is not None and not in_detail:
             self._trip_header_bar(shown, wide)
             navigation_bar = None
@@ -1991,7 +2095,11 @@ class Shell:
         )
         self.appbar.leading_width = 180 if wide else None
         self.appbar.title = ft.Text(trip.name, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS)
-        self.appbar.actions = [*self._ticket_action(wide=wide), *self._primary_menu()]
+        self.appbar.actions = [
+            *self._refresh_action(),
+            *self._ticket_action(wide=wide),
+            *self._primary_menu(),
+        ]
 
     def _detail_header_bar(self, trip: str, detail: ExtractedReservation, wide: bool) -> None:
         """Back at the start, Edit at the end; Add is hidden (S061, ADR-0008)."""

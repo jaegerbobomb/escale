@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.69.0-informational)
+![Version](https://img.shields.io/badge/version-0.70.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.69.0)
+## 🚆 What it does today (0.70.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -110,12 +110,12 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
 | `browse` | all your trips, statistics | 9 / 9 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 2 / 10 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 3 / 10 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.69.0 (split stories count through their parts). Each
+Counted from the stories at 0.70.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -233,7 +233,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S036d](stories/S036d-delete-a-trip.md) | Delete a trip | browse | done |
 | [S036e](stories/S036e-delete-a-booking.md) | Delete a booking | browse | done |
 | [S037](stories/S037-travel-statistics.md) | Travel statistics | browse | done |
-| [S038](stories/S038-segment-tracking-indicator.md) | Show whether a segment is tracked | live | proposed |
+| [S038](stories/S038-segment-tracking-indicator.md) | Show whether a segment is tracked | live | done |
 | [S039](stories/S039-network-sources-preferences.md) | One switch per network source | live | done |
 | [S040](stories/S040-train-real-time.md) | Train delays and platform changes | live | split |
 | [S040a](stories/S040a-transitous-live-data.md) | Live data of a train from Transitous | live | done |
