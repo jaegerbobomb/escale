@@ -44,7 +44,8 @@ SOURCES: tuple[Source, ...] = (
         WEATHER,
         "Weather from MET Norway",
         "Shows the forecast of your trips' places for the next days. Sends the places' "
-        "coordinates to MET Norway (api.met.no). Data from MET Norway, CC BY 4.0.",
+        "coordinates to MET Norway (api.met.no). Data from MET Norway, CC BY 4.0 "
+        "(creativecommons.org/licenses/by/4.0), summarised by Escale per day.",
         ("api.met.no",),
     ),
 )

@@ -3,10 +3,10 @@ id: S055c
 title: "Wallet passes that belong to no trip"
 epic: comfort
 depends_on: [S055a]
-status: proposed
+status: todo
 estimate: M
 bdd: true
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 
 ## User story
@@ -35,3 +35,4 @@ updated: "2026-12-01"
 ## Notes
 
 - Split from S055 on 2026-12-01.
+- 2026-12-02: validated by the maintainer ("Ok pour tout"), moved to todo.

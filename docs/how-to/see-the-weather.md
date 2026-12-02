@@ -19,5 +19,6 @@ Good to know:
 - Only places whose coordinates Escale knows get a forecast. KDE Itinerary's extractor
   usually gives them for stations and airports.
 - Only the places' coordinates are sent, to MET Norway (`api.met.no`), and only while
-  the switch is on. A forecast is kept for an hour before the place is asked again.
+  the switch is on. A forecast is kept for an hour (longer when MET Norway says so),
+  then checked again: when it has not changed, nothing is downloaded.
 - The forecast is from MET Norway, under the CC BY 4.0 licence.

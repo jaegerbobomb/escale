@@ -1,9 +1,9 @@
 # ADR-0012 — Rail cards as files on Nextcloud, not calendar events
 
-- **Status**: proposed
+- **Status**: accepted (2026-12-02)
 - **Date**: 2026-12-01
-- **Deciders**: project maintainer (to validate: written during a delegated night; the
-  maintainer chose "on the device + Nextcloud", this records how)
+- **Deciders**: project maintainer (chose "on the device + Nextcloud"; this records how,
+  written during a delegated night and accepted the next morning)
 - **Related stories**: S055a, S055b; ADR-0004
 
 ## Context

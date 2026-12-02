@@ -4,16 +4,26 @@ source on."""
 from __future__ import annotations
 
 import asyncio
+import logging
 from datetime import UTC, date, datetime, timedelta
+from email.utils import format_datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
-from pytest_bdd import given, scenarios, then
+from pytest_bdd import given, scenarios, then, when
 
+from escale_core import http
 from escale_core.importer import reservation_from_jsonld
-from escale_core.sources import SourceOff
-from escale_core.weather import DayWeather, MetNorway, day_weather, hours, trip_weather
+from escale_core.sources import WEATHER, SourceOff
+from escale_core.weather import (
+    KEEP_S,
+    DayWeather,
+    MetNorway,
+    day_weather,
+    hours,
+    trip_weather,
+)
 
 scenarios("S051.feature")
 
@@ -169,7 +179,11 @@ def test_requests_go_through_the_stack_nextcloud_uses(monkeypatch: pytest.Monkey
         seen.append(url)
         return answer(NOW) if "met.no" in url else []
 
+    def get(url: str, headers: dict[str, str]) -> http.Answer:
+        return http.Answer(200, {}, get_json(url, headers))
+
     monkeypatch.setattr(escale_core.http, "get_json", get_json)
+    monkeypatch.setattr(escale_core.http, "get", get)  # weather reads status and headers
     asyncio.run(MetNorway(allowed=lambda: True).forecast(*LYON))
 
     async def no_wait(_: float) -> None:
@@ -188,3 +202,91 @@ def test_the_places_a_trip_would_ask_for() -> None:
     soon = train_to_lyon(NOW + timedelta(days=1))
     later = train_to_lyon(NOW + timedelta(days=21))
     assert [r.reference for r, *_ in weather_places([soon, later], NOW)] == ["T1"]
+
+
+# --- MET Norway's terms, as revised on 2026-11-05 (ADR-0011) ---
+
+
+class Revalidating:
+    """A server that answers 304 to a matching If-Modified-Since, as MET Norway does."""
+
+    def __init__(self, status: int = 200, expires_in: int = 1800) -> None:
+        self.calls: list[dict[str, str]] = []
+        self.status, self.expires_in = status, expires_in
+
+    def __call__(self, url: str, headers: dict[str, str]) -> http.Answer:
+        self.calls.append(headers)
+        sent = "Wed, 02 Dec 2026 00:00:00 GMT"
+        if headers.get("If-Modified-Since") == sent:
+            return http.Answer(304, {}, None)
+        stamp = {
+            "Last-Modified": sent,
+            "Date": "Wed, 02 Dec 2026 00:00:00 GMT",
+            "Expires": format_datetime(
+                datetime(2026, 12, 2, tzinfo=UTC) + timedelta(seconds=self.expires_in),
+                usegmt=True,
+            ),
+        }
+        return http.Answer(self.status, stamp, answer(NOW))
+
+
+def test_a_kept_answer_is_checked_with_if_modified_since() -> None:
+    server = Revalidating()
+    clock = [0.0]
+    met = MetNorway(server, allowed=lambda: True, now=lambda: clock[0])
+    first = asyncio.run(met.forecast(*LYON))
+    clock[0] = KEEP_S + 1
+    again = asyncio.run(met.forecast(*LYON))
+    assert "If-Modified-Since" not in server.calls[0]
+    assert server.calls[1]["If-Modified-Since"] == "Wed, 02 Dec 2026 00:00:00 GMT"
+    assert again == first  # 304: the kept forecast, not an empty one
+    clock[0] = KEEP_S + 2
+    asyncio.run(met.forecast(*LYON))
+    assert len(server.calls) == 2  # kept again for an hour after the 304
+
+
+def test_no_request_before_expires_when_it_is_later_than_an_hour() -> None:
+    server = Revalidating(expires_in=3 * 3600)
+    clock = [0.0]
+    met = MetNorway(server, allowed=lambda: True, now=lambda: clock[0])
+    asyncio.run(met.forecast(*LYON))
+    clock[0] = 2 * 3600
+    asyncio.run(met.forecast(*LYON))
+    assert len(server.calls) == 1
+
+
+def test_a_deprecated_product_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    """203 instead of 200: the product is deprecated and will end; the terms ask to log it."""
+    met = MetNorway(Revalidating(status=203), allowed=lambda: True)
+    with caplog.at_level(logging.WARNING, logger="escale_core.weather"):
+        found = asyncio.run(met.forecast(*LYON))
+    assert found  # still used until it ends
+    assert any("deprecated" in r.message for r in caplog.records)
+
+
+def test_the_source_credits_met_norway_with_a_link_to_the_licence() -> None:
+    from escale_core.sources import SOURCES
+
+    [met] = [s for s in SOURCES if s.key == WEATHER]
+    said = met.sends
+    assert "CC BY 4.0" in said and "creativecommons.org/licenses/by/4.0" in said
+
+
+@given("a forecast received for Lyon", target_fixture="world")
+def received() -> dict[str, Any]:
+    server, clock = Revalidating(), [0.0]
+    met = MetNorway(server, allowed=lambda: True, now=lambda: clock[0])
+    first = asyncio.run(met.forecast(*LYON))
+    return {"server": server, "clock": clock, "met": met, "first": first}
+
+
+@when("the trip is shown again more than an hour later")
+def later(world: dict[str, Any]) -> None:
+    world["clock"][0] = KEEP_S + 60
+    world["again"] = asyncio.run(world["met"].forecast(*LYON))
+
+
+@then('Escale asks MET Norway with "If-Modified-Since" and keeps the forecast on a 304')
+def revalidated(world: dict[str, Any]) -> None:
+    assert "If-Modified-Since" in world["server"].calls[-1]
+    assert world["again"] == world["first"] != []
