@@ -18,6 +18,8 @@ from escale_flet.import_sheet import headline, travellers
 from escale_flet.stay_view import TINT, Action, action_rows, card, fact, facts
 from escale_flet.timeline import chip, duration
 
+LIVE = "Live"
+"""What a segment followed live says (S038)."""
 _KINDS = {
     "TrainReservation": ("Train", ft.Icons.TRAIN_OUTLINED),
     "FlightReservation": ("Flight", ft.Icons.FLIGHT),
@@ -184,10 +186,15 @@ def transport_body(
     on_ticket: Action | None,
     secondary: list[tuple[ft.IconData, str, Action]],
     titled: bool = True,
+    tracking: str | None = None,
 ) -> list[ft.Control]:
-    """Everything under the header bar of a transport's detail."""
+    """Everything under the header bar of a transport's detail; ``tracking``: whether it
+    is followed live, or why not (S038)."""
     body: list[ft.Control] = [_identity(r, titled), _journey(r), *_chips(r)]
     booking: list[ft.Control] = []
+    if tracking is not None:
+        icon = ft.Icons.SENSORS if tracking == LIVE else ft.Icons.SENSORS_OFF
+        booking.append(fact(icon, "Live data", tracking))
     if r.reference:
         booking.append(
             fact(ft.Icons.CONFIRMATION_NUMBER_OUTLINED, "Booking reference", r.reference)

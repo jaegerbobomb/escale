@@ -30,10 +30,11 @@ from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.passwords import MemoryPasswords
 from escale_core.pkpass import generic_pass
 from escale_core.settings import NetworkSources, SettingsFile
-from escale_core.sources import OSM_PLACES, WEATHER
+from escale_core.sources import OSM_PLACES, TRANSIT_LIVE, WEATHER
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
+from escale_core.transitous import Live
 from escale_core.venue_edit import new_restaurant
 from escale_core.watched import WatchedFolder
 from escale_core.weather import MetNorway
@@ -454,6 +455,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/ticket": None,
     "/trip-jump": None,
     "/trip-detail": None,
+    "/trip-live": None,
     "/flight-detail": None,
     "/flight-editor": None,
     "/flight-editor-date": None,
@@ -604,6 +606,18 @@ def enabled() -> bool:
     return os.environ.get("ESCALE_DEMO") == "1"
 
 
+class DemoLive:
+    """Transitous for the screenshots: every train found, on time (S038)."""
+
+    async def live(self, r: Any) -> Live:
+        from escale_core.transitous import Stop, trackable
+
+        if not trackable(r) or r.departure is None or r.arrival is None:
+            return Live(False, "not covered")
+        leaves, arrives = r.departure.time, r.arrival.time
+        return Live(True, departure=Stop(leaves, leaves, "4"), arrival=Stop(arrives, arrives, None))
+
+
 async def run(page: ft.Page) -> None:
     """Mount the shell and open the sheet that ``page.route`` names."""
     elements = ROUTES.get(page.route.rstrip("/"))
@@ -628,6 +642,7 @@ async def run(page: ft.Page) -> None:
         "/ticket",
         "/trip-jump",
         "/trip-detail",
+        "/trip-live",
         "/stay-detail",
         "/stay-editor",
         "/train-editor",
@@ -734,6 +749,8 @@ async def run(page: ft.Page) -> None:
         sources.set(OSM_PLACES, True)
     if route in ("/trip-weather", "/preferences-weather"):
         sources.set(WEATHER, True)
+    if route == "/trip-live":  # S038: the live source on, the train found
+        sources.set(TRANSIT_LIVE, True)
     account = Account(
         settings,
         MemoryPasswords(lasting=True),
@@ -767,6 +784,7 @@ async def run(page: ft.Page) -> None:
         sources=sources,
         places=DemoPlaces(),
         weather=MetNorway(demo_forecast, allowed=lambda: sources.enabled(WEATHER)),
+        live=DemoLive(),
         options=settings,
     )
     shell.mount(page)
@@ -817,6 +835,8 @@ async def run(page: ft.Page) -> None:
         await shell.show_ticket(shell.trip.reservations[0])
     elif route == "/trip-jump":
         await shell.jump("ESC-E1")
+    elif route == "/trip-live" and shell.trip is not None:
+        shell.open_detail(shell.trip.reservations[0])
     elif route == "/trip-detail" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[-1])
     elif route == "/stay-detail" and shell.trip is not None:

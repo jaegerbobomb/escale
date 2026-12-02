@@ -114,9 +114,11 @@ def detail_view(
     titled: bool = True,
     on_map: Action | None = None,
     on_complete: Action | None = None,
+    tracking: str | None = None,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
-    ``titled`` (a narrow window, whose header bar shows the title) no title repeats it."""
+    ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
+    ``tracking``: whether a transport is followed live, or why not (S038)."""
     if r.type == "LodgingReservation":
         return ft.Column(
             stay_body(r, open_url, on_document, titled, on_map, on_complete),
@@ -132,7 +134,7 @@ def detail_view(
         secondary.append((ft.Icons.SHARE_OUTLINED, "Share flight", on_share))
     if r.departure is not None or r.arrival is not None:
         return ft.Column(
-            transport_body(r, on_ticket, secondary, titled),
+            transport_body(r, on_ticket, secondary, titled, tracking),
             spacing=14,
             scroll=ft.ScrollMode.AUTO,
             expand=True,
