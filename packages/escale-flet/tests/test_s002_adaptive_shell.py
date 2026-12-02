@@ -185,13 +185,22 @@ def test_add_menu_entries_are_present_and_the_ready_ones_enabled() -> None:
     assert [cast(ft.Text, item.content).value for item in menu.items] == [
         "Search a train…",
         "Import a file…",
+        "From a shared place…",
         "Scan or paste…",
         "New trip…",
         "New outing…",
         "Add manually…",
     ]
-    # "Add manually…" since S018, "New outing…" since S033
-    assert [bool(item.disabled) for item in menu.items] == [True, False, True, True, False, False]
+    # "Add manually…" since S018, "New outing…" since S033, "From a shared place…" S019
+    assert [bool(item.disabled) for item in menu.items] == [
+        True,
+        False,
+        False,
+        True,
+        True,
+        False,
+        False,
+    ]
 
 
 def test_add_is_a_flat_split_button_at_the_start() -> None:

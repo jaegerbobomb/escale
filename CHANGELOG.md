@@ -6,6 +6,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-02
+
+### Added
+
+- Add → From a shared place…: paste a place shared from a maps app to make it a stay.
+  A CoMaps `geo:` place, a full Google Maps link, or a name and address are read
+  without the network; a Google Maps short link (what the Android app shares) is read
+  only with the new "Google Maps links" source on, off by default: one request to
+  Google, its redirect not followed. With "Places from OpenStreetMap" on, a place
+  without coordinates gets them. "Add as a stay" opens the stay editor pre-filled
+  (S019).
+
 ## [0.71.0] - 2026-12-02
 
 ### Added
@@ -834,7 +846,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.71.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.72.0...HEAD
+[0.72.0]: https://github.com/jaegerbobomb/escale/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/jaegerbobomb/escale/compare/v0.70.0...v0.71.0
 [0.70.0]: https://github.com/jaegerbobomb/escale/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/jaegerbobomb/escale/compare/v0.68.0...v0.69.0

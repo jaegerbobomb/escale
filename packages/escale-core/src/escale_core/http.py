@@ -52,3 +52,17 @@ def get_json(url: str, headers: dict[str, str], data: bytes | None = None) -> An
     except niquests.exceptions.RequestException as e:
         raise OSError(f"{type(e).__name__}: {e}") from e
     return answer.json()
+
+
+def location(url: str, headers: dict[str, str]) -> str | None:
+    """Where a GET of ``url`` redirects to, without following it (S019: one request to
+    a short link, nothing more); ``None`` when it does not redirect. Network errors are
+    ``OSError``."""
+    try:
+        answer = niquests.get(url, headers=headers, timeout=TIMEOUT_S, allow_redirects=False)
+    except niquests.exceptions.RequestException as e:
+        raise OSError(f"{type(e).__name__}: {e}") from e
+    if answer.status_code not in (301, 302, 303, 307, 308):
+        return None
+    target = answer.headers.get("location")
+    return target if isinstance(target, str) else None

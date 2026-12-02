@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.71.0-informational)
+![Version](https://img.shields.io/badge/version-0.72.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.71.0)
+## 🚆 What it does today (0.72.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -90,6 +90,8 @@ Escale is an independent project, not affiliated with KDE.
   your synced trips, editors, tickets, `.itinerary` imports, the account kept between
   starts, and Android's back button.
 - **Show your ticket** — full screen with its barcode, offline, one tap from the header.
+- **Add a shared place** — paste a place shared from Google Maps or CoMaps to make it
+  a stay; a Google short link is read only if you allow it, with one request.
 - **Know where you sleep** — stay details, "Manage booking on Booking.com / Airbnb",
   **Open in a map app**, and stays completed or found nearby from OpenStreetMap (opt-in).
 - **Trains live** — opt-in, from Transitous: delays (the booked time struck through),
@@ -110,7 +112,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 21 / 21 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 9 / 15 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 10 / 15 |
 | `browse` | all your trips, statistics | 9 / 9 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 10 |
@@ -118,7 +120,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.71.0 (split stories count through their parts). Each
+Counted from the stories at 0.72.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -204,7 +206,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S017a](stories/S017a-stay-detail.md) | Stay detail | timeline | done |
 | [S017b](stories/S017b-stay-editor.md) | Stay editor | timeline | done |
 | [S018](stories/S018-add-a-stay-by-hand.md) | Add a stay by hand | import | done |
-| [S019](stories/S019-import-a-shared-place.md) | Import a shared place (Google Maps, CoMaps, OpenStreetMap) | import | todo |
+| [S019](stories/S019-import-a-shared-place.md) | Import a shared place (Google Maps, CoMaps, OpenStreetMap) | import | done |
 | [S020](stories/S020-current-trip-look.md) | Current trip looks like the mockup | timeline | done |
 | [S021](stories/S021-current-ticket-shortcut.md) | Shortcut to the current ticket | timeline | done |
 | [S022](stories/S022-open-place-in-map-app.md) | Open a place in a map app | timeline | done |
