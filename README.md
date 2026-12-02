@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.67.1-informational)
+![Version](https://img.shields.io/badge/version-0.68.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,16 +56,16 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.67.1)
+## 🚆 What it does today (0.68.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
   KDE Itinerary export (`.itinerary`). A failed import keeps its file for a manual entry.
 - **Export trips** — one trip or all of them as an `.itinerary` file that KDE Itinerary
   (or Escale on another device) imports.
-- **Rail cards** — discount cards and passes imported like a ticket, listed in
-  **Passes & programs** with their barcode and validity, and synced through your
-  Nextcloud.
+- **Rail cards and passes** — discount cards and wallet passes (`.pkpass`) imported
+  like a ticket, listed in **Passes & programs** with their barcode and validity, and
+  synced through your Nextcloud.
 - **Show a trip on a map** — its places and route as a KML file for your maps app
   (Organic Maps, Google Earth…), with the maps you already downloaded.
 - **See your trips** — bookings grouped into trips, which you can rename, merge,
@@ -112,10 +112,10 @@ flowchart LR
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 1 / 9 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 9 / 11 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.67.1 (split stories count through their parts). Each
+Counted from the stories at 0.68.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -255,7 +255,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S055](stories/S055-passes-and-programs.md) | Discount cards and passes | comfort | split |
 | [S055a](stories/S055a-passes-and-programs-page.md) | Passes & programs: rail cards on the device | comfort | done |
 | [S055b](stories/S055b-passes-on-nextcloud.md) | Passes & programs on Nextcloud | comfort | done |
-| [S055c](stories/S055c-wallet-passes.md) | Wallet passes that belong to no trip | comfort | todo |
+| [S055c](stories/S055c-wallet-passes.md) | Wallet passes that belong to no trip | comfort | done |
 | [S056](stories/S056-share-location-matrix.md) | Share my location over Matrix | comfort | proposed |
 | [S057](stories/S057-linux-flatpak.md) | Linux package with the extractor | packaging | proposed |
 | [S058](stories/S058-signed-release-apk.md) | Signed release APK from a tag | packaging | split |

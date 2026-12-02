@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-02
+
+### Added
+
+- A wallet pass that belongs to no trip (a museum's annual pass, a loyalty card) is
+  imported as a card: Escale reads the `.pkpass` itself when the extractor finds no
+  booking in it, keeps the file, and lists the pass in Passes & programs with its
+  barcode, description, holder and validity. It syncs with the rail cards (S055c).
+
 ## [0.67.1] - 2026-12-02
 
 ### Fixed
@@ -796,7 +805,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.67.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.68.0...HEAD
+[0.68.0]: https://github.com/jaegerbobomb/escale/compare/v0.67.1...v0.68.0
 [0.67.1]: https://github.com/jaegerbobomb/escale/compare/v0.67.0...v0.67.1
 [0.67.0]: https://github.com/jaegerbobomb/escale/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/jaegerbobomb/escale/compare/v0.65.0...v0.66.0
