@@ -3,10 +3,9 @@ id: S041
 title: "Notify changes"
 epic: live
 depends_on: [S040]
-status: proposed
-estimate: M
+status: split
 bdd: true
-updated: "2026-11-25"
+updated: "2026-12-03"
 ---
 
 ## User story
@@ -29,3 +28,10 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-12-03: the maintainer chose notifications for the night, "surtout utile pour
+  intégrer les portes dans les aéroports, l'embarquement ou les retards", and through
+  ntfy rather than Google. Investigation #115: flights' gate and boarding come from
+  the boarding pass's own updates (S045); a notification while Escale is closed needs
+  something that watches, which a Flet app on Android does not do. Split, to
+  validate: **S041a** notifications while the app is open, **S041b** a watcher on the
+  user's server that publishes to ntfy (with an ADR: a new deployable part).

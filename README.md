@@ -117,7 +117,7 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 11 / 16 |
 | `browse` | all your trips, statistics | 9 / 9 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 10 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 11 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
@@ -246,7 +246,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S040](stories/S040-train-real-time.md) | Train delays and platform changes | live | split |
 | [S040a](stories/S040a-transitous-live-data.md) | Live data of a train from Transitous | live | done |
 | [S040b](stories/S040b-delays-on-the-timeline.md) | Delays, platforms and cancellations on the timeline | live | done |
-| [S041](stories/S041-change-notifications.md) | Notify changes | live | proposed |
+| [S041](stories/S041-change-notifications.md) | Notify changes | live | split |
+| [S041a](stories/S041a-notifications-in-the-app.md) | Notify changes while Escale is open | live | proposed |
+| [S041b](stories/S041b-ntfy-watcher.md) | Notify changes through ntfy, Escale closed | live | proposed |
 | [S042](stories/S042-alternative-connections.md) | Find alternative connections | live | proposed |
 | [S043](stories/S043-local-transfers.md) | Local transfers between places | live | proposed |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | proposed |

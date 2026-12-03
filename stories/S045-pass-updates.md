@@ -29,3 +29,7 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-12-03: the way flights' gates and boarding reach Escale (investigation #115).
+  The update request (`GET <webServiceURL>/v1/passes/<type>/<serial>`,
+  `Authorization: ApplePass <token>`) is to confirm on a real boarding pass: which
+  airlines serve updates is not known.
