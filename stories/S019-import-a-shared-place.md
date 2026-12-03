@@ -19,7 +19,7 @@ updated: "2026-12-02"
 ```mermaid
 flowchart LR
     S["Google Maps: Share"] --> R{"Escale receives text"}
-    P["Paste into Add → From a shared place…"] --> R
+    P["Paste into Add → Scan or paste…"] --> R
     R --> L{"only a maps.app.goo.gl link?"}
     L -- "yes, and 'Google Maps links' enabled" --> H["one GET, redirect not followed: read Location"]
     L -- no --> X
@@ -34,7 +34,7 @@ flowchart LR
 ## Technical description
 
 - **Input.** On Android (later iOS), Escale is a share target for `text/plain`; on
-  every platform, "Add → From a shared place…" accepts pasted text. Receiving share
+  every platform, "Add → Scan or paste…" accepts pasted text. Receiving share
   intents in a Flet app is an open question (investigation issue).
 - **What Google actually shares.** A share from the Google Maps Android app is **only a
   short link**, e.g. `https://maps.app.goo.gl/<id>?g_st=ac` (sample from the maintainer,
@@ -129,8 +129,10 @@ flowchart LR
   request.
 - 2026-11-24: validated by the maintainer (`todo`).
 - 2026-12-02: second sample from the maintainer (Horizons Lodges Lompoul): same format,
-  kept as a fixture. Done with these choices: the entry is "Add → From a shared
-  place…", a paste (receiving Android shares is S025b); the "Address lookup" is the
+  kept as a fixture. Done with these choices: the entry is "Add → Scan or
+  paste…", a paste (receiving Android shares is S025b); the "Address lookup" is the
   existing "Places from OpenStreetMap" source (S023a); OpenStreetMap links
   (`openstreetmap.org/node/…`) are left for later, no sample asked for them. Checked
   against the real short link: one request, not followed, gives the name and town.
+- 2026-12-03: the maintainer asked to merge the paste into the existing "Scan or paste…"
+  entry rather than a new one; the main way in is Android's share sheet (S025b).

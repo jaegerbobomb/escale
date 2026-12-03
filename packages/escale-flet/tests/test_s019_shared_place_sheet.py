@@ -58,7 +58,7 @@ class World:
 
     def paste(self) -> None:
         [menu] = [c for c in self.shell.add_button.controls if isinstance(c, ft.PopupMenuButton)]
-        [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "From a shared place…"]
+        [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "Scan or paste…"]
         click(item)
         field = tagged(self.page.dialog, "field", "shared_place")
         field.value = self.text
