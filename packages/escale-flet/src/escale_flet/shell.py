@@ -185,14 +185,14 @@ _FIRST_DATES = ("check_in_date", "departure_date", "start_date", "pickup_date")
 """The date a new booking's editor starts on, by kind (S067)."""
 
 IMPORT_ENTRY = "Import a file…"
-SHARED_ENTRY = "From a shared place…"
+SHARED_ENTRY = "Scan or paste…"
+"""Paste a shared place (S019); scanning a barcode comes with S026."""
 MANUAL_ENTRY = "Add manually…"
 OUTING_ENTRY = "New outing…"
 ADD_MENU_ENTRIES: tuple[str, ...] = (
     "Search a train…",
     IMPORT_ENTRY,
     SHARED_ENTRY,
-    "Scan or paste…",
     "New trip…",
     OUTING_ENTRY,
     MANUAL_ENTRY,

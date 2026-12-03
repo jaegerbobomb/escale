@@ -4,7 +4,7 @@ Found where to sleep in Google Maps or CoMaps? Make it a stay without typing its
 address.
 
 1. In the maps app, share the place and copy what it shares.
-2. In Escale, **Add** ▾ → **From a shared place…**, paste, then **Continue**.
+2. In Escale, **Add** ▾ → **Scan or paste…**, paste, then **Continue**.
 3. Escale shows the place it understood. Choose **Add as a stay**: the stay editor opens
    with its name and address; set the dates and save.
 

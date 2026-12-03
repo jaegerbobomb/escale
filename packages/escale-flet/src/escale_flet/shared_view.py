@@ -31,7 +31,7 @@ def paste_dialog(
     sheet: bool = False,
 ) -> tuple[ft.AlertDialog | ft.BottomSheet, ft.TextField]:
     field = ft.TextField(
-        label="Shared place",
+        label="Shared place or link",
         hint_text=HINT,
         multiline=True,
         min_lines=3,
@@ -45,7 +45,7 @@ def paste_dialog(
 
     cancel = ft.TextButton("Cancel", on_click=on_cancel)
     ok = ft.FilledButton("Continue", on_click=go)
-    title = ft.Text("Add a Shared Place", size=17, weight=ft.FontWeight.W_700)
+    title = ft.Text("Paste", size=17, weight=ft.FontWeight.W_700)
     data = {"shared_place": True}
     if sheet:
         return ft.BottomSheet(
