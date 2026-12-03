@@ -46,6 +46,9 @@ class FakePlaces:
     async def search(self, name: str, town: str) -> list[Candidate]:
         return []
 
+    async def find(self, name: str, town: str) -> list[Candidate]:
+        return []
+
     async def nearby(self, place: str, radius: int) -> list[Candidate]:
         self.asked.append((place, radius))
         if self.down:

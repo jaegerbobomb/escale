@@ -18,7 +18,10 @@ TITLE = "OpenStreetMap"
 
 
 def _where(c: Candidate) -> str:
-    return " · ".join(p for p in (c.kind, ", ".join(p for p in (c.street, c.city) if p)) if p)
+    """Its kind, then where: street, town and country, as the search may be worldwide
+    (S075a)."""
+    where = ", ".join(p for p in (c.street, c.city, c.country) if p)
+    return " · ".join(p for p in (c.kind, where) if p)
 
 
 def candidates_dialog(

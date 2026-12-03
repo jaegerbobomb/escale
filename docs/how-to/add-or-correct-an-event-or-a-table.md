@@ -22,4 +22,7 @@ place's local time, as the booking had them.
 - **Restaurant**: name, address and coordinates, telephone, e-mail and website; start
   and end of the reservation; the party size; booking reference and name.
 
+To fill in a venue's or a restaurant's address from OpenStreetMap, see
+[Find an event's or a restaurant's place on the map](find-an-event-or-a-table-on-the-map.md).
+
 A rental car has no editor yet.

@@ -76,3 +76,16 @@ def map_links(place: object) -> MapLinks | None:
         geo=f"geo:0,0?q={quote(address, safe='')}",
         web=f"{OSM}/search?query={quote_plus(address)}",
     )
+
+
+def place_of(r: object) -> Mapping[str, Any] | None:
+    """The place a booking is at: an event's venue (``location``), a stay's lodging or a
+    table's restaurant (``reservationFor``); ``None`` for anything else (S075a)."""
+    kind = getattr(r, "type", None)
+    target = _m(_m(getattr(r, "raw", None)).get("reservationFor"))
+    if kind == "EventReservation":
+        venue = target.get("location")
+        return venue if isinstance(venue, Mapping) else None
+    if kind in ("LodgingReservation", "FoodEstablishmentReservation"):
+        return target or None
+    return None

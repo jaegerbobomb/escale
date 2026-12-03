@@ -35,7 +35,7 @@ from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.transitous import Live
-from escale_core.venue_edit import new_restaurant
+from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import WatchedFolder
 from escale_core.weather import MetNorway
 from escale_flet.import_sheet import phone_sheet
@@ -207,6 +207,22 @@ class DemoPlaces:
                 osm_url="https://www.openstreetmap.org/node/1",
             ),
             Candidate(name=f"{name} Annex", kind="Guest house", city=town),
+        ]
+
+    async def find(self, name: str, town: str) -> list[Candidate]:
+        """Any kind of place (S075a): a nature reserve, then a village of that name."""
+        return [
+            Candidate(
+                name=name,
+                kind="Nature reserve",
+                city=town or "Bandia",
+                country="SN",
+                latitude="14.5891",
+                longitude="-17.0094",
+                website="https://example.org/bandia",
+                osm_url="https://www.openstreetmap.org/way/1",
+            ),
+            Candidate(name=name.split()[-1], kind="Village", country="SN"),
         ]
 
     async def nearby(self, place: str, radius: int) -> list[Candidate]:
@@ -475,6 +491,10 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/new-restaurant-travellers": None,
     "/stay-complete": None,
     "/stays-nearby": None,
+    "/event-osm": None,
+    "/event-find": None,
+    "/event-find-candidates": None,
+    "/event-find-filled": None,
     "/trip-cancelled": None,
     "/trip-later": None,
     "/trip-car": None,
@@ -553,7 +573,10 @@ with its stations' countries, so the border cards show
 made, with a dinner booked since (S033); ``/new-trip`` the "New trip" window,
 ``/trip-planned`` the trip "Scotland" it made, with a stay booked since (S074),
 ``/trip-planned-empty`` the same before any booking, ``/my-trips-planned`` its card;
-``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
+``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a);
+``/event-osm`` the concert's detail with OpenStreetMap on, ``/event-find`` a new
+event's editor with its venue typed, ``/event-find-candidates`` the places found for
+it, ``/event-find-filled`` the editor once one is picked (S075a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
 ``/new-bus-attached`` a new coach trip's, keeping the file of an import that found
@@ -695,6 +718,7 @@ async def run(page: ft.Page) -> None:
         "/event-editor",
         "/stay-complete",
         "/stays-nearby",
+        "/event-osm",
         "/changed-elsewhere",
         "/document-not-here",
         "/my-trips",
@@ -805,7 +829,14 @@ async def run(page: ft.Page) -> None:
         downloads.mkdir()
         (downloads / "boarding-pass.pdf").write_bytes(b"%PDF-1.4 demo")
         settings.save_watched(WatchedFolder(True, str(downloads), 1.0))
-    if route in ("/stay-complete", "/stays-nearby"):
+    if route in (
+        "/stay-complete",
+        "/stays-nearby",
+        "/event-osm",
+        "/event-find",
+        "/event-find-candidates",
+        "/event-find-filled",
+    ):
         sources.set(OSM_PLACES, True)
     if route in ("/trip-weather", "/preferences-weather"):
         sources.set(WEATHER, True)
@@ -926,6 +957,19 @@ async def run(page: ft.Page) -> None:
         shell.open_detail(shell.trip.reservations[1])
         complete = tagged(shell.body, "action", "Complete from OpenStreetMap")
         await complete.on_click(None)
+    elif route == "/event-osm" and shell.trip is not None:  # S075a
+        shell.open_detail(next(r for r in shell.trip.reservations if r.reference == "ESC-E1"))
+    elif route in ("/event-find", "/event-find-candidates", "/event-find-filled"):
+        shell.new_booking(new_event())
+        dialogs = getattr(page, "_dialogs", None)
+        venue = tagged(dialogs, "field", "venue_name")
+        venue.value = "Réserve naturelle de Bandia"
+        venue.on_change(None)
+        if route != "/event-find":
+            await tagged(dialogs, "find", "venue_name").on_click(None)
+        if route == "/event-find-filled":
+            await tagged(getattr(page, "_dialogs", None), "candidate", 0).on_click(None)
+            await _scroll_dialog_down(page)
     elif route == "/stays-nearby":
         shell._on_manual_kind("stay")
         if shell._nearby is not None:

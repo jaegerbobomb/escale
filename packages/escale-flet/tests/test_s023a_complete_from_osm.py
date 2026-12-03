@@ -52,6 +52,9 @@ class FakePlaces:
             raise OSError("unreachable")
         return self.found
 
+    async def find(self, name: str, town: str) -> list[Candidate]:
+        return []
+
     async def nearby(self, place: str, radius: int) -> list[Candidate]:
         return []
 

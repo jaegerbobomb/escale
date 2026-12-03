@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-03
+
+### Added
+
+- An event's or a restaurant table's place found in OpenStreetMap (S075a): **Find in
+  OpenStreetMap…** on their detail, and a search button next to the venue's (or the
+  restaurant's) name in their editors, when the source "Places from OpenStreetMap" is
+  on and the place has no coordinates. Any kind of place is searched (S023a keeps to
+  lodgings); the one picked fills the place's empty fields only, and links it to
+  openstreetmap.org.
+- **Open in a map app** on an event's and a table's detail, when their place has
+  coordinates or an address.
+
 ## [0.74.1] - 2026-12-03
 
 ### Fixed
@@ -893,7 +906,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.74.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.75.0...HEAD
+[0.75.0]: https://github.com/jaegerbobomb/escale/compare/v0.74.1...v0.75.0
 [0.74.1]: https://github.com/jaegerbobomb/escale/compare/v0.74.0...v0.74.1
 [0.74.0]: https://github.com/jaegerbobomb/escale/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/jaegerbobomb/escale/compare/v0.72.1...v0.73.0

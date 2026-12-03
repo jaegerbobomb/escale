@@ -54,6 +54,15 @@ class EditorKind[F]:
     problems: Callable[[F, ExtractedReservation], list[str]]
 
 
+@dataclass(frozen=True)
+class Finder[F]:
+    """A field's "Find in OpenStreetMap" button (S075a): ``look_up`` gets the fields as
+    typed and a function that puts found ones in the editor."""
+
+    field: str
+    look_up: Callable[[F, Callable[[F], None]], Awaitable[None]]
+
+
 TRAVELLERS_HELP = "Several travellers? Separate their names with commas."
 """Under the travellers' field: ``editing.names`` splits it at commas (S005 will give
 each traveller a booking of their own)."""
@@ -200,11 +209,13 @@ def action_editor[F](
     show: Callable[[ft.DialogControl], None] | None = None,
     note: str | None = None,
     known_travellers: Sequence[str] = (),
+    find: Finder[F] | None = None,
 ) -> ft.AlertDialog | ft.BottomSheet:
     """A floating dialog, or a bottom sheet on a phone (``sheet``), as libadwaita's
     AdwDialog presents itself. ``data["values"]`` gives the fields as typed so far;
     ``show`` puts a date or time picker above it (no picker buttons without it);
-    ``note`` is a line above the form (the file a new booking keeps, S064)."""
+    ``note`` is a line above the form (the file a new booking keeps, S064); ``find``
+    puts "Find in OpenStreetMap" at the end of a field (S075a)."""
     inputs: dict[str, ft.TextField] = {}
     save = ft.FilledButton("Save")
     errors = ft.Column(spacing=2, tight=True)
@@ -228,6 +239,14 @@ def action_editor[F](
             await on_save(current())
 
     save.on_click = do_save
+
+    def fill(found: F) -> None:
+        for name, field in inputs.items():
+            field.value = getattr(found, name)
+            with contextlib.suppress(RuntimeError, AssertionError):  # not on a page
+                field.update()
+        check()
+
     values = initial if initial is not None else kind.read(r)
     names = {f.name for f in fields(values)}  # type: ignore[arg-type]
     assert names == {n for _, g in kind.groups for n, _, _ in g}
@@ -255,6 +274,17 @@ def action_editor[F](
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):
                 field.suffix_icon = picker_button(name, hint, field, check, show)
+            if find is not None and name == find.field:
+
+                async def look_up(_: Any) -> None:
+                    await find.look_up(current(), fill)
+
+                field.suffix_icon = ft.IconButton(
+                    ft.Icons.TRAVEL_EXPLORE,
+                    tooltip="Find in OpenStreetMap…",
+                    on_click=look_up,
+                    data={"find": name},
+                )
             if rows:
                 rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
             rows.append(_entry_row(field))

@@ -3,10 +3,10 @@ id: S075a
 title: "Find an event's or a table's place"
 epic: import
 depends_on: [S022, S023a, S031a]
-status: todo
-estimate: M
+status: done
 bdd: true
 updated: "2026-12-03"
+released_in: "0.75.0"
 ---
 
 ## User story
@@ -63,3 +63,16 @@ updated: "2026-12-03"
 ## Notes
 
 - Split from S075 on 2026-12-03, validated by the maintainer with the editor button.
+- 2026-12-03, delivered in 0.75.0:
+  - `escale_core.osm`: `places` (any kind of place, its kind from Nominatim's type),
+    `Nominatim.find` and `OpenStreetMap.find` (the town only when known),
+    `venue_query`, `with_place` (the editor's fields) and `located` (the booking);
+  - `escale_core.maps.place_of`: an event's venue, a stay's or a table's place;
+  - the detail's rows "Find in OpenStreetMap…" and "Open in a map app"; the editors'
+    search button (`editor.Finder`), whose candidates show above the editor;
+  - demo views `event-osm`, `event-find`, `event-find-candidates`,
+    `event-find-filled`; how-to `docs/how-to/find-an-event-or-a-table-on-the-map.md`.
+  - seen on the 380 px screenshots: a window crossing 450 px while the places were
+    above the editor rebuilt the editor, and `pop_dialog` closed the places instead;
+    the editor now waits for them to close (red → green:
+    `test_the_candidates_stay_above_the_editor_when_the_window_narrows`).

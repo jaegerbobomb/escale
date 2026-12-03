@@ -84,6 +84,11 @@ VIEWS: dict[str, str] = {
     "trip-car": "/trip-car",
     # The hotel's candidates from OpenStreetMap (S023a).
     "stay-complete": "/stay-complete",
+    # An event's place found in OpenStreetMap, from its detail and its editor (S075a).
+    "event-osm": "/event-osm",
+    "event-find": "/event-find",
+    "event-find-candidates": "/event-find-candidates",
+    "event-find-filled": "/event-find-filled",
     # The places to stay near London (S023b).
     "stays-nearby": "/stays-nearby",
     # The museum's editor, and a new restaurant table's (S031a).
