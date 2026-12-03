@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.74.1] - 2026-12-03
+
+### Fixed
+
+- On Android, sharing to Escale crashed with "[resolve error] on_shared: tuple index
+  out of range" instead of opening what was shared (S025b).
+
 ## [0.74.0] - 2026-12-03
 
 ### Added
@@ -886,7 +893,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.74.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.74.1...HEAD
+[0.74.1]: https://github.com/jaegerbobomb/escale/compare/v0.74.0...v0.74.1
 [0.74.0]: https://github.com/jaegerbobomb/escale/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/jaegerbobomb/escale/compare/v0.72.1...v0.73.0
 [0.72.1]: https://github.com/jaegerbobomb/escale/compare/v0.72.0...v0.72.1

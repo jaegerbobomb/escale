@@ -4,9 +4,10 @@ extension, a Flet service whose Dart side wraps ``receive_sharing_intent``.
 Only a built APK has the Dart side (``src/flutter/flet_escale_share``, packaged with
 this distribution so that ``flet build`` finds it); elsewhere the service is never
 created.
-"""
 
-from __future__ import annotations
+No ``from __future__ import annotations`` here: Flet reads ``on_shared``'s annotation
+at run time to build the event, and cannot read a postponed (string) one.
+"""
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
