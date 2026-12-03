@@ -9,13 +9,16 @@ Scotland:
 2. Give it a name, a first day and a last day (the calendar buttons pick the days).
 3. Click **Create**. **My trips** opens on the new trip.
 
-The trip shows "planned" with its days. Every booking you add for those days joins it
-afterwards: a train, a stay, a museum ticket. It keeps the name you gave it.
+Until you book anything, the trip shows one card with a suitcase, "planned" and its
+days. Every booking you add for those days joins it afterwards: a train, a stay, a
+museum ticket. The trip keeps the name and the days you gave it, and from the first
+booking on it shows your bookings only.
 
 If the days overlap a trip you already have, the two become one trip with the new name;
 rename it or split it afterwards (see [Rename a trip](rename-a-trip.md) and
 [Merge or split trips](merge-or-split-trips.md)).
 
 It syncs to your calendar like your bookings: KDE Itinerary and other calendar apps show
-it as an event over those days. To remove it, open it in the trip and choose **Delete
-Booking…** in its menu (⋮).
+it as an event over those days. To remove an empty planned trip, open its card and
+choose **Delete Booking…** in its menu (⋮); once it holds bookings, delete the trip
+(see [Delete a trip](delete-a-trip.md)).

@@ -119,3 +119,24 @@ def test_the_last_day_must_not_come_before_the_first() -> None:
 def test_the_name_must_not_be_empty() -> None:
     with pytest.raises(ValueError):
         new_trip(" ", date(2026, 12, 7), date(2026, 12, 12), LONDON)
+
+
+def test_a_planned_trip_shows_only_while_nothing_else_is_in_it() -> None:
+    from escale_core.outings import bookings, is_planned_trip
+
+    store = InMemoryReservationStore()
+    scotland(store_world := {"store": store})
+    [alone] = trips_of(store)
+    assert bookings(alone.reservations) == alone.reservations  # nothing else: shown
+    stay(store_world)
+    [trip] = trips_of(store)
+    [shown] = bookings(trip.reservations)
+    assert shown.type == "LodgingReservation"
+    assert is_planned_trip(next(r for r in trip.reservations if r is not shown))
+
+
+def test_a_planned_outing_is_not_a_planned_trip() -> None:
+    from escale_core.outings import is_planned_trip, new_outing
+
+    assert not is_planned_trip(new_outing("Birthday", date(2026, 12, 7), LONDON))
+    assert is_planned_trip(new_trip("Scotland", date(2026, 12, 7), date(2026, 12, 12), LONDON))

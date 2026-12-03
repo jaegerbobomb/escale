@@ -40,7 +40,10 @@ released_in: "0.74.0"
   those days.
 - After Create, My trips opens on the new trip, with a toast.
 - In the timeline, a planned event over several days says its days ("Mon 7 Dec to Sat 12
-  Dec · planned"), not "planned, all day".
+  Dec · planned"), not "planned, all day", with a suitcase icon, not an event's ticket.
+  Its card shows only while the trip holds nothing else: once a booking joins, the
+  timeline, "Jump to" and the My trips card show the bookings only. In My trips, an
+  empty planned trip's card has the suitcase and says "Planned".
 - Dates that overlap an existing trip make the planned trip join it, as any booking
   would: the existing trip takes the new name. Said in the how-to, not prevented.
 
@@ -76,6 +79,12 @@ released_in: "0.74.0"
 * **When** a stay in Edinburgh from 8 to 10 December is added
 * **Then** the stay is in the trip "Scotland"
 
+### Scenario: The planned trip's card goes once a booking joins
+
+* **Given** the planned trip "Scotland" from 7 to 12 December
+* **When** a stay in Edinburgh from 8 to 10 December is added
+* **Then** the trip's timeline shows the stay and no planned card
+
 ### Scenario: The last day before the first
 
 * **Given** the "New trip" window
@@ -102,3 +111,8 @@ released_in: "0.74.0"
   - demo views `new-trip`, `trip-planned`, `add-menu-trip`, `add-menu-trips`,
     `add-menu-opened`; how-to `docs/how-to/plan-a-trip.md`, the menu table in
     `docs/reference/window-layout.md`.
+- 2026-12-03, after the first screenshots, the maintainer: "cache la carte du trip prévu
+  dès qu'il y a une résa, et quand il n'y a rien mets lui plutôt l'icone valise ou
+  island". Flet has no island icon (only `BEACH_ACCESS`, a parasol): the suitcase
+  (`LUGGAGE_OUTLINED`) it is. `escale_core.outings.bookings` and `is_planned_trip`;
+  a planned outing (S033) keeps its card, as before.

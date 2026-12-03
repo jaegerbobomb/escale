@@ -17,7 +17,7 @@ from escale_core.clocks import ClockChange, clock_changes
 from escale_core.countries import BorderCrossing, border_crossings
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
-from escale_core.outings import is_planned
+from escale_core.outings import bookings, is_planned, is_planned_trip
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.transitous import Live
@@ -49,6 +49,15 @@ _ICONS = {
     "RentalCarReservation": ft.Icons.DIRECTIONS_CAR_OUTLINED,
 }
 RENTAL = "RentalCarReservation"
+
+
+def icon_of(r: ExtractedReservation) -> ft.IconData:
+    """A booking's icon by its kind; a suitcase for a trip planned by hand (S074)."""
+    if is_planned_trip(r):
+        return ft.Icons.LUGGAGE_OUTLINED
+    return _ICONS.get(r.type, ft.Icons.EVENT_NOTE_OUTLINED)
+
+
 LODGING = "LodgingReservation"
 PARTS = {
     "pickup": ("pickupTime", "Rental Car Pick-up"),
@@ -409,7 +418,7 @@ def _segment_body(
     start, end = span(r) or (now, now)
     title_row: list[ft.Control] = [
         ft.Icon(
-            _ICONS.get(r.type, ft.Icons.EVENT_NOTE_OUTLINED),
+            icon_of(r),
             size=20,
             color=ft.Colors.ON_SURFACE_VARIANT,
         ),
@@ -453,7 +462,7 @@ def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = Non
     start, _ = _when(r, part) or (now, now)
     row: list[ft.Control] = [
         ft.Icon(
-            _ICONS.get(r.type, ft.Icons.EVENT_NOTE_OUTLINED),
+            icon_of(r),
             size=18,
             color=ft.Colors.ON_SURFACE_VARIANT,
         ),
@@ -785,14 +794,14 @@ def _header(trip: Trip, trailing: ft.Control | None = None) -> ft.Control:
 def jump_entries(trip: Trip, on_jump: OnTicket) -> list[ft.Control]:
     """One entry per segment: time and title; a click jumps to its card (S011)."""
     entries: list[ft.Control] = []
-    for r in trip.reservations:
+    for r in bookings(trip.reservations):
         start, _ = span(r) or (trip.start, trip.start)
         entries.append(
             ft.Container(
                 ft.Row(
                     [
                         ft.Icon(
-                            _ICONS.get(r.type, ft.Icons.EVENT_NOTE_OUTLINED),
+                            icon_of(r),
                             size=18,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
@@ -835,7 +844,7 @@ def elements(trip: Trip) -> list[tuple[ExtractedReservation, str | None]]:
     """What the timeline shows, in time order: each booking, a rental car as its pick-up
     and its drop-off (S031b), and a stay as its card and its check-out (S072)."""
     found: list[tuple[ExtractedReservation, str | None]] = []
-    for r in trip.reservations:
+    for r in bookings(trip.reservations):  # S074: a planned trip's card while it is empty
         if r.type == RENTAL:
             parts = [p for p in ("pickup", "dropoff") if _when(r, p) is not None]
             found += [(r, p) for p in parts] if len(parts) == 2 else [(r, None)]

@@ -127,9 +127,12 @@ VIEWS: dict[str, str] = {
     # A planned outing: its window, then the outing with a dinner booked since (S033).
     "new-outing": "/new-outing",
     "outing-planned": "/outing-planned",
-    # A planned trip: its window, then the trip with a stay booked since (S074).
+    # A planned trip: its window, the trip with a stay booked since, the trip and its card
+    # before any booking (S074).
     "new-trip": "/new-trip",
     "trip-planned": "/trip-planned",
+    "trip-planned-empty": "/trip-planned-empty",
+    "my-trips-planned": "/my-trips-planned",
     # A new coach trip keeping the file of an import that found nothing (S064).
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",

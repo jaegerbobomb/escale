@@ -11,6 +11,7 @@ to the last at 23:59: the bookings of those days join it by the trip rules.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date, datetime, time, tzinfo
 
 from escale_core.extraction import ExtractedReservation
@@ -59,6 +60,21 @@ def new_trip(name: str, first: date, last: date, zone: tzinfo) -> ExtractedReser
 def is_planned(r: ExtractedReservation) -> bool:
     """Whether ``r`` is an outing or a trip planned by hand rather than a booking."""
     return r.type == "EventReservation" and r.raw.get("reservationStatus") == PENDING
+
+
+def is_planned_trip(r: ExtractedReservation) -> bool:
+    """Whether ``r`` is a trip planned by hand (S074): planned, over more than a day."""
+    from escale_core.trips import span  # trips groups what this module makes
+
+    timing = span(r) if is_planned(r) else None
+    return timing is not None and timing[0].date() != timing[1].date()
+
+
+def bookings(reservations: Sequence[ExtractedReservation]) -> tuple[ExtractedReservation, ...]:
+    """What a trip shows: its bookings, without a planned trip's own event once anything
+    else is in it (S074)."""
+    real = tuple(r for r in reservations if not is_planned_trip(r))
+    return real or tuple(reservations)
 
 
 async def create_outing(

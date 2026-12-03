@@ -11,8 +11,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 ### Added
 
 - **New trip…**: a name, a first and a last day make a planned trip before any ticket;
-  the bookings of those days join it, and it keeps its name. It syncs as an event over
-  those days, as a planned outing does (S074).
+  the bookings of those days join it, and it keeps its name. Empty, it shows one card
+  with a suitcase; from the first booking on, only the bookings. It syncs as an event
+  over those days, as a planned outing does (S074).
 
 ### Changed
 

@@ -498,6 +498,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/outing-planned": None,
     "/new-trip": None,
     "/trip-planned": None,
+    "/trip-planned-empty": None,
+    "/my-trips-planned": None,
     "/new-ferry": None,
     "/new-flight": None,
     "/new-bus-attached": None,
@@ -549,7 +551,8 @@ with its stations' countries, so the border cards show
 (S049a);
 ``/new-outing`` the "New outing" window, ``/outing-planned`` the outing "Birthday" it
 made, with a dinner booked since (S033); ``/new-trip`` the "New trip" window,
-``/trip-planned`` the trip "Scotland" it made, with a stay booked since (S074);
+``/trip-planned`` the trip "Scotland" it made, with a stay booked since (S074),
+``/trip-planned-empty`` the same before any booking, ``/my-trips-planned`` its card;
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a); ``/stays-nearby``
 the places to stay near London (S023b); ``/bus-editor`` a coach trip's editor,
 ``/new-ferry`` a new ferry crossing's (S030);
@@ -768,10 +771,10 @@ async def run(page: ft.Page) -> None:
                 late["startTime"] = "2027-03-12T20:00:00+01:00"
                 moved = reservation_from_jsonld(late, ())
                 await store.add(None, [moved] if moved else [])
-    elif route in ("/new-trip", "/trip-planned"):
+    elif route in ("/new-trip", "/trip-planned", "/trip-planned-empty", "/my-trips-planned"):
         today = datetime.fromisoformat("2026-12-03T09:00:00+00:00")
         clock = lambda: today  # noqa: E731
-        if route == "/trip-planned":
+        if route != "/new-trip":
             from datetime import date
             from zoneinfo import ZoneInfo
 
@@ -779,8 +782,9 @@ async def run(page: ft.Page) -> None:
 
             london = ZoneInfo("Europe/London")
             await create_trip(store, "Scotland", date(2026, 12, 7), date(2026, 12, 12), london)
-            stay = reservation_from_jsonld(SCOTLAND_STAY, ())
-            await store.add(None, [stay] if stay else [])
+            if route == "/trip-planned":
+                stay = reservation_from_jsonld(SCOTLAND_STAY, ())
+                await store.add(None, [stay] if stay else [])
     elif route == "/bus-editor":
         [bus] = [r for r in [reservation_from_jsonld(BUS, ("demo",))] if r]
         await store.add(Document("demo", "coach.pdf", "application/pdf"), [bus])
@@ -940,7 +944,9 @@ async def run(page: ft.Page) -> None:
         shell._on_new_outing(None, ("Birthday", "2027-03-12"))  # S033
     elif route == "/new-trip":
         shell._on_new_trip(None, ("Scotland", "2026-12-07", "2026-12-12"))  # S074
-    elif route == "/trip-planned":
+    elif route == "/my-trips-planned":
+        shell.select(Tab.TRIPS)
+    elif route in ("/trip-planned", "/trip-planned-empty"):
         shell.select(Tab.TRIPS)
         planned = next((t for t in shell.trips if t.name == "Scotland"), None)
         if planned is not None:

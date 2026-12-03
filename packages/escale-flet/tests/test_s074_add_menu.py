@@ -43,6 +43,11 @@ def test_the_menu_in_my_trips() -> None:
     pass
 
 
+@scenario("S074.feature", "The planned trip's card goes once a booking joins")
+def test_the_planned_trips_card_goes_once_a_booking_joins() -> None:
+    pass
+
+
 @scenario("S074.feature", "The last day before the first")
 def test_the_last_day_before_the_first() -> None:
     pass
@@ -199,3 +204,95 @@ def test_on_a_phone_new_trip_is_a_sheet_and_follows_the_window(tmp_path: Path) -
     world.shell.resize(1000)
     assert isinstance(world.page.dialog, ft.AlertDialog)
     assert tagged(world.page.dialog, "field", "trip_name").value == "Scotland"
+
+
+def _planned_scotland(world: World, *, with_stay: bool) -> Any:
+    from datetime import date
+    from zoneinfo import ZoneInfo
+
+    from escale_core.outings import create_trip
+
+    world.start()
+    zone = ZoneInfo("Europe/London")
+    asyncio.run(create_trip(world.store, "Scotland", date(2026, 12, 7), date(2026, 12, 12), zone))
+    if with_stay:
+        stay = reservation_from_jsonld(
+            {**LONDON_STAY, "checkinTime": "2026-12-08T15:00:00+00:00"}, ()
+        )
+        assert stay is not None
+        asyncio.run(world.store.add(None, [stay]))
+    asyncio.run(world.shell.refresh())
+    [trip] = world.shell.trips
+    return trip
+
+
+def _icons(control: Any) -> list[Any]:
+    from escale_flet.testing import walk
+
+    return [c.icon for c in walk(control) if isinstance(c, ft.Icon)]
+
+
+def test_an_empty_planned_trip_shows_a_suitcase() -> None:
+    from escale_flet.timeline import trip_view
+    from escale_flet.trips_view import trip_card
+
+    world = World()
+    trip = _planned_scotland(world, with_stay=False)
+    now = datetime.fromisoformat("2026-12-03T09:00:00+00:00")
+    view = trip_view(trip, now)
+    assert "Mon 7 Dec to Sat 12 Dec · planned" in texts(view)
+    assert ft.Icons.LUGGAGE_OUTLINED in _icons(view)
+    assert ft.Icons.LOCAL_ACTIVITY_OUTLINED not in _icons(view)
+    card = trip_card(trip, lambda _: None)
+    assert ft.Icons.LUGGAGE_OUTLINED in _icons(card)
+    assert "Planned" in texts(card)
+
+
+def test_a_planned_trip_hides_its_card_once_a_booking_joins() -> None:
+    from escale_flet.timeline import jump_entries, trip_view
+    from escale_flet.trips_view import trip_card
+
+    world = World()
+    trip = _planned_scotland(world, with_stay=True)
+    assert trip.name == "Scotland" and len(trip.reservations) == 2
+    now = datetime.fromisoformat("2026-12-03T09:00:00+00:00")
+    shown = texts(trip_view(trip, now))
+    assert not any("planned" in t for t in shown)
+    assert "The Lodge" in shown
+    assert not any("planned" in t for t in texts(ft.Column(jump_entries(trip, lambda _: None))))
+    card = texts(trip_card(trip, lambda _: None))
+    assert "1 segment" in card
+
+
+@given('the planned trip "Scotland" from 7 to 12 December')
+def planned_scotland(world: World) -> None:
+    _planned_scotland(world, with_stay=False)
+
+
+@when("a stay in Edinburgh from 8 to 10 December is added")
+def edinburgh(world: World) -> None:
+    stay = reservation_from_jsonld(
+        {
+            **LONDON_STAY,
+            "checkinTime": "2026-12-08T15:00:00+00:00",
+            "reservationFor": {
+                "@type": "LodgingBusiness",
+                "name": "Old Town Rooms",
+                "address": {"@type": "PostalAddress", "addressLocality": "Edinburgh"},
+            },
+        },
+        (),
+    )
+    assert stay is not None
+    asyncio.run(world.store.add(None, [stay]))
+    asyncio.run(world.shell.refresh())
+
+
+@then("the trip's timeline shows the stay and no planned card")
+def no_planned_card(world: World) -> None:
+    from escale_flet.timeline import trip_view
+
+    [trip] = world.shell.trips
+    shown = texts(trip_view(trip, datetime.fromisoformat("2026-12-03T09:00:00+00:00")))
+    assert "Old Town Rooms" in shown
+    assert not any("planned" in t for t in shown)
