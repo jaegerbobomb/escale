@@ -246,6 +246,10 @@ def test_an_empty_planned_trip_shows_a_suitcase() -> None:
     card = trip_card(trip, lambda _: None)
     assert ft.Icons.LUGGAGE_OUTLINED in _icons(card)
     assert "Planned" in texts(card)
+    from escale_flet.testing import walk
+
+    empty = [c for c in walk(card) if isinstance(c, ft.Row) and not c.controls]
+    assert not empty  # no pill of kinds when nothing is booked
 
 
 def test_a_planned_trip_hides_its_card_once_a_booking_joins() -> None:

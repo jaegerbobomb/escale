@@ -124,7 +124,7 @@ def trip_card(trip: Trip, on_open: Callable[[Trip], Any]) -> ft.Control:
                             ),
                             soft if outing else neutral,
                         ),
-                        _pill(ft.Row(small, spacing=6, tight=True), neutral),
+                        *([_pill(ft.Row(small, spacing=6, tight=True), neutral)] if small else []),
                     ],
                     spacing=6,
                     wrap=True,
