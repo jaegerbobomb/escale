@@ -14,7 +14,7 @@ On Linux, with the ticket extractor installed
 Nothing is saved before step 4.
 
 If Escale finds nothing in the file, or cannot read it, the sheet says so. Click
-**Add manually** and choose the kind of booking: its editor opens empty, and says which
+**Add a booking** and choose the kind of booking: its editor opens empty, and says which
 file it keeps ("Attached: coach.pdf"). When you save, the booking keeps that file as an
 imported one does: for a train, a coach or a ferry, **Show Ticket** opens it; for a stay,
 **Booking document**. Cancel, and nothing is kept.

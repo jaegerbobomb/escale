@@ -117,7 +117,7 @@ flowchart LR
 
 * **Given** a shared text "see you tomorrow"
 * **When** Escale receives it
-* **Then** the sheet says no place was recognised and offers "Add manually"
+* **Then** the sheet says no place was recognised and offers "Add a booking"
 
 ## Notes
 
@@ -136,3 +136,5 @@ flowchart LR
   against the real short link: one request, not followed, gives the name and town.
 - 2026-12-03: the maintainer asked to merge the paste into the existing "Scan or paste…"
   entry rather than a new one; the main way in is Android's share sheet (S025b).
+- 2026-12-03, S074: "Add manually…" and the sheets' "Add manually" are now "Add a booking…"
+  and "Add a booking"; the scenarios say so.

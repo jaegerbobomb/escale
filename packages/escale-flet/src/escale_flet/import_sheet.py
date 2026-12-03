@@ -1,7 +1,7 @@
 """The import confirmation sheet (S004, mockup "Import PDF & offline ticket", step 2).
 
 Nothing is saved until the user presses "Add to trip"; a file with nothing recognised
-offers "Add manually" instead.
+offers "Add a booking" instead.
 """
 
 from __future__ import annotations
@@ -134,8 +134,8 @@ def _sheet(title: str, body: list[ft.Control], actions: list[ft.Control]) -> ft.
 
 def _manual_entry_button(on_manual: Action | None) -> ft.Control:
     if on_manual is None:
-        return ft.Button("Add manually", disabled=True)
-    return ft.Button("Add manually", on_click=on_manual)  # S018
+        return ft.Button("Add a booking", disabled=True)
+    return ft.Button("Add a booking", on_click=on_manual)  # S018
 
 
 def confirmation_sheet(

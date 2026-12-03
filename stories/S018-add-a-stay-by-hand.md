@@ -42,7 +42,7 @@ released_in: "0.30.0"
 ### Scenario: Manual entry after a failed import
 
 * **Given** a file with no reservation was imported
-* **When** the user chooses "Add manually" then "Stay"
+* **When** the user chooses "Add a booking" then "Stay"
 * **Then** the editor of a new stay is shown
 
 ## Notes
@@ -61,3 +61,5 @@ released_in: "0.30.0"
   (S004 mentioned the file name and a date: the extraction found neither), and the file
   is not attached to the stay.
 - The chooser and the editor change presentation when the window crosses 450 px.
+- 2026-12-03, S074: "Add manually…" and the sheets' "Add manually" are now "Add a booking…"
+  and "Add a booking"; the scenarios say so.

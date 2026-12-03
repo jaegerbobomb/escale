@@ -286,8 +286,15 @@ def _lodging(r: ExtractedReservation, start: datetime, end: datetime) -> list[ft
 
 
 def moment_text(r: ExtractedReservation, start: datetime) -> str:
-    """``Thu 9 Jul · 11:00``; a planned outing has no time (S033)."""
-    return f"{_day(start)} · {'planned, all day' if is_planned(r) else f'{start:%H:%M}'}"
+    """``Thu 9 Jul · 11:00``; a planned outing has no time (S033), a planned trip says its
+    days (S074)."""
+    if not is_planned(r):
+        return f"{_day(start)} · {start:%H:%M}"
+    timing = span(r)
+    last = timing[1] if timing is not None else start
+    if last.date() != start.date():
+        return f"{_day(start)} to {_day(last)} · planned"
+    return f"{_day(start)} · planned, all day"
 
 
 def _other(r: ExtractedReservation, start: datetime) -> list[ft.Control]:

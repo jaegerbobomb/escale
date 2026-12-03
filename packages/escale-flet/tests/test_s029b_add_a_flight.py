@@ -1,4 +1,4 @@
-"""S029b — "Add → Add manually… → Flight": airports by IATA code, times in their zone."""
+"""S029b — "Add → Add a booking… → Flight": airports by IATA code, times in their zone."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class World:
 def editor() -> World:
     world = World()
     [menu] = [c for c in world.shell.add_button.controls if isinstance(c, ft.PopupMenuButton)]
-    [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "Add manually…"]
+    [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "Add a booking…"]
     click(item)
     click(tagged(world.page.dialog, "manual_kind", "flight"))
     assert "New Flight" in texts(world.page.dialog)

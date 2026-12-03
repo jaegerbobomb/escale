@@ -1,4 +1,4 @@
-"""S067 — "Add manually…" from a trip starts the editor on that trip's dates, and says
+"""S067 — "Add a booking…" from a trip starts the editor on that trip's dates, and says
 where a booking outside the trip went."""
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ class World:
 
     def add(self, kind: str) -> None:
         [menu] = [c for c in self.shell.add_button.controls if isinstance(c, ft.PopupMenuButton)]
-        [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "Add manually…"]
+        [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "Add a booking…"]
         click(item)
         click(tagged(self.page.dialog, "manual_kind", kind))
 

@@ -82,8 +82,8 @@ def test_a_card_opens_the_trip_as_a_pushed_page_and_back_returns() -> None:
     assert shell.browsed is not None and shell.browsed.name == "Lisbon"
     assert page.navigation_bar is None  # the tabs give way to a back button (ADR-0007)
     assert texts(shell.appbar.title) == ["Lisbon"]
-    back = shell.appbar.leading
-    assert isinstance(back, ft.IconButton) and back.data == {"back": "trips"}
+    back = tagged(shell.appbar.leading, "back", "trips")  # then "Add" (S074)
+    assert isinstance(back, ft.IconButton)
     click(back)
     assert shell.browsed is None
     assert "Lisbon" in cards(shell)

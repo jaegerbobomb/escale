@@ -10,12 +10,12 @@ from __future__ import annotations
 import logging
 import mimetypes
 import tempfile
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, fields, replace
 from datetime import UTC, date, datetime, timedelta
 from enum import Enum, StrEnum
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import flet as ft
 
@@ -32,7 +32,7 @@ from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
 from escale_core.maps import map_links
 from escale_core.osm import Candidate, completed, needs_completion, stay_fields
-from escale_core.outings import create_outing
+from escale_core.outings import create_outing, create_trip
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.shared_place import GoogleLinks, ShortLink
 from escale_core.shared_place import parse as parse_shared
@@ -60,7 +60,7 @@ from escale_flet.editor import EditorKind, action_editor
 from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
-from escale_flet.outing_dialog import outing_dialog
+from escale_flet.outing_dialog import outing_dialog, trip_dialog
 from escale_flet.passes_view import PassesPage
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
@@ -191,17 +191,16 @@ PHONE_READS = (".itinerary", ".pkpass")
 IMPORT_ENTRY = "Import a file…"
 SHARED_ENTRY = "Scan or paste…"
 """Paste a shared place (S019); scanning a barcode comes with S026."""
-MANUAL_ENTRY = "Add manually…"
+MANUAL_ENTRY = "Add a booking…"
+TRIP_ENTRY = "New trip…"
 OUTING_ENTRY = "New outing…"
-ADD_MENU_ENTRIES: tuple[str, ...] = (
-    "Search a train…",
-    IMPORT_ENTRY,
-    SHARED_ENTRY,
-    "New trip…",
-    OUTING_ENTRY,
-    MANUAL_ENTRY,
-)
-"""The mockup's "Add" menu; entries other than import wait for their stories."""
+AddContext = Literal["trip", "current", "browse"]
+ADD_MENUS: dict[AddContext, tuple[str, ...]] = {
+    "trip": (IMPORT_ENTRY, SHARED_ENTRY, MANUAL_ENTRY),
+    "current": (IMPORT_ENTRY, SHARED_ENTRY, TRIP_ENTRY, MANUAL_ENTRY),
+    "browse": (IMPORT_ENTRY, TRIP_ENTRY, OUTING_ENTRY),
+}
+"""The "Add" menu by page (S074): a trip on screen, Current with no trip, the rest."""
 
 """libadwaita's standard control radius, used by the "Add" split button."""
 
@@ -311,22 +310,9 @@ def _empty_view(spec: TabSpec) -> ft.Control:
 
 
 def _add_menu_items(
-    on_import: Callable[[Any], Awaitable[None]],
-    on_manual: Callable[[Any], None],
-    on_outing: Callable[[Any], None] | None = None,
-    on_shared: Callable[[Any], None] | None = None,
+    entries: Sequence[str], actions: Mapping[str, Callable[[Any], Any]]
 ) -> list[ft.PopupMenuItem]:
-    actions: dict[str, Callable[[Any], Any]] = {IMPORT_ENTRY: on_import, MANUAL_ENTRY: on_manual}
-    if on_outing is not None:
-        actions[OUTING_ENTRY] = on_outing  # S033
-    if on_shared is not None:
-        actions[SHARED_ENTRY] = on_shared  # S019
-    return [
-        ft.PopupMenuItem(content=menu_label(entry), on_click=actions[entry])
-        if entry in actions
-        else ft.PopupMenuItem(content=menu_label(entry), disabled=True)
-        for entry in ADD_MENU_ENTRIES
-    ]
+    return [ft.PopupMenuItem(content=menu_label(e), on_click=actions[e]) for e in entries]
 
 
 class Shell:
@@ -371,6 +357,9 @@ class Shell:
         self._splitting: ft.DialogControl | None = None
         self._moving: ft.DialogControl | None = None
         self._planning: tuple[ft.DialogControl, ft.TextField, ft.TextField] | None = None
+        self._trip_planning: (
+            tuple[ft.DialogControl, ft.TextField, ft.TextField, ft.TextField] | None
+        ) = None
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
@@ -468,6 +457,12 @@ class Shell:
         )
         # libadwaita's AdwSplitButton in a header bar: flat, no suggested style (ADR-0008);
         # the main action (import) and its menu, a thin separator between.
+        self._add_menu = ft.PopupMenuButton(
+            icon=ft.Icons.ARROW_DROP_DOWN,
+            tooltip="Add…",
+            items=self._add_items(),
+            data={"add_menu": True},
+        )
         self.add_button = ft.Row(
             [
                 ft.TextButton(
@@ -480,17 +475,7 @@ class Shell:
                 ft.Container(
                     width=1, height=20, bgcolor=ft.Colors.with_opacity(0.2, ft.Colors.ON_SURFACE)
                 ),
-                ft.PopupMenuButton(
-                    icon=ft.Icons.ARROW_DROP_DOWN,
-                    tooltip="Add…",
-                    items=_add_menu_items(
-                        self._on_import,
-                        self._on_add_manually,
-                        self._on_new_outing,
-                        self._on_shared,
-                    ),
-                    data={"add_menu": True},
-                ),
+                self._add_menu,
             ],
             spacing=0,
             tight=True,
@@ -498,9 +483,7 @@ class Shell:
         self.add_menu_compact = ft.PopupMenuButton(
             icon=ft.Icons.ADD,
             tooltip="Add…",
-            items=_add_menu_items(
-                self._on_import, self._on_add_manually, self._on_new_outing, self._on_shared
-            ),
+            items=self._add_items(),
             data={"add_menu": True},
         )
         self.appbar = ft.AppBar(center_title=True, actions_padding=ft.Padding.only(right=8))
@@ -560,6 +543,11 @@ class Shell:
             planned = (name.value or "", day.value or "")
             self._close_outing(None)  # the same window, as the other presentation
             self._on_new_outing(None, planned)
+        elif self._trip_planning is not None and self._sheet() != was_sheet:
+            _, *fields = self._trip_planning
+            trip_name, first, last = (f.value or "" for f in fields)
+            self._close_trip(None)  # the same window, as the other presentation
+            self._on_new_trip(None, (trip_name, first, last))
         elif self._moving is not None and self._sheet() != was_sheet:
             self._close_move(None)  # the same window, as the other presentation
             self._on_move(None)
@@ -1253,6 +1241,37 @@ class Shell:
         )
         self._page.show_dialog(self._planning[0])
 
+    def _on_new_trip(self, _: Any, typed: tuple[str, str, str] | None = None) -> None:
+        """A trip before any ticket (S074): a name, a first and a last day."""
+        if self._page is None:
+            return
+        today = f"{self.clock():%Y-%m-%d}"
+        name, first, last = typed or ("", today, today)
+
+        async def create(chosen_name: str, begins: date, ends: date) -> None:
+            self._close_trip(None)
+            zone = self.clock().tzinfo or UTC
+            planned = await create_trip(self.store, chosen_name, begins, ends, zone)
+            self._regroup(await self._grouped())
+            self.selected, self.detail = Tab.TRIPS, None
+            self.browsed = next((t for t in self.trips if planned in t.reservations), None)
+            self._apply()
+            self._update()
+            if self._page is not None:
+                when = f"{begins:%a} {begins.day} {begins:%b} to {ends:%a} {ends.day} {ends:%b}"
+                self._page.show_dialog(toast(f"Planned {chosen_name}, {when}.", self.width))
+            await self._synced()
+
+        self._trip_planning = trip_dialog(
+            name, first, last, create, self._close_trip, self._show_picker, sheet=self._sheet()
+        )
+        self._page.show_dialog(self._trip_planning[0])
+
+    def _close_trip(self, _: Any) -> None:
+        if self._trip_planning is not None and self._page is not None:
+            self._trip_planning = None
+            self._page.pop_dialog()
+
     def _close_outing(self, _: Any) -> None:
         if self._planning is not None and self._page is not None:
             self._planning = None
@@ -1799,6 +1818,22 @@ class Shell:
             start = self.browsed.start
             self.browsed = next((t for t in trips if t.start == start), None)
 
+    def _add_context(self) -> AddContext:
+        if self._shown() is not None:
+            return "trip"
+        return "current" if self.selected == Tab.CURRENT else "browse"
+
+    def _add_items(self) -> list[ft.PopupMenuItem]:
+        """The "Add" menu for the page on screen (S074)."""
+        actions: dict[str, Callable[[Any], Any]] = {
+            IMPORT_ENTRY: self._on_import,
+            SHARED_ENTRY: self._on_shared,  # S019
+            TRIP_ENTRY: self._on_new_trip,
+            OUTING_ENTRY: self._on_new_outing,  # S033
+            MANUAL_ENTRY: self._on_add_manually,  # S018
+        }
+        return _add_menu_items(ADD_MENUS[self._add_context()], actions)
+
     def _shown(self) -> Trip | None:
         """The trip whose timeline the selected tab shows."""
         if self.selected == Tab.CURRENT:
@@ -2095,6 +2130,8 @@ class Shell:
 
     def _apply(self) -> None:
         index = [spec.tab for spec in TABS].index(self.selected)
+        self._add_menu.items = self._add_items()  # S074: the menu follows the page
+        self.add_menu_compact.items = self._add_items()
         self.switcher.selected = [self.selected.value]
         self.bottom_bar.selected_index = index
         if self.ticket is not None:
@@ -2204,7 +2241,7 @@ class Shell:
             *self._primary_menu(),
         ]
         if pushed and shown is not None and not in_detail:
-            self._trip_header_bar(shown, wide)
+            self._trip_header_bar(shown, wide, add)
             navigation_bar = None
         if in_detail and shown is not None and self.detail is not None:
             self._detail_header_bar(shown.name, self.detail, wide)
@@ -2213,11 +2250,12 @@ class Shell:
         if self._page is not None:
             self._page.navigation_bar = navigation_bar
 
-    def _trip_header_bar(self, trip: Trip, wide: bool) -> None:
-        """A trip opened from "My trips": back to the list in place of the tabs (ADR-0007)."""
+    def _trip_header_bar(self, trip: Trip, wide: bool, add: ft.Control) -> None:
+        """A trip opened from "My trips": back to the list in place of the tabs (ADR-0007),
+        then "Add" with the trip's menu (S074)."""
         tooltip = "Back to My trips"
         icon = ft.Icons.ARROW_BACK_IOS_NEW
-        self.appbar.leading = (
+        back = (
             ft.TextButton(
                 "My trips",
                 icon=icon,
@@ -2230,7 +2268,8 @@ class Shell:
                 icon, tooltip=tooltip, on_click=self._on_close_trip, data={"back": "trips"}
             )
         )
-        self.appbar.leading_width = 180 if wide else None
+        self.appbar.leading = ft.Row([back, add], spacing=4, tight=True)
+        self.appbar.leading_width = 280 if wide else 96
         self.appbar.title = ft.Text(trip.name, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS)
         self.appbar.actions = [
             *self._refresh_action(),

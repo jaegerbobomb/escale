@@ -10,6 +10,16 @@ Escale has three top-level views: **Current** (the trip you are on), **My trips*
 
 The layout changes as soon as the window is resized; the selected view stays selected.
 
+The "Add" menu follows the view:
+
+| View | "Add" menu |
+|---|---|
+| a trip on screen (**Current**, or a trip opened from **My trips**) | Import a file…, Scan or paste…, Add a booking… (it goes into that trip) |
+| **Current** with no trip coming | Import a file…, Scan or paste…, New trip…, Add a booking… |
+| **My trips** (the list), **Statistics** | Import a file…, New trip…, New outing… |
+
+A booking added anywhere joins the trip its dates and places belong to, or makes one.
+
 The main menu (☰) is the last button at the right of the header bar, on the three
 views; it opens **Preferences** (see [Connect your Nextcloud](../how-to/connect-your-nextcloud.md)).
 Preferences open over the window, and slide up from the bottom under 450 px.
@@ -55,7 +65,7 @@ across a wide window, two on a medium one, one under 550 px.
 
 Clicking a card opens that trip's timeline in place of the list: the views give way to
 **‹ My trips** at the left of the header bar (an arrow on a narrow window), which comes
-back to the list. Bookings open their detail as in **Current**.
+back to the list, then "Add" with the trip's menu. Bookings open their detail as in **Current**.
 
 In a booking's detail, the header bar follows it: its title on a narrow window, **Edit**
 (a pencil) at the right when the booking can be edited, and no "Add". The main action

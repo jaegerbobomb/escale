@@ -36,20 +36,20 @@ released_in: "0.32.0"
 ### Scenario: The ticket stays with a booking added by hand
 
 * **Given** a file "coach.pdf" with no reservation was imported
-* **When** the user chooses "Add manually", then "Bus", fills the trip and saves
+* **When** the user chooses "Add a booking", then "Bus", fills the trip and saves
 * **Then** the bus is saved with the document "coach.pdf"
 * **And** its ticket opens the original document
 
 ### Scenario: Cancelling keeps nothing
 
 * **Given** a file "coach.pdf" with no reservation was imported
-* **When** the user chooses "Add manually", then "Bus", and cancels
+* **When** the user chooses "Add a booking", then "Bus", and cancels
 * **Then** no booking and no document are saved
 
 ### Scenario: Adding from the menu attaches nothing
 
 * **Given** a file with no reservation was imported and closed
-* **When** the user adds a stay from "Add → Add manually…"
+* **When** the user adds a stay from "Add → Add a booking…"
 * **Then** the stay is saved with no document
 
 ## Notes
@@ -66,3 +66,5 @@ released_in: "0.32.0"
 - The file is forgotten when the chooser or the editor is cancelled or dismissed, and
   when "Add manually…" is chosen from the "Add" menu; it is kept when the editor changes
   presentation at 450 px.
+- 2026-12-03, S074: "Add manually…" and the sheets' "Add manually" are now "Add a booking…"
+  and "Add a booking"; the scenarios say so.

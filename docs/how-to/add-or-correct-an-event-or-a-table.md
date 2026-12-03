@@ -3,7 +3,7 @@
 ## Add one
 
 1. Open the menu next to **Add** (the **+** button on a phone) and choose
-   **Add manually…**, then **Event** or **Restaurant**.
+   **Add a booking…**, then **Event** or **Restaurant**.
 2. Fill in at least the name and the start. The end is optional; when given, it must
    be after the start. Dates are written `2027-07-08`, times `20:00`, or chosen with the
    calendar and clock buttons.

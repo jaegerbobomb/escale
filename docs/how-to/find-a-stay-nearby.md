@@ -6,7 +6,7 @@ OpenStreetMap knows around a place, and add the one you booked.
 1. Turn the service on once: menu (☰) › **Preferences** › **Online services** ›
    **Places from OpenStreetMap**.
 2. Open the menu next to **Add** (the **+** button on a phone), choose
-   **Add manually…**, then **Stay**.
+   **Add a booking…**, then **Stay**.
 3. **Near** holds your current trip's destination; type a town, a station or an
    address instead if you like, and click **Search**. Places to stay within 2 km are
    listed, nearest first, with their kind, stars and distance. **Search wider** doubles

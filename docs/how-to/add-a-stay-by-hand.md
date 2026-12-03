@@ -3,8 +3,8 @@
 For a hotel booked by phone, or on a site whose confirmation Escale cannot read:
 
 1. Open the menu next to **Add** (on a phone, the **+** button) and choose
-   **Add manually…**. When an import found nothing in a file, its sheet has the same
-   **Add manually** button, and the stay then keeps that file (see
+   **Add a booking…**. When an import found nothing in a file, its sheet has the same
+   **Add a booking** button, and the stay then keeps that file (see
    [Import a ticket](import-a-ticket.md)).
 2. Choose **Stay**. Kinds of booking Escale cannot edit yet are greyed out; for a train,
    a coach or a ferry, see

@@ -102,25 +102,25 @@ def imported_and_closed(world: World) -> None:
     assert world.page.dialog is None
 
 
-@when('the user chooses "Add manually", then "Bus", fills the trip and saves')
+@when('the user chooses "Add a booking", then "Bus", fills the trip and saves')
 def add_bus(world: World) -> None:
-    click(button(world.page.dialog, "Add manually"))
+    click(button(world.page.dialog, "Add a booking"))
     world.choose("bus")
     world.fill_bus()
     click(button(world.page.dialog, "Save"))
 
 
-@when('the user chooses "Add manually", then "Bus", and cancels')
+@when('the user chooses "Add a booking", then "Bus", and cancels')
 def add_and_cancel(world: World) -> None:
-    click(button(world.page.dialog, "Add manually"))
+    click(button(world.page.dialog, "Add a booking"))
     world.choose("bus")
     world.fill_bus()
     click(button(world.page.dialog, "Cancel"))
 
 
-@when('the user adds a stay from "Add → Add manually…"')
+@when('the user adds a stay from "Add → Add a booking…"')
 def add_stay_from_menu(world: World) -> None:
-    click(world.menu_entry("Add manually…"))
+    click(world.menu_entry("Add a booking…"))
     world.choose("stay")
     world.fill(
         name="Hôtel du Nord",
@@ -176,14 +176,14 @@ def stay_without_document(world: World) -> None:
 
 def test_the_editor_names_the_file_it_attaches(world: World) -> None:
     world.failed_import()
-    click(button(world.page.dialog, "Add manually"))
+    click(button(world.page.dialog, "Add a booking"))
     world.choose("stay")
     assert "Attached: coach.pdf" in texts(world.page.dialog)
 
 
 def test_the_file_stays_when_the_editor_changes_presentation(world: World) -> None:
     world.failed_import()
-    click(button(world.page.dialog, "Add manually"))
+    click(button(world.page.dialog, "Add a booking"))
     world.choose("bus")
     world.page.width = 380
     world.shell.resize(380)
@@ -194,25 +194,25 @@ def test_the_file_stays_when_the_editor_changes_presentation(world: World) -> No
 @pytest.mark.parametrize("how", ["chooser", "escape"])
 def test_leaving_the_chooser_forgets_the_file(world: World, how: str) -> None:
     world.failed_import()
-    click(button(world.page.dialog, "Add manually"))
+    click(button(world.page.dialog, "Add a booking"))
     if how == "chooser":
         click(button(world.page.dialog, "Cancel"))
     else:  # Esc or a click outside
         chooser: Any = world.page.dialog
         world.page.pop_dialog()
         chooser.on_dismiss(None)
-    click(world.menu_entry("Add manually…"))
+    click(world.menu_entry("Add a booking…"))
     world.choose("stay")
     assert not any(t.startswith("Attached:") for t in texts(world.page.dialog))
 
 
 def test_dismissing_the_editor_forgets_the_file(world: World) -> None:
     world.failed_import()
-    click(button(world.page.dialog, "Add manually"))
+    click(button(world.page.dialog, "Add a booking"))
     world.choose("bus")
     editor: Any = world.page.dialog
     world.page.pop_dialog()
     editor.on_dismiss(None)
-    click(world.menu_entry("Add manually…"))
+    click(world.menu_entry("Add a booking…"))
     world.choose("bus")
     assert not any(t.startswith("Attached:") for t in texts(world.page.dialog))

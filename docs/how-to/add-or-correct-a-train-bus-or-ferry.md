@@ -3,8 +3,8 @@
 ## Add one
 
 1. Open the menu next to **Add** (on a phone, the **+** button) and choose
-   **Add manually…**. After an import that found nothing in your ticket, use the
-   sheet's **Add manually** button instead: the trip then keeps the file, and
+   **Add a booking…**. After an import that found nothing in your ticket, use the
+   sheet's **Add a booking** button instead: the trip then keeps the file, and
    **Show Ticket** opens it.
 2. Choose **Train**, **Bus** or **Ferry**. Opened while a trip is on screen, the editor
    starts on that trip's first day (today, if the trip is under way); change it as

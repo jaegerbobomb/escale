@@ -123,10 +123,10 @@ def explains(world: World) -> None:
     assert "Google Maps links" in said and "name and address as text" in said
 
 
-@then('the sheet says no place was recognised and offers "Add manually"')
+@then('the sheet says no place was recognised and offers "Add a booking"')
 def nothing(world: World) -> None:
     shown = texts(world.page.dialog)
-    assert "No place recognised" in shown and "Add manually" in shown
+    assert "No place recognised" in shown and "Add a booking" in shown
 
 
 # --- details ---

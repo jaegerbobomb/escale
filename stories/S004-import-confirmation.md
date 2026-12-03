@@ -47,7 +47,7 @@ adr: [3]
 
 * **Given** a file with no reservation
 * **When** the file is imported
-* **Then** the sheet offers "Add manually"
+* **Then** the sheet offers "Add a booking"
 
 ### Scenario: Import on a phone
 
@@ -82,3 +82,5 @@ adr: [3]
   booking would join, with the name the user gave it (S036a) and their merges and
   splits (S036b), and says "New trip" only for a booking that starts one
   (`trips.destinations`). Red → green: `test_a_booking_that_joins_a_trip_names_it`.
+- 2026-12-03, S074: "Add manually…" and the sheets' "Add manually" are now "Add a booking…"
+  and "Add a booking"; the scenarios say so.

@@ -1,6 +1,6 @@
 """S013 — on a phone, nothing hides under the navigation bar: Android draws the app edge
 to edge, and a bottom sheet only avoids the top and the sides (seen on the first APK:
-the last kinds of "Add manually" sat under the navigation bar)."""
+the last kinds of "Add a booking" sat under the navigation bar)."""
 
 from __future__ import annotations
 
