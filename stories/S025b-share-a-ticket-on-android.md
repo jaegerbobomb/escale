@@ -63,3 +63,10 @@ adr: [9]
   environment: the plugin's API (1.9.0 sources), Flet 1.1.3's intent filter settings
   and extension packaging (flet-cli sources). Not checked: a real share on a device;
   the CI only proves the APK builds. The maintainer tests it on his phone.
+- 2026-12-03, first share on the maintainer's phone (a CoMaps place, 0.74.0): Escale
+  crashed with "[resolve error] on_shared: tuple index out of range". Flet 1.1.3 reads
+  an event handler's annotation at run time to build the event, and `share.py`'s
+  `from __future__ import annotations` made it a string, which Flet does not read
+  (only `ForwardRef`). Fixed in 0.74.1 by dropping that import. Red → green:
+  `test_flet_resolves_the_shared_event_type`. The tests had stubbed the service, so
+  none went through Flet's resolver.
