@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-02
+
+### Added
+
+- On Android, Escale is in the share sheet: a place shared from Google Maps or CoMaps
+  opens the place sheet (S019), an `.itinerary` export its import, a wallet pass with
+  no trip its card; a PDF ticket or an e-mail is said to need the Linux app (S025c will
+  send it there). Escale's own Flet extension, `escale-share`, wraps
+  `receive_sharing_intent` (ADR-0009) (S025b).
+
+### Changed
+
+- On a phone, a `.pkpass` with no trip is read without the extractor (S055c).
+
 ## [0.72.1] - 2026-12-02
 
 ### Changed
@@ -854,7 +868,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.72.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.73.0...HEAD
+[0.73.0]: https://github.com/jaegerbobomb/escale/compare/v0.72.1...v0.73.0
 [0.72.1]: https://github.com/jaegerbobomb/escale/compare/v0.72.0...v0.72.1
 [0.72.0]: https://github.com/jaegerbobomb/escale/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/jaegerbobomb/escale/compare/v0.70.0...v0.71.0

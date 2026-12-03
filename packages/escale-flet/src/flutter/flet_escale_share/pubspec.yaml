@@ -1,0 +1,19 @@
+name: flet_escale_share
+description: Escale's share target (S025b, ADR-0009), on receive_sharing_intent.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Apache-2.0; 1.9.0 needs Flutter 3.38, Flet 1.1.3 builds with 3.47.9.
+  receive_sharing_intent: 1.9.0
+
+  flet:
+    # As Flet's own extensions (flet_secure_storage 1.1.3): `flet build` resolves it.
+    path: ../../../../../../../packages/flet

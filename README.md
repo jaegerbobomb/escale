@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.72.1-informational)
+![Version](https://img.shields.io/badge/version-0.73.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.72.1)
+## 🚆 What it does today (0.73.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -90,6 +90,8 @@ Escale is an independent project, not affiliated with KDE.
   your synced trips, editors, tickets, `.itinerary` imports, the account kept between
   starts, and Android's back button.
 - **Show your ticket** — full screen with its barcode, offline, one tap from the header.
+- **Share to Escale on Android** — from the share sheet: a place, a KDE Itinerary
+  export, a wallet pass; PDF tickets are read on Linux.
 - **Add a shared place** — paste a place shared from Google Maps or CoMaps to make it
   a stay; a Google short link is read only if you allow it, with one request.
 - **Know where you sleep** — stay details, "Manage booking on Booking.com / Airbnb",
@@ -112,7 +114,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 21 / 21 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 10 / 15 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 11 / 16 |
 | `browse` | all your trips, statistics | 9 / 9 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 10 |
@@ -120,7 +122,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.72.1 (split stories count through their parts). Each
+Counted from the stories at 0.73.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -216,7 +218,8 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S024](stories/S024-import-booking-airbnb-stays.md) | Import Booking.com and Airbnb stays | import | proposed |
 | [S025](stories/S025-share-a-file-to-escale.md) | Share a file to Escale | import | split |
 | [S025a](stories/S025a-open-with-escale-on-linux.md) | Open a file with Escale on Linux | import | done |
-| [S025b](stories/S025b-share-a-ticket-on-android.md) | Share a ticket to Escale on Android | import | proposed |
+| [S025b](stories/S025b-share-a-ticket-on-android.md) | Share to Escale on Android | import | done |
+| [S025c](stories/S025c-android-inbox-for-linux.md) | Android inbox read by the Linux app | import | proposed |
 | [S026](stories/S026-add-a-ticket-barcode.md) | Add a barcode to a reservation | import | proposed |
 | [S027](stories/S027-import-online-train-ticket.md) | Import an online train ticket | import | proposed |
 | [S028](stories/S028-import-a-kde-itinerary-file.md) | Import a KDE Itinerary file | import | done |

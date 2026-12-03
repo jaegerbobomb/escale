@@ -97,6 +97,21 @@ async def keep_live(shell: Shell) -> None:
             log.exception("live data failed")
 
 
+def listen_for_shares(page: ft.Page, shell: Shell) -> object | None:
+    """Escale as a share target on Android (S025b): each share, the one that opened the
+    app included, goes to the shell. Elsewhere there is no share target."""
+    if page.platform != ft.PagePlatform.ANDROID:
+        return None
+    from escale_flet.share import EscaleShare, SharedEvent, items_of
+
+    def shared(e: SharedEvent) -> None:
+        page.run_task(shell.receive_shared, items_of({"items": e.items}))
+
+    service = EscaleShare(on_shared=shared)  # a Flet service: joins the current page
+    shell.share_target = service  # kept, so that it lives as long as the app
+    return service
+
+
 def _secure_storage() -> SecureStorage:
     from flet_secure_storage import SecureStorage as FletSecureStorage
 
@@ -153,6 +168,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     page.run_task(keep_in_sync, shell)
     page.run_task(keep_watching, shell)
     page.run_task(keep_live, shell)
+    listen_for_shares(page, shell)
     if opened is not None:
         await shell.open_file(opened)
 

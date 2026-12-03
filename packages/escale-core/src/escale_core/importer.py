@@ -119,6 +119,12 @@ async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
     try:
         elements = await extractor.extract(path)
     except ExtractorNotFoundError:
+        if path.suffix.lower() == ".pkpass":  # on a phone: a pass with no trip (S025b)
+            from escale_core.pkpass import generic_pass
+
+            card = generic_pass(path)
+            if card is not None:
+                return ExtractionResult(document=document, source=path, passes=(card,))
         return ExtractionResult(
             document=document, error="The ticket extractor (kitinerary-extractor) is not installed."
         )

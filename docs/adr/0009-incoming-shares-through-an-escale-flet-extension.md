@@ -60,3 +60,11 @@ is open, and what the iOS Share Extension costs in `flet build ios`.
 
 - **Wait for Flet**: no date; S025 and S019 would stay blocked.
 - **Deep links only** (`page.route`): they carry a URL, not a shared file.
+
+## Implementation (2026-12-03, S025b)
+
+The extension lives in `packages/escale-flet/src/flutter/flet_escale_share` (Dart) and
+`escale_flet.share` (Python), packaged in the `escale-flet` wheel under `flutter/` as
+Flet's own extensions are; `receive_sharing_intent` is pinned to 1.9.0. The intent
+filters are in `packaging/android/pyproject.toml`. The cold and warm cases on a device
+are checked by the maintainer on his phone, not in CI.

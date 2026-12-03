@@ -23,6 +23,18 @@ module = "main"
 escale-core = "../../packages/escale-core"
 escale-flet = "../../packages/escale-flet"
 
+# A share target (S025b, ADR-0009): places and links shared as text, files (an
+# .itinerary export, a wallet pass; other files are explained, see S025c).
+[[tool.flet.android.activity.intent_filter]]
+actions = ["android.intent.action.SEND"]
+categories = ["android.intent.category.DEFAULT"]
+data = { mimeType = "text/plain" }
+
+[[tool.flet.android.activity.intent_filter]]
+actions = ["android.intent.action.SEND"]
+categories = ["android.intent.category.DEFAULT"]
+data = { mimeType = "*/*" }
+
 [tool.flet.android.gradle_properties]
 # serious_python downloads the Python runtime of every ABI with `useETag("all")`, and
 # the parallel downloads write the same ETag cache file: run 1 broke it with NUL bytes
