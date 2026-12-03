@@ -65,6 +65,7 @@ from escale_flet.passes_view import PassesPage
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.rename_trip import rename_dialog
+from escale_flet.share import SharedItem
 from escale_flet.shared_view import LINKS_OFF, paste_dialog, place_sheet
 from escale_flet.shared_view import NOTHING as SHARED_NOTHING
 from escale_flet.shared_view import OFFLINE as SHARED_OFFLINE
@@ -183,6 +184,9 @@ Writer = Callable[[ExtractedReservation, Any], ExtractedReservation]
 
 _FIRST_DATES = ("check_in_date", "departure_date", "start_date", "pickup_date")
 """The date a new booking's editor starts on, by kind (S067)."""
+
+PHONE_READS = (".itinerary", ".pkpass")
+"""What a phone reads without the extractor (S028, S055c, S025b)."""
 
 IMPORT_ENTRY = "Import a file…"
 SHARED_ENTRY = "Scan or paste…"
@@ -426,6 +430,8 @@ class Shell:
         self.google_links = google_links
         """Reads where a Google Maps short link leads (S019), while its source is on."""
         self._pasting: ft.DialogControl | None = None
+        self.share_target: object | None = None
+        """Android's share target (S025b), when the app runs as an APK."""
         self._live: dict[str, Live] = {}
         """The live data of the segments on screen, by segment (S038)."""
         self._weather: dict[str, DayWeather] = {}
@@ -1594,6 +1600,24 @@ class Shell:
             self._weather = found
             self._apply()
             self._update()
+
+    # --- shares from other apps, on Android (S025b) ---
+
+    async def receive_shared(self, items: Sequence[SharedItem]) -> None:
+        """A share: text is a place (S019); a file Escale reads on the phone (an
+        ``.itinerary`` export, a wallet pass) opens its import sheet; any other file
+        needs the Linux app (ADR-0003)."""
+        if not items or self._page is None:
+            return
+        first = items[0]
+        if first.is_text:
+            await self.read_shared(first.path)
+            return
+        path = Path(first.path)
+        if path.suffix.lower() in PHONE_READS:
+            await self.open_file(path)
+        else:
+            self._page.show_dialog(phone_sheet(self._close_sheet))
 
     # --- a shared place (S019) ---
 

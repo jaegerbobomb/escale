@@ -1,6 +1,6 @@
 [project]
 name = "escale-flet"
-version = "0.72.1"
+version = "0.73.0"
 description = "Escale user interface built with Flet."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
@@ -34,3 +34,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/escale_flet"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# The Dart side of the share target (S025b, ADR-0009): `flet build` moves every
+# installed `flutter/<package>` folder into the app, as for Flet's own extensions.
+"src/flutter/flet_escale_share" = "flutter/flet_escale_share"
