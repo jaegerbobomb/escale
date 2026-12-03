@@ -3,7 +3,7 @@ id: S075
 title: "Locate an event's or a table's place"
 epic: import
 depends_on: [S022, S023a, S019, S031a]
-status: proposed
+status: split
 estimate: M
 bdd: true
 updated: "2026-12-03"
@@ -78,3 +78,7 @@ updated: "2026-12-03"
   booking). To decide at validation.
 - Open question: also offer "Find in OpenStreetMap" in the event and table editors,
   next to the venue field? Left out here: the detail is where S023a put it for stays.
+- 2026-12-03, validated by the maintainer ("Ok et ok"): split into S075a ("Open in a
+  map app" and "Find in OpenStreetMap…" on events and tables, scenarios 1, 2 and 4)
+  and S075b (a shared place for a booking, scenario 3); "Find in OpenStreetMap" also
+  goes in the event and table editors, next to the venue (S075a).
