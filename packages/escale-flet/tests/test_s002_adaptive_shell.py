@@ -181,17 +181,14 @@ def test_add_menu_entries_are_present_and_the_ready_ones_enabled() -> None:
     world = World(page=FakePage(width=1000))
     world.start()
     [menu] = [c for c in world.shell.add_button.controls if isinstance(c, ft.PopupMenuButton)]
-    # The mockup's "Add" menu (page "My trips — trips & outings").
+    # The menu of Current with no trip (S074; the others: test_s074_add_menu).
     assert [cast(ft.Text, item.content).value for item in menu.items] == [
-        "Search a train…",
         "Import a file…",
         "Scan or paste…",
         "New trip…",
-        "New outing…",
-        "Add manually…",
+        "Add a booking…",
     ]
-    # "Add manually…" since S018, "New outing…" since S033, "Scan or paste…" S019
-    assert [bool(item.disabled) for item in menu.items] == [True, False, False, True, False, False]
+    assert not any(item.disabled for item in menu.items)
 
 
 def test_add_is_a_flat_split_button_at_the_start() -> None:

@@ -1,4 +1,4 @@
-"""S018 — Add a stay by hand: "Add → Add manually…", then "Stay"."""
+"""S018 — Add a stay by hand: "Add → Add a booking…", then "Stay"."""
 
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ def empty(world: World) -> None:
 
 @given("the empty editor of a new stay")
 def new_editor(world: World) -> None:
-    click(world.menu_entry("Add manually…"))
+    click(world.menu_entry("Add a booking…"))
     world.choose("stay")
 
 
@@ -109,9 +109,9 @@ def fill_and_cancel(world: World) -> None:
     click(button(world.page.dialog, "Cancel"))
 
 
-@when('the user chooses "Add manually" then "Stay"')
+@when('the user chooses "Add a booking" then "Stay"')
 def manual_after_import(world: World) -> None:
-    click(button(world.page.dialog, "Add manually"))
+    click(button(world.page.dialog, "Add a booking"))
     world.choose("stay")
 
 
@@ -150,7 +150,7 @@ def editor_shown(world: World) -> None:
 
 
 def test_the_chooser_offers_the_kinds_that_have_an_editor(world: World) -> None:
-    click(world.menu_entry("Add manually…"))
+    click(world.menu_entry("Add a booking…"))
     rows = [
         (c.data["manual_kind"], bool(c.disabled))
         for c in _walk(world.page.dialog)
@@ -169,7 +169,7 @@ def test_the_chooser_offers_the_kinds_that_have_an_editor(world: World) -> None:
 
 
 def test_cancelling_the_chooser_adds_nothing(world: World) -> None:
-    click(world.menu_entry("Add manually…"))
+    click(world.menu_entry("Add a booking…"))
     click(button(world.page.dialog, "Cancel"))
     assert world.page.dialog is None
 
@@ -228,7 +228,7 @@ def _walk(control: Any) -> list[Any]:
 
 
 def test_the_chooser_becomes_a_bottom_sheet_when_the_window_narrows(world: World) -> None:
-    click(world.menu_entry("Add manually…"))
+    click(world.menu_entry("Add a booking…"))
     assert isinstance(world.page.dialog, ft.AlertDialog)
     world.shell.resize(380)
     assert len(world.page.dialogs) == 1 and isinstance(world.page.dialog, ft.BottomSheet)

@@ -13,6 +13,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.outings import bookings, is_planned_trip
 from escale_core.trips import Trip, TripFilter
 from escale_flet.theme import OUTING
 from escale_flet.timeline import _ICONS, CARD_RADIUS, MAX_WIDTH, date_range
@@ -35,7 +36,7 @@ _ORDER = (
 
 def kinds(trip: Trip) -> list[str]:
     """The reservation types of a trip, the main one first (flight, train, …)."""
-    found = {r.type for r in trip.reservations}
+    found = {r.type for r in trip.reservations if not is_planned_trip(r)}  # S074
     return [t for t in _ORDER if t in found] + sorted(found - set(_ORDER))
 
 
@@ -47,7 +48,10 @@ def _when(trip: Trip) -> str:
 
 
 def _count(trip: Trip) -> str:
-    n = len(trip.reservations)
+    shown = bookings(trip.reservations)
+    if all(is_planned_trip(r) for r in shown):
+        return "Planned"  # S074: nothing booked yet
+    n = len(shown)
     word = "place" if trip.kind == "outing" else "segment"
     return f"{n} {word}{'s' if n > 1 else ''}"
 
@@ -67,7 +71,9 @@ def trip_card(trip: Trip, on_open: Callable[[Trip], Any]) -> ft.Control:
     soft = ft.Colors.with_opacity(0.13, tone)
     neutral = ft.Colors.with_opacity(0.06, ft.Colors.ON_SURFACE)
     types = kinds(trip)
-    icon = _ICONS.get(types[0], ft.Icons.EVENT_NOTE_OUTLINED) if types else ft.Icons.LUGGAGE
+    icon = (
+        _ICONS.get(types[0], ft.Icons.EVENT_NOTE_OUTLINED) if types else ft.Icons.LUGGAGE_OUTLINED
+    )
     badge = ft.Text(
         "Outing" if outing else "Trip", size=11.5, weight=ft.FontWeight.W_700, color=tone
     )
@@ -118,7 +124,7 @@ def trip_card(trip: Trip, on_open: Callable[[Trip], Any]) -> ft.Control:
                             ),
                             soft if outing else neutral,
                         ),
-                        _pill(ft.Row(small, spacing=6, tight=True), neutral),
+                        *([_pill(ft.Row(small, spacing=6, tight=True), neutral)] if small else []),
                     ],
                     spacing=6,
                     wrap=True,

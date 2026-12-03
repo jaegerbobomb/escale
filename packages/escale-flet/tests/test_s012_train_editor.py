@@ -141,7 +141,7 @@ def test_the_train_editor_has_kde_s_fields(world: World) -> None:
 
 def test_a_train_can_be_added_by_hand(world: World) -> None:
     [menu] = [c for c in world.shell.add_button.controls if isinstance(c, ft.PopupMenuButton)]
-    [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "Add manually…"]
+    [item] = [i for i in menu.items if cast(ft.Text, i.content).value == "Add a booking…"]
     click(item)
     click(tagged(world.page.dialog, "manual_kind", "train"))
     assert "New Train" in texts(world.page.dialog)

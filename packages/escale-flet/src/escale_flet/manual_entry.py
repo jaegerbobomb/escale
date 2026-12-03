@@ -1,4 +1,4 @@
-"""Choosing what to add by hand (S018): "Add → Add manually…", and "Add manually" on an
+"""Choosing what to add by hand (S018): "Add → Add a booking…", and "Add a booking" on an
 import that found nothing.
 
 An action dialog (ADR-0008) listing the kinds of booking as activatable rows in a boxed

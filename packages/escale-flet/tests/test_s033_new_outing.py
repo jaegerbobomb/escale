@@ -34,6 +34,7 @@ class World:
         asyncio.run(self.shell.refresh())
 
     def open(self) -> Any:
+        self.shell.select(Tab.TRIPS)  # S074: "New outing…" is in My trips' menu
         assert self.page.appbar is not None
         menu = tagged(self.page.appbar.leading, "add_menu")
         [item] = [i for i in menu.items if i.content.value == "New outing…"]
@@ -75,6 +76,7 @@ def test_a_wrong_day_is_refused(tmp_path: Path) -> None:
 
 def test_on_a_phone_it_is_a_sheet(tmp_path: Path) -> None:
     world = World(tmp_path, width=400)
+    world.shell.select(Tab.TRIPS)
     assert world.page.appbar is not None
     menu: Any = world.page.appbar.leading
     [item] = [i for i in menu.items if i.content.value == "New outing…"]

@@ -29,7 +29,7 @@ the import found, an airport Escale does not know included.
 
 ## Add a flight by hand
 
-For a flight no ticket gave Escale: **Add** ▾ → **Add manually…** → **Flight**. The same
+For a flight no ticket gave Escale: **Add** ▾ → **Add a booking…** → **Flight**. The same
 editor opens empty: type the departure and arrival airports' codes, then the dates and
 times in each airport's local time, and **Save**. The flight joins the trip of those
 days, or starts a new one.

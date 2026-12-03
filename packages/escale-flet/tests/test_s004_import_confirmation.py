@@ -111,10 +111,10 @@ def nothing_saved(world: World) -> None:
     assert world.page.dialog is None
 
 
-@then('the sheet offers "Add manually"')
+@then('the sheet offers "Add a booking"')
 def offers_manual_entry(world: World) -> None:
     assert isinstance(world.page.dialog, ft.BottomSheet)
-    assert button(world.page.dialog, "Add manually") is not None
+    assert button(world.page.dialog, "Add a booking") is not None
     assert world.saved() == ()
 
 
@@ -145,7 +145,7 @@ def test_the_sheet_shows_what_was_found_before_anything_is_saved() -> None:
 def test_add_manually_is_enabled_since_manual_entry_exists() -> None:
     world = World(file=DATA / "no-reservation.pdf")
     asyncio.run(world.start().start_import())
-    assert not button(world.page.dialog, "Add manually").disabled  # S018
+    assert not button(world.page.dialog, "Add a booking").disabled  # S018
 
 
 def test_extractor_error_is_shown_with_manual_entry() -> None:
@@ -154,7 +154,7 @@ def test_extractor_error_is_shown_with_manual_entry() -> None:
     shown = " ".join(texts(world.page.dialog))
     assert "could not be read" in shown
     assert "boom" in shown
-    assert button(world.page.dialog, "Add manually") is not None
+    assert button(world.page.dialog, "Add a booking") is not None
 
 
 def test_choosing_no_file_does_nothing() -> None:

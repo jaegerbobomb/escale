@@ -90,13 +90,13 @@ def place_sheet(
     on_cancel: Callable[[Any], Any],
     why: str = NOTHING,
 ) -> ft.BottomSheet:
-    """What was understood, to add as a stay; else ``why`` and "Add manually"."""
+    """What was understood, to add as a stay; else ``why`` and "Add a booking"."""
     cancel = ft.TextButton("Cancel", on_click=on_cancel)
     if found is None:
         return _sheet(
             "No place recognised",
             [ft.Text(why)],
-            [cancel, ft.Button("Add manually", on_click=on_manual)],
+            [cancel, ft.Button("Add a booking", on_click=on_manual)],
         )
     lines: list[ft.Control] = [
         ft.Text(found.name or "Unnamed place", theme_style=ft.TextThemeStyle.TITLE_MEDIUM),

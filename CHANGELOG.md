@@ -6,6 +6,24 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-03
+
+### Added
+
+- **New trip…**: a name, a first and a last day make a planned trip before any ticket;
+  the bookings of those days join it, and it keeps its name. Empty, it shows one card
+  with a suitcase; from the first booking on, only the bookings. It syncs as an event
+  over those days, as a planned outing does (S074).
+
+### Changed
+
+- The "Add" menu follows the page: in a trip, Import a file…, Scan or paste…, Add a
+  booking…; on Current with no trip, the same plus New trip…; in My trips and Statistics,
+  Import a file…, New trip…, New outing…. A trip opened from My trips now has "Add" next
+  to "My trips" (S074).
+- "Add manually…" is now **Add a booking…**, and the import and place sheets' button
+  **Add a booking**. "Search a train…", never enabled, is gone until S044 (S074).
+
 ## [0.73.0] - 2026-12-02
 
 ### Added
@@ -868,7 +886,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.73.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.74.0...HEAD
+[0.74.0]: https://github.com/jaegerbobomb/escale/compare/v0.73.0...v0.74.0
 [0.73.0]: https://github.com/jaegerbobomb/escale/compare/v0.72.1...v0.73.0
 [0.72.1]: https://github.com/jaegerbobomb/escale/compare/v0.72.0...v0.72.1
 [0.72.0]: https://github.com/jaegerbobomb/escale/compare/v0.71.0...v0.72.0

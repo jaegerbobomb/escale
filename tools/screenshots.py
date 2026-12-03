@@ -127,6 +127,12 @@ VIEWS: dict[str, str] = {
     # A planned outing: its window, then the outing with a dinner booked since (S033).
     "new-outing": "/new-outing",
     "outing-planned": "/outing-planned",
+    # A planned trip: its window, the trip with a stay booked since, the trip and its card
+    # before any booking (S074).
+    "new-trip": "/new-trip",
+    "trip-planned": "/trip-planned",
+    "trip-planned-empty": "/trip-planned-empty",
+    "my-trips-planned": "/my-trips-planned",
     # A new coach trip keeping the file of an import that found nothing (S064).
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",
@@ -137,12 +143,19 @@ VIEWS: dict[str, str] = {
     "ticket": "/ticket",
     # The "Add" menu, opened by a click (see CLICKS).
     "add-menu": "/",
+    # The same menu in a trip, in My trips, and in a trip opened from it (S074).
+    "add-menu-trip": "/trip",
+    "add-menu-trips": "/my-trips",
+    "add-menu-opened": "/my-trips-opened",
 }
 """View name -> route. Add a view here when a story adds or changes one."""
 
 CLICKS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
     # "Add" is at the start of the header bar (S061): its menu arrow, or the "+" button.
     "add-menu": ((102, 28), (28, 28)),
+    "add-menu-trip": ((102, 28), (28, 28)),
+    "add-menu-trips": ((102, 28), (28, 28)),
+    "add-menu-opened": ((222, 28), (72, 28)),
 }
 """View name -> point to click, in px from the top-LEFT corner, before each capture:
 (on a window 550 px wide or more, under 550 px)."""
