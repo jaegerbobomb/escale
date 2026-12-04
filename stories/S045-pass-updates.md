@@ -2,7 +2,7 @@
 id: S045
 title: "Update passes"
 epic: live
-depends_on: [S038, S039, S076]
+depends_on: [S038, S039, S076a]
 status: todo
 estimate: M
 bdd: true
@@ -18,14 +18,14 @@ updated: "2026-12-04"
 ## Technical description
 
 - A pass is updatable when its `pass.json` has `webServiceURL` and
-  `authenticationToken` (S076 records it).
+  `authenticationToken` (S076a records it).
 - Apple's protocol: the issuer's server pushes a notification to the devices registered
   for the pass, then each device asks for the latest version. Escale cannot register for
   those pushes (they go through Apple to Apple Wallet), so it asks itself:
   `GET <webServiceURL>/v1/passes/<passTypeIdentifier>/<serialNumber>` with
   `Authorization: ApplePass <authenticationToken>` and `If-Modified-Since` (the time of
   the stored version). `304`: unchanged. `200`: a whole new `.pkpass`, which replaces the
-  stored one by type and serial (S076) and goes through the extractor again.
+  stored one by type and serial (S076a) and goes through the extractor again.
 - When: on "Refresh" (S038), and while the trip is current, at most every 15 minutes
   (to tune). Only if the "Pass updates" source is on (a new entry in S039's list, off by
   default): the request tells the issuer
@@ -76,3 +76,4 @@ updated: "2026-12-04"
 - 2026-12-03: changes made visible on the booking, at the maintainer's request; the
   protocol written out (no push registration possible, polling only); depends on S076.
 - 2026-12-04: validated by the maintainer ("S076 et S045 en todo").
+- 2026-12-04: depends on S076a since S076's split (the pass kept by type and serial).

@@ -3,7 +3,7 @@ id: S076
 title: "Keep booking passes by type and serial"
 epic: import
 depends_on: [S003, S009a, S055c]
-status: todo
+status: split
 estimate: S
 bdd: true
 updated: "2026-12-04"
@@ -67,3 +67,6 @@ updated: "2026-12-04"
 - Numbered S074 in the maintainer's patch; S074 was already taken ("Add menu by
   context, New trip"), so it is S076 (`scripts/next_story_id.py`).
 - 2026-12-04: validated by the maintainer ("S076 et S045 en todo").
+- 2026-12-04: over ~300 lines of production code, split into S076a (new imports kept
+  by type and serial, locally and on Nextcloud) and S076b (stored passes moved;
+  passes in `.itinerary` files); validated by the maintainer ("ok split S076").
