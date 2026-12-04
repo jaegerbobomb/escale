@@ -292,6 +292,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S075](stories/S075-place-of-an-event-or-a-table.md) | Locate an event's or a table's place | import | split |
 | [S075a](stories/S075a-find-an-event-or-a-table-in-openstreetmap.md) | Find an event's or a table's place | import | done |
 | [S075b](stories/S075b-a-shared-place-for-a-booking.md) | A shared place for a booking | import | todo |
+| [S076](stories/S076-keep-a-booking-pass-by-type-and-serial.md) | Keep booking passes by type and serial | import | proposed |
 
 </details>
 
