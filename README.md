@@ -114,7 +114,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 21 / 21 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 12 / 18 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 12 / 19 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 11 |
@@ -252,7 +252,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S042](stories/S042-alternative-connections.md) | Find alternative connections | live | proposed |
 | [S043](stories/S043-local-transfers.md) | Local transfers between places | live | proposed |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | proposed |
-| [S045](stories/S045-pass-updates.md) | Update passes | live | proposed |
+| [S045](stories/S045-pass-updates.md) | Update passes | live | todo |
 | [S046](stories/S046-onboard-live-status.md) | Live status on board | live | proposed |
 | [S047](stories/S047-station-map.md) | Station and airport map | stations | proposed |
 | [S048](stories/S048-coach-layout.md) | Coach layout and platform section | stations | proposed |
@@ -292,6 +292,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S075](stories/S075-place-of-an-event-or-a-table.md) | Locate an event's or a table's place | import | split |
 | [S075a](stories/S075a-find-an-event-or-a-table-in-openstreetmap.md) | Find an event's or a table's place | import | done |
 | [S075b](stories/S075b-a-shared-place-for-a-booking.md) | A shared place for a booking | import | todo |
+| [S076](stories/S076-keep-a-booking-pass-by-type-and-serial.md) | Keep booking passes by type and serial | import | todo |
 
 </details>
 
