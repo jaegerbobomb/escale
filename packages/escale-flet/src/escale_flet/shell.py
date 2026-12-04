@@ -30,8 +30,16 @@ from escale_core.importer import Importer
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
-from escale_core.maps import map_links
-from escale_core.osm import Candidate, completed, needs_completion, stay_fields
+from escale_core.maps import map_links, place_of
+from escale_core.osm import (
+    Candidate,
+    completed,
+    located,
+    needs_completion,
+    stay_fields,
+    venue_query,
+    with_place,
+)
 from escale_core.outings import create_outing, create_trip
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.shared_place import GoogleLinks, ShortLink
@@ -56,7 +64,7 @@ from escale_core.watched import FolderWatch
 from escale_core.weather import DayWeather, MetNorway, trip_weather, weather_places
 from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
-from escale_flet.editor import EditorKind, action_editor
+from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
@@ -244,6 +252,10 @@ class Places(Protocol):
     async def search(self, name: str, town: str) -> list[Candidate]: ...
 
     async def nearby(self, place: str, radius: int) -> list[Candidate]: ...
+
+    async def find(self, name: str, town: str) -> list[Candidate]:
+        """Places of any kind (S075a)."""
+        ...
 
 
 NOT_ON_DEVICE = (
@@ -532,7 +544,12 @@ class Shell:
             if self._page is not None:
                 self._page.pop_dialog()  # the same preferences, rebuilt for the new width
             self._show_preferences()
-        elif self.editing and self._editor is not None and self._sheet() != was_sheet:
+        elif (
+            self.editing
+            and self._editor is not None
+            and self._candidates is None  # rebuilt once they close (S075a)
+            and self._sheet() != was_sheet
+        ):
             self._fit_editor()
         elif self._renaming is not None and self._sheet() != was_sheet:
             typed = self._rename_field.value if self._rename_field is not None else None
@@ -562,7 +579,7 @@ class Shell:
             self.add_manually()
         elif self._candidates is not None and self._sheet() != was_sheet:
             kept = self._candidates
-            self._close_candidates()  # the same candidates, as the other presentation
+            self._close_candidates(fit=False)  # the same candidates, the other presentation
             self._candidates = kept
             self._show_candidates()
         elif self._nearby is not None and self._sheet() != was_sheet:
@@ -645,6 +662,7 @@ class Shell:
             show=self._show_picker,
             note=self._attached(),
             known_travellers=known_travellers(r for t in self.trips for r in t.reservations),
+            find=self._venue_finder(target),
         )
         self._page.show_dialog(self._editor)
         self._update()
@@ -670,9 +688,12 @@ class Shell:
     def _fit_editor(self) -> None:
         """Rebuild the editor as a dialog or a bottom sheet if the width asks for the
         other one; not while a picker is open above it, as Flutter would leave the
-        picker on screen."""
+        picker on screen; nor while OpenStreetMap's places are above it, which ``pop_dialog``
+        would close instead."""
         editor = self._editor
         if not self.editing or editor is None or self._picker is not None:
+            return
+        if self._candidates is not None:  # OpenStreetMap's places above it (S075a)
             return
         if isinstance(editor, ft.BottomSheet) != self._sheet():
             values = editor.data["values"]()  # keep what was typed
@@ -2010,6 +2031,63 @@ class Shell:
 
         return look_up
 
+    def _find_place(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
+        """Look an event's venue or a table's restaurant up in OpenStreetMap; ``None``
+        unless its source is on and the place has a name but no coordinates (S075a)."""
+        query = venue_query(r)
+        if query is None or not self._osm_on():
+            return None
+
+        async def look_up(_: Any) -> None:
+            async def pick(c: Candidate) -> None:
+                self._close_candidates()
+                await self._replaced(r, located(r, c))
+
+            await self._look_up_place(*query, pick)
+
+        return look_up
+
+    def _venue_finder(self, r: ExtractedReservation) -> Finder[Any] | None:
+        """The editor's "Find in OpenStreetMap" button, next to an event's venue or a
+        table's name, when the source is on (S075a)."""
+        field = {"EventReservation": "venue_name", "FoodEstablishmentReservation": "name"}
+        if r.type not in field or not self._osm_on():
+            return None
+        town = "venue_city" if r.type == "EventReservation" else "city"
+
+        async def look_up(typed: Any, fill: Callable[[Any], None]) -> None:
+            name = getattr(typed, field[r.type]).strip()
+            if not name:
+                if self._page is not None:
+                    self._page.show_dialog(toast("Type the place's name first", self.width))
+                return
+
+            async def pick(c: Candidate) -> None:
+                fill(with_place(typed, c))  # before the editor may be rebuilt
+                self._close_candidates()
+
+            await self._look_up_place(name, getattr(typed, town).strip(), pick)
+
+        return Finder(field[r.type], look_up)
+
+    async def _look_up_place(
+        self, name: str, town: str, pick: Callable[[Candidate], Awaitable[None]]
+    ) -> None:
+        """Places of any kind called ``name``, as candidates to pick from (S075a)."""
+        places = self.places
+        if places is None:
+            return
+        try:
+            found = await places.find(name, town)
+        except (OSError, SourceOff):
+            if self._page is not None:
+                self._page.show_dialog(toast(OSM_UNREACHABLE, self.width))
+            return
+        if self._page is None:
+            return
+        self._candidates = (found, f"“{name}” in {town}" if town else f"“{name}”", pick)
+        self._show_candidates()
+
     def _show_candidates(self) -> None:
         """The candidates OpenStreetMap found, as a dialog or a bottom sheet."""
         if self._candidates is None or self._page is None:
@@ -2022,10 +2100,14 @@ class Shell:
         self._candidates_dialog = dialog
         self._page.show_dialog(dialog)
 
-    def _close_candidates(self) -> None:
+    def _close_candidates(self, fit: bool = True) -> None:
+        """Close OpenStreetMap's places; then the editor below them, if any, takes the
+        presentation the window now asks for (S075a)."""
         if self._candidates is not None and self._page is not None:
             self._candidates = None
             self._page.pop_dialog()
+            if fit:
+                self._fit_editor()
 
     def _on_candidates_dismissed(self, e: Any) -> None:
         if getattr(e, "control", self._candidates_dialog) is self._candidates_dialog:
@@ -2033,7 +2115,7 @@ class Shell:
 
     def _open_place(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
         """Open the booking's place in a map app, else on OpenStreetMap (S022)."""
-        links = map_links(r.raw.get("reservationFor"))
+        links = map_links(place_of(r))
         if links is None:
             return None
 
@@ -2166,6 +2248,7 @@ class Shell:
                     on_map=self._open_place(self.detail),
                     on_complete=self._complete_from_osm(self.detail),
                     tracking=self.tracking(self.detail),
+                    on_find=self._find_place(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,

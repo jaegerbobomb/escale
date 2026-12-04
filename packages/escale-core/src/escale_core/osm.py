@@ -1,5 +1,5 @@
-"""Completing a stay from OpenStreetMap (S023a), and finding places to stay nearby
-(S023b).
+"""Completing a stay from OpenStreetMap (S023a), finding places to stay nearby (S023b),
+and finding an event's or a table's place, of any kind (S075a).
 
 Nominatim (nominatim.openstreetmap.org) is searched for lodgings with the stay's name in
 its town, as KDE Itinerary does; the chosen candidate fills the stay's **empty** fields
@@ -17,7 +17,7 @@ import asyncio
 import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, fields, replace
-from typing import Any
+from typing import Any, overload
 from urllib.parse import urlencode
 
 from escale_core import http
@@ -25,6 +25,13 @@ from escale_core.extraction import ExtractedReservation
 from escale_core.geo import distance_m
 from escale_core.sources import OSM_PLACES, SourceOff, user_agent
 from escale_core.stays import StayFields, edited, fields_of
+from escale_core.venue_edit import (
+    EventFields,
+    RestaurantFields,
+    event_fields,
+    restaurant_fields,
+)
+from escale_core.venue_edit import edited as venue_edited
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 ATTRIBUTION = "© OpenStreetMap contributors"
@@ -79,10 +86,19 @@ def _first(tags: Mapping[str, Any], *keys: str) -> str:
     return next((t for k in keys if (t := _text(tags.get(k)))), "")
 
 
-def _candidate(found: Mapping[str, Any]) -> Candidate | None:
+def _kind(value: str) -> str:
+    """``nature_reserve`` → ``Nature reserve``."""
+    return value.replace("_", " ").strip().capitalize()
+
+
+def _candidate(found: Mapping[str, Any], any_kind: bool = False) -> Candidate | None:
     kind = LODGINGS.get(_text(found.get("type")))
     name = _text(found.get("name"))
-    if found.get("category") != "tourism" or kind is None or not name:
+    if not name:
+        return None
+    if any_kind:
+        kind = kind or _kind(_text(found.get("type"))) or "Place"
+    elif found.get("category") != "tourism" or kind is None:
         return None
     a, tags = _m(found.get("address")), _m(found.get("extratags"))
     street = " ".join(p for p in (_text(a.get("house_number")), _text(a.get("road"))) if p)
@@ -111,6 +127,13 @@ def candidates(answer: object) -> list[Candidate]:
     """The places to stay in Nominatim's ``jsonv2`` answer, in its order."""
     items = answer if isinstance(answer, list) else []
     return [c for item in items if (c := _candidate(_m(item))) is not None]
+
+
+def places(answer: object) -> list[Candidate]:
+    """The named places of any kind in Nominatim's ``jsonv2`` answer, in its order
+    (S075a)."""
+    items = answer if isinstance(answer, list) else []
+    return [c for item in items if (c := _candidate(_m(item), any_kind=True)) is not None]
 
 
 def needs_completion(r: ExtractedReservation) -> bool:
@@ -152,6 +175,75 @@ def completed(r: ExtractedReservation, c: Candidate) -> ExtractedReservation:
         raw = {**new.raw, "reservationFor": {**place, "sameAs": c.osm_url}}
         new = replace(new, raw=raw)
     return new
+
+
+def _place_values(r: ExtractedReservation) -> EventFields | RestaurantFields | None:
+    if r.type == "EventReservation":
+        return event_fields(r)
+    if r.type == "FoodEstablishmentReservation":
+        return restaurant_fields(r)
+    return None
+
+
+def venue_query(r: ExtractedReservation) -> tuple[str, str] | None:
+    """What to look for in OpenStreetMap for an event's venue or a table's restaurant:
+    its name and its town (``""`` when unknown). ``None`` when it is neither, when the
+    place has no name or when it already has coordinates (S075a)."""
+    f = _place_values(r)
+    if isinstance(f, EventFields):
+        name, town, where = f.venue_name, f.venue_city, (f.venue_latitude, f.venue_longitude)
+    elif isinstance(f, RestaurantFields):
+        name, town, where = f.name, f.city, (f.latitude, f.longitude)
+    else:
+        return None
+    if not name.strip() or all(w.strip() for w in where):
+        return None
+    return name.strip(), town.strip()
+
+
+_VENUE = ("street", "postal_code", "city", "country", "latitude", "longitude")
+"""What a candidate gives an event's venue: an event has no telephone, and its website
+is the event's own."""
+
+
+@overload
+def with_place(f: EventFields, c: Candidate) -> EventFields: ...
+@overload
+def with_place(f: RestaurantFields, c: Candidate) -> RestaurantFields: ...
+def with_place(f: EventFields | RestaurantFields, c: Candidate) -> EventFields | RestaurantFields:
+    """The editor's fields with the candidate's data in the place's empty fields."""
+    if isinstance(f, EventFields):
+        pairs = [(f"venue_{k}", k) for k in _VENUE] + [("venue_name", "name")]
+    else:
+        pairs = [(k, k) for k in (*_FILLED, "name")]
+    filled = {
+        field: value
+        for field, key in pairs
+        if not getattr(f, field).strip() and (value := getattr(c, key))
+    }
+    return replace(f, **filled)
+
+
+def located(r: ExtractedReservation, c: Candidate) -> ExtractedReservation:
+    """An event or a table with the candidate in its place's empty fields, and the place
+    linked to OpenStreetMap (``sameAs``); nothing else changes (S075a)."""
+    f = _place_values(r)
+    if f is None:
+        return r
+    new = venue_edited(r, with_place(f, c))
+    if not c.osm_url:
+        return new
+    target = dict(_m(new.raw.get("reservationFor")))
+    if isinstance(f, EventFields):
+        venue = dict(_m(target.get("location")))
+        if venue.get("sameAs"):
+            return new
+        target["location"] = {**venue, "sameAs": c.osm_url}
+    elif target.get("sameAs"):
+        return new
+    else:
+        target["sameAs"] = c.osm_url
+    return replace(new, raw={**new.raw, "reservationFor": target})
 
 
 def _get(url: str, headers: dict[str, str], data: bytes | None = None) -> Any:
@@ -196,6 +288,12 @@ class Nominatim:
             {"q": f"{name}, {town}", "addressdetails": "1", "extratags": "1", "limit": "10"}
         )
         return candidates(answer)
+
+    async def find(self, name: str, town: str) -> list[Candidate]:
+        """Places of any kind called ``name``, in ``town`` when given (S075a)."""
+        q = f"{name}, {town}" if town.strip() else name
+        answer = await self._ask({"q": q, "addressdetails": "1", "extratags": "1", "limit": "10"})
+        return places(answer)
 
     async def locate(self, place: str) -> tuple[float, float] | None:
         """Where ``place`` (a town, a station, an address) is; ``None`` if unknown."""
@@ -326,6 +424,10 @@ class OpenStreetMap:
     async def search(self, name: str, town: str) -> list[Candidate]:
         self._check()
         return await self.nominatim.search(name, town)
+
+    async def find(self, name: str, town: str) -> list[Candidate]:
+        self._check()
+        return await self.nominatim.find(name, town)
 
     async def nearby(self, place: str, radius: int) -> list[Candidate]:
         self._check()

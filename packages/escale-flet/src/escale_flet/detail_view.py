@@ -115,10 +115,13 @@ def detail_view(
     on_map: Action | None = None,
     on_complete: Action | None = None,
     tracking: str | None = None,
+    on_find: Action | None = None,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
-    ``tracking``: whether a transport is followed live, or why not (S038)."""
+    ``tracking``: whether a transport is followed live, or why not (S038). ``on_find``
+    looks an event's or a table's place up in OpenStreetMap, ``on_map`` opens it
+    (S075a)."""
     if r.type == "LodgingReservation":
         return ft.Column(
             stay_body(r, open_url, on_document, titled, on_map, on_complete),
@@ -132,6 +135,10 @@ def detail_view(
         secondary.append((ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document))
     if on_share is not None:
         secondary.append((ft.Icons.SHARE_OUTLINED, "Share flight", on_share))
+    if on_find is not None:  # S075a
+        secondary.append((ft.Icons.TRAVEL_EXPLORE, "Find in OpenStreetMap…", on_find))
+    if on_map is not None:
+        secondary.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if r.departure is not None or r.arrival is not None:
         return ft.Column(
             transport_body(r, on_ticket, secondary, titled, tracking),
