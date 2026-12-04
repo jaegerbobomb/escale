@@ -444,6 +444,8 @@ MUSEUM_PASS: dict[str, Any] = {
     "generic": {"primaryFields": [{"key": "member", "label": "Member", "value": "Jane Doe"}]},
 }
 """A synthetic wallet pass with no trip (S055c), as a .pkpass's pass.json."""
+SHARED_GEO = "Tate Modern\ngeo:51.5076,-0.0994?q=51.5076,-0.0994(Tate Modern)"
+"""A place shared from CoMaps (S075b): coordinates, no network; approximate."""
 SHARED_TEXT = "Hôtel du Nord\n102 Quai de Jemmapes, 75010 Paris\nhttps://maps.app.goo.gl/AbCdEf123"
 """A place as shared from a maps app (S019); the link is a made-up one."""
 CARDS: tuple[dict[str, Any], ...] = (
@@ -476,6 +478,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-live": None,
     "/shared-paste": None,
     "/shared-found": None,
+    "/shared-for-booking": None,
+    "/shared-bookings": None,
     "/trip-delayed": None,
     "/trip-cancelled-live": None,
     "/flight-detail": None,
@@ -573,6 +577,8 @@ with its stations' countries, so the border cards show
 made, with a dinner booked since (S033); ``/new-trip`` the "New trip" window,
 ``/trip-planned`` the trip "Scotland" it made, with a stay booked since (S074),
 ``/trip-planned-empty`` the same before any booking, ``/my-trips-planned`` its card;
+``/shared-for-booking`` a place shared from CoMaps during the London trip, which
+can be given to a booking, ``/shared-bookings`` the bookings it can be given to (S075b);
 ``/stay-complete`` the hotel's candidates in OpenStreetMap (S023a);
 ``/event-osm`` the concert's detail with OpenStreetMap on, ``/event-find`` a new
 event's editor with its venue typed, ``/event-find-candidates`` the places found for
@@ -719,6 +725,8 @@ async def run(page: ft.Page) -> None:
         "/stay-complete",
         "/stays-nearby",
         "/event-osm",
+        "/shared-for-booking",
+        "/shared-bookings",
         "/changed-elsewhere",
         "/document-not-here",
         "/my-trips",
@@ -932,6 +940,10 @@ async def run(page: ft.Page) -> None:
         field.value = SHARED_TEXT
     elif route == "/shared-found":  # S019: what Escale understood
         await shell.read_shared(SHARED_TEXT)
+    elif route in ("/shared-for-booking", "/shared-bookings"):  # S075b
+        await shell.read_shared(SHARED_GEO)
+        if route == "/shared-bookings":
+            tagged(getattr(page, "_dialogs", None), "action_button", "booking").on_click(None)
     elif route == "/trip-live" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
     elif route == "/trip-detail" and shell.trip is not None:

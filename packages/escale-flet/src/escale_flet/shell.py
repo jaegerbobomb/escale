@@ -36,6 +36,8 @@ from escale_core.osm import (
     completed,
     located,
     needs_completion,
+    needs_coordinates,
+    placed,
     stay_fields,
     venue_query,
     with_place,
@@ -74,7 +76,7 @@ from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.rename_trip import rename_dialog
 from escale_flet.share import SharedItem
-from escale_flet.shared_view import LINKS_OFF, paste_dialog, place_sheet
+from escale_flet.shared_view import LINKS_OFF, bookings_sheet, paste_dialog, place_sheet
 from escale_flet.shared_view import NOTHING as SHARED_NOTHING
 from escale_flet.shared_view import OFFLINE as SHARED_OFFLINE
 from escale_flet.statistics_view import statistics_page, year_choice
@@ -1715,7 +1717,39 @@ class Shell:
             self.attachment = None
             self.add_manually()
 
-        page.show_dialog(place_sheet(found, stay, manual, self._close_sheet, why))
+        shown = self._shown() or self.trip
+        bookings = [r for r in (shown.reservations if shown else ()) if needs_coordinates(r)]
+
+        def for_booking(_: Any) -> None:
+            self._close_sheet(None)
+            if found is not None:
+                self._choose_booking(found, bookings)
+
+        page.show_dialog(
+            place_sheet(
+                found,
+                stay,
+                manual,
+                self._close_sheet,
+                why,
+                on_booking=for_booking if found is not None and bookings else None,
+            )
+        )
+
+    def _choose_booking(self, found: Candidate, bookings: list[ExtractedReservation]) -> None:
+        """The bookings a shared place can be given to; the one picked gets it (S075b)."""
+        page = self._page
+        if page is None:
+            return
+
+        async def pick(r: ExtractedReservation) -> None:
+            self._close_sheet(None)
+            new = placed(r, found)
+            await self._replaced(r, new)
+            if self._page is not None:
+                self._page.show_dialog(toast(f"Place added to {headline(new)}", self.width))
+
+        page.show_dialog(bookings_sheet(bookings, pick, self._close_sheet))
 
     async def _located(self, c: Candidate) -> Candidate:
         """``c`` with OpenStreetMap's coordinates when its name and town find it (the

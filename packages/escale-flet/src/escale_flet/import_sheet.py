@@ -116,7 +116,13 @@ def _sheet(title: str, body: list[ft.Control], actions: list[ft.Control]) -> ft.
                     [
                         ft.Text(title, theme_style=ft.TextThemeStyle.TITLE_LARGE),
                         *body,
-                        ft.Row(actions, alignment=ft.MainAxisAlignment.END),
+                        # wraps on a phone rather than cutting the last button (S075b)
+                        ft.Row(
+                            actions,
+                            alignment=ft.MainAxisAlignment.END,
+                            wrap=True,
+                            run_spacing=8,
+                        ),
                     ],
                     spacing=12,
                     tight=True,

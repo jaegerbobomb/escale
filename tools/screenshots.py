@@ -48,6 +48,9 @@ VIEWS: dict[str, str] = {
     # A place shared from a maps app: pasted, then understood (S019).
     "shared-paste": "/shared-paste",
     "shared-found": "/shared-found",
+    # A shared place given to a booking of the trip (S075b).
+    "shared-for-booking": "/shared-for-booking",
+    "shared-bookings": "/shared-bookings",
     # Live data on the timeline: a train 15 min late, platform changed; one cancelled (S040b).
     "trip-delayed": "/trip-delayed",
     "trip-cancelled-live": "/trip-cancelled-live",
