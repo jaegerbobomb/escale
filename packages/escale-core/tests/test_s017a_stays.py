@@ -33,7 +33,7 @@ def stay(**extra: Any) -> Any:
 
 
 def test_address_is_one_line_from_street_to_country() -> None:
-    assert address(stay()) == "1 Test Street, WC1V 7BD London, England, GB"
+    assert address(stay()) == "1 Test Street, WC1V 7BD London, England, United Kingdom"  # S077
 
 
 def test_address_with_a_country_object() -> None:

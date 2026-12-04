@@ -10,6 +10,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.countries import country_name
 from escale_core.osm import ATTRIBUTION, Candidate
 from escale_flet.editor import WIDTH
 from escale_flet.theme import clear_of_system_bars
@@ -20,7 +21,7 @@ TITLE = "OpenStreetMap"
 def _where(c: Candidate) -> str:
     """Its kind, then where: street, town and country, as the search may be worldwide
     (S075a)."""
-    where = ", ".join(p for p in (c.street, c.city, c.country) if p)
+    where = ", ".join(p for p in (c.street, c.city, country_name(c.country)) if p)
     return " · ".join(p for p in (c.kind, where) if p)
 
 

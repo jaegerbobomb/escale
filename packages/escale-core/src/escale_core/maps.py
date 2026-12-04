@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote, quote_plus
 
+from escale_core.countries import country_name
+
 OSM = "https://www.openstreetmap.org"
 
 
@@ -32,6 +34,12 @@ def _text(value: object) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
+def _named(country: object) -> str | None:
+    """A country code as its name (S077)."""
+    text = _text(country)
+    return country_name(text) if text else None
+
+
 def place_address(place: object) -> str | None:
     """``1 Test Street, WC1V 7BD London, England, GB``: street to country, what is known."""
     a = _m(_m(place).get("address"))
@@ -41,7 +49,7 @@ def place_address(place: object) -> str | None:
         _text(a.get("streetAddress")),
         town or None,
         _text(a.get("addressRegion")),
-        _text(_m(country).get("name")) if isinstance(country, Mapping) else _text(country),
+        _text(_m(country).get("name")) if isinstance(country, Mapping) else _named(country),
     ]
     return ", ".join(p for p in parts if p) or None
 

@@ -152,7 +152,7 @@ def find_and_pick(world: World) -> None:
         assert MAP not in world.actions()  # no address, no coordinates yet
         asyncio.run(action(world.shell.body, FIND).on_click(None))
     assert world.places.asked == [("Réserve naturelle de Bandia", "")]
-    assert "Nature reserve · Bandia, SN" in texts(world.page.dialog)
+    assert "Nature reserve · Bandia, Senegal" in texts(world.page.dialog)
     world.pick(0)
 
 
@@ -228,7 +228,7 @@ def test_the_candidates_stay_above_the_editor_when_the_window_narrows(world: Wor
     tagged(editor, "field", "venue_name").value = "Réserve naturelle de Bandia"
     asyncio.run(tagged(editor, "find", "venue_name").on_click(None))
     world.shell.resize(380)
-    assert "Nature reserve · Bandia, SN" in texts(world.page.dialog)
+    assert "Nature reserve · Bandia, Senegal" in texts(world.page.dialog)
     assert editor in world.page.dialogs
     world.pick(0)
     rebuilt = world.page.dialog  # the editor, now a bottom sheet, with the place filled

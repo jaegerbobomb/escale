@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-03
+
+### Changed
+
+- Addresses name their country (S077): "Senegal", not "SN", in a stay's address,
+  OpenStreetMap's candidates and a shared place's sheet. The bookings keep the code
+  they have; the editors still show and take it.
+
 ## [0.75.0] - 2026-12-03
 
 ### Added
@@ -906,7 +914,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.75.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.76.0...HEAD
+[0.76.0]: https://github.com/jaegerbobomb/escale/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/jaegerbobomb/escale/compare/v0.74.1...v0.75.0
 [0.74.1]: https://github.com/jaegerbobomb/escale/compare/v0.74.0...v0.74.1
 [0.74.0]: https://github.com/jaegerbobomb/escale/compare/v0.73.0...v0.74.0

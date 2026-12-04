@@ -69,6 +69,13 @@ def country(code_or_name: str) -> Country | None:
     return _table().get(key.upper()) or _by_name().get(key.casefold())
 
 
+def country_name(value: str) -> str:
+    """How an address shows its country (S077): the English name of an ISO code, else
+    ``value`` as it is (a name already, or a code the table does not know)."""
+    found = _table().get(value.strip().upper()) if len(value.strip()) == 2 else None
+    return found.name if found is not None else value.strip()
+
+
 def _letters(plugs: str) -> str:
     letters = list(plugs)
     return letters[0] if len(letters) == 1 else ", ".join(letters[:-1]) + " and " + letters[-1]

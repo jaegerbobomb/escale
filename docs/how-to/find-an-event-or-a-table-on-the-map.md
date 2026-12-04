@@ -11,8 +11,9 @@ coordinates, so that **Open in a map app** takes you there.
    - or, in the event's or the table's editor, click the search icon at the end of
      the venue's **Name** (the restaurant's **Name**).
 3. Pick the right place among those found. Each shows its kind (nature reserve,
-   theatre, restaurant…) and its town; OpenStreetMap's credit is shown below them. Type the town in the editor first if the name
-   is common: without a town the search covers the whole world.
+   theatre, restaurant…), its town and its country; OpenStreetMap's credit is shown
+   below them. Type the town in the editor first if the name is common: without a town
+   the search covers the whole world.
 
 Escale fills in only what the place does not have yet: street, postal code, town,
 country and coordinates, plus the telephone and website of a restaurant. It never
