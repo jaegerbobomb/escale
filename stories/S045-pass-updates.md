@@ -3,10 +3,10 @@ id: S045
 title: "Update passes"
 epic: live
 depends_on: [S038, S039, S076]
-status: proposed
+status: todo
 estimate: M
 bdd: true
-updated: "2026-12-03"
+updated: "2026-12-04"
 ---
 
 ## User story
@@ -75,3 +75,4 @@ updated: "2026-12-03"
   airlines serve updates is not known.
 - 2026-12-03: changes made visible on the booking, at the maintainer's request; the
   protocol written out (no push registration possible, polling only); depends on S076.
+- 2026-12-04: validated by the maintainer ("S076 et S045 en todo").
