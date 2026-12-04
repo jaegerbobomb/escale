@@ -7,7 +7,7 @@ reach it, Escale can look it up in OpenStreetMap.
    **Places from OpenStreetMap**. It is off until you turn it on.
 2. Open the stay's detail and choose **Complete from OpenStreetMap**.
 3. Pick the right place among those found. Each shows its kind (hotel, guest house…),
-   street and town.
+   street, town and country.
 
 Escale fills in only what the stay does not have yet: street, postal code, country,
 coordinates, telephone, e-mail and website. It never replaces what you typed or what

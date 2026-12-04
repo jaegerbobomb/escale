@@ -11,6 +11,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.countries import country_name
 from escale_core.osm import Candidate
 from escale_flet.import_sheet import _row, _sheet
 from escale_flet.theme import clear_of_system_bars
@@ -80,7 +81,7 @@ def paste_dialog(
 
 def _address(c: Candidate) -> str:
     town = " ".join(p for p in (c.postal_code, c.city) if p)
-    return ", ".join(p for p in (c.street, town, c.country) if p)
+    return ", ".join(p for p in (c.street, town, country_name(c.country)) if p)  # S077
 
 
 def place_sheet(
