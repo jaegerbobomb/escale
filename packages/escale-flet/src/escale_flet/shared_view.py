@@ -6,14 +6,16 @@ sheet's look (S004): the place as a card, "Add as a stay", or why nothing was fo
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 import flet as ft
 
 from escale_core.countries import country_name
+from escale_core.extraction import ExtractedReservation
 from escale_core.osm import Candidate
-from escale_flet.import_sheet import _row, _sheet
+from escale_core.trips import span
+from escale_flet.import_sheet import _row, _sheet, headline
 from escale_flet.theme import clear_of_system_bars
 
 HINT = "A Google Maps link, a CoMaps place, or a name and an address"
@@ -90,8 +92,10 @@ def place_sheet(
     on_manual: Callable[[Any], Any],
     on_cancel: Callable[[Any], Any],
     why: str = NOTHING,
+    on_booking: Callable[[Any], Any] | None = None,
 ) -> ft.BottomSheet:
-    """What was understood, to add as a stay; else ``why`` and "Add a booking"."""
+    """What was understood, to add as a stay, or to give a booking (``on_booking``,
+    S075b); else ``why`` and "Add a booking"."""
     cancel = ft.TextButton("Cancel", on_click=on_cancel)
     if found is None:
         return _sheet(
@@ -118,6 +122,61 @@ def place_sheet(
     note = ft.Text(
         "Check before adding: the dates are yours to set.", color=ft.Colors.ON_SURFACE_VARIANT
     )
+    actions: list[ft.Control] = [cancel]
+    if on_booking is not None:
+        actions.append(
+            ft.Button(USE_FOR_A_BOOKING, on_click=on_booking, data={"action_button": "booking"})
+        )
+    actions.append(ft.FilledButton("Add as a stay", on_click=on_stay))
+    return _sheet("Place found", [note, card], actions)
+
+
+USE_FOR_A_BOOKING = "Use for a booking…"
+KINDS = {
+    "EventReservation": "Event",
+    "FoodEstablishmentReservation": "Restaurant",
+    "LodgingReservation": "Stay",
+}
+
+
+def _when(r: ExtractedReservation) -> str:
+    found = span(r)
+    return f"{found[0]:%a %-d %b · %H:%M}" if found is not None else ""
+
+
+def bookings_sheet(
+    bookings: Sequence[ExtractedReservation],
+    on_pick: Callable[[ExtractedReservation], Awaitable[None]],
+    on_cancel: Callable[[Any], Any],
+) -> ft.BottomSheet:
+    """The bookings a shared place can be given to, to pick one (S075b)."""
+    rows: list[ft.Control] = []
+    for index, r in enumerate(bookings):
+        if rows:
+            rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
+
+        async def pick(_: Any, r: ExtractedReservation = r) -> None:
+            await on_pick(r)
+
+        rows.append(
+            ft.ListTile(
+                title=ft.Text(headline(r)),
+                subtitle=ft.Text(" · ".join(p for p in (KINDS.get(r.type, ""), _when(r)) if p)),
+                trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
+                on_click=pick,
+                data={"place_for": index},
+            )
+        )
+    listed = ft.Container(
+        ft.Column(rows, spacing=0, tight=True),
+        bgcolor=ft.Colors.SURFACE_CONTAINER,
+        border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
+        border_radius=12,
+    )
+    note = ft.Text(
+        "The booking gets the place's coordinates, and its name and address where it has none.",
+        color=ft.Colors.ON_SURFACE_VARIANT,
+    )
     return _sheet(
-        "Place found", [note, card], [cancel, ft.FilledButton("Add as a stay", on_click=on_stay)]
+        "Use for a booking", [note, listed], [ft.TextButton("Cancel", on_click=on_cancel)]
     )

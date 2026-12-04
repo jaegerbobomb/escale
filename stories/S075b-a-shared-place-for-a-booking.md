@@ -3,10 +3,10 @@ id: S075b
 title: "A shared place for a booking"
 epic: import
 depends_on: [S019, S025b, S075a]
-status: todo
-estimate: S
+status: done
 bdd: true
-updated: "2026-12-03"
+updated: "2026-12-04"
+released_in: "0.77.0"
 ---
 
 ## User story
@@ -41,3 +41,7 @@ updated: "2026-12-03"
 ## Notes
 
 - Split from S075 on 2026-12-03, validated by the maintainer.
+- 2026-12-04, delivered in 0.77.0: `osm.needs_coordinates` and `osm.placed` (an event
+  or a table through S075a's `located`, a stay through S023a's `completed`);
+  `shared_view.bookings_sheet`; the booking's detail opens after, with a toast; demo
+  views `shared-for-booking`, `shared-bookings`; how-to `add-a-shared-place.md`.

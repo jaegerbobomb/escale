@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-04
+
+### Added
+
+- A shared place given to a booking (S075b): the "Place found" sheet offers **Use for a
+  booking…** when the trip on screen has an event, a table or a stay without
+  coordinates; the booking picked gets the place's coordinates, and its name, street
+  and town where it had none.
+
 ## [0.76.0] - 2026-12-03
 
 ### Changed
@@ -914,7 +923,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.76.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.77.0...HEAD
+[0.77.0]: https://github.com/jaegerbobomb/escale/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/jaegerbobomb/escale/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/jaegerbobomb/escale/compare/v0.74.1...v0.75.0
 [0.74.1]: https://github.com/jaegerbobomb/escale/compare/v0.74.0...v0.74.1
