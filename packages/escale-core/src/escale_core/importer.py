@@ -248,8 +248,8 @@ class Importer:
         reservations = await self._renewed(result)
         if result.documents:
             folder = Path(tempfile.mkdtemp(prefix="escale-import-"))
-            for document, content in result.documents:
-                source = folder / document.id / Path(document.name).name
+            for n, (document, content) in enumerate(result.documents):
+                source = folder / str(n) / Path(document.name).name  # an id may hold "/"
                 source.parent.mkdir()
                 source.write_bytes(content)
                 await self._store.add(document, (), source)

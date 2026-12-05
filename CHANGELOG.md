@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-12-05
+
+### Changed
+
+- Boarding passes imported before 0.78.0 move to their pass id at start-up (S076b):
+  `passes/<type>/<serial>.pkpass` instead of `documents/<sha256>/`, and their bookings
+  follow. The server gets them under `Escale/passes/`; the old folder stays there.
+- KDE Itinerary files carry booking passes (S076b): an export writes them under
+  `passes/<type>/<serial>.pkpass`, and an import reads the passes its bookings name.
+  Passes that no booking names are still left out, and named.
+
 ## [0.78.0] - 2026-12-05
 
 ### Changed
@@ -934,7 +945,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.78.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.79.0...HEAD
+[0.79.0]: https://github.com/jaegerbobomb/escale/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/jaegerbobomb/escale/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/jaegerbobomb/escale/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/jaegerbobomb/escale/compare/v0.75.0...v0.76.0

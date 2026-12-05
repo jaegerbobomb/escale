@@ -10,11 +10,11 @@ The file is a zip laid out as KItinerary's ``File`` class writes it (read in its
 - ``custom/<domain>/<id>``: KDE Itinerary's own data (trips, transfers, program
   memberships, health certificates, settings, …).
 
-Escale takes the reservations, the documents and the program memberships (S055a), ids
-unchanged, and says what it leaves out. KDE Itinerary keeps no batch in the file: it
-puts batches together again on import, and so does Escale's store, by identity. Only the
-standard ``zipfile`` module is used, so that this also works where no extractor runs
-(Android).
+Escale takes the reservations, the documents, the passes the reservations name (S076b)
+and the program memberships (S055a), ids unchanged, and says what it leaves out. KDE
+Itinerary keeps no batch in the file: it puts batches together again on import, and so
+does Escale's store, by identity. Only the standard ``zipfile`` module is used, so that
+this also works where no extractor runs (Android).
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ import re
 import uuid
 import zipfile
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ from escale_core.documents import jsonld, split
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult
 from escale_core.importer import reservation_from_jsonld
 from escale_core.passes import Pass, pass_from_jsonld
-from escale_core.pkpass import pass_named
+from escale_core.pkpass import MIME_TYPE, pass_document_id, pass_named, pass_path
 from escale_core.store import ReservationStore, identity
 
 SUFFIX = ".itinerary"
@@ -43,8 +44,9 @@ MAX_ENTRY_BYTES = 64 * 1024 * 1024
 
 _RESERVATION = re.compile(r"^reservations/[^/]+\.json$")
 _META = re.compile(r"^documents/([^/]+)/meta\.json$")
+_PASS = re.compile(r"^passes/([^/]+)/([^/]+)\.pkpass$")
 _LEFT_OUT = (
-    (re.compile(r"^passes/[^/]+/[^/]+\.pkpass$"), "pass"),
+    (_PASS, "pass"),
     (re.compile(r"^custom/org\.kde\.itinerary/programs/[^/]+$"), "program membership"),
     (re.compile(r"^custom/org\.kde\.itinerary/health-certificates/[^/]+$"), "health certificate"),
 )
@@ -96,6 +98,7 @@ def read_itinerary(path: Path) -> ExtractionResult:
             reservations: list[ExtractedReservation] = []
             documents: list[tuple[Document, bytes]] = []
             passes: list[Pass] = []
+            pass_files: dict[str, bytes] = {}
             counts = {word: 0 for _, word in _LEFT_OUT}
             settings = False
             for info in infos:
@@ -115,12 +118,18 @@ def read_itinerary(path: Path) -> ExtractionResult:
                     card := _card(_json(z, info), program[1])
                 ):
                     passes.append(card)  # S055a; other kinds are counted below
+                elif (found_pass := _PASS.match(name)) and info.file_size <= MAX_ENTRY_BYTES:
+                    pass_files[pass_document_id(found_pass[1], found_pass[2])] = z.read(info)
                 else:
                     for pattern, word in _LEFT_OUT:
                         if pattern.match(name):
                             counts[word] += 1
     except (zipfile.BadZipFile, OSError):
         return ExtractionResult(document=None, error=f"{path.name} is not a KDE Itinerary export.")
+    reservations, named = _with_passes(reservations, pass_files)
+    for pass_id, (_, serial) in named:
+        documents.append((Document(pass_id, f"{serial}.pkpass", MIME_TYPE), pass_files[pass_id]))
+    counts["pass"] += len(pass_files) - len(named)
     left_out = [_plural(n, word) for word, n in counts.items() if n]
     if settings:
         left_out.append("settings")
@@ -131,6 +140,27 @@ def read_itinerary(path: Path) -> ExtractionResult:
         not_imported=tuple(left_out),
         passes=tuple(passes),
     )
+
+
+def _with_passes(
+    reservations: list[ExtractedReservation], files: Mapping[str, bytes]
+) -> tuple[list[ExtractedReservation], list[tuple[str, tuple[str, str]]]]:
+    """Each reservation names the pass the file holds for it (KDE Itinerary names it by
+    ``pkpassPassTypeIdentifier`` and ``pkpassSerialNumber``); the passes named."""
+    named: dict[str, tuple[str, str]] = {}
+    found: list[ExtractedReservation] = []
+    for r in reservations:
+        kind, serial = r.raw.get("pkpassPassTypeIdentifier"), r.raw.get("pkpassSerialNumber")
+        fields = [pass_document_id(str(kind), str(serial))] if kind and serial else []
+        for pass_id in dict.fromkeys([*fields, *r.subject_of]):
+            parts = pass_named(pass_id)
+            if parts is None or pass_id not in files:
+                continue
+            named[pass_id] = parts
+            if pass_id not in r.subject_of:
+                r = replace(r, subject_of=(*r.subject_of, pass_id))
+        found.append(r)
+    return found, list(named.items())
 
 
 def _card(found: Any, program_id: str) -> Pass | None:
@@ -157,14 +187,18 @@ def write_itinerary(
     reservations: Sequence[ExtractedReservation], documents: Sequence[tuple[Document, bytes]]
 ) -> bytes:
     """An export as KItinerary's ``File`` writes one: ``reservations/<uuid>.json`` with
-    the JSON-LD (``subjectOf`` naming the documents) and ``documents/<id>/`` with
-    ``meta.json`` and the file."""
+    the JSON-LD (``subjectOf`` naming the documents), ``documents/<id>/`` with
+    ``meta.json`` and the file, and a booking's pass as ``passes/<type>/<serial>.pkpass``
+    (S076b)."""
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for r in reservations:
             name = uuid.uuid5(_IDS, identity(r))
             z.writestr(f"reservations/{name}.json", json.dumps(jsonld(r), indent=2))
         for doc, content in documents:
+            if (named := pass_named(doc.id)) is not None:
+                z.writestr(pass_path(*named), content)
+                continue
             stored = file_name(doc.name)
             meta = {"@type": "DigitalDocument", "name": stored, "encodingFormat": doc.mime_type}
             z.writestr(f"documents/{doc.id}/meta.json", json.dumps(meta, indent=2))
@@ -173,9 +207,8 @@ def write_itinerary(
 
 
 async def export(store: ReservationStore, reservations: Sequence[ExtractedReservation]) -> bytes:
-    """``reservations`` and the documents they name that are on this device. A booking's
-    pass is not a ``documents/`` entry: it goes under ``passes/`` (S076b)."""
-    wanted = {d for r in reservations for d in r.subject_of if pass_named(d) is None}
+    """``reservations`` and the documents they name that are on this device."""
+    wanted = {d for r in reservations for d in r.subject_of}
     documents: list[tuple[Document, bytes]] = []
     for doc in await store.documents():
         path = store.document_path(doc.id) if doc.id in wanted else None

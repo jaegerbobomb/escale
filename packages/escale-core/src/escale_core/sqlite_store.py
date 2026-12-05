@@ -21,12 +21,18 @@ from pathlib import Path
 from escale_core.documents import file_name, meta, payload
 from escale_core.extraction import Document, ExtractedReservation
 from escale_core.importer import reservation_from_jsonld
-from escale_core.pkpass import pass_named, pass_path
+from escale_core.pkpass import (
+    MIME_TYPE,
+    pass_document_id,
+    pass_named,
+    pass_path,
+    wallet_of,
+)
 from escale_core.store import Outgoing, identity
 
 __all__ = ["SCHEMA_VERSION", "SqliteReservationStore", "default_data_dir", "identity"]
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -55,7 +61,8 @@ has) on each reservation; identities include the travellers. Version 4 (S009a):
 ``uploaded`` on each document, and ``sent`` holds ``subjectOf`` too. Version 5 (S036a):
 ``trip_name``, the name the user gave to the booking's trip. Version 6 (S036b):
 ``trip_id``, the trip the user merged or split it into. Version 7 (S036d):
-``doomed_events``, the calendar events to delete at the next sync."""
+``doomed_events``, the calendar events to delete at the next sync. Version 8 (S076b):
+a booking's ``.pkpass`` moves from ``documents/<sha256>/`` to its pass id."""
 
 _SYNC_COLUMNS = ("uid", "href", "etag", "sent", "trip_name", "trip_id")
 
@@ -116,12 +123,52 @@ class SqliteReservationStore:
                 row = db.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
                 if row is not None and int(row[0]) < SCHEMA_VERSION:
                     _migrate(db)
+                    self._move_passes(db)
                 db.execute(
                     "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)",
                     (str(SCHEMA_VERSION),),
                 )
             self._db = db
         return self._db
+
+    def _move_passes(self, db: sqlite3.Connection) -> None:
+        """Keep each ``.pkpass`` stored under its SHA-256 by its type and serial instead,
+        as S076a keeps new ones; its bookings follow, and the server gets it again (its
+        old folder there stays, for the devices not moved yet)."""
+        moved: dict[str, str] = {}
+        for old_id, name in db.execute("SELECT id, name FROM documents").fetchall():
+            path = self.document_path(old_id) if pass_named(old_id) is None else None
+            named = wallet_of(path) if path is not None and name.endswith(".pkpass") else None
+            if path is None or named is None:
+                continue
+            new_id = pass_document_id(*named)
+            kept = self._dir / pass_path(*named)
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, kept)
+            db.execute(
+                "INSERT OR IGNORE INTO documents (id, name, mime_type) VALUES (?, ?, ?)",
+                (new_id, name, MIME_TYPE),
+            )
+            db.execute("DELETE FROM documents WHERE id = ?", (old_id,))
+            shutil.rmtree(self._dir / "documents" / old_id, ignore_errors=True)
+            moved[old_id] = new_id
+        if not moved:
+            return
+        rows = db.execute("SELECT id, raw, subject_of FROM reservations").fetchall()
+        for row_id, raw, subject_of in rows:
+            ids: list[str] = json.loads(subject_of)
+            if not any(d in moved for d in ids):
+                continue
+            element = json.loads(raw)
+            for d in ids:
+                if (named := pass_named(moved.get(d, ""))) is not None:
+                    element.setdefault("pkpassPassTypeIdentifier", named[0])
+                    element.setdefault("pkpassSerialNumber", named[1])
+            followed = list(dict.fromkeys(moved.get(d, d) for d in ids))
+            db.execute(
+                "UPDATE reservations SET raw = ?, subject_of = ? WHERE id = ?",
+                (json.dumps(element), json.dumps(followed), row_id),
+            )
 
     def close(self) -> None:
         if self._db is not None:
