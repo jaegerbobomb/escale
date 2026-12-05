@@ -114,7 +114,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 21 / 21 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 14 / 20 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 14 / 21 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 11 |
@@ -292,7 +292,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S075](stories/S075-place-of-an-event-or-a-table.md) | Locate an event's or a table's place | import | split |
 | [S075a](stories/S075a-find-an-event-or-a-table-in-openstreetmap.md) | Find an event's or a table's place | import | done |
 | [S075b](stories/S075b-a-shared-place-for-a-booking.md) | A shared place for a booking | import | done |
-| [S076](stories/S076-keep-a-booking-pass-by-type-and-serial.md) | Keep booking passes by type and serial | import | todo |
+| [S076](stories/S076-keep-a-booking-pass-by-type-and-serial.md) | Keep booking passes by type and serial | import | split |
+| [S076a](stories/S076a-keep-a-new-booking-pass-by-type-and-serial.md) | Keep new booking passes by type and serial | import | todo |
+| [S076b](stories/S076b-move-stored-passes-and-itinerary-files.md) | Move stored passes; passes in .itinerary files | import | todo |
 | [S077](stories/S077-country-names-in-addresses.md) | Country names in addresses | import | done |
 
 </details>
