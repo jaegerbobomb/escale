@@ -3,10 +3,11 @@ id: S076a
 title: "Keep new booking passes by type and serial"
 epic: import
 depends_on: [S003, S009a, S055c]
-status: todo
+status: done
 estimate: M
 bdd: true
-updated: "2026-12-04"
+updated: "2026-12-05"
+released_in: "0.78.0"
 ---
 
 ## User story
@@ -21,16 +22,19 @@ updated: "2026-12-04"
   S055c does): `passTypeIdentifier`, `serialNumber`. Each booking gets
   `pkpassPassTypeIdentifier` and `pkpassSerialNumber` when the extractor did not set
   them (KItinerary's generic pkpass extractor is believed to set them: not checked on
-  a real boarding pass). It also records whether the pass is updatable
-  (`webServiceURL` and `authenticationToken` present), for S045.
+  a real boarding pass). Whether the pass is updatable (`webServiceURL` and
+  `authenticationToken` present) is read from the kept file (`pkpass.updatable`), for
+  S045, rather than copied into the booking.
 - The document's id is `pkpass://<passTypeId>/<serial>` (SPEC.md § Documents) instead of
   the SHA-256 of the file. On the device the file is kept as
   `passes/<passTypeId>/<serial>.pkpass`; on Nextcloud as
   `Escale/passes/<passTypeId>/<serial>.pkpass` (the download no longer checks a hash
   for such an id).
 - Importing a pass with the same type and serial replaces the stored file; the booking
-  is the same booking (its identity), keeps its id and the user's edits, and takes the
-  extractor's new values for what the user did not edit.
+  is the same booking (the one naming that pass, of the same type and travellers, even
+  when its time changed), keeps its id and the user's edits, and takes the extractor's
+  new values for what the user did not edit: a three-way merge of the JSON-LD, the old
+  version's extraction being the base. The newer file goes to Nextcloud again.
 - Re-importing the same version of a pass changes nothing.
 - New imports only. What is already stored is S076b.
 
@@ -62,3 +66,8 @@ updated: "2026-12-04"
   importer, both stores, the documents' sync and the ticket view; over ~300 lines with
   S076b.
 - 2026-12-04: split validated by the maintainer ("ok split S076").
+- 2026-12-05: Escale keeps no record of which fields the user edited, so the edits are
+  found by extracting the old version of the pass again (the base of the merge). Where
+  the old version cannot be read again, the newer pass's values win. An export
+  (S052) leaves booking passes out of `documents/` until S076b writes them under
+  `passes/`.

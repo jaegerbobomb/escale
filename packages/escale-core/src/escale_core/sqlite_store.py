@@ -1,10 +1,10 @@
 """Reservations and documents kept on this device (S014, ADR-0004).
 
 SQLite holds the reservations as kitinerary printed them, plus their document ids; the
-files themselves sit next to it as ``documents/<sha256>/<name>`` with a ``meta.json``
-(KDE Itinerary's layout). It is a cache of the user's Nextcloud: each reservation
-remembers its calendar event and what the calendar last had (S008); each document,
-whether it is on the server (S009a).
+files themselves sit next to it as ``documents/<sha256>/<name>`` with a ``meta.json``,
+and a booking's pass as ``passes/<type>/<serial>.pkpass`` (KDE Itinerary's layout). It
+is a cache of the user's Nextcloud: each reservation remembers its calendar event and
+what the calendar last had (S008); each document, whether it is on the server (S009a).
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from pathlib import Path
 from escale_core.documents import file_name, meta, payload
 from escale_core.extraction import Document, ExtractedReservation
 from escale_core.importer import reservation_from_jsonld
+from escale_core.pkpass import pass_named, pass_path
 from escale_core.store import Outgoing, identity
 
 __all__ = ["SCHEMA_VERSION", "SqliteReservationStore", "default_data_dir", "identity"]
@@ -140,6 +141,10 @@ class SqliteReservationStore:
 
     def document_path(self, document_id: str) -> Path | None:
         """The stored copy of a document, if there is one."""
+        named = pass_named(document_id)
+        if named is not None:
+            kept = self._dir / pass_path(*named)
+            return kept if kept.is_file() else None
         folder = self._dir / "documents" / document_id
         meta = folder / "meta.json"
         if not meta.is_file():
@@ -148,7 +153,20 @@ class SqliteReservationStore:
         path = folder / str(name)
         return path if path.is_file() else None
 
-    def _keep_file(self, document: Document, source: Path | bytes) -> None:
+    def _keep_file(self, document: Document, source: Path | bytes) -> bool:
+        """Keep the file; ``True`` when a pass was replaced by another version."""
+        named = pass_named(document.id)
+        if named is not None:
+            content = source if isinstance(source, bytes) else source.read_bytes()
+            kept = self._dir / pass_path(*named)
+            if kept.is_file() and kept.read_bytes() == content:
+                return False
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            partial = kept.with_suffix(".part")
+            partial.write_bytes(content)
+            renewed = kept.is_file()
+            partial.replace(kept)
+            return renewed
         folder = self._dir / "documents" / document.id
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / file_name(document)
@@ -159,6 +177,7 @@ class SqliteReservationStore:
                 shutil.copyfile(source, target)
         described = json.dumps(meta(document), indent=2)
         (folder / "meta.json").write_text(described, encoding="utf-8")
+        return False
 
     # --- reservations ---
 
@@ -170,13 +189,19 @@ class SqliteReservationStore:
     ) -> None:
         with self._lock:
             db = self._connect()
+            renewed = False
             if document is not None and source is not None and source.is_file():
-                self._keep_file(document, source)
+                renewed = self._keep_file(document, source)
             with db:
                 if document is not None:
                     db.execute(
                         "INSERT OR IGNORE INTO documents (id, name, mime_type) VALUES (?, ?, ?)",
                         (document.id, document.name, document.mime_type),
+                    )
+                if document is not None and renewed:  # the server gets the newer pass
+                    db.execute(
+                        "UPDATE documents SET name = ?, uploaded = 0 WHERE id = ?",
+                        (document.name, document.id),
                     )
                 for reservation in reservations:
                     key = identity(reservation)
@@ -498,7 +523,11 @@ class SqliteReservationStore:
                 db.execute("UPDATE documents SET uploaded = 1 WHERE id = ?", (document.id,))
 
     def _forget_document(self, document_id: str) -> None:
+        named = pass_named(document_id)
         with self._lock:
+            if named is not None:
+                (self._dir / pass_path(*named)).unlink(missing_ok=True)
+                return
             shutil.rmtree(self._dir / "documents" / document_id, ignore_errors=True)
 
     # --- ReservationStore ---

@@ -34,6 +34,7 @@ from escale_core.documents import jsonld, split
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult
 from escale_core.importer import reservation_from_jsonld
 from escale_core.passes import Pass, pass_from_jsonld
+from escale_core.pkpass import pass_named
 from escale_core.store import ReservationStore, identity
 
 SUFFIX = ".itinerary"
@@ -172,8 +173,9 @@ def write_itinerary(
 
 
 async def export(store: ReservationStore, reservations: Sequence[ExtractedReservation]) -> bytes:
-    """``reservations`` and the documents they name that are on this device."""
-    wanted = {d for r in reservations for d in r.subject_of}
+    """``reservations`` and the documents they name that are on this device. A booking's
+    pass is not a ``documents/`` entry: it goes under ``passes/`` (S076b)."""
+    wanted = {d for r in reservations for d in r.subject_of if pass_named(d) is None}
     documents: list[tuple[Document, bytes]] = []
     for doc in await store.documents():
         path = store.document_path(doc.id) if doc.id in wanted else None

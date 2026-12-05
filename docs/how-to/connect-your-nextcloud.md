@@ -34,7 +34,9 @@ The PDF or image of each ticket you import goes to the `Escale` folder of your f
 as `Escale/documents/<id>/` with a `meta.json` (KDE Itinerary's layout), before the
 reservation's event, so that the event never points to a missing file. A document never
 changes, so each one is uploaded once, even when you import the same file again on
-another device.
+another device. An Apple Wallet pass that holds a booking goes to
+`Escale/passes/<type>/<serial>.pkpass`, as KDE Itinerary keeps it, and a newer version
+of the pass replaces it there.
 
 Your rail cards (Passes & programs) go to `Escale/programs/`, one file each, and come
 back on your other devices at their next sync (see

@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-05
+
+### Changed
+
+- A booking's Apple Wallet pass is kept by its type and serial (S076a), as KDE
+  Itinerary keeps it: `pkpass://<type>/<serial>`, stored as
+  `passes/<type>/<serial>.pkpass` on the device and in `Escale/passes/` on Nextcloud.
+  Importing a newer version of the pass replaces it, and the booking takes the new
+  values but keeps what the user corrected. Passes imported before stay as they are
+  until S076b moves them.
+
 ## [0.77.0] - 2026-12-04
 
 ### Added
@@ -923,7 +934,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.77.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.78.0...HEAD
+[0.78.0]: https://github.com/jaegerbobomb/escale/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/jaegerbobomb/escale/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/jaegerbobomb/escale/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/jaegerbobomb/escale/compare/v0.74.1...v0.75.0

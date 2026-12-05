@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from escale_core.adapters.kitinerary_cli import ExtractorError, ExtractorNotFoundError
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult, Stop
 from escale_core.passes import PassBook, pass_from_jsonld
+from escale_core.pkpass import MIME_TYPE, pass_document_id, pass_named, wallet_of
 from escale_core.store import ReservationStore
 
 
@@ -102,6 +103,11 @@ def reservation_from_jsonld(
 
 
 def _document(path: Path) -> Document:
+    """The document a file is: a pass by its type and serial (S076a), any other file by
+    the SHA-256 of its content."""
+    named = wallet_of(path) if path.suffix.lower() == ".pkpass" else None
+    if named is not None:
+        return Document(id=pass_document_id(*named), name=path.name, mime_type=MIME_TYPE)
     digest = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1 << 16), b""):
@@ -130,6 +136,12 @@ async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
         )
     except ExtractorError as e:
         return ExtractionResult(document=document, error=f"The ticket could not be read: {e}")
+    named = pass_named(document.id)
+    if named is not None:  # the booking names its pass, as KItinerary's does
+        for element in elements:
+            if str(element.get("@type", "")).endswith("Reservation"):
+                element.setdefault("pkpassPassTypeIdentifier", named[0])
+                element.setdefault("pkpassSerialNumber", named[1])
     reservations = tuple(
         r
         for r in (reservation_from_jsonld(element, (document.id,)) for element in elements)
@@ -144,6 +156,32 @@ async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
     return ExtractionResult(
         document=document, reservations=reservations, source=path, passes=passes
     )
+
+
+_GONE = object()
+
+
+def merged(base: Any, ours: Any, theirs: Any) -> Any:
+    """A three-way merge of JSON-LD: what the user changed since ``base`` stays, the
+    rest takes ``theirs``. ``_GONE`` stands for a missing key."""
+    if all(isinstance(v, Mapping) for v in (base, ours, theirs)):
+        found = {}
+        for key in dict.fromkeys([*ours, *theirs]):
+            value = merged(base.get(key, _GONE), ours.get(key, _GONE), theirs.get(key, _GONE))
+            if value is not _GONE:
+                found[key] = value
+        return found
+    return theirs if ours == base else ours
+
+
+def _who(raw: Mapping[str, Any]) -> str:
+    people = raw.get("underName")
+    listed = people if isinstance(people, list) else [people]
+    return ",".join(sorted(str(p.get("name")) for p in listed if isinstance(p, Mapping)))
+
+
+def _same_booking(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
+    return a.get("@type") == b.get("@type") and _who(a) == _who(b)
 
 
 class Importer:
@@ -171,6 +209,33 @@ class Importer:
             return await asyncio.to_thread(read_itinerary, path)
         return await extract(path, self._extractor)
 
+    async def _renewed(self, result: ExtractionResult) -> tuple[ExtractedReservation, ...]:
+        """A newer version of a stored pass updates the bookings it holds (S076a): each
+        takes the new values, but keeps what the user changed since the old version.
+        The bookings that are not stored yet are returned."""
+        document = result.document
+        if document is None or pass_named(document.id) is None:
+            return result.reservations
+        stored = [r for r in await self._store.reservations() if document.id in r.subject_of]
+        if not stored:
+            return result.reservations
+        old = self._store.document_path(document.id)
+        try:
+            base = await self._extractor.extract(old) if old is not None else []
+        except (ExtractorError, ExtractorNotFoundError):
+            base = []
+        new: list[ExtractedReservation] = []
+        for r in result.reservations:
+            ours = next((s for s in stored if _same_booking(s.raw, r.raw)), None)
+            if ours is None:
+                new.append(r)
+                continue
+            before = next((b for b in base if _same_booking(b, r.raw)), ours.raw)
+            renewed = reservation_from_jsonld(merged(before, ours.raw, r.raw), ours.subject_of)
+            if renewed is not None and renewed != ours:
+                await self._store.replace(ours, renewed)
+        return tuple(new)
+
     async def confirm(self, result: ExtractionResult) -> None:
         if result.passes and self.passes is not None:
             book = self.passes
@@ -180,6 +245,7 @@ class Importer:
                     await asyncio.to_thread(book.keep_file, kept, result.source)
         if not result.reservations:
             return
+        reservations = await self._renewed(result)
         if result.documents:
             folder = Path(tempfile.mkdtemp(prefix="escale-import-"))
             for document, content in result.documents:
@@ -187,4 +253,4 @@ class Importer:
                 source.parent.mkdir()
                 source.write_bytes(content)
                 await self._store.add(document, (), source)
-        await self._store.add(result.document, result.reservations, result.source)
+        await self._store.add(result.document, reservations, result.source)
