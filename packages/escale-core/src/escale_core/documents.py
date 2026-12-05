@@ -1,7 +1,9 @@
 """Ticket documents on the user's Nextcloud (S009, SPEC § Documents, ADR-0004).
 
 A document lives in ``Escale/documents/<sha256>/``: the file, unchanged, and a
-``meta.json`` (schema.org ``DigitalDocument``), KDE Itinerary's layout. A reservation
+``meta.json`` (schema.org ``DigitalDocument``), KDE Itinerary's layout. A booking's
+pass, ``pkpass://<type>/<serial>``, lives in ``Escale/passes/<type>/<serial>.pkpass``
+and a newer version replaces it (S076a). A reservation
 points to its documents through schema.org ``subjectOf``, a list of their ids, as
 KItinerary's ``DocumentUtil`` writes it. In Escale the ids are kept apart from the
 JSON-LD (``ExtractedReservation.subject_of``); ``jsonld`` puts them back for the
@@ -23,6 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 from escale_core.extraction import Document, ExtractedReservation
 from escale_core.nextcloud import FOLDER, NextcloudError, NextcloudServer
+from escale_core.pkpass import MIME_TYPE, pass_named, pass_path, wallet_of
 
 if TYPE_CHECKING:
     from escale_core.account import Account
@@ -88,8 +91,13 @@ def split(element: Mapping[str, Any]) -> tuple[dict[str, Any], tuple[str, ...]]:
 async def upload(server: NextcloudServer, document: Document, content: bytes) -> bool:
     """Put ``document`` on the server unless it is there; ``True`` when uploaded.
 
-    ``meta.json`` goes last, so that a folder with one holds the whole document.
+    ``meta.json`` goes last, so that a folder with one holds the whole document. A pass
+    is written over the one there: it is only sent again when a newer version came.
     """
+    named = pass_named(document.id)
+    if named is not None:
+        await server.replace_file(f"{FOLDER}/{pass_path(*named)}", content, MIME_TYPE)
+        return True
     where = folder(document.id)
     if await server.file_exists(f"{where}/meta.json"):
         return False
@@ -102,6 +110,12 @@ async def upload(server: NextcloudServer, document: Document, content: bytes) ->
 async def download(server: NextcloudServer, document_id: str) -> tuple[Document, bytes] | None:
     """The document and its content; ``None`` when the server does not have it whole, or
     when the content is not the one its id names."""
+    named = pass_named(document_id)
+    if named is not None:
+        found_pass = await server.get_file(f"{FOLDER}/{pass_path(*named)}")
+        if found_pass is None or wallet_of(found_pass) != named:
+            return None
+        return Document(document_id, f"{named[1]}.pkpass", MIME_TYPE), found_pass
     where = folder(document_id)
     described = await server.get_file(f"{where}/meta.json")
     try:

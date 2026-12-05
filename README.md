@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.77.0-informational)
+![Version](https://img.shields.io/badge/version-0.78.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.77.0)
+## 🚆 What it does today (0.78.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -114,7 +114,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 21 / 21 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 14 / 21 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 15 / 21 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 11 |
@@ -122,7 +122,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.77.0 (split stories count through their parts). Each
+Counted from the stories at 0.78.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -293,7 +293,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S075a](stories/S075a-find-an-event-or-a-table-in-openstreetmap.md) | Find an event's or a table's place | import | done |
 | [S075b](stories/S075b-a-shared-place-for-a-booking.md) | A shared place for a booking | import | done |
 | [S076](stories/S076-keep-a-booking-pass-by-type-and-serial.md) | Keep booking passes by type and serial | import | split |
-| [S076a](stories/S076a-keep-a-new-booking-pass-by-type-and-serial.md) | Keep new booking passes by type and serial | import | todo |
+| [S076a](stories/S076a-keep-a-new-booking-pass-by-type-and-serial.md) | Keep new booking passes by type and serial | import | done |
 | [S076b](stories/S076b-move-stored-passes-and-itinerary-files.md) | Move stored passes; passes in .itinerary files | import | todo |
 | [S077](stories/S077-country-names-in-addresses.md) | Country names in addresses | import | done |
 

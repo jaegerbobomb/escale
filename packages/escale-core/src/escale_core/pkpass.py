@@ -1,14 +1,20 @@
-"""A wallet pass that belongs to no trip (S055c), read from its ``pass.json``.
+"""Wallet passes (``.pkpass``), read from their ``pass.json``.
 
 KItinerary's extractor (5.24.5) returns nothing for a pass that is not a booking: a
 museum's annual pass, a loyalty card. Escale reads such a pass itself, with ``zipfile``
-(so this also works where no extractor runs), and keeps it as a card.
+(so this also works where no extractor runs), and keeps it as a card (S055c).
+
+A booking's pass is a document named by its type and serial, ``pkpass://<type>/<serial>``
+(SPEC.md § Documents), kept as ``passes/<type>/<serial>.pkpass`` as KDE Itinerary keeps
+it (S076a).
 """
 
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import re
 import zipfile
 from collections.abc import Mapping
 from pathlib import Path
@@ -25,6 +31,63 @@ _FORMATS = {
     "PKBarcodeFormatCode128": "barcode128:",
 }
 """Apple's barcode formats -> KItinerary's token prefixes (S015)."""
+MIME_TYPE = "application/vnd.apple.pkpass"
+_SCHEME = "pkpass://"
+_PART = re.compile(r"^(?!\.+$)[A-Za-z0-9._-]{1,128}$")
+"""A type or a serial that can name a file: no ``/``, never ``.`` or ``..``."""
+
+
+def pass_document_id(kind: str, serial: str) -> str:
+    """The id of a booking's pass, KDE Itinerary's: ``pkpass://<type>/<serial>``."""
+    return f"{_SCHEME}{kind}/{serial}"
+
+
+def pass_named(document_id: str) -> tuple[str, str] | None:
+    """The type and serial a document id names; ``None`` for any other document, or for
+    parts that cannot name a file."""
+    if not document_id.startswith(_SCHEME):
+        return None
+    parts = document_id[len(_SCHEME) :].split("/")
+    if len(parts) != 2 or not all(_PART.match(p) for p in parts):
+        return None
+    return parts[0], parts[1]
+
+
+def pass_path(kind: str, serial: str) -> str:
+    """Where a pass is kept, relative to Escale's folder: ``passes/<type>/<serial>.pkpass``."""
+    return f"passes/{kind}/{serial}.pkpass"
+
+
+def read_pass(source: Path | bytes) -> Mapping[str, Any] | None:
+    """The ``pass.json`` of a ``.pkpass`` file or content; ``None`` when it is not one."""
+    try:
+        opened = io.BytesIO(source) if isinstance(source, bytes) else source
+        with zipfile.ZipFile(opened) as z:
+            info = z.getinfo("pass.json")
+            if info.file_size > MAX_BYTES:
+                return None
+            found = json.loads(z.read(info))
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+        return None
+    return found if isinstance(found, Mapping) else None
+
+
+def wallet_of(source: Path | bytes) -> tuple[str, str] | None:
+    """The type and serial of a pass that can be kept under them."""
+    found = read_pass(source)
+    if found is None:
+        return None
+    kind, serial = _text(found.get("passTypeIdentifier")), _text(found.get("serialNumber"))
+    if kind is None or serial is None or not (_PART.match(kind) and _PART.match(serial)):
+        return None
+    return kind, serial
+
+
+def updatable(source: Path | bytes) -> bool:
+    """The issuer can send newer versions of the pass: it names a web service and a
+    token (Apple's protocol, S045)."""
+    found = read_pass(source) or {}
+    return bool(_text(found.get("webServiceURL")) and _text(found.get("authenticationToken")))
 
 
 def _text(value: object) -> str | None:
@@ -61,15 +124,8 @@ def _member(found: Mapping[str, Any]) -> str | None:
 
 def generic_pass(path: Path) -> Pass | None:
     """The card a ``.pkpass`` makes; ``None`` when it is not a readable pass."""
-    try:
-        with zipfile.ZipFile(path) as z:
-            info = z.getinfo("pass.json")
-            if info.file_size > MAX_BYTES:
-                return None
-            found = json.loads(z.read(info))
-    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
-        return None
-    if not isinstance(found, Mapping):
+    found = read_pass(path)
+    if found is None:
         return None
     kind, serial = _text(found.get("passTypeIdentifier")), _text(found.get("serialNumber"))
     if not kind or not serial:

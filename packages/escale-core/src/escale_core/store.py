@@ -19,6 +19,7 @@ from typing import Any, Protocol
 
 from escale_core.documents import file_name, jsonld
 from escale_core.extraction import Document, ExtractedReservation
+from escale_core.pkpass import pass_named, pass_path
 
 
 def _travellers(raw: Mapping[str, Any]) -> str:
@@ -236,7 +237,12 @@ class InMemoryReservationStore:
         if document is not None:
             self._documents.setdefault(document.id, document)
             if source is not None and source.is_file():
-                self._files.setdefault(document.id, source)
+                kept = self.document_path(document.id)
+                if pass_named(document.id) is None:
+                    self._files.setdefault(document.id, source)
+                elif kept is None or kept.read_bytes() != source.read_bytes():
+                    self._files[document.id] = source  # a newer version of the pass
+                    self._uploaded.discard(document.id)
         for r in reservations:
             key = identity(r)
             row = self._rows.get(key)
@@ -399,7 +405,12 @@ class InMemoryReservationStore:
     async def keep_document(self, document: Document, content: bytes) -> None:
         if self._folder is None:
             self._folder = Path(tempfile.mkdtemp(prefix="escale-documents-"))
-        target = self._folder / document.id / file_name(document)
+        named = pass_named(document.id)
+        target = (
+            self._folder / pass_path(*named)
+            if named is not None
+            else self._folder / document.id / file_name(document)
+        )
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
         self._documents.setdefault(document.id, document)

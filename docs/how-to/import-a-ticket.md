@@ -35,3 +35,9 @@ adds nothing the second time.
 
 Imported reservations, and a copy of each ticket file, are kept on this device under
 `~/.local/share/escale`. Importing the same booking again does not duplicate it.
+
+## Import a newer boarding pass
+
+When the airline sends a newer version of an Apple Wallet pass (a new gate, a new
+time), import it as above. It replaces the pass you had, and the booking takes the new
+values. What you corrected yourself in the booking stays as you left it.
