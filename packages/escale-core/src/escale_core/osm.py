@@ -23,6 +23,7 @@ from urllib.parse import urlencode
 from escale_core import http
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import distance_m
+from escale_core.maps import has_coordinates, place_of
 from escale_core.sources import OSM_PLACES, SourceOff, user_agent
 from escale_core.stays import StayFields, edited, fields_of
 from escale_core.venue_edit import (
@@ -244,6 +245,23 @@ def located(r: ExtractedReservation, c: Candidate) -> ExtractedReservation:
     else:
         target["sameAs"] = c.osm_url
     return replace(new, raw={**new.raw, "reservationFor": target})
+
+
+def needs_coordinates(r: ExtractedReservation) -> bool:
+    """An event, a table or a stay whose place has no coordinates: a shared place can
+    give it some (S075b)."""
+    place = place_of(r)
+    return place is not None and not has_coordinates(place)
+
+
+def placed(r: ExtractedReservation, c: Candidate) -> ExtractedReservation:
+    """A booking given a shared place: its coordinates, and its name, address and
+    contact where the booking has none (S075b)."""
+    if r.type == "LodgingReservation":
+        new = completed(r, c)
+        f = fields_of(new)
+        return edited(new, replace(f, name=c.name)) if not f.name.strip() and c.name else new
+    return located(r, c)
 
 
 def _get(url: str, headers: dict[str, str], data: bytes | None = None) -> Any:

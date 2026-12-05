@@ -65,6 +65,11 @@ def _coordinates(place: object) -> tuple[str, str] | None:
     return repr(lat), repr(lon)
 
 
+def has_coordinates(place: object) -> bool:
+    """Whether a schema.org place has valid coordinates."""
+    return _coordinates(place) is not None
+
+
 def map_links(place: object) -> MapLinks | None:
     """Where a schema.org place is: by its coordinates, else by its address; ``None``
     when it has neither."""
