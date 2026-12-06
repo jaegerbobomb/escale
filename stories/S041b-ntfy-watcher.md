@@ -3,10 +3,10 @@ id: S041b
 title: "Notify changes through ntfy, Escale closed"
 epic: live
 depends_on: [S041a]
-status: proposed
+status: todo
 estimate: L
 bdd: true
-updated: "2026-12-03"
+updated: "2026-12-06"
 ---
 
 ## User story
@@ -37,3 +37,4 @@ updated: "2026-12-03"
 
 - Split from S041 on 2026-12-03 (investigation #115), from the maintainer's wish to
   use ntfy rather than Google. To validate.
+- 2026-12-06: validated by the maintainer ("les stories en attente").

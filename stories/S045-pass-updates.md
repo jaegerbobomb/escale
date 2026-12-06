@@ -3,10 +3,10 @@ id: S045
 title: "Update passes"
 epic: live
 depends_on: [S038, S039, S076a]
-status: todo
+status: split
 estimate: M
 bdd: true
-updated: "2026-12-04"
+updated: "2026-12-06"
 ---
 
 ## User story
@@ -77,3 +77,5 @@ updated: "2026-12-04"
   protocol written out (no push registration possible, polling only); depends on S076.
 - 2026-12-04: validated by the maintainer ("S076 et S045 en todo").
 - 2026-12-04: depends on S076a since S076's split (the pass kept by type and serial).
+- 2026-12-06: over ~300 lines of production code, split into S045a (fetching newer
+  versions) and S045b (the changes shown on the booking); validated by the maintainer.

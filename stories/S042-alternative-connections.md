@@ -3,10 +3,10 @@ id: S042
 title: "Find alternative connections"
 epic: live
 depends_on: [S040]
-status: proposed
+status: todo
 estimate: M
 bdd: true
-updated: "2026-11-25"
+updated: "2026-12-06"
 ---
 
 ## User story
@@ -29,3 +29,4 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-12-06: validated by the maintainer ("les stories en attente").
