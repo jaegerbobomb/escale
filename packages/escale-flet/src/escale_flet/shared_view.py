@@ -101,7 +101,7 @@ def place_sheet(
         return _sheet(
             "No place recognised",
             [ft.Text(why)],
-            [cancel, ft.Button("Add a booking", on_click=on_manual)],
+            [cancel, ft.FilledButton("Add a booking", on_click=on_manual)],
         )
     lines: list[ft.Control] = [
         ft.Text(found.name or "Unnamed place", theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
@@ -125,7 +125,9 @@ def place_sheet(
     actions: list[ft.Control] = [cancel]
     if on_booking is not None:
         actions.append(
-            ft.Button(USE_FOR_A_BOOKING, on_click=on_booking, data={"action_button": "booking"})
+            ft.OutlinedButton(
+                USE_FOR_A_BOOKING, on_click=on_booking, data={"action_button": "booking"}
+            )
         )
     actions.append(ft.FilledButton("Add as a stay", on_click=on_stay))
     return _sheet("Place found", [note, card], actions)

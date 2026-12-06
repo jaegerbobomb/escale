@@ -929,7 +929,7 @@ async def run(page: ft.Page) -> None:
         shell.open_detail(shell.trip.reservations[0])
         shell.edit()
     elif route == "/import-phone":
-        page.show_dialog(phone_sheet(shell._close_sheet))
+        shell._show_sheet(phone_sheet(shell._close_sheet))
     elif route == "/ticket" and shell.trip is not None:
         await shell.show_ticket(shell.trip.reservations[0])
     elif route == "/trip-jump":

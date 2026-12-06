@@ -10,9 +10,11 @@ import flet as ft
 import pytest
 from pytest_bdd import given, scenarios, then, when
 
-from escale_core.extraction import Document
+from escale_core.extraction import Document, ExtractionResult
 from escale_core.importer import reservation_from_jsonld
 from escale_core.store import InMemoryReservationStore
+from escale_flet.import_sheet import confirmation_sheet, fit_sheet
+from escale_flet.shared_view import place_sheet
 from escale_flet.shell import Shell
 from escale_flet.testing import FakePage, button, click, tagged, texts
 
@@ -100,3 +102,62 @@ def has_coordinates(world: World) -> None:
 def not_offered(world: World) -> None:
     assert USE not in texts(world.page.dialog)
     assert "Add as a stay" in texts(world.page.dialog)
+
+
+@when("the user shares a CoMaps place in a window 380 px wide")
+def shares_on_a_phone(world: World) -> None:
+    world.page = FakePage(width=380)
+    world.share()
+
+
+def actions(sheet: Any) -> tuple[type, list[str]]:
+    """The layout holding a sheet's actions, and their labels in that order."""
+    holder = tagged(sheet, "sheet_actions").content
+    return type(holder), [c.content for c in holder.controls]
+
+
+@then(
+    'the actions are stacked, as wide as the sheet: "Add as a stay", "Use for a booking…", "Cancel"'
+)
+def stacked(world: World) -> None:
+    layout = tagged(world.page.dialog, "sheet_actions").content
+    assert isinstance(layout, ft.Column)
+    assert layout.horizontal_alignment == ft.CrossAxisAlignment.STRETCH
+    assert actions(world.page.dialog)[1] == ["Add as a stay", USE, "Cancel"]
+    assert isinstance(button(world.page.dialog, USE), ft.OutlinedButton)
+
+
+def test_the_actions_follow_the_width(world: World) -> None:
+    world.event()
+    world.share()
+    assert actions(world.page.dialog) == (ft.Row, ["Cancel", USE, "Add as a stay"])
+    world.page.resize(380)
+    assert actions(world.page.dialog) == (ft.Column, ["Add as a stay", USE, "Cancel"])
+    world.page.resize(1000)
+    assert actions(world.page.dialog)[0] is ft.Row
+
+
+def test_every_import_sheet_stacks_its_actions() -> None:
+    sheet = confirmation_sheet(ExtractionResult(None, error="Damaged"), print, print, print)
+    fit_sheet(sheet, narrow=True)
+    assert actions(sheet) == (ft.Column, ["Add a booking", "Cancel"])
+
+
+def test_the_actions_stay_in_view_when_the_sheet_scrolls() -> None:
+    sheet = confirmation_sheet(ExtractionResult(None, error="Damaged"), print, print, print)
+    body = tagged(sheet, "sheet_body")
+    assert body.scroll == ft.ScrollMode.AUTO
+    with pytest.raises(LookupError):  # the actions are under the scrolling part
+        tagged(body, "sheet_actions")
+    tagged(sheet, "sheet_actions")
+
+
+def test_add_a_booking_is_the_main_action() -> None:
+    for result in (
+        ExtractionResult(None, error="Damaged"),
+        ExtractionResult(Document("d", "t.pdf", "application/pdf")),
+    ):
+        sheet = confirmation_sheet(result, print, print, print)
+        assert isinstance(button(sheet, "Add a booking"), ft.FilledButton)
+    nothing = place_sheet(None, print, print, print)
+    assert isinstance(button(nothing, "Add a booking"), ft.FilledButton)
