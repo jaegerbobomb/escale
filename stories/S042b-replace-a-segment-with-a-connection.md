@@ -3,7 +3,7 @@ id: S042b
 title: "Put an alternative connection in the trip"
 epic: live
 depends_on: [S042a]
-status: proposed
+status: todo
 estimate: S
 bdd: true
 updated: "2026-12-07"
@@ -42,3 +42,6 @@ updated: "2026-12-07"
      keeps an unknown field through its calendar round trip).
   3. On this device only (like S045b's marks): the other devices do not see it.
   Proposed: 1 for a cancelled train, 2 for a missed connection.
+- 2026-12-07: validated by the maintainer ("je valide les proposed"), with the
+  proposed answer: `ReservationCancelled` for a cancelled train (1), an Escale-only
+  field for a missed connection (2).
