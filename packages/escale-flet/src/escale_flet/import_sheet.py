@@ -14,6 +14,7 @@ import flet as ft
 
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.passes import Pass
+from escale_core.trips import Destination
 from escale_flet.theme import clear_of_system_bars
 
 Action = Callable[[ft.Event[Any] | None], Awaitable[None] | None]
@@ -82,7 +83,13 @@ def _row(label: str, value: str) -> ft.Control:
     )
 
 
-def _card(reservation: ExtractedReservation, trip: str | None = None) -> ft.Control:
+def _destination(where: Destination | None) -> str:
+    if where is not None and where.name is not None:
+        return where.name
+    return "New outing" if where is not None and where.kind == "outing" else "New trip"
+
+
+def _card(reservation: ExtractedReservation, trip: Destination | None = None) -> ft.Control:
     lines: list[ft.Control] = [
         ft.Text(headline(reservation), theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
     ]
@@ -96,7 +103,7 @@ def _card(reservation: ExtractedReservation, trip: str | None = None) -> ft.Cont
     names = travellers(reservation)
     if names:
         lines.append(_row("Travellers", ", ".join(names)))
-    lines.append(_row("Add to", trip or "New trip"))
+    lines.append(_row("Add to", _destination(trip)))
     # a card that stands out from the sheet in dark as in light (Adwaita's .card)
     return ft.Container(
         ft.Column(lines, spacing=6),
@@ -175,10 +182,10 @@ def confirmation_sheet(
     on_confirm: Action,
     on_cancel: Action,
     on_manual: Action | None = None,
-    trips: Sequence[str | None] = (),
+    trips: Sequence[Destination] = (),
 ) -> ft.BottomSheet:
     """What the import found, to confirm or cancel; or why nothing can be added.
-    ``trips``: for each reservation, the trip it joins (``None``: a new trip)."""
+    ``trips``: for each reservation, the trip or outing it joins, or a new one."""
     name = result.document.name if result.document else "the file"
     cancel = ft.TextButton("Cancel", on_click=on_cancel)
     if result.error is not None:
@@ -215,8 +222,16 @@ def confirmation_sheet(
             ),
             *(_pass_card(p) for p in result.passes),
         ],
-        [cancel, ft.FilledButton("Add to trip" if count else "Add", on_click=on_confirm)],
+        [cancel, ft.FilledButton(_add_label(count, trips), on_click=on_confirm)],
     )
+
+
+def _add_label(count: int, trips: Sequence[Destination]) -> str:
+    """The main action: "Add to outing" when every booking goes to an outing (#136)."""
+    if not count:
+        return "Add"
+    outings = len(trips) == count and all(t.kind == "outing" for t in trips)
+    return "Add to outing" if outings else "Add to trip"
 
 
 def _pass_card(card: Pass) -> ft.Control:

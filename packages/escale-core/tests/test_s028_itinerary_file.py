@@ -240,7 +240,7 @@ def test_a_floating_time_groups_with_zoned_ones() -> None:
     )
     assert zoned is not None and floating is not None
     assert len(group([zoned, floating])) == 1
-    assert destinations([zoned], [floating]) == [group([zoned])[0].name]
+    assert [d.name for d in destinations([zoned], [floating])] == [group([zoned])[0].name]
     moment = parse_datetime("2026-12-12T10:00:00")
     assert moment is not None and moment.utcoffset() is not None
     assert (moment.hour, moment.minute) == (10, 0)  # the wall time is kept

@@ -38,6 +38,8 @@ VIEWS: dict[str, str] = {
     # Demo routes (ESCALE_DEMO=1): the import sheets on a synthetic ticket.
     "import-found": "/import-found",
     "import-nothing": "/import-nothing",
+    # A concert on its own, offered as a new outing (S032, #136).
+    "import-outing": "/import-outing",
     "import-phone": "/import-phone",
     # The current trip, 40 minutes before its first train (S010b).
     "trip": "/trip",

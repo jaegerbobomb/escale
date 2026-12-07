@@ -499,6 +499,7 @@ def _offline(url: str, headers: dict[str, str]) -> Any:
 ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/import-found": [SAMPLE],
     "/import-nothing": [],
+    "/import-outing": [MORE_TRIPS[0]],  # a concert on its own: a new outing (#136)
     "/import-phone": None,
     "/trip": None,
     "/ticket": None,

@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import reservation_from_jsonld
 from escale_core.store import identity
-from escale_core.trips import destinations
+from escale_core.trips import destinations as found
+
+
+def destinations(*args: Any) -> list[str | None]:
+    return [d.name for d in found(*args)]
 
 
 def stay(ref: str, town: str, start: str, end: str) -> ExtractedReservation:
