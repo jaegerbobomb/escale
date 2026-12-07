@@ -114,7 +114,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 21 / 21 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 18 / 24 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 18 / 23 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 6 / 15 |
@@ -220,9 +220,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S025a](stories/S025a-open-with-escale-on-linux.md) | Open a file with Escale on Linux | import | done |
 | [S025b](stories/S025b-share-a-ticket-on-android.md) | Share to Escale on Android | import | done |
 | [S025c](stories/S025c-android-inbox-for-linux.md) | Android inbox read by the Linux app | import | done |
-| [S026](stories/S026-add-a-ticket-barcode.md) | Add a barcode to a reservation | import | proposed |
-| [S026a](stories/S026a-add-a-barcode-from-a-picture.md) | Add a barcode from a picture or PDF | import | proposed |
-| [S026b](stories/S026b-scan-a-barcode-with-the-camera.md) | Scan a barcode with the phone's camera | import | proposed |
+| [S026](stories/S026-add-a-ticket-barcode.md) | Add a barcode to a reservation | import | split |
+| [S026a](stories/S026a-add-a-barcode-from-a-picture.md) | Add a barcode from a picture or PDF | import | todo |
+| [S026b](stories/S026b-scan-a-barcode-with-the-camera.md) | Scan a barcode with the phone's camera | import | todo |
 | [S027](stories/S027-import-online-train-ticket.md) | Import an online train ticket | import | proposed |
 | [S028](stories/S028-import-a-kde-itinerary-file.md) | Import a KDE Itinerary file | import | done |
 | [S029](stories/S029-flight-segment-editor.md) | Flight segment editor | timeline | split |

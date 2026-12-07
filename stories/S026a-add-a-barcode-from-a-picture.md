@@ -3,7 +3,7 @@ id: S026a
 title: "Add a barcode from a picture or PDF"
 epic: import
 depends_on: [S015]
-status: proposed
+status: todo
 estimate: M
 bdd: true
 updated: "2026-12-07"
@@ -68,3 +68,4 @@ updated: "2026-12-07"
     a booking). Given the PDF (an image with no text), and a museum QR code, it found
     nothing. A venue's QR code holds no booking: only "Add barcode" can keep it.
 - Not checked: photos of real tickets taken at an angle, or real UIC 918.3 rail tickets.
+- 2026-12-07: split validated by the maintainer ("Oui je valide").

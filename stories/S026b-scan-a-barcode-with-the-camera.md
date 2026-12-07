@@ -3,7 +3,7 @@ id: S026b
 title: "Scan a barcode with the phone's camera"
 epic: import
 depends_on: [S026a, S013]
-status: proposed
+status: todo
 estimate: L
 bdd: true
 updated: "2026-12-07"
@@ -64,3 +64,4 @@ updated: "2026-12-07"
   - decode a real Aztec rail ticket and a PDF417 boarding pass photographed at an angle.
 - The museum scenario: the maintainer's request of 2026-12-01 (S026's notes). The code
   carries no booking details: they stay typed by hand.
+- 2026-12-07: split validated by the maintainer ("Oui je valide").
