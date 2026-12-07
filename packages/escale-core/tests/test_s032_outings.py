@@ -5,13 +5,33 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from pytest_bdd import given, scenarios, then
+from pytest_bdd import given, scenario, then
 
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import reservation_from_jsonld
-from escale_core.trips import Trip, group
+from escale_core.trips import Destination, Trip, destinations, group
 
-scenarios("S032.feature")
+# the import sheet's scenario is bound in escale-flet (test_s032_import_sheet.py)
+
+
+@scenario("S032.feature", "Concert and dinner")
+def test_concert_and_dinner() -> None:
+    pass
+
+
+@scenario("S032.feature", "A hotel makes it a trip")
+def test_a_hotel_makes_it_a_trip() -> None:
+    pass
+
+
+@scenario("S032.feature", "A morning and an evening")
+def test_a_morning_and_an_evening() -> None:
+    pass
+
+
+@scenario("S032.feature", "Two days without a stay")
+def test_two_days_without_a_stay() -> None:
+    pass
 
 
 def _venue(name: str, town: str) -> dict[str, Any]:
@@ -176,3 +196,22 @@ def test_outings_merged_by_hand_stay_together() -> None:
     museum = event("Musée d'Orsay", "2027-03-13T10:00:00")
     ids = {identity(museum): "day", identity(DINNER): "day"}
     assert len(group([museum, DINNER], ids=ids)) == 1
+
+
+# --- #136: the kind of group a new booking starts, for the import sheet ---
+
+
+def test_a_concert_on_its_own_starts_an_outing() -> None:
+    assert destinations([], [CONCERT]) == [Destination(None, "outing")]
+
+
+def test_a_stay_starts_a_trip() -> None:
+    assert destinations([], [hotel("2027-03-13T15:00:00", "2027-03-14T11:00:00")]) == [
+        Destination(None, "trip")
+    ]
+
+
+def test_a_concert_joins_the_dinner_s_outing() -> None:
+    [joined] = destinations([DINNER], [CONCERT])
+    assert joined.kind == "outing" and joined.name is not None
+    assert "Le Grand Café" in joined.name

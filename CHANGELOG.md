@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.82.1] - 2026-12-07
+
+### Fixed
+
+- The import sheet said "Add to: New trip" for a booking that makes a new outing, such
+  as a concert on its own (S032, #136). It now says "New outing", and its button
+  "Add to outing" when every booking goes to an outing.
+
 ## [0.82.0] - 2026-12-07
 
 ### Added
@@ -985,7 +993,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.82.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.82.1...HEAD
+[0.82.1]: https://github.com/jaegerbobomb/escale/compare/v0.82.0...v0.82.1
 [0.82.0]: https://github.com/jaegerbobomb/escale/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/jaegerbobomb/escale/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/jaegerbobomb/escale/compare/v0.79.1...v0.80.0

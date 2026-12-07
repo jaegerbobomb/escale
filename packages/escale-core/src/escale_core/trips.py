@@ -261,22 +261,34 @@ def group(
     return named
 
 
+@dataclass(frozen=True)
+class Destination:
+    """Where an imported booking would go (S004): the trip or outing it joins, by name,
+    or ``None`` for a new one; ``kind``: that group's kind (#136)."""
+
+    name: str | None
+    kind: TripKind
+
+
 def destinations(
     existing: Sequence[ExtractedReservation],
     new: Sequence[ExtractedReservation],
     names: Mapping[str, str] | None = None,
     ids: Mapping[str, str] | None = None,
-) -> list[str | None]:
-    """For each of ``new`` (an import to confirm, S004): the name of the trip it would
-    join among ``existing``'s, or ``None`` when it would make a new trip."""
+) -> list[Destination]:
+    """For each of ``new`` (an import to confirm, S004): the trip or outing it would join
+    among ``existing``'s, or a new one, and of which kind."""
     known = {identity(r) for r in existing}
     trips = group([*existing, *new], names, ids)
-    found: list[str | None] = []
+    found: list[Destination] = []
     for r in new:
         key = identity(r)
         trip = next((t for t in trips if key in {identity(x) for x in t.reservations}), None)
-        joins = trip is not None and any(identity(x) in known for x in trip.reservations)
-        found.append(trip.name if trip is not None and joins else None)
+        if trip is None:
+            found.append(Destination(None, "trip"))
+            continue
+        joins = any(identity(x) in known for x in trip.reservations)
+        found.append(Destination(trip.name if joins else None, trip.kind))
     return found
 
 

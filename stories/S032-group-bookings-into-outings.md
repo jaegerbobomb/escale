@@ -5,7 +5,7 @@ epic: outings
 depends_on: [S010a, S031]
 status: done
 bdd: true
-updated: "2026-11-30"
+updated: "2026-12-07"
 released_in: "0.54.0"
 ---
 
@@ -51,6 +51,13 @@ released_in: "0.54.0"
 * **Given** a concert on Saturday at 21:00 and a museum on Sunday at 11:00 in Paris
 * **Then** they form two outings, not a trip
 
+### Scenario: A concert on its own is offered as a new outing
+
+* **Given** no trip and no outing
+* **When** the user imports a concert booking for an evening, with no stay and no journey
+* **Then** the import sheet says "Add to: New outing"
+* **And** its button says "Add to outing"
+
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
@@ -75,3 +82,10 @@ released_in: "0.54.0"
   The band is the light variant's purple in both variants, as the accent's blue, so that
   its white text stays readable in dark mode. Test:
   `test_s032_outing_timeline.py`.
+- 2026-12-07, bug #136: the import sheet said "Add to: New trip" for a booking that
+  makes a new outing (the booking itself was grouped right once saved).
+  `trips.destinations` now also says the kind of the group a new booking starts, and the
+  sheet says "New outing" or "New trip"; its button says "Add to outing" when every booking
+  goes to an outing, "Add to trip" otherwise (the maintainer, on the screenshots: "corrige
+  le bouton dans cette PR"). Scenario added: "A concert on its own is offered
+  as a new outing". Test: `test_s032_import_sheet.py`.

@@ -9,7 +9,9 @@ On Linux, with the ticket extractor installed
    (`.ics`), a KDE Itinerary export (`.itinerary`), a booking e-mail (`.eml`, `.html`) or
    a picture of the ticket's code.
 3. Check what Escale found: number, route, date, travellers.
-4. Click **Add to trip** to save it, or **Cancel** to leave without saving anything.
+4. Click **Add to trip** to save it, or **Cancel** to leave without saving anything. A
+   booking with no stay and no journey, such as a concert, makes an outing: the sheet
+   says **Add to: New outing** and the button **Add to outing**.
 
 Nothing is saved before step 4.
 
