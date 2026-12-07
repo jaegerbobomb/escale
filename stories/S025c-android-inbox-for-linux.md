@@ -3,10 +3,10 @@ id: S025c
 title: "Android inbox read by the Linux app"
 epic: import
 depends_on: [S025b, S009a]
-status: proposed
+status: todo
 estimate: M
 bdd: true
-updated: "2026-12-03"
+updated: "2026-12-06"
 adr: [9]
 ---
 
@@ -34,3 +34,4 @@ adr: [9]
 ## Notes
 
 - Split from S025b on 2026-12-03 (the original S025b criterion).
+- 2026-12-06: validated by the maintainer ("les stories en attente").

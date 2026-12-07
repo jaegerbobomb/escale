@@ -117,7 +117,7 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 16 / 21 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 11 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 4 / 12 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
@@ -219,7 +219,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S025](stories/S025-share-a-file-to-escale.md) | Share a file to Escale | import | split |
 | [S025a](stories/S025a-open-with-escale-on-linux.md) | Open a file with Escale on Linux | import | done |
 | [S025b](stories/S025b-share-a-ticket-on-android.md) | Share to Escale on Android | import | done |
-| [S025c](stories/S025c-android-inbox-for-linux.md) | Android inbox read by the Linux app | import | proposed |
+| [S025c](stories/S025c-android-inbox-for-linux.md) | Android inbox read by the Linux app | import | todo |
 | [S026](stories/S026-add-a-ticket-barcode.md) | Add a barcode to a reservation | import | proposed |
 | [S027](stories/S027-import-online-train-ticket.md) | Import an online train ticket | import | proposed |
 | [S028](stories/S028-import-a-kde-itinerary-file.md) | Import a KDE Itinerary file | import | done |
@@ -247,12 +247,14 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S040a](stories/S040a-transitous-live-data.md) | Live data of a train from Transitous | live | done |
 | [S040b](stories/S040b-delays-on-the-timeline.md) | Delays, platforms and cancellations on the timeline | live | done |
 | [S041](stories/S041-change-notifications.md) | Notify changes | live | split |
-| [S041a](stories/S041a-notifications-in-the-app.md) | Notify changes while Escale is open | live | proposed |
-| [S041b](stories/S041b-ntfy-watcher.md) | Notify changes through ntfy, Escale closed | live | proposed |
-| [S042](stories/S042-alternative-connections.md) | Find alternative connections | live | proposed |
+| [S041a](stories/S041a-notifications-in-the-app.md) | Notify changes while Escale is open | live | todo |
+| [S041b](stories/S041b-ntfy-watcher.md) | Notify changes through ntfy, Escale closed | live | todo |
+| [S042](stories/S042-alternative-connections.md) | Find alternative connections | live | todo |
 | [S043](stories/S043-local-transfers.md) | Local transfers between places | live | proposed |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | proposed |
-| [S045](stories/S045-pass-updates.md) | Update passes | live | todo |
+| [S045](stories/S045-pass-updates.md) | Update passes | live | split |
+| [S045a](stories/S045a-fetch-pass-updates.md) | Fetch newer versions of updatable passes | live | todo |
+| [S045b](stories/S045b-pass-changes-on-the-booking.md) | Pass changes shown on the booking | live | todo |
 | [S046](stories/S046-onboard-live-status.md) | Live status on board | live | proposed |
 | [S047](stories/S047-station-map.md) | Station and airport map | stations | proposed |
 | [S048](stories/S048-coach-layout.md) | Coach layout and platform section | stations | proposed |

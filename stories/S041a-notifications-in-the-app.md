@@ -3,10 +3,10 @@ id: S041a
 title: "Notify changes while Escale is open"
 epic: live
 depends_on: [S040b, S045]
-status: proposed
+status: todo
 estimate: M
 bdd: true
-updated: "2026-12-03"
+updated: "2026-12-06"
 ---
 
 ## User story
@@ -41,3 +41,4 @@ updated: "2026-12-03"
 ## Notes
 
 - Split from S041 on 2026-12-03 (investigation #115). To validate.
+- 2026-12-06: validated by the maintainer ("les stories en attente").
