@@ -24,7 +24,7 @@ from escale_core.adapters.fake_extractor import FakeExtractor
 from escale_core.adapters.fake_nextcloud import FakeNextcloud
 from escale_core.documents import Documents
 from escale_core.extraction import Document
-from escale_core.importer import Importer, reservation_from_jsonld
+from escale_core.importer import Imported, Importer, reservation_from_jsonld
 from escale_core.inbox import FOLDER as INBOX
 from escale_core.inbox import Inbox, InboxItem
 from escale_core.osm import Candidate
@@ -42,11 +42,11 @@ from escale_core.transitous import Live
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import WatchedFolder
 from escale_core.weather import MetNorway
-from escale_flet.import_sheet import phone_sheet
+from escale_flet.import_sheet import imported_text, phone_sheet
 from escale_flet.inbox_view import inbox_sheet, kept_sheet
 from escale_flet.preferences import SyncOutcome
 from escale_flet.shell import NOT_ON_DEVICE, WELCOMED, Shell, Tab, changed_elsewhere, toast
-from escale_flet.testing import tagged, walk
+from escale_flet.testing import button, tagged, walk
 
 SAMPLE: dict[str, Any] = {
     "@context": "http://schema.org",
@@ -500,6 +500,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/import-found": [SAMPLE],
     "/import-nothing": [],
     "/import-outing": [MORE_TRIPS[0]],  # a concert on its own: a new outing (#136)
+    "/import-update": [FLIGHT],  # S079: the flight Escale has, now with its ticket
+    "/import-updated": [FLIGHT],
     "/import-phone": None,
     "/trip": None,
     "/ticket": None,
@@ -948,6 +950,10 @@ async def run(page: ft.Page) -> None:
             )
             if card is not None:
                 book.add(card)
+    if route in ("/import-update", "/import-updated"):  # S079: stored without its ticket
+        seat_only = {"@type": "Ticket", "ticketedSeat": FLIGHT["reservedTicket"]["ticketedSeat"]}
+        earlier = reservation_from_jsonld({**FLIGHT, "reservedTicket": seat_only}, ())
+        await store.add(None, [earlier] if earlier else [])
     importer = Importer(FakeExtractor(elements or []), store, book)
     inbox = Inbox(ticket.parent / "inbox")  # S025c: two files shared on a phone
     if route in ("/my-trips-inbox", "/inbox-sheet", "/inbox-remove"):
@@ -1152,3 +1158,7 @@ async def run(page: ft.Page) -> None:
             tagged(shell._editor, "picker", "departure_date").on_click(None)
     elif elements is not None and route not in trip_routes:
         await shell.start_import()
+        if route == "/import-updated":  # S079: confirmed; the toast held for the capture
+            await button(shell._import_sheet, "Update").on_click(None)
+            said = imported_text(Imported(updated=1))
+            page.show_dialog(toast(said or "", page.width, duration=60_000))

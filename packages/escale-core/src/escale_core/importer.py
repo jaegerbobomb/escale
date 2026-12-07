@@ -7,17 +7,18 @@ import copy
 import hashlib
 import mimetypes
 import tempfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from escale_core.adapters.kitinerary_cli import ExtractorError, ExtractorNotFoundError
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult, Stop
 from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.pkpass import MIME_TYPE, pass_document_id, pass_named, wallet_of
-from escale_core.store import ReservationStore
+from escale_core.store import ReservationStore, identity
 
 
 class Extractor(Protocol):
@@ -174,6 +175,63 @@ def merged(base: Any, ours: Any, theirs: Any) -> Any:
     return theirs if ours == base else ours
 
 
+def _empty(value: Any) -> bool:
+    return value is None or value == "" or value == [] or value == {}
+
+
+def refreshed(ours: Any, theirs: Any) -> Any:
+    """A booking Escale has, and the same booking in a newer file (S079, S005's "same
+    reservation" rule): the file's non-empty values win, field by field; a value the
+    file leaves empty or out keeps Escale's."""
+    if isinstance(ours, Mapping) and isinstance(theirs, Mapping):
+        return {
+            key: ours[key]
+            if key not in theirs
+            else theirs[key]
+            if key not in ours
+            else refreshed(ours[key], theirs[key])
+            for key in dict.fromkeys([*ours, *theirs])
+        }
+    return ours if _empty(theirs) else theirs
+
+
+Change = Literal["new", "same", "ticket", "updated"]
+"""What an import does to one booking (S079): a new one; one Escale has, unchanged,
+given its ticket, or otherwise updated."""
+
+
+def _token(raw: Mapping[str, Any]) -> object:
+    ticket = raw.get("reservedTicket")
+    return ticket.get("ticketToken") if isinstance(ticket, Mapping) else None
+
+
+def _change(ours: ExtractedReservation | None, theirs: ExtractedReservation) -> Change:
+    if ours is None:
+        return "new"
+    merged = refreshed(ours.raw, theirs.raw)
+    documents = set(theirs.subject_of) - set(ours.subject_of)
+    if merged == dict(ours.raw) and not documents:
+        return "same"
+    return "ticket" if not _token(ours.raw) and _token(merged) else "updated"
+
+
+def compare(
+    stored: Sequence[ExtractedReservation], incoming: Sequence[ExtractedReservation]
+) -> list[Change]:
+    """For each booking of an import, what confirming it would do (S079)."""
+    known = {identity(r): r for r in stored}
+    return [_change(known.get(identity(r)), r) for r in incoming]
+
+
+@dataclass(frozen=True)
+class Imported:
+    """What a confirmed import did (S079): bookings added, updated, and unchanged."""
+
+    added: int = 0
+    updated: int = 0
+    same: int = 0
+
+
 def _who(raw: Mapping[str, Any]) -> str:
     people = raw.get("underName")
     listed = people if isinstance(people, list) else [people]
@@ -214,22 +272,26 @@ class Importer:
             return await asyncio.to_thread(read_itinerary, path)
         return await extract(path, self._extractor)
 
-    async def _renewed(self, result: ExtractionResult) -> tuple[ExtractedReservation, ...]:
+    async def _renewed(
+        self, result: ExtractionResult
+    ) -> tuple[tuple[ExtractedReservation, ...], int, int]:
         """A newer version of a stored pass updates the bookings it holds (S076a): each
         takes the new values, but keeps what the user changed since the old version.
-        The bookings that are not stored yet are returned."""
+        The bookings that are not stored yet are returned, with how many were updated
+        and how many were already as the pass says."""
         document = result.document
         if document is None or pass_named(document.id) is None:
-            return result.reservations
+            return result.reservations, 0, 0
         stored = [r for r in await self._store.reservations() if document.id in r.subject_of]
         if not stored:
-            return result.reservations
+            return result.reservations, 0, 0
         old = self._store.document_path(document.id)
         try:
             base = await self._extractor.extract(old) if old is not None else []
         except (ExtractorError, ExtractorNotFoundError):
             base = []
         new: list[ExtractedReservation] = []
+        updated = same = 0
         for r in result.reservations:
             ours = next((s for s in stored if _same_booking(s.raw, r.raw)), None)
             if ours is None:
@@ -239,11 +301,16 @@ class Importer:
             renewed = reservation_from_jsonld(merged(before, ours.raw, r.raw), ours.subject_of)
             if renewed is not None and renewed != ours:
                 await self._store.replace(ours, renewed)
+                updated += 1
                 if self.on_renewed is not None:
                     self.on_renewed(ours, renewed, result.source)
-        return tuple(new)
+            else:
+                same += 1
+        return tuple(new), updated, same
 
-    async def confirm(self, result: ExtractionResult) -> None:
+    async def confirm(self, result: ExtractionResult) -> Imported:
+        """Save what ``result`` holds; a booking Escale has takes the file's non-empty
+        values (S079). Returns what was done."""
         if result.passes and self.passes is not None:
             book = self.passes
             for card in result.passes:
@@ -251,8 +318,22 @@ class Importer:
                 if kept.wallet is not None and result.source is not None:
                     await asyncio.to_thread(book.keep_file, kept, result.source)
         if not result.reservations:
-            return
-        reservations = await self._renewed(result)
+            return Imported()
+        reservations, renewed, unchanged = await self._renewed(result)
+        known = {identity(r): r for r in await self._store.reservations()}
+        added = updated = 0
+        for r in reservations:
+            ours = known.get(identity(r))
+            change = _change(ours, r)
+            if change == "new":
+                added += 1
+            elif change == "same":
+                unchanged += 1
+            elif ours is not None:
+                updated += 1
+                newer = reservation_from_jsonld(refreshed(ours.raw, r.raw), ours.subject_of)
+                if newer is not None and newer.raw != ours.raw:
+                    await self._store.replace(ours, newer)
         if result.documents:
             folder = Path(tempfile.mkdtemp(prefix="escale-import-"))
             for n, (document, content) in enumerate(result.documents):
@@ -261,3 +342,4 @@ class Importer:
                 source.write_bytes(content)
                 await self._store.add(document, (), source)
         await self._store.add(result.document, reservations, result.source)
+        return Imported(added, updated + renewed, unchanged)

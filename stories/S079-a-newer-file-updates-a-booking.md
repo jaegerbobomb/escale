@@ -3,10 +3,11 @@ id: S079
 title: "A newer file updates a known booking"
 epic: import
 depends_on: [S004, S014, S028]
-status: proposed
+status: done
 estimate: M
 bdd: true
 updated: "2026-12-07"
+released_in: "0.83.0"
 ---
 
 ## User story
@@ -70,6 +71,13 @@ updated: "2026-12-07"
   flight's `reservedTicket.ticketToken`, and that the flight keeps the same reference,
   time and travellers, is assumed from KItinerary's data model; the tests use a
   synthetic export.
-- Choice to validate: "newer non-empty wins" can overwrite a value corrected by hand in
-  Escale. The sheet shows "Updated" before confirming. The alternative is "only fill
-  what Escale lacks", which would add the ticket but never apply a changed seat or gate.
+- 2026-12-07: validated by the maintainer with "newer non-empty wins" ("Le plus récent
+  gagne"), over "only fill what Escale lacks". A value corrected by hand in Escale can
+  be overwritten by a newer file; the sheet says "Updated" before anything is saved.
+- 2026-12-07, delivered in 0.83.0: `importer.refreshed` (the rule), `importer.compare`
+  (what the sheet says before saving: new, same, ticket, updated) and `Importer.confirm`,
+  which now returns an `Imported` count for the toast. A changed booking is replaced in
+  the store, so the calendar gets it again. The confirmation's card has an "In Escale"
+  row; the button says "Update" when nothing is new but something changes. Tests:
+  `test_s079_newer_file.py` (core), `test_s079_import_updates.py` (sheet and toast).
+  S004's test of a confirmed import now finds the toast where it found no dialog.

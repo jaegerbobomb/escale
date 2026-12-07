@@ -102,7 +102,8 @@ def user_opens_import(world: World) -> None:
 def reservation_saved(world: World) -> None:
     assert len(world.saved()) == 1
     assert world.saved()[0].type == "TrainReservation"
-    assert world.page.dialog is None
+    # the sheet is closed; a toast says what was done (S079)
+    assert isinstance(world.page.dialog, ft.SnackBar)
 
 
 @then("no reservation is saved")

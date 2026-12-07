@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-07
+
+### Added
+
+- A newer file updates a booking Escale already has (S079): for example a KDE Itinerary
+  export made after scanning a boarding pass there now gives the flight its ticket. The
+  file's non-empty values win; one it leaves empty keeps Escale's. Before confirming,
+  the booking's card says "Gets its ticket", "Updated" or "Nothing new", and the button
+  "Update" when nothing is new. Once confirmed, a toast says how many bookings were
+  added or updated, or that nothing was new.
+
 ## [0.82.1] - 2026-12-07
 
 ### Fixed
@@ -993,7 +1004,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.82.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.83.0...HEAD
+[0.83.0]: https://github.com/jaegerbobomb/escale/compare/v0.82.1...v0.83.0
 [0.82.1]: https://github.com/jaegerbobomb/escale/compare/v0.82.0...v0.82.1
 [0.82.0]: https://github.com/jaegerbobomb/escale/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/jaegerbobomb/escale/compare/v0.80.0...v0.81.0

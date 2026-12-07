@@ -13,6 +13,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation, ExtractionResult
+from escale_core.importer import Change, Imported
 from escale_core.passes import Pass
 from escale_core.trips import Destination
 from escale_flet.theme import clear_of_system_bars
@@ -89,7 +90,34 @@ def _destination(where: Destination | None) -> str:
     return "New outing" if where is not None and where.kind == "outing" else "New trip"
 
 
-def _card(reservation: ExtractedReservation, trip: Destination | None = None) -> ft.Control:
+_KNOWN: dict[Change, str] = {
+    "same": "Nothing new",
+    "ticket": "Gets its ticket",
+    "updated": "Updated",
+}
+"""What a file does to a booking Escale already has (S079)."""
+
+
+def imported_text(done: Imported) -> str | None:
+    """The toast once an import is confirmed (S079); ``None`` when no booking came."""
+    if done.added and done.updated:
+        return f"{_bookings(done.added)} added, {done.updated} updated."
+    if done.added:
+        return f"{_bookings(done.added)} added."
+    if done.updated:
+        return f"{_bookings(done.updated)} updated."
+    return "Nothing new: already in Escale." if done.same else None
+
+
+def _bookings(n: int) -> str:
+    return f"{n} booking{'s' if n > 1 else ''}"
+
+
+def _card(
+    reservation: ExtractedReservation,
+    trip: Destination | None = None,
+    change: Change = "new",
+) -> ft.Control:
     lines: list[ft.Control] = [
         ft.Text(headline(reservation), theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
     ]
@@ -104,6 +132,8 @@ def _card(reservation: ExtractedReservation, trip: Destination | None = None) ->
     if names:
         lines.append(_row("Travellers", ", ".join(names)))
     lines.append(_row("Add to", _destination(trip)))
+    if change in _KNOWN:
+        lines.append(_row("In Escale", _KNOWN[change]))
     # a card that stands out from the sheet in dark as in light (Adwaita's .card)
     return ft.Container(
         ft.Column(lines, spacing=6),
@@ -183,9 +213,11 @@ def confirmation_sheet(
     on_cancel: Action,
     on_manual: Action | None = None,
     trips: Sequence[Destination] = (),
+    changes: Sequence[Change] = (),
 ) -> ft.BottomSheet:
     """What the import found, to confirm or cancel; or why nothing can be added.
-    ``trips``: for each reservation, the trip or outing it joins, or a new one."""
+    ``trips``: for each reservation, the trip or outing it joins, or a new one;
+    ``changes``: what confirming does to each (S079)."""
     name = result.document.name if result.document else "the file"
     cancel = ft.TextButton("Cancel", on_click=on_cancel)
     if result.error is not None:
@@ -217,19 +249,26 @@ def confirmation_sheet(
         [
             *(ft.Text(n, color=ft.Colors.ON_SURFACE_VARIANT) for n in notes),
             *(
-                _card(r, trips[i] if i < len(trips) else None)
+                _card(
+                    r,
+                    trips[i] if i < len(trips) else None,
+                    changes[i] if i < len(changes) else "new",
+                )
                 for i, r in enumerate(result.reservations)
             ),
             *(_pass_card(p) for p in result.passes),
         ],
-        [cancel, ft.FilledButton(_add_label(count, trips), on_click=on_confirm)],
+        [cancel, ft.FilledButton(_add_label(count, trips, changes), on_click=on_confirm)],
     )
 
 
-def _add_label(count: int, trips: Sequence[Destination]) -> str:
-    """The main action: "Add to outing" when every booking goes to an outing (#136)."""
+def _add_label(count: int, trips: Sequence[Destination], changes: Sequence[Change] = ()) -> str:
+    """The main action: "Add to outing" when every booking goes to an outing (#136);
+    "Update" when nothing is new but something changes (S079)."""
     if not count:
         return "Add"
+    if len(changes) == count and "new" not in changes and set(changes) != {"same"}:
+        return "Update"
     outings = len(trips) == count and all(t.kind == "outing" for t in trips)
     return "Add to outing" if outings else "Add to trip"
 
