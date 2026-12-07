@@ -43,6 +43,8 @@ from escale_core.osm import (
     with_place,
 )
 from escale_core.outings import create_outing, create_trip
+from escale_core.pass_changes import PassChange, PassChanges
+from escale_core.pass_changes import key as pass_key
 from escale_core.pass_updates import PassUpdates
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.shared_place import GoogleLinks, ShortLink
@@ -355,6 +357,7 @@ class Shell:
         live: LiveSource | None = None,
         google_links: GoogleLinks | None = None,
         pass_updates: PassUpdates | None = None,
+        pass_changes: PassChanges | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -444,6 +447,12 @@ class Shell:
         self.pass_updates = pass_updates
         """Newer versions of updatable passes (S045a); asked only while its source is on."""
         self._passes_asked: datetime | None = None
+        self.pass_changes = pass_changes
+        """What newer passes moved, until the booking's detail is opened (S045b)."""
+        if pass_changes is not None:
+            importer.on_renewed = pass_changes.renewed
+        self._change_seen: tuple[str, PassChange] | None = None
+        """The changes of the detail on screen, shown while it is open (S045b)."""
         """The live data of the segments on screen, by segment (S038)."""
         self._weather: dict[str, DayWeather] = {}
         self.weather_note: str | None = None
@@ -626,9 +635,24 @@ class Shell:
         if isinstance(self._page, ft.Page) and self._timeline is not None:
             await self._timeline.scroll_to(scroll_key=ref, duration=300)
 
+    def _see(self, r: ExtractedReservation) -> None:
+        """What a newer pass changed in ``r``: shown in its detail, no longer on its card
+        (S045b)."""
+        if self.pass_changes is None:
+            return
+        found = self.pass_changes.of(r)
+        if found is not None:
+            self._change_seen = (pass_key(r), found)
+            self.pass_changes.seen(r)
+
+    def _seen_change(self, r: ExtractedReservation) -> PassChange | None:
+        kept = self._change_seen
+        return kept[1] if kept is not None and kept[0] == pass_key(r) else None
+
     def open_detail(self, reservation: ExtractedReservation) -> None:
         self.detail = reservation
         self.highlight = segment_ref(reservation)
+        self._see(reservation)
         self._apply()
         self._update()
 
@@ -1914,6 +1938,8 @@ class Shell:
                     ),
                     None,
                 )
+                if self.detail is not None:
+                    self._see(self.detail)  # the user is looking at it
         if changed or problems != self.pass_updates.problems:
             self._apply()
             self._update()
@@ -2363,6 +2389,7 @@ class Shell:
                     on_map=self._open_place(self.detail),
                     on_complete=self._complete_from_osm(self.detail),
                     tracking=self.tracking(self.detail),
+                    changed=self._seen_change(self.detail),
                     on_find=self._find_place(self.detail),
                 ),
                 max_width=MAX_WIDTH,
@@ -2382,6 +2409,7 @@ class Shell:
                 self.launch,
                 self._weather,
                 self._live if self._live_on() else None,
+                self.pass_changes.of if self.pass_changes is not None else None,
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:

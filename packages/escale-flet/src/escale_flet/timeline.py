@@ -18,6 +18,7 @@ from escale_core.countries import BorderCrossing, border_crossings
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
 from escale_core.outings import bookings, is_planned, is_planned_trip
+from escale_core.pass_changes import PassChange
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.transitous import Live
@@ -442,6 +443,19 @@ def _segment_body(
     return ft.Column(lines, spacing=4, tight=True)
 
 
+def pass_change_chips(change: PassChange) -> ft.Control:
+    """``Gate K32 → K40``, one chip per field a newer pass moved (S045b)."""
+    return ft.Row(
+        [
+            ft.Container(chip(c.text(), "error"), data={"pass_changed": c.label})
+            for c in change.changes
+        ],
+        wrap=True,
+        spacing=6,
+        run_spacing=6,
+    )
+
+
 def segment_ref(r: ExtractedReservation) -> str:
     return r.reference or headline(r)
 
@@ -566,6 +580,7 @@ def segment_card(
     outing: bool = False,
     weather: DayWeather | None = None,
     live: Live | None = None,
+    changed: PassChange | None = None,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
@@ -591,6 +606,8 @@ def segment_card(
     body = _segment_body(r, now, on_ticket, part, live)
     if weather is not None:  # S051
         body = ft.Column([body, ft.Row([weather_chip(ref, weather)])], spacing=8, tight=True)
+    if changed is not None:  # S045b: what a newer pass moved, until the detail is opened
+        body = ft.Column([body, pass_change_chips(changed)], spacing=8, tight=True)
     content: ft.Control
     if kind == "disruption":
         said: list[ft.Control] = []
@@ -865,9 +882,11 @@ def trip_view(
     on_link: OnLink | None = None,
     weather: Mapping[str, DayWeather] | None = None,
     live: Mapping[str, Live] | None = None,
+    changed: Callable[[ExtractedReservation], PassChange | None] | None = None,
 ) -> ft.Column:
     """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051);
-    ``live``: Transitous's live data by segment (S040b)."""
+    ``live``: Transitous's live data by segment (S040b); ``changed``: what a newer pass
+    of a booking moved, not seen yet (S045b)."""
     shown = elements(trip)
     upcoming = next(
         (
@@ -913,6 +932,7 @@ def trip_view(
             trip.kind == "outing",
             (weather or {}).get(segment_ref(r)) if part not in _LATER_PARTS else None,
             (live or {}).get(segment_ref(r)) if part is None else None,
+            changed(r) if changed is not None and part is None else None,
         )
         if is_next or density(r, now, part, (live or {}).get(segment_ref(r))) == "disruption":
             flush()

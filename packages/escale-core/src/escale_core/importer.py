@@ -7,7 +7,7 @@ import copy
 import hashlib
 import mimetypes
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
@@ -197,6 +197,11 @@ class Importer:
         self._store = store
         self.passes = passes
         """Where the rail cards an import finds are kept (S055a)."""
+        self.on_renewed: (
+            Callable[[ExtractedReservation, ExtractedReservation, Path | None], None] | None
+        ) = None
+        """Told each booking a newer pass updated: the old one, the new one and the newer
+        pass's file (S045b: what the pass changed)."""
 
     @property
     def store(self) -> ReservationStore:
@@ -234,6 +239,8 @@ class Importer:
             renewed = reservation_from_jsonld(merged(before, ours.raw, r.raw), ours.subject_of)
             if renewed is not None and renewed != ours:
                 await self._store.replace(ours, renewed)
+                if self.on_renewed is not None:
+                    self.on_renewed(ours, renewed, result.source)
         return tuple(new)
 
     async def confirm(self, result: ExtractionResult) -> None:

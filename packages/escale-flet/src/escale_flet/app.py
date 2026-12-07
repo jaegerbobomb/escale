@@ -7,6 +7,7 @@ import asyncio
 import logging
 import os
 from collections.abc import Callable, Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 
 import flet as ft
@@ -18,6 +19,7 @@ from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.documents import Documents
 from escale_core.importer import Importer
 from escale_core.osm import OpenStreetMap
+from escale_core.pass_changes import PassChanges
 from escale_core.pass_updates import PassUpdates
 from escale_core.passes import PassBook
 from escale_core.passwords import PasswordStore
@@ -167,6 +169,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         google_links=GoogleLinks(allowed=lambda: sources.enabled(GOOGLE_LINKS)),
         options=settings,
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES)),
+        pass_changes=PassChanges(data_dir / "pass-changes.json", lambda: datetime.now(UTC)),
     )
     shell.mount(page)
     await shell.refresh()

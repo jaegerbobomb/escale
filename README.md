@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.80.0-informational)
+![Version](https://img.shields.io/badge/version-0.81.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.80.0)
+## 🚆 What it does today (0.81.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -117,12 +117,12 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 16 / 21 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 5 / 14 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 6 / 14 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.80.0 (split stories count through their parts). Each
+Counted from the stories at 0.81.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -257,7 +257,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | proposed |
 | [S045](stories/S045-pass-updates.md) | Update passes | live | split |
 | [S045a](stories/S045a-fetch-pass-updates.md) | Fetch newer versions of updatable passes | live | done |
-| [S045b](stories/S045b-pass-changes-on-the-booking.md) | Pass changes shown on the booking | live | todo |
+| [S045b](stories/S045b-pass-changes-on-the-booking.md) | Pass changes shown on the booking | live | done |
 | [S046](stories/S046-onboard-live-status.md) | Live status on board | live | proposed |
 | [S047](stories/S047-station-map.md) | Station and airport map | stations | proposed |
 | [S048](stories/S048-coach-layout.md) | Coach layout and platform section | stations | proposed |

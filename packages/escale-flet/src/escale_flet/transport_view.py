@@ -14,9 +14,10 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation, Stop
+from escale_core.pass_changes import PassChange
 from escale_flet.import_sheet import headline, travellers
 from escale_flet.stay_view import TINT, Action, action_rows, card, fact, facts
-from escale_flet.timeline import chip, duration
+from escale_flet.timeline import chip, duration, pass_change_chips
 
 LIVE = "Live"
 """What a segment followed live says (S038)."""
@@ -189,11 +190,16 @@ def transport_body(
     secondary: list[tuple[ft.IconData, str, Action]],
     titled: bool = True,
     tracking: str | None = None,
+    changed: PassChange | None = None,
 ) -> list[ft.Control]:
     """Everything under the header bar of a transport's detail; ``tracking``: whether it
-    is followed live, or why not (S038)."""
+    is followed live, or why not (S038); ``changed``: what a newer pass moved (S045b)."""
     body: list[ft.Control] = [_identity(r, titled), _journey(r), *_chips(r)]
     booking: list[ft.Control] = []
+    if changed is not None:
+        body.append(pass_change_chips(changed))
+        by = f"Updated by {changed.issuer}" if changed.issuer else "Updated by the issuer"
+        booking.append(fact(ft.Icons.UPDATE, by, f"{changed.at.astimezone():%a %-d %b · %H:%M}"))
     if tracking is not None:
         icon = ft.Icons.SENSORS if tracking in (LIVE, PASS_FOLLOWED) else ft.Icons.SENSORS_OFF
         booking.append(fact(icon, "Live data", tracking))
