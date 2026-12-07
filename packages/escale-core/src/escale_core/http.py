@@ -40,6 +40,26 @@ def get(url: str, headers: dict[str, str]) -> Answer:
     return Answer(status, kept, None if status == 304 else answer.json())
 
 
+@dataclass(frozen=True)
+class File:
+    """A GET's status, headers and raw body: a file, whatever its status (S045a)."""
+
+    status: int
+    headers: Mapping[str, str]
+    content: bytes
+
+
+def get_file(url: str, headers: dict[str, str]) -> File:
+    """A GET of a file whose status says what happened (``304``, ``401``...): an HTTP
+    error is returned, not raised. Network errors are ``OSError``."""
+    try:
+        answer = niquests.get(url, headers=headers, timeout=TIMEOUT_S)
+    except niquests.exceptions.RequestException as e:
+        raise OSError(f"{type(e).__name__}: {e}") from e
+    kept = {k: v for k, v in answer.headers.items() if isinstance(v, str)}
+    return File(answer.status_code or 0, kept, answer.content or b"")
+
+
 def get_json(url: str, headers: dict[str, str], data: bytes | None = None) -> Any:
     """The JSON answer of a GET, or of a POST when ``data`` is given. Network and HTTP
     errors are ``OSError``; an answer that is not JSON is ``ValueError``."""

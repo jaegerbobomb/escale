@@ -56,6 +56,8 @@ VIEWS: dict[str, str] = {
     "trip-cancelled-live": "/trip-cancelled-live",
     # A flight's detail, with "Share flight" (S016).
     "flight-detail": "/flight-detail",
+    # A flight whose boarding pass is followed for newer versions (S045a).
+    "flight-pass-updates": "/flight-pass-updates",
     # The hotel's detail: address, room, contact, "Manage booking" (S017a).
     "stay-detail": "/stay-detail",
     # The hotel's editor (S017b).

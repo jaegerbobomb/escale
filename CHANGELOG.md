@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-12-07
+
+### Added
+
+- Pass updates (S045a): a new online service, off by default. Escale asks the issuer
+  of each updatable boarding pass (Apple Wallet's web service) for its newer version,
+  on "Refresh" and every 15 minutes during the trip. A newer version updates the
+  booking, keeps your own changes, and reaches the calendar at the next sync. The
+  booking's "Live data" row says whether its pass is followed, or why the last ask
+  failed.
+
 ## [0.79.1] - 2026-12-06
 
 ### Changed
@@ -955,7 +966,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.79.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.80.0...HEAD
+[0.80.0]: https://github.com/jaegerbobomb/escale/compare/v0.79.1...v0.80.0
 [0.79.1]: https://github.com/jaegerbobomb/escale/compare/v0.79.0...v0.79.1
 [0.79.0]: https://github.com/jaegerbobomb/escale/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/jaegerbobomb/escale/compare/v0.77.0...v0.78.0

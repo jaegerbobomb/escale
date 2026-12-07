@@ -17,6 +17,7 @@ OSM_PLACES = "osm_places"
 WEATHER = "weather"
 TRANSIT_LIVE = "transit_live"
 GOOGLE_LINKS = "google_links"
+PASS_UPDATES = "pass_updates"
 TRANSPORT = "transport"
 """Not a source: the HTTP client (``escale_core.http``) the declared modules call."""
 ACCOUNT = "account"
@@ -31,6 +32,8 @@ class Source:
     sends: str
     """What it sends, and to whom: shown under its switch."""
     hosts: tuple[str, ...]
+    """The hosts it calls; none when they are named by the user's data (a pass's
+    issuer, S045a)."""
 
 
 SOURCES: tuple[Source, ...] = (
@@ -67,6 +70,14 @@ SOURCES: tuple[Source, ...] = (
         "page read.",
         ("maps.app.goo.gl",),
     ),
+    Source(
+        PASS_UPDATES,
+        "Pass updates",
+        "Fetches the newer versions of your boarding passes, for a new gate, seat or "
+        "time. Sends each updatable pass's type, serial and token to the web service of "
+        "its issuer, named in the pass, which learns that the pass is still in use.",
+        (),
+    ),
 )
 
 NETWORK_MODULES: Mapping[str, str] = {
@@ -74,6 +85,7 @@ NETWORK_MODULES: Mapping[str, str] = {
     "weather": WEATHER,
     "transitous": TRANSIT_LIVE,
     "shared_place": GOOGLE_LINKS,
+    "pass_updates": PASS_UPDATES,
     "http": TRANSPORT,
     "adapters.nextcloud_dav": ACCOUNT,
 }

@@ -26,11 +26,12 @@ from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Importer, reservation_from_jsonld
 from escale_core.osm import Candidate
+from escale_core.pass_updates import PassUpdates
 from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.passwords import MemoryPasswords
-from escale_core.pkpass import generic_pass
+from escale_core.pkpass import MIME_TYPE, generic_pass, pass_document_id
 from escale_core.settings import NetworkSources, SettingsFile
-from escale_core.sources import OSM_PLACES, TRANSIT_LIVE, WEATHER
+from escale_core.sources import OSM_PLACES, PASS_UPDATES, TRANSIT_LIVE, WEATHER
 from escale_core.stays import new_stay
 from escale_core.store import InMemoryReservationStore
 from escale_core.transit_edit import new_boat, new_bus, new_train
@@ -467,6 +468,29 @@ CARDS: tuple[dict[str, Any], ...] = (
 )
 
 
+def _updatable_pass(folder: Path) -> tuple[Document, list[Any], Path]:
+    """The demo flight and its boarding pass, one its issuer can update (S045a)."""
+    kind, serial = "pass.org.example.air", "DEMO1"
+    path = folder / "boarding.pkpass"
+    content = {
+        "formatVersion": 1,
+        "passTypeIdentifier": kind,
+        "serialNumber": serial,
+        "webServiceURL": "https://passes.example.org/",
+        "authenticationToken": "demo-token-0123456789",
+    }
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("pass.json", json.dumps(content))
+    pass_id = pass_document_id(kind, serial)
+    flight = [r for r in [reservation_from_jsonld(FLIGHT, (pass_id,))] if r]
+    return Document(pass_id, "boarding.pkpass", MIME_TYPE), flight, path
+
+
+def _offline(url: str, headers: dict[str, str]) -> Any:
+    """No issuer is asked in the demo (S045a)."""
+    raise OSError("the demo asks no issuer")
+
+
 ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/import-found": [SAMPLE],
     "/import-nothing": [],
@@ -485,6 +509,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/flight-detail": None,
     "/flight-editor": None,
     "/flight-editor-date": None,
+    "/flight-pass-updates": None,
     "/add-manually": None,
     "/new-stay": None,
     "/bus-editor": None,
@@ -550,7 +575,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 ``/ticket`` opens its first train's ticket; ``/flight-detail`` opens a flight's detail,
 ``/stay-detail`` the hotel's,
 ``/stay-editor`` its editor, ``/flight-editor`` the flight's (S029a) and
-``/flight-editor-date`` with its departure's date picker open; ``/add-manually`` the
+``/flight-editor-date`` with its departure's date picker open; ``/flight-pass-updates``
+the flight's detail, its boarding pass followed for newer versions (S045a); ``/add-manually`` the
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/event-editor`` the museum's
 editor (``/event-editor-travellers`` scrolled to its travellers),
@@ -822,6 +848,10 @@ async def run(page: ft.Page) -> None:
         await store.add(Document("demo", "coach.pdf", "application/pdf"), [bus])
         leaves = datetime.fromisoformat(BUS["reservationFor"]["departureTime"])
         clock = lambda: leaves - timedelta(hours=2)  # noqa: E731
+    elif route == "/flight-pass-updates":  # S045a: an updatable boarding pass
+        await store.add(*_updatable_pass(ticket.parent))
+        leaves = datetime.fromisoformat(FLIGHT["reservationFor"]["departureTime"])
+        clock = lambda: leaves - timedelta(hours=2)  # noqa: E731
     elif route in ("/flight-detail", "/flight-editor", "/flight-editor-date"):
         [flight] = [r for r in [reservation_from_jsonld(FLIGHT, ("demo",))] if r]
         await store.add(Document("demo", "boarding-pass.pdf", "application/pdf"), [flight])
@@ -848,6 +878,8 @@ async def run(page: ft.Page) -> None:
         sources.set(OSM_PLACES, True)
     if route in ("/trip-weather", "/preferences-weather"):
         sources.set(WEATHER, True)
+    if route == "/flight-pass-updates":
+        sources.set(PASS_UPDATES, True)
     if route in ("/trip-live", "/trip-delayed", "/trip-cancelled-live"):  # S038, S040b
         sources.set(TRANSIT_LIVE, True)
     account = Account(
@@ -874,8 +906,9 @@ async def run(page: ft.Page) -> None:
             )
             if card is not None:
                 book.add(card)
+    importer = Importer(FakeExtractor(elements or []), store, book)
     shell = Shell(
-        importer=Importer(FakeExtractor(elements or []), store, book),
+        importer=importer,
         choose_file=choose_file,
         clock=clock,
         account=account,
@@ -885,6 +918,7 @@ async def run(page: ft.Page) -> None:
         weather=MetNorway(demo_forecast, allowed=lambda: sources.enabled(WEATHER)),
         live=DemoLive(late=route == "/trip-delayed", cancelled=route == "/trip-cancelled-live"),
         options=settings,
+        pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES), _offline),
     )
     shell.mount(page)
     await shell.refresh()

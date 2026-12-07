@@ -43,6 +43,7 @@ from escale_core.osm import (
     with_place,
 )
 from escale_core.outings import create_outing, create_trip
+from escale_core.pass_updates import PassUpdates
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.shared_place import GoogleLinks, ShortLink
 from escale_core.shared_place import parse as parse_shared
@@ -94,7 +95,7 @@ from escale_flet.timeline import (
     trip_view,
 )
 from escale_flet.transit_editor import KINDS as TRANSIT
-from escale_flet.transport_view import LIVE
+from escale_flet.transport_view import LIVE, PASS_FOLLOWED
 from escale_flet.trip_move import move_dialog
 from escale_flet.trip_split import split_dialog
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
@@ -131,6 +132,8 @@ class LiveSource(Protocol):
     async def live(self, r: ExtractedReservation) -> Live: ...
 
 
+PASSES_EVERY = timedelta(minutes=15)
+"""The passes of the current trip are asked for newer versions at most this often (S045a)."""
 POLL_AHEAD = timedelta(hours=3)
 """A train is asked about every ``app.LIVE_EVERY_S`` from this long before it leaves."""
 LIVE_AFTER = timedelta(minutes=30)
@@ -351,6 +354,7 @@ class Shell:
         save_file: FileSaver | None = None,
         live: LiveSource | None = None,
         google_links: GoogleLinks | None = None,
+        pass_updates: PassUpdates | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -437,6 +441,9 @@ class Shell:
         self.share_target: object | None = None
         """Android's share target (S025b), when the app runs as an APK."""
         self._live: dict[str, Live] = {}
+        self.pass_updates = pass_updates
+        """Newer versions of updatable passes (S045a); asked only while its source is on."""
+        self._passes_asked: datetime | None = None
         """The live data of the segments on screen, by segment (S038)."""
         self._weather: dict[str, DayWeather] = {}
         self.weather_note: str | None = None
@@ -1803,6 +1810,11 @@ class Shell:
     def tracking(self, r: ExtractedReservation) -> str | None:
         """Whether a segment is followed live, or why not; ``None`` for what Transitous
         does not cover by nature (a stay, an event)."""
+        updates = self.pass_updates if self._passes_on() else None
+        pass_id = updates.updatable(r) if updates is not None else None
+        if updates is not None and pass_id is not None:
+            problem = updates.problems.get(pass_id)
+            return f"Pass not updated: {problem}" if problem else PASS_FOLLOWED
         if r.type == "FlightReservation":
             return NOT_TRACKED["flight"]
         if not trackable(r):
@@ -1820,8 +1832,10 @@ class Shell:
         """ "Refresh", in the header bar of a trip; disabled with its reason (S038)."""
         if self._shown() is None:
             return []
-        if not self._live_on():
-            why: str | None = "Nothing to refresh: live trains are off in Preferences"
+        if self._passes_on() and self._updatable(self._shown()):
+            why: str | None = None
+        elif not self._live_on():
+            why = "Nothing to refresh: live trains are off in Preferences"
         elif not self._followed():
             why = "Nothing to refresh: no train or bus in this trip is followed live"
         else:
@@ -1850,6 +1864,61 @@ class Shell:
 
     async def _on_refresh_live(self, _: Any) -> None:
         await self.load_live()
+        await self.load_passes(self._shown())
+
+    # --- pass updates (S045a) ---
+
+    def _passes_on(self) -> bool:
+        return self.pass_updates is not None and self.pass_updates.on() and not self._phone()
+
+    def _updatable(self, trip: Trip | None) -> list[ExtractedReservation]:
+        """The bookings of ``trip`` that are not over and whose pass can be updated."""
+        if trip is None or self.pass_updates is None:
+            return []
+        soon = self.clock() - LIVE_AFTER
+        found = []
+        for r in trip.reservations:
+            ends = r.arrival.time if r.arrival and r.arrival.time else None
+            ends = ends or (r.departure.time if r.departure else None)
+            if ends is not None and ends >= soon and self.pass_updates.updatable(r):
+                found.append(r)
+        return found
+
+    def passes_due(self) -> bool:
+        """Whether the current trip's passes are to be asked again: the source is on, the
+        trip has updatable passes, and the last ask is ``PASSES_EVERY`` old."""
+        if not self._passes_on() or not self._updatable(self.trip):
+            return False
+        last = self._passes_asked
+        return last is None or self.clock() - last >= PASSES_EVERY
+
+    async def load_passes(self, trip: Trip | None) -> None:
+        """Ask the issuers of ``trip``'s updatable passes for newer versions; a newer one
+        updates its bookings, which the next sync sends to the calendar (S007)."""
+        found = self._updatable(trip)
+        if not self._passes_on() or self.pass_updates is None or not found:
+            return
+        problems = dict(self.pass_updates.problems)
+        changed = await self.pass_updates.update(found)
+        self._passes_asked = self.clock()
+        if changed:
+            opened = self.detail
+            self._regroup(await self._grouped())
+            if opened is not None and opened.subject_of:  # the same booking, renewed
+                shown = self._shown()
+                self.detail = next(
+                    (
+                        r
+                        for r in (shown.reservations if shown else ())
+                        if r.type == opened.type and set(r.subject_of) & set(opened.subject_of)
+                    ),
+                    None,
+                )
+        if changed or problems != self.pass_updates.problems:
+            self._apply()
+            self._update()
+        if changed:
+            await self._synced()
 
     async def load_live(self) -> None:
         """The live data of the trip on screen's trains and buses (S038); nothing is
