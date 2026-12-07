@@ -3,10 +3,10 @@ id: S026
 title: "Add a barcode to a reservation"
 epic: import
 depends_on: [S015]
-status: proposed
+status: split
 estimate: M
 bdd: true
-updated: "2026-12-01"
+updated: "2026-12-07"
 ---
 
 ## User story
@@ -49,3 +49,7 @@ updated: "2026-12-01"
 - 2026-12-01: the maintainer asked about scanning a museum ticket just bought, to show its QR
   code ("et idéalement récupérer les infos dessus"). The new-event scenario was added; the
   details stay typed by hand, the code carries none. Camera and decoder: investigation #90.
+- 2026-12-07: split proposed along investigation #90's findings: **S026a** (the
+  `zxing-cpp` decoder; a picture or a PDF, on Linux; the phone keeps the picture in the
+  Inbox for Linux), **S026b** (the camera on Android, with a `zxing-cpp` build for
+  Android). Validated by the maintainer the same day: this story is `split`.

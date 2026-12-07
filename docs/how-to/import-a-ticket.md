@@ -24,6 +24,19 @@ imported one does: for a train, a coach or a ferry, **Show Ticket** opens it; fo
 On a phone, importing is not available: import the file on your Linux computer, and the
 reservation reaches the phone through the sync.
 
+## Import a newer file for a booking Escale has
+
+A newer file for a booking already in Escale (the same reference, time and travellers)
+updates it instead of adding it twice: for example a KDE Itinerary export made after you
+scanned your boarding pass there. The file's values win over Escale's; a value the file
+leaves empty keeps Escale's, so a seat corrected by hand stays unless the file gives
+another one.
+
+Before you confirm, the booking's card says what will happen, under **In Escale**:
+**Gets its ticket**, **Updated** or **Nothing new**. When nothing in the file is new,
+the button says **Update**. Once confirmed, a message at the bottom says how many
+bookings were added or updated, or that nothing was new.
+
 ## Move from KDE Itinerary
 
 In KDE Itinerary, export your data to an `.itinerary` file (its export function),

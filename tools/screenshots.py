@@ -40,6 +40,9 @@ VIEWS: dict[str, str] = {
     "import-nothing": "/import-nothing",
     # A concert on its own, offered as a new outing (S032, #136).
     "import-outing": "/import-outing",
+    # A newer file gives a stored flight its ticket: the sheet, then the toast (S079).
+    "import-update": "/import-update",
+    "import-updated": "/import-updated",
     "import-phone": "/import-phone",
     # The current trip, 40 minutes before its first train (S010b).
     "trip": "/trip",

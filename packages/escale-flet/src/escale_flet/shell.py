@@ -26,7 +26,7 @@ from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
-from escale_core.importer import Importer
+from escale_core.importer import Importer, compare
 from escale_core.inbox import Inbox
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
@@ -72,7 +72,13 @@ from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
-from escale_flet.import_sheet import confirmation_sheet, fit_sheet, headline, phone_sheet
+from escale_flet.import_sheet import (
+    confirmation_sheet,
+    fit_sheet,
+    headline,
+    imported_text,
+    phone_sheet,
+)
 from escale_flet.inbox_view import inbox_card, inbox_sheet, kept_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.outing_dialog import outing_dialog, trip_dialog
@@ -2359,11 +2365,14 @@ class Shell:
         result = await self.importer.preview(path)
 
         async def confirm(_: Any) -> None:
-            await self.importer.confirm(result)
+            done = await self.importer.confirm(result)
             if on_imported is not None:
                 on_imported()
             await self.refresh()
             self._close_sheet(None)
+            said = imported_text(done)
+            if said is not None and self._page is not None:  # S079
+                self._page.show_dialog(toast(said, self.width))
             await self._synced()
 
         def manual(_: Any) -> None:
@@ -2372,13 +2381,14 @@ class Shell:
             self.add_manually()
 
         store = self.store
+        stored = await store.reservations()
         trips = destinations(
-            await store.reservations(),
-            result.reservations,
-            await store.trip_names(),
-            await store.trip_ids(),
+            stored, result.reservations, await store.trip_names(), await store.trip_ids()
         )
-        self._show_sheet(confirmation_sheet(result, confirm, self._close_sheet, manual, trips))
+        changes = compare(stored, result.reservations)
+        self._show_sheet(
+            confirmation_sheet(result, confirm, self._close_sheet, manual, trips, changes)
+        )
 
     def _show_sheet(self, sheet: ft.BottomSheet) -> None:
         """An import sheet, its actions laid out for the width (S075b)."""
