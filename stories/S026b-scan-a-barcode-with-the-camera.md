@@ -19,7 +19,7 @@ updated: "2026-12-07"
 - Part two of S026, after investigation #90: the camera, on Android.
 - Camera: **`flet-camera`** (official Flet extension, Apache-2.0; Android, iOS and web,
   not desktop). A preview, then "Take picture" (`take_picture() -> bytes`), decoded by
-  S026a's `barcodes.decode`. Live decoding of every frame is not promised: it sends
+  S026a's `BarcodeReader`. Live decoding of every frame is not promised: it sends
   each frame to Python. Camera permission: `flet-permission-handler`.
 - Decoder on Android: there is no `zxing-cpp` wheel for Android. A recipe for Flet's
   mobile wheels (`flet-dev/mobile-forge`) has to be written (C++20, CMake) and built in
@@ -31,6 +31,8 @@ updated: "2026-12-07"
 - A new dependency of the Android build is structural: an ADR records the choice of
   camera and decoder.
 - Linux has no camera control in Flet: there, S026a's picture or PDF stays the way.
+- "Add barcode" also in the editor of a new event (S031a), for a ticket just bought
+  (moved here from S026a).
 
 ## Acceptance Criteria
 

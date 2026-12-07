@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.84.0] - 2026-12-07
+
+### Added
+
+- Add a ticket's barcode from a picture or a PDF (S026a): **Add barcode…** on a
+  booking's detail, while it has no code, reads a screenshot or a boarding pass PDF on
+  your computer, without network, and keeps the code (QR, Aztec, PDF417, Code 128) as
+  KDE Itinerary does. Several codes in one file: you pick the ticket's. On a phone, the
+  file goes to the Inbox for Escale on Linux. Needs the new `barcodes` extra of
+  `escale-core` (`zxing-cpp`, Pillow), and `pdftoppm` for a PDF.
+
 ## [0.83.0] - 2026-12-07
 
 ### Added
@@ -1004,7 +1015,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.83.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.84.0...HEAD
+[0.84.0]: https://github.com/jaegerbobomb/escale/compare/v0.83.0...v0.84.0
 [0.83.0]: https://github.com/jaegerbobomb/escale/compare/v0.82.1...v0.83.0
 [0.82.1]: https://github.com/jaegerbobomb/escale/compare/v0.82.0...v0.82.1
 [0.82.0]: https://github.com/jaegerbobomb/escale/compare/v0.81.0...v0.82.0

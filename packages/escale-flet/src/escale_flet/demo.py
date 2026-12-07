@@ -22,6 +22,7 @@ import flet as ft
 from escale_core.account import Account
 from escale_core.adapters.fake_extractor import FakeExtractor
 from escale_core.adapters.fake_nextcloud import FakeNextcloud
+from escale_core.barcodes import Found
 from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Imported, Importer, reservation_from_jsonld
@@ -734,6 +735,23 @@ SCOTLAND_STAY = {
 """A made-up stay that joins the planned trip "Scotland" (S074)."""
 
 
+BARCODE_ROUTES = ("/barcode-add", "/barcode-choose", "/barcode-added")
+"""S026a: "Add barcode…" on a train's detail, two codes to choose from, one added."""
+
+
+class DemoBarcodes:
+    """Codes "found" in the chosen file, without zxing-cpp (S026a)."""
+
+    def __init__(self, route: str) -> None:
+        self.route = route
+
+    def read(self, path: Path) -> list[Found]:
+        qr = Found("qr", b"ESCALE-DEMO-IC9014-JANE-DOE", "ESCALE-DEMO-IC9014-JANE-DOE")
+        if self.route == "/barcode-choose":
+            return [qr, Found("code128", b"8542117690330", "8542117690330")]
+        return [qr]
+
+
 async def run(page: ft.Page) -> None:
     """Mount the shell and open the sheet that ``page.route`` names."""
     elements = ROUTES.get(page.route.rstrip("/"))
@@ -796,9 +814,13 @@ async def run(page: ft.Page) -> None:
         "/new-restaurant-travellers",
         "/passes",
         "/pass",
+        *BARCODE_ROUTES,
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
+        if route in BARCODE_ROUTES:  # S026a: the first train without its code
+            kept = {k: v for k, v in elements[0]["reservedTicket"].items() if k != "ticketToken"}
+            elements[0] = {**elements[0], "reservedTicket": kept}
         if route == "/trip-cancelled":
             elements[0] = {
                 **elements[0],
@@ -978,6 +1000,7 @@ async def run(page: ft.Page) -> None:
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES), _offline),
         pass_changes=changes,
         inbox=inbox,
+        barcodes=DemoBarcodes(route) if route in BARCODE_ROUTES else None,
     )
     shell.mount(page)
     await shell.refresh()
@@ -1016,6 +1039,12 @@ async def run(page: ft.Page) -> None:
         shell._on_move(None)  # S036c
     elif route == "/trip-delete":
         shell._on_delete(None)  # S036d
+    elif route in BARCODE_ROUTES and shell.trip is not None:  # S026a
+        shell.open_detail(shell.trip.reservations[0])
+        if route != "/barcode-add":
+            await tagged(shell.body, "action", "Add barcode…").on_click(None)
+        if route == "/barcode-added":  # the toast, held for the capture
+            page.show_dialog(toast("Barcode added.", page.width, duration=60_000))
     elif route == "/trip-new-train":
         shell.new_booking(new_train())  # from the London trip: on its first day (S067)
     elif route == "/bus-editor" and shell.trip is not None:

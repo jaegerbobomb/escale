@@ -42,15 +42,20 @@ jobs:
     env:
       # The adapter tests run the real ticket extractor; a missing one fails them.
       ESCALE_REQUIRE_KITINERARY: "1"
+      # The barcode reader (S026a): zxing-cpp and pdftoppm; missing ones fail the tests.
+      ESCALE_REQUIRE_BARCODES: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
-      - name: Install kitinerary-extractor
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libkpim5itinerary5
+      - name: Install kitinerary-extractor and pdftoppm
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libkpim5itinerary5 poppler-utils
       - name: Install the workspace
-        run: uv sync --all-packages --locked
+        # with the Linux-only barcode reader, as the app on Linux (S026a)
+        run: uv sync --all-packages --locked --extra barcodes
       - name: Ruff (lint)
         run: uv run ruff check
       - name: Ruff (format)
