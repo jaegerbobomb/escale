@@ -108,40 +108,66 @@ def _card(reservation: ExtractedReservation, trip: str | None = None) -> ft.Cont
     )
 
 
+def _actions(buttons: list[ft.Control], narrow: bool) -> ft.Control:
+    """A row at the end; under 450 px a column of full-width buttons, the main action
+    (the last one) on top and "Cancel" at the bottom (S075b)."""
+    if narrow:
+        return ft.Column(
+            list(reversed(buttons)),
+            spacing=8,
+            tight=True,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+        )
+    return ft.Row(buttons, alignment=ft.MainAxisAlignment.END, wrap=True, run_spacing=8)
+
+
+def fit_sheet(sheet: ft.DialogControl, narrow: bool) -> None:
+    """Lay an import sheet's actions out for the window's width (``narrow``: under
+    450 px). Any other dialog is left as it is."""
+    holder = sheet.data.get("sheet_actions") if isinstance(sheet.data, dict) else None
+    if isinstance(holder, ft.Container):
+        holder.content = _actions(holder.data["buttons"], narrow)
+
+
 def _sheet(title: str, body: list[ft.Control], actions: list[ft.Control]) -> ft.BottomSheet:
+    """``actions`` from the least to the most important: "Cancel" first."""
+    holder = ft.Container(
+        _actions(actions, narrow=False), data={"sheet_actions": True, "buttons": actions}
+    )
     return ft.BottomSheet(
         clear_of_system_bars(
             ft.Container(
                 ft.Column(
                     [
-                        ft.Text(title, theme_style=ft.TextThemeStyle.TITLE_LARGE),
-                        *body,
-                        # wraps on a phone rather than cutting the last button (S075b)
-                        ft.Row(
-                            actions,
-                            alignment=ft.MainAxisAlignment.END,
-                            wrap=True,
-                            run_spacing=8,
+                        ft.Column(
+                            [ft.Text(title, theme_style=ft.TextThemeStyle.TITLE_LARGE), *body],
+                            spacing=12,
+                            tight=True,
+                            # a long export scrolls instead of being cut (S028), above
+                            # actions that stay in view (S075b)
+                            scroll=ft.ScrollMode.AUTO,
+                            expand=True,
+                            expand_loose=True,
+                            data={"sheet_body": True},
                         ),
+                        holder,  # laid out for the width by fit_sheet
                     ],
                     spacing=12,
                     tight=True,
-                    # a long export scrolls instead of being cut (S028)
-                    scroll=ft.ScrollMode.AUTO,
-                    data={"sheet_body": True},
                 ),
                 padding=24,
             )
         ),
         show_drag_handle=True,
         size_constraints=ft.BoxConstraints(max_width=MAX_WIDTH),
+        data={"sheet_actions": holder},
     )
 
 
 def _manual_entry_button(on_manual: Action | None) -> ft.Control:
     if on_manual is None:
-        return ft.Button("Add a booking", disabled=True)
-    return ft.Button("Add a booking", on_click=on_manual)  # S018
+        return ft.FilledButton("Add a booking", disabled=True)
+    return ft.FilledButton("Add a booking", on_click=on_manual)  # S018
 
 
 def confirmation_sheet(

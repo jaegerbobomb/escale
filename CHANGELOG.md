@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.79.1] - 2026-12-06
+
+### Changed
+
+- On a phone (under 450 px), the actions of the import and shared-place sheets are
+  stacked, each as wide as the sheet: the main action on top, "Cancel" at the bottom.
+  "Use for a booking…" is an outlined button (S075b).
+- The actions of these sheets stay at the bottom, in view, when a long import scrolls
+  above them; "Add a booking" is a filled button where nothing is recognised (S075b).
+
 ## [0.79.0] - 2026-12-05
 
 ### Changed
@@ -945,7 +955,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.79.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.79.1...HEAD
+[0.79.1]: https://github.com/jaegerbobomb/escale/compare/v0.79.0...v0.79.1
 [0.79.0]: https://github.com/jaegerbobomb/escale/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/jaegerbobomb/escale/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/jaegerbobomb/escale/compare/v0.76.0...v0.77.0

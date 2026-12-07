@@ -68,7 +68,7 @@ from escale_flet.about import about_dialog
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
-from escale_flet.import_sheet import confirmation_sheet, headline, phone_sheet
+from escale_flet.import_sheet import confirmation_sheet, fit_sheet, headline, phone_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.outing_dialog import outing_dialog, trip_dialog
 from escale_flet.passes_view import PassesPage
@@ -394,6 +394,7 @@ class Shell:
         self.detail: ExtractedReservation | None = None
         self.editing = False
         self._editor: ft.AlertDialog | ft.BottomSheet | None = None
+        self._import_sheet: ft.BottomSheet | None = None  # the last one shown (S075b)
         self._picker: ft.DialogControl | None = None
         self.adding: ExtractedReservation | None = None
         """A booking added by hand (S018), while its editor is open."""
@@ -590,6 +591,10 @@ class Shell:
             self._nearby = search
             self._show_nearby()
         elif changed:
+            self._update()
+        shown = self._import_sheet
+        if shown is not None and shown.open and self._sheet() != was_sheet:
+            fit_sheet(shown, self._sheet())  # its actions, stacked or in a row (S075b)
             self._update()
 
     def _sheet(self) -> bool:
@@ -1659,7 +1664,7 @@ class Shell:
         if path.suffix.lower() in PHONE_READS:
             await self.open_file(path)
         else:
-            self._page.show_dialog(phone_sheet(self._close_sheet))
+            self._show_sheet(phone_sheet(self._close_sheet))
 
     # --- a shared place (S019) ---
 
@@ -1725,7 +1730,7 @@ class Shell:
             if found is not None:
                 self._choose_booking(found, bookings)
 
-        page.show_dialog(
+        self._show_sheet(
             place_sheet(
                 found,
                 stay,
@@ -1749,7 +1754,7 @@ class Shell:
             if self._page is not None:
                 self._page.show_dialog(toast(f"Place added to {headline(new)}", self.width))
 
-        page.show_dialog(bookings_sheet(bookings, pick, self._close_sheet))
+        self._show_sheet(bookings_sheet(bookings, pick, self._close_sheet))
 
     async def _located(self, c: Candidate) -> Candidate:
         """``c`` with OpenStreetMap's coordinates when its name and town find it (the
@@ -2213,7 +2218,14 @@ class Shell:
             await store.trip_names(),
             await store.trip_ids(),
         )
-        page.show_dialog(confirmation_sheet(result, confirm, self._close_sheet, manual, trips))
+        self._show_sheet(confirmation_sheet(result, confirm, self._close_sheet, manual, trips))
+
+    def _show_sheet(self, sheet: ft.BottomSheet) -> None:
+        """An import sheet, its actions laid out for the width (S075b)."""
+        if self._page is not None:
+            fit_sheet(sheet, self._sheet())
+            self._import_sheet = sheet
+            self._page.show_dialog(sheet)
 
     def _close_sheet(self, _: Any) -> None:
         if self._page is not None:
