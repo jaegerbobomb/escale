@@ -3,7 +3,7 @@ id: S042a
 title: "Search alternative connections"
 epic: live
 depends_on: [S040a, S040b]
-status: proposed
+status: todo
 estimate: M
 bdd: true
 updated: "2026-12-07"
@@ -42,3 +42,4 @@ updated: "2026-12-07"
 ## Notes
 
 - Split from S042 on 2026-12-07 (proposed), to validate.
+- 2026-12-07: validated by the maintainer ("je valide les proposed").

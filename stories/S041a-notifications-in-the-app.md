@@ -3,7 +3,7 @@ id: S041a
 title: "Notify changes on Linux while Escale is open"
 epic: live
 depends_on: [S040b, S045]
-status: proposed
+status: todo
 estimate: M
 bdd: true
 updated: "2026-12-07"
@@ -46,3 +46,4 @@ updated: "2026-12-07"
 - 2026-12-07 (proposed): re-scoped to Linux. Android's local notification needs a
   Flet extension wrapping a Flutter plugin (as S025b's share extension), its licence
   checked, and an APK build to see it work: S041c. Both together are over a day.
+- 2026-12-07: split validated by the maintainer ("je valide les proposed").

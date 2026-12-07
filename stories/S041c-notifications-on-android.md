@@ -3,7 +3,7 @@ id: S041c
 title: "Notify changes on Android while Escale is open"
 epic: live
 depends_on: [S041a, S025b]
-status: proposed
+status: todo
 estimate: M
 bdd: true
 updated: "2026-12-07"
@@ -43,3 +43,4 @@ updated: "2026-12-07"
 ## Notes
 
 - Split from S041a on 2026-12-07 (proposed), to validate.
+- 2026-12-07: validated by the maintainer ("je valide les proposed").
