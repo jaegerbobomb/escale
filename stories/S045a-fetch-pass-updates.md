@@ -3,10 +3,10 @@ id: S045a
 title: "Fetch newer versions of updatable passes"
 epic: live
 depends_on: [S038, S039, S076a]
-status: todo
-estimate: M
+status: done
 bdd: true
-updated: "2026-12-06"
+updated: "2026-12-07"
+released_in: "0.80.0"
 ---
 
 ## User story
@@ -55,3 +55,14 @@ updated: "2026-12-06"
 - Split from S045 on 2026-12-05 (proposed): fetching (core, source, refresh) and
   showing the changes (UI) are each about a day.
 - 2026-12-06: split validated by the maintainer ("je valide [...] le split").
+- 2026-12-07, delivered in 0.80.0: `escale_core.pass_updates` (`request`, `PassUpdates`),
+  `http.get_file`, the "Pass updates" source (no fixed host: the issuer's, named in the
+  pass; only HTTPS is asked, as the token goes with the request). `If-Modified-Since`
+  is the time the stored version was kept (its file's time). Asked on "Refresh" for
+  the trip on screen, and every 15 minutes for the current trip while the app runs,
+  only for bookings not over. On a phone nothing is asked: the pass is read again
+  by KItinerary, on Linux (ADR-0003), and the updated booking arrives through the
+  sync. Why the last ask failed is kept while the app runs, not saved. The flight's
+  "Live data" row says "Pass updates: newer versions come from the issuer", or "Pass
+  not updated: …". Demo view `flight-pass-updates`; how-to
+  `keep-a-boarding-pass-up-to-date.md`; reference `online-services.md`.

@@ -20,6 +20,8 @@ from escale_flet.timeline import chip, duration
 
 LIVE = "Live"
 """What a segment followed live says (S038)."""
+PASS_FOLLOWED = "Pass updates: newer versions come from the issuer"
+"""What a segment whose pass is asked for its newer versions says (S045a)."""
 _KINDS = {
     "TrainReservation": ("Train", ft.Icons.TRAIN_OUTLINED),
     "FlightReservation": ("Flight", ft.Icons.FLIGHT),
@@ -193,7 +195,7 @@ def transport_body(
     body: list[ft.Control] = [_identity(r, titled), _journey(r), *_chips(r)]
     booking: list[ft.Control] = []
     if tracking is not None:
-        icon = ft.Icons.SENSORS if tracking == LIVE else ft.Icons.SENSORS_OFF
+        icon = ft.Icons.SENSORS if tracking in (LIVE, PASS_FOLLOWED) else ft.Icons.SENSORS_OFF
         booking.append(fact(icon, "Live data", tracking))
     if r.reference:
         booking.append(

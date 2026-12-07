@@ -127,4 +127,7 @@ def test_the_hosts_a_module_calls_are_its_source_s() -> None:
         text = (root / (module.replace(".", "/") + ".py")).read_text()
         constants = re.findall(r'^[A-Z_]+ = "https://([^/"]+)', text, re.M)
         [source] = [s for s in SOURCES if s.key == key]
+        if not source.hosts:  # the issuer's, named in the user's data (S045a)
+            assert not constants, (module, constants)
+            continue
         assert constants and set(constants) <= set(source.hosts), (module, constants)

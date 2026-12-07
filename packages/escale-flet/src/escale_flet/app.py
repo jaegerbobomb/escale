@@ -18,11 +18,12 @@ from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.documents import Documents
 from escale_core.importer import Importer
 from escale_core.osm import OpenStreetMap
+from escale_core.pass_updates import PassUpdates
 from escale_core.passes import PassBook
 from escale_core.passwords import PasswordStore
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, default_config_dir
 from escale_core.shared_place import GoogleLinks
-from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER
+from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, PASS_UPDATES, TRANSIT_LIVE, WEATHER
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
 from escale_core.sync import Sync
 from escale_core.transitous import Transitous
@@ -93,6 +94,8 @@ async def keep_live(shell: Shell) -> None:
         try:
             if shell.live_due():
                 await shell.load_live()
+            if shell.passes_due():  # at most every 15 minutes (S045a)
+                await shell.load_passes(shell.trip)
         except Exception:
             log.exception("live data failed")
 
@@ -151,8 +154,9 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     passes = PassBook(data_dir)
     sync = Sync(store, account, lambda: settings.option(REMINDERS, True), passes)
     sources = NetworkSources(settings)
+    importer = Importer(KitineraryCli(), store, passes)
     shell = Shell(
-        importer=Importer(KitineraryCli(), store, passes),
+        importer=importer,
         account=account,
         sync=sync.run,
         documents=Documents(store, account),
@@ -162,6 +166,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         live=Transitous(allowed=lambda: sources.enabled(TRANSIT_LIVE)),
         google_links=GoogleLinks(allowed=lambda: sources.enabled(GOOGLE_LINKS)),
         options=settings,
+        pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES)),
     )
     shell.mount(page)
     await shell.refresh()
