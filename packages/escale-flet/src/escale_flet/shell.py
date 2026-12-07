@@ -27,6 +27,7 @@ from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
 from escale_core.importer import Importer
+from escale_core.inbox import Inbox
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
@@ -72,6 +73,7 @@ from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import confirmation_sheet, fit_sheet, headline, phone_sheet
+from escale_flet.inbox_view import inbox_card, inbox_sheet, kept_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.outing_dialog import outing_dialog, trip_dialog
 from escale_flet.passes_view import PassesPage
@@ -358,6 +360,7 @@ class Shell:
         google_links: GoogleLinks | None = None,
         pass_updates: PassUpdates | None = None,
         pass_changes: PassChanges | None = None,
+        inbox: Inbox | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -447,6 +450,8 @@ class Shell:
         self.pass_updates = pass_updates
         """Newer versions of updatable passes (S045a); asked only while its source is on."""
         self._passes_asked: datetime | None = None
+        self.inbox = inbox
+        """Files this phone cannot read, waiting for Escale on Linux (S025c)."""
         self.pass_changes = pass_changes
         """What newer passes moved, until the booking's detail is opened (S045b)."""
         if pass_changes is not None:
@@ -966,6 +971,9 @@ class Shell:
             if said and detail:
                 said = f"{said} ({detail})"  # which request, which item, which status
             self._synced_at(SyncOutcome(self.clock(), said))
+        if getattr(report, "inbox", 0):  # files sent, or from another device (S025c)
+            self._apply()
+            self._update()
         if getattr(report, "cards", 0) and self.passes_page is not None:
             self.passes_page.render()  # cards from another device (S055b)
         if getattr(report, "received", 0):
@@ -1695,7 +1703,62 @@ class Shell:
         if path.suffix.lower() in PHONE_READS:
             await self.open_file(path)
         else:
+            await self.keep_for_linux(path)
+
+    # --- the Inbox: what a phone cannot read, for Escale on Linux (S025c) ---
+
+    async def keep_for_linux(self, path: Path) -> None:
+        """A file the phone cannot read: kept in the Inbox, then sent to the Nextcloud."""
+        if self.inbox is None:
             self._show_sheet(phone_sheet(self._close_sheet))
+            return
+        self.inbox.add(path)
+        connected = self.account is not None and self.account.target() is not None
+        self._show_sheet(kept_sheet(connected, self._close_sheet))
+        self._apply()
+        self._update()
+        await self._synced()
+
+    def _inbox_card(self) -> ft.Control | None:
+        items = self.inbox.items() if self.inbox is not None else []
+        return inbox_card(items, self._phone(), self._open_inbox) if items else None
+
+    def _open_inbox(self, _: Any) -> None:
+        if self.inbox is None or self._page is None:
+            return
+        phone = self._phone()
+        self._show_sheet(
+            inbox_sheet(
+                self.inbox.items(),
+                phone,
+                None if phone else self.import_from_inbox,
+                self.remove_from_inbox,
+                self._close_sheet,
+            )
+        )
+
+    async def import_from_inbox(self, name: str) -> None:
+        """Escale on Linux: the file from the Nextcloud, in the usual confirmation; once
+        its booking is saved, it leaves the Inbox."""
+        if self.inbox is None or self._page is None:
+            return
+        target = self.account.target() if self.account is not None else None
+        path = await self.inbox.fetch(name, target[0] if target is not None else None)
+        self._close_sheet(None)
+        if path is None:
+            self._page.show_dialog(toast(f"{name} is no longer on your Nextcloud", self.width))
+            return
+        inbox = self.inbox
+        await self.open_file(path, lambda: inbox.remove(name))
+
+    async def remove_from_inbox(self, name: str) -> None:
+        if self.inbox is None:
+            return
+        self.inbox.remove(name)
+        self._close_sheet(None)
+        self._apply()
+        self._update()
+        await self._synced()
 
     # --- a shared place (S019) ---
 
@@ -2283,13 +2346,13 @@ class Shell:
         if phone and path.suffix.lower() != ".itinerary":
             # tickets need the extractor, on Linux only (ADR-0003); a KDE Itinerary
             # export is read with zipfile, on the phone too (S028)
-            page.show_dialog(phone_sheet(self._close_sheet))
+            await self.keep_for_linux(path)
             return
         await self.open_file(path)
 
-    async def open_file(self, path: Path) -> None:
+    async def open_file(self, path: Path, on_imported: Callable[[], None] | None = None) -> None:
         """The import confirmation for ``path``: a chosen file, or one opened with
-        Escale (S025a)."""
+        Escale (S025a); ``on_imported``: called once it is saved (S025c)."""
         page = self._page
         if page is None:
             return
@@ -2297,6 +2360,8 @@ class Shell:
 
         async def confirm(_: Any) -> None:
             await self.importer.confirm(result)
+            if on_imported is not None:
+                on_imported()
             await self.refresh()
             self._close_sheet(None)
             await self._synced()
@@ -2423,12 +2488,14 @@ class Shell:
                 )
             self.body.content = ft.Container(content, max_width=MAX_WIDTH + 260, expand=True)
             self.body.alignment = ft.Alignment.TOP_CENTER
-        elif self.selected == Tab.TRIPS and self.trips:
-            self._trip_sections.content = self._sections()
+        elif self.selected == Tab.TRIPS and (self.trips or self._inbox_card()):
+            self._trip_sections.content = self._sections() if self.trips else None
             bar = trips_bar(
                 self.trip_kind, self._on_trip_kind, self._trip_search, self._columns() == 1
             )
-            self.body.content = trips_page(bar, self._trip_sections)
+            self.body.content = trips_page(
+                bar if self.trips else None, self._trip_sections, self._inbox_card()
+            )
             self.body.alignment = ft.Alignment.TOP_CENTER
         elif self.selected == Tab.STATISTICS and self.trips:
             choices = years(self.trips)

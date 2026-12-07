@@ -25,6 +25,8 @@ from escale_core.adapters.fake_nextcloud import FakeNextcloud
 from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Importer, reservation_from_jsonld
+from escale_core.inbox import FOLDER as INBOX
+from escale_core.inbox import Inbox, InboxItem
 from escale_core.osm import Candidate
 from escale_core.pass_changes import PassChanges
 from escale_core.pass_updates import PassUpdates
@@ -41,6 +43,7 @@ from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import WatchedFolder
 from escale_core.weather import MetNorway
 from escale_flet.import_sheet import phone_sheet
+from escale_flet.inbox_view import inbox_sheet, kept_sheet
 from escale_flet.preferences import SyncOutcome
 from escale_flet.shell import NOT_ON_DEVICE, WELCOMED, Shell, Tab, changed_elsewhere, toast
 from escale_flet.testing import tagged, walk
@@ -572,6 +575,11 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/my-trips": None,
     "/import-itinerary": [],
     "/my-trips-opened": None,
+    "/my-trips-inbox": None,
+    "/inbox-sheet": None,
+    "/inbox-remove": None,
+    "/inbox-phone": None,
+    "/inbox-kept": None,
 }
 """Demo route -> what the extractor returns (``None``: no import sheet).
 
@@ -764,6 +772,9 @@ async def run(page: ft.Page) -> None:
         "/document-not-here",
         "/my-trips",
         "/my-trips-opened",
+        "/my-trips-inbox",
+        "/inbox-sheet",
+        "/inbox-remove",
         "/trip-cancelled",
         "/trip-later",
         "/trip-car",
@@ -797,7 +808,12 @@ async def run(page: ft.Page) -> None:
             elements = with_geo(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
-        if route.startswith("/my-trips") or route in ("/trip-move", "/statistics-year"):
+        if route.startswith("/my-trips") or route in (
+            "/trip-move",
+            "/statistics-year",
+            "/inbox-sheet",
+            "/inbox-remove",
+        ):
             others = [*MORE_TRIPS, FLIGHT]
             more = [reservation_from_jsonld(e, ()) for e in with_geo(others)]
             await store.add(Document("more", "more.pdf", "application/pdf"), [r for r in more if r])
@@ -932,6 +948,11 @@ async def run(page: ft.Page) -> None:
             if card is not None:
                 book.add(card)
     importer = Importer(FakeExtractor(elements or []), store, book)
+    inbox = Inbox(ticket.parent / "inbox")  # S025c: two files shared on a phone
+    if route in ("/my-trips-inbox", "/inbox-sheet", "/inbox-remove"):
+        server.files[f"{INBOX}/Eurostar-booking.pdf"] = b"%PDF-1.4 demo"
+        server.files[f"{INBOX}/Hotel confirmation.eml"] = b"Subject: demo"
+        await inbox.sync(server)
     updated = datetime.fromisoformat(FLIGHT["reservationFor"]["departureTime"])
     changes = PassChanges(None, lambda: updated - timedelta(hours=2, minutes=8))
     if renewed is not None:
@@ -949,6 +970,7 @@ async def run(page: ft.Page) -> None:
         options=settings,
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES), _offline),
         pass_changes=changes,
+        inbox=inbox,
     )
     shell.mount(page)
     await shell.refresh()
@@ -994,6 +1016,19 @@ async def run(page: ft.Page) -> None:
         shell.edit()
     elif route == "/import-phone":
         shell._show_sheet(phone_sheet(shell._close_sheet))
+    elif route in ("/inbox-sheet", "/inbox-remove"):  # S025c, on Linux: the files to import
+        shell.select(Tab.TRIPS)
+        shell._open_inbox(None)
+        if route == "/inbox-remove":  # its bin asks in place
+            tagged(shell._import_sheet, "inbox_remove", "Eurostar-booking.pdf").on_click(None)
+    elif route == "/inbox-phone":  # S025c, on a phone: one sent, one not yet
+        shared = [
+            InboxItem("Eurostar-booking.pdf", None, True),
+            InboxItem("Hotel confirmation.eml", None, False),
+        ]
+        shell._show_sheet(inbox_sheet(shared, True, None, lambda _: None, shell._close_sheet))
+    elif route == "/inbox-kept":  # S025c: a shared PDF, kept for Linux
+        shell._show_sheet(kept_sheet(True, shell._close_sheet))
     elif route == "/ticket" and shell.trip is not None:
         await shell.show_ticket(shell.trip.reservations[0])
     elif route == "/trip-jump":

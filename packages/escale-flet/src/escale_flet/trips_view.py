@@ -217,9 +217,13 @@ def trips_sections(
     return ft.Column(body, spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)
 
 
-def trips_page(bar: ft.Control, sections: ft.Container) -> ft.Control:
+def trips_page(
+    bar: ft.Control | None, sections: ft.Container, inbox: ft.Control | None = None
+) -> ft.Control:
+    """The Inbox's card first, while it holds a file (S025c); no bar without trips."""
+    shown = [c for c in (inbox, bar) if c is not None]
     return ft.Container(
-        ft.Column([bar, sections], spacing=18, expand=True),
+        ft.Column([*shown, sections], spacing=18, expand=True),
         padding=ft.Padding.symmetric(horizontal=16, vertical=14),
         max_width=MAX_WIDTH + 340,
         expand=True,

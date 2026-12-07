@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -32,7 +33,7 @@ class World:
         self.shell.mount(cast(ft.Page, self.page))
         asyncio.run(self.shell.refresh())
 
-        async def opened(path: Path) -> None:
+        async def opened(path: Path, on_imported: Callable[[], None] | None = None) -> None:
             self.opened.append(path)
 
         self.shell.open_file = opened  # type: ignore[method-assign]

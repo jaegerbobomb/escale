@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-07
+
+### Added
+
+- The Inbox (S025c): a ticket PDF or an e-mail shared to Escale on a phone, which only
+  Escale on Linux can read, waits in the Inbox and goes to `Escale/inbox/` in your
+  Nextcloud files. On Linux, the Inbox card at the top of My trips lists those files;
+  **Import** shows what the file holds, and once the booking is added the file leaves
+  the Inbox everywhere. A file Escale cannot read stays, to open by hand. The bin
+  asks before removing a file from the Inbox and your Nextcloud.
+
 ## [0.81.0] - 2026-12-07
 
 ### Added
@@ -974,7 +985,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.81.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.82.0...HEAD
+[0.82.0]: https://github.com/jaegerbobomb/escale/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/jaegerbobomb/escale/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/jaegerbobomb/escale/compare/v0.79.1...v0.80.0
 [0.79.1]: https://github.com/jaegerbobomb/escale/compare/v0.79.0...v0.79.1

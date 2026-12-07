@@ -2,7 +2,7 @@
 
 Each run first receives what changed on the calendar (S008b: ``sync-collection`` with the
 stored token), uploads the documents the server does not have (S009a), brings the rail
-cards in step (S055b), then sends the
+cards and the inbox in step (S055b, S025c), then sends the
 store's outbox (S008a), as events in KDE Itinerary's format (S007). Documents go before
 events, so that an event never names a document the server lacks. Nothing happens
 without an account and a chosen calendar; an unreachable server leaves everything for
@@ -25,6 +25,7 @@ from escale_core.account import Account
 from escale_core.documents import upload
 from escale_core.extraction import ExtractedReservation
 from escale_core.ical_mapping import entries_in, new_entry, to_ics, user_alarms
+from escale_core.inbox import Inbox
 from escale_core.nextcloud import (
     ChangeRefused,
     EventChanged,
@@ -54,6 +55,8 @@ class SyncReport:
     """What failed, to show with ``problem`` (S066): the request, the item, the status."""
     cards: int = 0
     """Rail cards sent, received or removed (S055b)."""
+    inbox: int = 0
+    """Inbox files sent, listed or gone (S025c)."""
 
 
 @dataclass
@@ -62,6 +65,7 @@ class _Run:
     sent: int = 0
     uploaded: int = 0
     cards: int = 0
+    inbox: int = 0
     changed_elsewhere: list[ExtractedReservation] = field(default_factory=list)
     settled: set[str] = field(default_factory=set)
     """Hrefs whose conflict this run already resolved: not sent again."""
@@ -82,6 +86,7 @@ class _Run:
             self.uploaded,
             detail,
             self.cards,
+            self.inbox,
         )
 
 
@@ -92,11 +97,13 @@ class Sync:
         account: Account,
         reminders: Callable[[], bool] = lambda: True,
         passes: PassBook | None = None,
+        inbox: Inbox | None = None,
     ) -> None:
         """``reminders``: whether the events written carry Escale's reminders (S065);
-        ``passes``: the rail cards to keep in step with the server's (S055b)."""
+        ``passes``: the rail cards to keep in step with the server's (S055b);
+        ``inbox``: the files waiting for a Linux Escale (S025c)."""
         self._store, self._account, self._reminders = store, account, reminders
-        self._passes = passes
+        self._passes, self._inbox = passes, inbox
         self._running = asyncio.Lock()
 
     async def run(self) -> SyncReport:
@@ -115,6 +122,8 @@ class Sync:
                 await self._upload(server, run)
                 if self._passes is not None:  # S055b
                     run.cards = await PassSync(self._passes).run(server)
+                if self._inbox is not None:  # S025c
+                    run.inbox = await self._inbox.sync(server)
                 await self._delete(server, run)
                 await self._push(server, calendar, run)
             except NextcloudError as e:

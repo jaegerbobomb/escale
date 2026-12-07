@@ -61,6 +61,13 @@ VIEWS: dict[str, str] = {
     # A newer pass moved the flight's gate and time: its card, its detail (S045b).
     "trip-pass-changed": "/trip-pass-changed",
     "flight-pass-changed": "/flight-pass-changed",
+    # The Inbox (S025c): its card on Trips and its sheet on Linux; on a phone, its
+    # sheet and the sheet after sharing a PDF; a file's bin asking first.
+    "my-trips-inbox": "/my-trips-inbox",
+    "inbox-sheet": "/inbox-sheet",
+    "inbox-remove": "/inbox-remove",
+    "inbox-phone": "/inbox-phone",
+    "inbox-kept": "/inbox-kept",
     # The hotel's detail: address, room, contact, "Manage booking" (S017a).
     "stay-detail": "/stay-detail",
     # The hotel's editor (S017b).

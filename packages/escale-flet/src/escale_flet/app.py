@@ -18,6 +18,7 @@ from escale_core.adapters.nextcloud_dav import NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.documents import Documents
 from escale_core.importer import Importer
+from escale_core.inbox import Inbox
 from escale_core.osm import OpenStreetMap
 from escale_core.pass_changes import PassChanges
 from escale_core.pass_updates import PassUpdates
@@ -154,7 +155,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     account = Account(settings, passwords_for(page), NextcloudDav)
     await restore_account(page, account)
     passes = PassBook(data_dir)
-    sync = Sync(store, account, lambda: settings.option(REMINDERS, True), passes)
+    inbox = Inbox(data_dir / "inbox")  # S025c
+    sync = Sync(store, account, lambda: settings.option(REMINDERS, True), passes, inbox)
     sources = NetworkSources(settings)
     importer = Importer(KitineraryCli(), store, passes)
     shell = Shell(
@@ -170,6 +172,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         options=settings,
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES)),
         pass_changes=PassChanges(data_dir / "pass-changes.json", lambda: datetime.now(UTC)),
+        inbox=inbox,
     )
     shell.mount(page)
     await shell.refresh()

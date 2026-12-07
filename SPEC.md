@@ -103,12 +103,16 @@ files:
 Escale/
 ├─ documents/<sha256>/meta.json      # schema.org CreativeWork: name, encodingFormat
 ├─ documents/<sha256>/<file name>    # the PDF or image, unchanged
-└─ passes/<passTypeId>/<serial>.pkpass
+├─ passes/<passTypeId>/<serial>.pkpass
+└─ inbox/<file name>                 # shared on a phone, for Escale on Linux (S025c)
 ```
 
 A reservation points to its documents through schema.org `subjectOf`. A document never
 changes (its id is its content), so there is no conflict: upload what is missing,
 download on demand, and in advance for the current trip.
+
+`inbox/` is Escale's own (KDE Itinerary does not read it): files a phone cannot read,
+under their own names, until a Linux Escale imports them; an imported file is deleted.
 
 ### Ticket extraction — ADR-0003
 
