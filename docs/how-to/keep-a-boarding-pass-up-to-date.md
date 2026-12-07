@@ -28,6 +28,15 @@ A newer version replaces the old pass and updates the booking. What you changed 
 booking yourself is kept. The next sync sends the new times to your calendar and your
 other devices.
 
+## See what changed
+
+When a newer version moves the gate, the terminal, the seat, the boarding time or the
+departure time, the booking's card shows it in red, old → new: "Gate K32 → K40". The
+booking's detail shows the same, with "Updated by" the airline and the time of the
+update. Once you have opened the detail, the card no longer marks it.
+
+This also happens when you import a newer version of the pass yourself.
+
 ## Check that a pass is followed
 
 Open the booking. Under **Live data**:

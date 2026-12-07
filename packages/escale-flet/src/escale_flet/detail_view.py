@@ -16,6 +16,7 @@ import flet as ft
 
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
+from escale_core.pass_changes import PassChange
 from escale_core.stays import cancelled
 from escale_core.trips import span
 from escale_flet.import_sheet import format_when, headline, travellers
@@ -116,6 +117,7 @@ def detail_view(
     on_complete: Action | None = None,
     tracking: str | None = None,
     on_find: Action | None = None,
+    changed: PassChange | None = None,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
@@ -141,7 +143,7 @@ def detail_view(
         secondary.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if r.departure is not None or r.arrival is not None:
         return ft.Column(
-            transport_body(r, on_ticket, secondary, titled, tracking),
+            transport_body(r, on_ticket, secondary, titled, tracking, changed),
             spacing=14,
             scroll=ft.ScrollMode.AUTO,
             expand=True,

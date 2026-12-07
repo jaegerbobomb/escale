@@ -26,6 +26,7 @@ from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Importer, reservation_from_jsonld
 from escale_core.osm import Candidate
+from escale_core.pass_changes import PassChanges
 from escale_core.pass_updates import PassUpdates
 from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.passwords import MemoryPasswords
@@ -478,6 +479,7 @@ def _updatable_pass(folder: Path) -> tuple[Document, list[Any], Path]:
         "serialNumber": serial,
         "webServiceURL": "https://passes.example.org/",
         "authenticationToken": "demo-token-0123456789",
+        "organizationName": "Example Air",
     }
     with zipfile.ZipFile(path, "w") as z:
         z.writestr("pass.json", json.dumps(content))
@@ -510,6 +512,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/flight-editor": None,
     "/flight-editor-date": None,
     "/flight-pass-updates": None,
+    "/flight-pass-changed": None,
+    "/trip-pass-changed": None,
     "/add-manually": None,
     "/new-stay": None,
     "/bus-editor": None,
@@ -576,7 +580,9 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 ``/stay-detail`` the hotel's,
 ``/stay-editor`` its editor, ``/flight-editor`` the flight's (S029a) and
 ``/flight-editor-date`` with its departure's date picker open; ``/flight-pass-updates``
-the flight's detail, its boarding pass followed for newer versions (S045a); ``/add-manually`` the
+the flight's detail, its boarding pass followed for newer versions (S045a);
+``/trip-pass-changed`` the flight's card after a newer pass moved its gate and time,
+``/flight-pass-changed`` its detail (S045b); ``/add-manually`` the
 kinds of booking to add by hand, ``/new-stay`` the editor of a new stay (S018);
 ``/train-editor`` the first train's editor (S012); ``/event-editor`` the museum's
 editor (``/event-editor-travellers`` scrolled to its travellers),
@@ -736,6 +742,7 @@ async def run(page: ft.Page) -> None:
     route = page.route.rstrip("/")
     store = InMemoryReservationStore()
     clock = None
+    renewed: tuple[Any, Any, Path] | None = None  # S045b: a newer pass, its changes
     trip_routes = (
         "/trip",
         "/ticket",
@@ -852,6 +859,24 @@ async def run(page: ft.Page) -> None:
         await store.add(*_updatable_pass(ticket.parent))
         leaves = datetime.fromisoformat(FLIGHT["reservationFor"]["departureTime"])
         clock = lambda: leaves - timedelta(hours=2)  # noqa: E731
+    elif route in ("/flight-pass-changed", "/trip-pass-changed"):  # S045b
+        document, [before], path = _updatable_pass(ticket.parent)
+        moved = json.loads(json.dumps(FLIGHT))
+        moved["reservationFor"].update(
+            departureGate="K40", departureTime="2026-09-14T10:40:00+02:00"
+        )
+        [after] = [r for r in [reservation_from_jsonld(moved, before.subject_of)] if r]
+        await store.add(document, [after], path)
+        before = (
+            reservation_from_jsonld(
+                dict(FLIGHT, reservationFor=dict(FLIGHT["reservationFor"], departureGate="K32")),
+                before.subject_of,
+            )
+            or before
+        )
+        renewed = (before, after, path)
+        leaves = datetime.fromisoformat(FLIGHT["reservationFor"]["departureTime"])
+        clock = lambda: leaves - timedelta(hours=2)  # noqa: E731
     elif route in ("/flight-detail", "/flight-editor", "/flight-editor-date"):
         [flight] = [r for r in [reservation_from_jsonld(FLIGHT, ("demo",))] if r]
         await store.add(Document("demo", "boarding-pass.pdf", "application/pdf"), [flight])
@@ -907,6 +932,10 @@ async def run(page: ft.Page) -> None:
             if card is not None:
                 book.add(card)
     importer = Importer(FakeExtractor(elements or []), store, book)
+    updated = datetime.fromisoformat(FLIGHT["reservationFor"]["departureTime"])
+    changes = PassChanges(None, lambda: updated - timedelta(hours=2, minutes=8))
+    if renewed is not None:
+        changes.renewed(*renewed)
     shell = Shell(
         importer=importer,
         choose_file=choose_file,
@@ -919,6 +948,7 @@ async def run(page: ft.Page) -> None:
         live=DemoLive(late=route == "/trip-delayed", cancelled=route == "/trip-cancelled-live"),
         options=settings,
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES), _offline),
+        pass_changes=changes,
     )
     shell.mount(page)
     await shell.refresh()

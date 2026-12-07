@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.81.0] - 2026-12-07
+
+### Added
+
+- What a newer boarding pass changed (S045b): the gate, terminal, seat, boarding or
+  departure time it moved shows old → new on the booking's card and in its detail,
+  with "Updated by" the issuer and the time of the update, until you open the detail.
+
 ## [0.80.0] - 2026-12-07
 
 ### Added
@@ -966,7 +974,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.80.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.81.0...HEAD
+[0.81.0]: https://github.com/jaegerbobomb/escale/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/jaegerbobomb/escale/compare/v0.79.1...v0.80.0
 [0.79.1]: https://github.com/jaegerbobomb/escale/compare/v0.79.0...v0.79.1
 [0.79.0]: https://github.com/jaegerbobomb/escale/compare/v0.78.0...v0.79.0

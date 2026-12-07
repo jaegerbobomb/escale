@@ -58,6 +58,9 @@ VIEWS: dict[str, str] = {
     "flight-detail": "/flight-detail",
     # A flight whose boarding pass is followed for newer versions (S045a).
     "flight-pass-updates": "/flight-pass-updates",
+    # A newer pass moved the flight's gate and time: its card, its detail (S045b).
+    "trip-pass-changed": "/trip-pass-changed",
+    "flight-pass-changed": "/flight-pass-changed",
     # The hotel's detail: address, room, contact, "Manage booking" (S017a).
     "stay-detail": "/stay-detail",
     # The hotel's editor (S017b).
