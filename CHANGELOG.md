@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-08
+
+### Added
+
+- No booking is hidden (S080). A flight or train known only by its day (a boarding
+  pass KDE Itinerary scanned on its own) now joins its trip on that day: its card shows
+  `--:--`, its detail "Day · time not known", and the calendar gets an all-day event.
+  A booking with no date at all is listed under a **Without a date** card at the end of
+  **My trips**, where its detail gives it a date or deletes it.
+
 ## [0.84.1] - 2026-12-08
 
 ### Fixed
@@ -1027,7 +1037,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.84.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.85.0...HEAD
+[0.85.0]: https://github.com/jaegerbobomb/escale/compare/v0.84.1...v0.85.0
 [0.84.1]: https://github.com/jaegerbobomb/escale/compare/v0.84.0...v0.84.1
 [0.84.0]: https://github.com/jaegerbobomb/escale/compare/v0.83.0...v0.84.0
 [0.83.0]: https://github.com/jaegerbobomb/escale/compare/v0.82.1...v0.83.0

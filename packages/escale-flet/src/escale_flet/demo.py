@@ -390,6 +390,33 @@ DAKAR_TRIP: list[dict[str, Any]] = [
 ]
 """A trip to Dakar for the border card's exchange rate (S049b): the CFA franc."""
 
+DAY_ONLY_FLIGHT: dict[str, Any] = {
+    "@type": "FlightReservation",
+    "reservationNumber": "ESC-AF1",
+    "reservedTicket": {"@type": "Ticket", "ticketToken": "aztecCode:M1DOE/JANE ESC-AF1"},
+    "reservationFor": {
+        "@type": "Flight",
+        "flightNumber": "719",
+        "airline": {"@type": "Airline", "iataCode": "AF", "name": "Air France"},
+        "departureAirport": {"@type": "Airport", "iataCode": "DSS", "name": "Dakar Blaise Diagne"},
+        "arrivalAirport": {
+            "@type": "Airport",
+            "iataCode": "CDG",
+            "name": "Paris Charles de Gaulle",
+        },
+        "departureDay": "2026-12-17",
+    },
+}
+"""The way back from Dakar as KDE Itinerary keeps a boarding pass it scanned on its own:
+the day, no time (S080)."""
+
+UNDATED_TABLE: dict[str, Any] = {
+    "@type": "FoodEstablishmentReservation",
+    "reservationNumber": "ESC-T9",
+    "reservationFor": {"@type": "FoodEstablishment", "name": "Chez Lulu"},
+}
+"""A table booked with no date Escale could read (S080)."""
+
 
 DST_TRIP: list[dict[str, Any]] = [
     {
@@ -547,6 +574,10 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/booking-delete": None,
     "/trip-dst": None,
     "/trip-dakar": None,
+    "/trip-day-only": None,
+    "/trips-undated": None,
+    "/undated-list": None,
+    "/undated-detail": None,
     "/trip-border": None,
     "/trip-weather": None,
     "/trip-stay": None,
@@ -794,6 +825,9 @@ async def run(page: ft.Page) -> None:
         "/my-trips",
         "/my-trips-opened",
         "/my-trips-inbox",
+        "/trips-undated",
+        "/undated-list",
+        "/undated-detail",
         "/inbox-sheet",
         "/inbox-remove",
         "/trip-cancelled",
@@ -829,6 +863,8 @@ async def run(page: ft.Page) -> None:
             }
         if route == "/trip-car":
             elements.append(RENTAL_CAR)
+        if route in ("/trips-undated", "/undated-list", "/undated-detail"):  # S080
+            elements.append(UNDATED_TABLE)
         if route in ("/statistics-year", "/trip-border", "/trip-weather", "/preferences-weather"):
             elements = with_geo(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
@@ -851,8 +887,9 @@ async def run(page: ft.Page) -> None:
         if route == "/trip-stay":  # S072: during the stay, before the Tate Modern
             during = datetime.fromisoformat("2026-07-09T09:00:00+01:00")
             clock = lambda: during  # noqa: E731
-    elif route == "/trip-dakar":  # S049b
-        found = [reservation_from_jsonld(e, ("demo",)) for e in DAKAR_TRIP]
+    elif route in ("/trip-dakar", "/trip-day-only"):  # S049b; S080: the way back by day
+        back = [DAY_ONLY_FLIGHT] if route == "/trip-day-only" else []
+        found = [reservation_from_jsonld(e, ("demo",)) for e in [*DAKAR_TRIP, *back]]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
         leaves = datetime.fromisoformat("2026-12-10T08:00:00+01:00")
         clock = lambda: leaves  # noqa: E731
@@ -1152,6 +1189,14 @@ async def run(page: ft.Page) -> None:
         await shell.watch_folder()  # its size held still: offered
     elif route == "/statistics-year":
         shell.select(Tab.STATISTICS)  # S037
+    elif route in ("/trips-undated", "/undated-list", "/undated-detail"):  # S080
+        shell.select(Tab.TRIPS)
+        if route != "/trips-undated":
+            shell.open_undated()
+        if route == "/undated-detail":
+            shell.open_detail(shell.undated[0])
+    elif route == "/trip-day-only" and shell.trip is not None:  # S080
+        shell.open_detail(shell.trip.reservations[-1])
     elif route.startswith("/my-trips"):
         shell.select(Tab.TRIPS)
         if route == "/my-trips-opened" and shell.trip is not None:

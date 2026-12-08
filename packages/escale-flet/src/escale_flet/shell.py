@@ -67,7 +67,15 @@ from escale_core.trip_changes import (
     move_booking,
     split_trip,
 )
-from escale_core.trips import Trip, TripFilter, active_trip, browse, destinations, group
+from escale_core.trips import (
+    Trip,
+    TripFilter,
+    active_trip,
+    browse,
+    destinations,
+    group,
+    undated,
+)
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import FolderWatch
 from escale_core.weather import DayWeather, MetNorway, trip_weather, weather_places
@@ -113,6 +121,8 @@ from escale_flet.transport_view import LIVE, PASS_FOLLOWED
 from escale_flet.trip_move import move_dialog
 from escale_flet.trip_split import split_dialog
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
+from escale_flet.undated_view import TITLE as UNDATED
+from escale_flet.undated_view import undated_card, undated_page
 from escale_flet.venue_editor import KINDS as VENUES
 from escale_flet.welcome import welcome_page
 
@@ -406,6 +416,10 @@ class Shell:
         self.trips: list[Trip] = []
         self.browsed: Trip | None = None
         """The trip opened from "My trips", as a pushed page (S035, ADR-0007)."""
+        self.undated: tuple[ExtractedReservation, ...] = ()
+        """The bookings with no date at all, in no trip (S080)."""
+        self.undated_open = False
+        """Their list, opened from "My trips" as a pushed page (S080)."""
         self.trip_kind: TripFilter = "all"
         self.stats_year: int | bool | None = False
         """The year the Statistics tab shows (S037); ``None``: all years; ``False``: not
@@ -1127,7 +1141,7 @@ class Shell:
         if self.account is None:
             return []
         items: list[ft.PopupMenuItem] = []
-        if self._shown() is not None:
+        if self._shown() is not None and not self._undated_shown():
             items.append(
                 ft.PopupMenuItem(content=menu_label("Rename this trip…"), on_click=self._on_rename)
             )
@@ -1200,7 +1214,7 @@ class Shell:
             await self.close_ticket()
         elif self.detail is not None:
             await self.close_detail()
-        elif self.selected == Tab.TRIPS and self.browsed is not None:
+        elif self.selected == Tab.TRIPS and (self.browsed is not None or self.undated_open):
             self.close_trip()
         elif self.selected != Tab.CURRENT:
             self.select(Tab.CURRENT)
@@ -1441,7 +1455,7 @@ class Shell:
         if shown is None:
             return []
         items: list[ft.PopupMenuItem] = []
-        if [t for t in self.trips if t != shown]:
+        if [t for t in self.trips if t != shown] and not self._undated_shown():
             items.append(
                 ft.PopupMenuItem(
                     content=menu_label("Move to Another Trip…"), on_click=self._on_move
@@ -1930,7 +1944,7 @@ class Shell:
 
     def _refresh_action(self) -> list[ft.Control]:
         """ "Refresh", in the header bar of a trip; disabled with its reason (S038)."""
-        if self._shown() is None:
+        if self._shown() is None or self._undated_shown():
             return []
         if self._passes_on() and self._updatable(self._shown()):
             why: str | None = None
@@ -2039,18 +2053,24 @@ class Shell:
         """The trips, with the names the user gave them (S036a) and as the user merged
         or split them (S036b)."""
         store = self.store
-        return group(await store.reservations(), await store.trip_names(), await store.trip_ids())
+        kept = await store.reservations()
+        self.undated = undated(kept)
+        return group(kept, await store.trip_names(), await store.trip_ids())
 
     def _regroup(self, trips: list[Trip]) -> None:
         """The trips after a change; an opened trip stays open if it is still there."""
         self.trips = trips
+        self.undated_open = self.undated_open and bool(self.undated)
         self.trip = active_trip(trips, self.clock())
         if self.browsed is not None:
             start = self.browsed.start
             self.browsed = next((t for t in trips if t.start == start), None)
 
+    def _undated_shown(self) -> bool:
+        return self.selected == Tab.TRIPS and self.undated_open
+
     def _add_context(self) -> AddContext:
-        if self._shown() is not None:
+        if self._shown() is not None and not self._undated_shown():
             return "trip"
         return "current" if self.selected == Tab.CURRENT else "browse"
 
@@ -2069,7 +2089,15 @@ class Shell:
         """The trip whose timeline the selected tab shows."""
         if self.selected == Tab.CURRENT:
             return self.trip
+        if self.selected == Tab.TRIPS and self.undated_open:
+            return self._undated_trip()
         return self.browsed if self.selected == Tab.TRIPS else None
+
+    def _undated_trip(self) -> Trip:
+        """The bookings without a date, as the pushed page their list is (S080): a trip
+        only to the detail, the booking menu and the back button."""
+        epoch = datetime.fromtimestamp(0).astimezone()
+        return Trip("trip", UNDATED, epoch, epoch, self.undated)
 
     # --- "My trips" (S035) ---
 
@@ -2080,8 +2108,17 @@ class Shell:
         if self.weather is not None and self._page is not None:
             self._page.run_task(self.load_weather)
 
+    def open_undated(self, _: Any = None) -> None:
+        """The bookings without a date (S080)."""
+        self.undated_open, self.browsed, self.detail = True, None, None
+        self._apply()
+        self._update()
+
+    def _undated_card(self) -> ft.Control | None:
+        return undated_card(len(self.undated), self.open_undated) if self.undated else None
+
     def close_trip(self) -> None:
-        self.browsed, self.detail = None, None
+        self.browsed, self.detail, self.undated_open = None, None, False
         self._apply()
         self._update()
 
@@ -2109,7 +2146,7 @@ class Shell:
 
     def _sections(self) -> ft.Control:
         found = browse(self.trips, self.clock(), self.trip_kind, self.trip_query)
-        return trips_sections(found, self.open_trip, self._columns())
+        return trips_sections(found, self.open_trip, self._columns(), self._undated_card())
 
     async def show_ticket(self, reservation: ExtractedReservation) -> None:
         """The ticket full screen, screen brightness up while it is shown (S015)."""
@@ -2523,6 +2560,10 @@ class Shell:
             )
             self.body.alignment = ft.Alignment.TOP_CENTER
             hide_tabs = self._compact() or pushed
+        elif shown is not None and self._undated_shown():
+            hide_tabs = pushed
+            self.body.content = undated_page(self.undated, self.open_detail)
+            self.body.alignment = ft.Alignment.TOP_CENTER
         elif shown is not None:
             hide_tabs = pushed
             self._timeline = trip_view(
@@ -2549,8 +2590,8 @@ class Shell:
                 )
             self.body.content = ft.Container(content, max_width=MAX_WIDTH + 260, expand=True)
             self.body.alignment = ft.Alignment.TOP_CENTER
-        elif self.selected == Tab.TRIPS and (self.trips or self._inbox_card()):
-            self._trip_sections.content = self._sections() if self.trips else None
+        elif self.selected == Tab.TRIPS and (self.trips or self._inbox_card() or self.undated):
+            self._trip_sections.content = self._sections() if self.trips else self._undated_card()
             bar = trips_bar(
                 self.trip_kind, self._on_trip_kind, self._trip_search, self._columns() == 1
             )

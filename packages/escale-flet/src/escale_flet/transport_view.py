@@ -15,6 +15,7 @@ import flet as ft
 
 from escale_core.extraction import ExtractedReservation, Stop
 from escale_core.pass_changes import PassChange
+from escale_core.trips import day_only
 from escale_flet.import_sheet import headline, travellers
 from escale_flet.stay_view import TINT, Action, action_rows, card, fact, facts
 from escale_flet.timeline import chip, duration, pass_change_chips
@@ -200,6 +201,9 @@ def transport_body(
         body.append(pass_change_chips(changed))
         by = f"Updated by {changed.issuer}" if changed.issuer else "Updated by the issuer"
         booking.append(fact(ft.Icons.UPDATE, by, f"{changed.at.astimezone():%a %-d %b · %H:%M}"))
+    day = day_only(r)
+    if day is not None:  # known only by its day (S080)
+        booking.append(fact(ft.Icons.EVENT_OUTLINED, "Day", f"{day:%a %-d %b %Y} · time not known"))
     if tracking is not None:
         icon = ft.Icons.SENSORS if tracking in (LIVE, PASS_FOLLOWED) else ft.Icons.SENSORS_OFF
         booking.append(fact(icon, "Live data", tracking))

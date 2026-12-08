@@ -191,9 +191,13 @@ def trips_bar(
 
 
 def trips_sections(
-    sections: Sequence[tuple[str, Sequence[Trip]]], on_open: Callable[[Trip], Any], columns: int
+    sections: Sequence[tuple[str, Sequence[Trip]]],
+    on_open: Callable[[Trip], Any],
+    columns: int,
+    last: ft.Control | None = None,
 ) -> ft.Control:
-    """ "Upcoming", then past trips by year, as grids of cards."""
+    """ "Upcoming", then past trips by year, as grids of cards; ``last``: the bookings
+    without a date, at the end of the list (S080)."""
     body: list[ft.Control] = []
     for title, trips in sections:
         body.append(
@@ -214,6 +218,8 @@ def trips_sections(
                 alignment=ft.Alignment.CENTER,
             )
         )
+    if last is not None:
+        body.append(ft.Container(last, padding=ft.Padding.only(top=6)))
     return ft.Column(body, spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)
 
 
