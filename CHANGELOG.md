@@ -6,6 +6,24 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.86.0] - 2026-12-08
+
+### Added
+
+- On a phone, **Scan barcode** on a booking's detail takes a picture of the ticket's
+  code with the camera and adds it (S026b, ADR-0013). If the camera is refused, Escale
+  says why it needs it and offers to pick a picture instead.
+- The form of a new booking (an event, a train…) can take a barcode before it is saved:
+  **Scan** on a phone, **Picture…** everywhere (S026b).
+- On a phone, **Add barcode…** now reads QR codes and Code 128 from a picture (zbar).
+  A picture with an Aztec or PDF417 code, or a PDF, still waits in the Inbox for Escale
+  on Linux.
+
+### Changed
+
+- The APK asks for the camera permission (and declares no audio recording); it ships
+  `flet-camera`, `pyzbar` and zbar (LGPL-2.1-or-later).
+
 ## [0.85.0] - 2026-12-08
 
 ### Added
@@ -1037,7 +1055,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.85.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.86.0...HEAD
+[0.86.0]: https://github.com/jaegerbobomb/escale/compare/v0.85.0...v0.86.0
 [0.85.0]: https://github.com/jaegerbobomb/escale/compare/v0.84.1...v0.85.0
 [0.84.1]: https://github.com/jaegerbobomb/escale/compare/v0.84.0...v0.84.1
 [0.84.0]: https://github.com/jaegerbobomb/escale/compare/v0.83.0...v0.84.0

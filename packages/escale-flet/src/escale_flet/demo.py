@@ -46,6 +46,7 @@ from escale_core.weather import MetNorway
 from escale_flet.import_sheet import imported_text, phone_sheet
 from escale_flet.inbox_view import inbox_sheet, kept_sheet
 from escale_flet.preferences import SyncOutcome
+from escale_flet.scan_view import CameraRefused, scan_sheet, viewfinder
 from escale_flet.shell import NOT_ON_DEVICE, WELCOMED, Shell, Tab, changed_elsewhere, toast
 from escale_flet.testing import button, tagged, walk
 
@@ -578,6 +579,10 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trips-undated": None,
     "/undated-list": None,
     "/undated-detail": None,
+    "/scan-detail": None,
+    "/scan-camera": None,
+    "/scan-refused": None,
+    "/scan-new-event": None,
     "/trip-border": None,
     "/trip-weather": None,
     "/trip-stay": None,
@@ -768,10 +773,15 @@ SCOTLAND_STAY = {
 
 BARCODE_ROUTES = ("/barcode-add", "/barcode-choose", "/barcode-added")
 """S026a: "Add barcode…" on a train's detail, two codes to choose from, one added."""
+SCAN_ROUTES = ("/scan-detail", "/scan-camera", "/scan-refused", "/scan-new-event")
+"""S026b, as on a phone: "Scan barcode" on a train's detail, the camera's sheet, the
+camera refused, and a new event whose QR code was scanned."""
 
 
 class DemoBarcodes:
     """Codes "found" in the chosen file, without zxing-cpp (S026a)."""
+
+    complete = True
 
     def __init__(self, route: str) -> None:
         self.route = route
@@ -849,10 +859,11 @@ async def run(page: ft.Page) -> None:
         "/passes",
         "/pass",
         *BARCODE_ROUTES,
+        *SCAN_ROUTES,
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
-        if route in BARCODE_ROUTES:  # S026a: the first train without its code
+        if route in (*BARCODE_ROUTES, *SCAN_ROUTES):  # S026a: the first train, no code
             kept = {k: v for k, v in elements[0]["reservedTicket"].items() if k != "ticketToken"}
             elements[0] = {**elements[0], "reservedTicket": kept}
         if route == "/trip-cancelled":
@@ -1037,7 +1048,7 @@ async def run(page: ft.Page) -> None:
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES), _offline),
         pass_changes=changes,
         inbox=inbox,
-        barcodes=DemoBarcodes(route) if route in BARCODE_ROUTES else None,
+        barcodes=DemoBarcodes(route) if route in (*BARCODE_ROUTES, *SCAN_ROUTES) else None,
     )
     shell.mount(page)
     await shell.refresh()
@@ -1082,6 +1093,34 @@ async def run(page: ft.Page) -> None:
             await tagged(shell.body, "action", "Add barcode…").on_click(None)
         if route == "/barcode-added":  # the toast, held for the capture
             page.show_dialog(toast("Barcode added.", page.width, duration=60_000))
+    elif route in SCAN_ROUTES and shell.trip is not None:  # S026b, as on a phone
+        shell._phone = lambda: True  # type: ignore[method-assign]
+
+        async def camera() -> bytes | None:
+            if route == "/scan-refused":
+                raise CameraRefused("CameraAccessDenied")
+            return b"a picture"
+
+        shell.scan = camera
+        if route == "/scan-new-event":
+            shell.new_booking(new_event())
+            typed = {"name": "Musée des Confluences", "start_time": "10:00"}
+            for name, value in typed.items():
+                field = tagged(getattr(page, "_dialogs", None), "field", name)
+                field.value = value
+                field.on_change(None)
+            await tagged(getattr(page, "_dialogs", None), "scan_barcode").on_click(None)
+        else:
+            shell.open_detail(shell.trip.reservations[0])
+        if route == "/scan-camera":
+
+            async def take(_: Any) -> None:
+                return None
+
+            height = getattr(page, "height", None)
+            shell._show_sheet(scan_sheet(viewfinder(), take, shell._close_sheet, height))
+        elif route == "/scan-refused":
+            await tagged(shell.body, "action", "Scan barcode").on_click(None)
     elif route == "/trip-new-train":
         shell.new_booking(new_train())  # from the London trip: on its first day (S067)
     elif route == "/bus-editor" and shell.trip is not None:

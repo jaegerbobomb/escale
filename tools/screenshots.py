@@ -46,6 +46,12 @@ VIEWS: dict[str, str] = {
     "barcode-add": "/barcode-add",
     "barcode-choose": "/barcode-choose",
     "barcode-added": "/barcode-added",
+    # Scanning with the phone's camera (S026b): the detail's action, the camera's sheet,
+    # the camera refused, a new event whose QR code was scanned.
+    "scan-detail": "/scan-detail",
+    "scan-camera": "/scan-camera",
+    "scan-refused": "/scan-refused",
+    "scan-new-event": "/scan-new-event",
     "import-updated": "/import-updated",
     "import-phone": "/import-phone",
     # The current trip, 40 minutes before its first train (S010b).

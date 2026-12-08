@@ -8,6 +8,7 @@ keeps the selected tab across layouts.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import mimetypes
 import tempfile
@@ -56,7 +57,7 @@ from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER,
 from escale_core.statistics import summary, years
 from escale_core.stays import cancelled, new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
-from escale_core.tickets import ticket_of
+from escale_core.tickets import parse_token, ticket_of
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.transitous import Live, trackable
 from escale_core.travellers import known_travellers
@@ -80,7 +81,7 @@ from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import FolderWatch
 from escale_core.weather import DayWeather, MetNorway, trip_weather, weather_places
 from escale_flet.about import about_dialog
-from escale_flet.barcode_view import barcodes_sheet
+from escale_flet.barcode_view import KIND, barcodes_sheet
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
@@ -98,6 +99,7 @@ from escale_flet.passes_view import PassesPage
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
 from escale_flet.rename_trip import rename_dialog
+from escale_flet.scan_view import PHONE_CODES, CameraRefused, refused_sheet, take_with_camera
 from escale_flet.share import SharedItem
 from escale_flet.shared_view import LINKS_OFF, bookings_sheet, paste_dialog, place_sheet
 from escale_flet.shared_view import NOTHING as SHARED_NOTHING
@@ -382,6 +384,7 @@ class Shell:
         pass_changes: PassChanges | None = None,
         inbox: Inbox | None = None,
         barcodes: BarcodeReader | None = None,
+        scan: Callable[[], Awaitable[bytes | None]] | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -409,7 +412,12 @@ class Shell:
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
         self.barcodes = barcodes
-        """Reads a ticket's code from a picture or a PDF, on Linux (S026a)."""
+        """Reads a ticket's code from a picture or a PDF (S026a); on a phone, from a
+        picture, QR and Code 128 codes only (S026b)."""
+        self.scan: Callable[[], Awaitable[bytes | None]] = scan or self._camera
+        """One picture from the phone's camera, ``None`` if cancelled (S026b)."""
+        self.adding_token: str | None = None
+        """The barcode of the booking being added, kept when it is saved (S026b)."""
         self.clock: Callable[[], datetime] = clock or (lambda: datetime.now().astimezone())
         self.trip: Trip | None = None
         """The active trip, shown in "Current"."""
@@ -733,6 +741,7 @@ class Shell:
             note=self._attached(),
             known_travellers=known_travellers(r for t in self.trips for r in t.reservations),
             find=self._venue_finder(target),
+            extra=self._ticket_row(target) if self.adding is not None else (),
         )
         self._page.show_dialog(self._editor)
         self._update()
@@ -890,7 +899,7 @@ class Shell:
     def new_booking(self, blank: ExtractedReservation) -> None:
         """The editor of ``blank``, empty but for the date of the trip on screen (S067);
         saving adds it to the store."""
-        self.adding = blank
+        self.adding, self.adding_token = blank, None
         self._added_from = self._shown()
         self.edit()
 
@@ -906,6 +915,8 @@ class Shell:
 
     async def _save_new(self, new: ExtractedReservation) -> None:
         kept, self.adding, self.attachment = self.attachment, None, None
+        if self.adding_token is not None:  # S026b
+            new, self.adding_token = with_token(new, self.adding_token), None
         if kept is not None and kept.document is not None:  # S064
             new = replace(new, subject_of=(kept.document.id,))
             await self.store.add(kept.document, [new], kept.source)
@@ -1734,14 +1745,15 @@ class Shell:
 
     # --- the Inbox: what a phone cannot read, for Escale on Linux (S025c) ---
 
-    async def keep_for_linux(self, path: Path) -> None:
-        """A file the phone cannot read: kept in the Inbox, then sent to the Nextcloud."""
+    async def keep_for_linux(self, path: Path, why: str | None = None) -> None:
+        """A file the phone cannot read: kept in the Inbox, then sent to the Nextcloud.
+        ``why``: what the phone could not read in it (S026b)."""
         if self.inbox is None:
             self._show_sheet(phone_sheet(self._close_sheet))
             return
         self.inbox.add(path)
         connected = self.account is not None and self.account.target() is not None
-        self._show_sheet(kept_sheet(connected, self._close_sheet))
+        self._show_sheet(kept_sheet(connected, self._close_sheet, why))
         self._apply()
         self._update()
         await self._synced()
@@ -2278,45 +2290,141 @@ class Shell:
 
         return look_up
 
+    def _takes_barcode(self, r: ExtractedReservation) -> bool:
+        """Whether a code can be added to ``r``: not a stay, none yet, and something can
+        read it, or keep the file for Escale on Linux (a phone)."""
+        if r.type == "LodgingReservation" or ticket_of(r).barcode is not None:
+            return False
+        return self.barcodes is not None or self._phone()
+
     def _add_barcode(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
         """Add the ticket's code from a picture or a PDF (S026a); ``None`` for a stay, a
-        booking that has one, or when nothing can read it. On a phone the file waits in
-        the Inbox for Escale on Linux."""
-        if r.type == "LodgingReservation" or ticket_of(r).barcode is not None:
+        booking that has one, or when nothing can read it. What the phone cannot read
+        waits in the Inbox for Escale on Linux."""
+        if not self._takes_barcode(r):
             return None
-        phone = self._phone()
-        if self.barcodes is None and not phone:
-            return None
-        reader = self.barcodes
 
         async def add(_: Any) -> None:
-            path = await self.choose_file()
-            if path is None or self._page is None:
-                return
-            if phone or reader is None:
-                await self.keep_for_linux(path)
-                return
+            await self._barcode_from_file(self._keeper(r))
+
+        return add
+
+    def _scan_barcode(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
+        """Scan the ticket's code with the phone's camera (S026b); ``None`` but on a
+        phone that can read a code."""
+        if not self._takes_barcode(r) or not self._phone() or self.barcodes is None:
+            return None
+
+        async def scan(_: Any) -> None:
+            await self._barcode_from_camera(self._keeper(r))
+
+        return scan
+
+    def _keeper(self, r: ExtractedReservation) -> Callable[[Found], Awaitable[None]]:
+        async def keep(f: Found) -> None:
+            await self._replaced(r, with_token(r, token(f)))
+            if self._page is not None:
+                self._page.show_dialog(toast("Barcode added.", self.width))
+
+        return keep
+
+    async def _camera(self) -> bytes | None:
+        return await take_with_camera(self._page) if self._page is not None else None
+
+    async def _barcode_from_file(self, keep: Callable[[Found], Awaitable[None]]) -> None:
+        path = await self.choose_file()
+        if path is None or self._page is None:
+            return
+        reader = self.barcodes
+        if reader is None or (not reader.complete and path.suffix.lower() == ".pdf"):
+            await self.keep_for_linux(path)
+            return
+        try:
+            found = await asyncio.to_thread(reader.read, path)
+        except UnreadableFile as error:
+            self._page.show_dialog(toast(str(error), self.width))
+            return
+        if not found and not reader.complete:  # an Aztec or PDF417 code, maybe
+            await self.keep_for_linux(path, PHONE_CODES)
+            return
+        await self._found(found, keep, f"No barcode found in {path.name}.")
+
+    async def _barcode_from_camera(self, keep: Callable[[Found], Awaitable[None]]) -> None:
+        reader = self.barcodes
+        try:
+            picture = await self.scan()
+        except CameraRefused:
+
+            async def pick(_: Any) -> None:
+                self._close_sheet(None)
+                await self._barcode_from_file(keep)
+
+            self._show_sheet(refused_sheet(pick, self._close_sheet))
+            return
+        if picture is None or reader is None or self._page is None:
+            return
+        with tempfile.TemporaryDirectory(prefix="escale-scan-") as folder:
+            photo = Path(folder) / "scan.jpg"
+            photo.write_bytes(picture)
             try:
-                found = await asyncio.to_thread(reader.read, path)
+                found = await asyncio.to_thread(reader.read, photo)
             except UnreadableFile as error:
                 self._page.show_dialog(toast(str(error), self.width))
                 return
-            if not found:
-                self._page.show_dialog(toast(f"No barcode found in {path.name}.", self.width))
-                return
+        missing = "No barcode found." if reader.complete else f"No barcode found. {PHONE_CODES}"
+        await self._found(found, keep, missing)
 
-            async def keep(f: Found) -> None:
-                self._close_sheet(None)
-                await self._replaced(r, with_token(r, token(f)))
-                if self._page is not None:
-                    self._page.show_dialog(toast("Barcode added.", self.width))
+    async def _found(
+        self, found: list[Found], keep: Callable[[Found], Awaitable[None]], missing: str
+    ) -> None:
+        """Keep the one code found, or let the user choose; ``missing`` if none."""
+        if self._page is None:
+            return
+        if not found:
+            self._page.show_dialog(toast(missing, self.width))
+            return
+        if len(found) == 1:
+            await keep(found[0])
+            return
 
-            if len(found) == 1:
-                await keep(found[0])
-                return
-            self._show_sheet(barcodes_sheet(found, keep, self._close_sheet))
+        async def chosen(f: Found) -> None:
+            self._close_sheet(None)
+            await keep(f)
 
-        return add
+        self._show_sheet(barcodes_sheet(found, chosen, self._close_sheet))
+
+    def _ticket_row(self, r: ExtractedReservation) -> list[ft.Control]:
+        """Above a new booking's form: its barcode, and how to add one (S026b)."""
+        if not self._takes_barcode(r):
+            return []
+        label = ft.Text(
+            self._token_label(), size=13, color=ft.Colors.ON_SURFACE_VARIANT, expand=True
+        )
+
+        async def keep(f: Found) -> None:
+            self.adding_token = token(f)
+            label.value = self._token_label()
+            with contextlib.suppress(RuntimeError, AssertionError):  # not on a page
+                label.update()
+
+        async def scan(_: Any) -> None:
+            await self._barcode_from_camera(keep)
+
+        async def add(_: Any) -> None:
+            await self._barcode_from_file(keep)
+
+        buttons: list[ft.Control] = []
+        if self._phone() and self.barcodes is not None:
+            buttons.append(ft.TextButton("Scan", on_click=scan, data={"scan_barcode": True}))
+        buttons.append(ft.TextButton("Picture…", on_click=add, data={"barcode_picture": True}))
+        icon = ft.Icon(ft.Icons.QR_CODE_2, size=16, color=ft.Colors.ON_SURFACE_VARIANT)
+        return [ft.Row([icon, label, *buttons], spacing=6, data={"ticket_row": True})]
+
+    def _token_label(self) -> str:
+        if self.adding_token is None:
+            return "No barcode"
+        code = parse_token(self.adding_token)
+        return f"Barcode: {KIND[code.kind]}" if code is not None else "Barcode"
 
     def _find_place(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
         """Look an event's venue or a table's restaurant up in OpenStreetMap; ``None``
@@ -2554,6 +2662,7 @@ class Shell:
                     changed=self._seen_change(self.detail),
                     on_find=self._find_place(self.detail),
                     on_barcode=self._add_barcode(self.detail),
+                    on_scan=self._scan_barcode(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,

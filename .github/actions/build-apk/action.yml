@@ -81,3 +81,22 @@ runs:
         apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
         "$apksigner" verify --print-certs build/apk/*.apk | tee signature.txt
         grep -q "SHA-256 digest: 972ef8b8c27434f64878c7dee4925d81c84b818b6a7d6385c9ba24500cbe3ad1" signature.txt
+    - name: Check the APK carries the barcode decoder
+      # S026b (ADR-0013): pyzbar loads libzbar, which Flet's mobile-forge wheel ships;
+      # the generic pyzbar wheel from PyPI comes without it, and the phone would then
+      # read no code. Looked for in the APK and in the archives it holds.
+      shell: bash
+      run: |
+        python3 - build/apk/*.apk <<'PY'
+        import io, sys, zipfile
+
+        def names(z, where):
+            for n in z.namelist():
+                yield where + n
+                if n.endswith(".zip"):
+                    yield from names(zipfile.ZipFile(io.BytesIO(z.read(n))), where + n + "!/")
+
+        found = [n for n in names(zipfile.ZipFile(sys.argv[1]), "") if "libzbar" in n]
+        print("\n".join(found) or "::error::libzbar is not in the APK")
+        sys.exit(0 if found else 1)
+        PY

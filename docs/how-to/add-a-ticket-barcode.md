@@ -1,4 +1,4 @@
-# Add a ticket's barcode from a picture or a PDF
+# Add a ticket's barcode from a picture, a PDF or the camera
 
 For a booking whose code Escale did not get: a ticket kept as a screenshot, a boarding
 pass PDF that the extractor could not read, a code sent as an image.
@@ -29,6 +29,22 @@ Without the extra, **Add barcode…** is not shown.
 
 ## On a phone
 
-Phones cannot read barcodes yet. **Add barcode…** keeps the file in the **Inbox**:
-open Escale on Linux to add its code there; the booking reaches the phone through the
-sync.
+- **Scan barcode** opens the camera. Fill the frame with the ticket's code and tap
+  **Take picture**. The first time, Android asks whether Escale may use the camera. If
+  you refuse, Escale says why it needs it and offers **Pick a picture…** instead. You
+  can allow it later in the phone's settings.
+- **Add barcode…** reads a picture, such as a screenshot.
+
+A phone reads **QR codes and Code 128** only. When a picture holds no such code (it may
+be an Aztec or PDF417 code, as on most rail tickets and boarding passes), or when it is a
+PDF, the file waits in the **Inbox**. Open Escale on Linux to add its code there; the
+booking reaches the phone through the sync. A scan that finds nothing keeps no picture:
+take it again closer, or use a screenshot.
+
+## While adding a booking
+
+In the form of a new booking (**Add** → an event, a train…), the line above the fields
+says **No barcode**. **Picture…** reads a file, and **Scan** (on a phone) opens the
+camera. Once a code is found, the line says **Barcode: QR code**, and the code is saved
+with the booking. For a museum ticket just bought, for instance: type its name and time,
+scan its code, and save.

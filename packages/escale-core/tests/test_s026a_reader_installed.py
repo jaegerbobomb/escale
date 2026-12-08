@@ -8,13 +8,14 @@ import shutil
 
 import pytest
 
-from escale_core.barcodes import zxing_reader
+from escale_core.barcodes import zbar_reader, zxing_reader
 
 
 @pytest.mark.skipif(not os.environ.get("ESCALE_REQUIRE_BARCODES"), reason="not required here")
 def test_the_barcode_reader_is_installed() -> None:
     assert zxing_reader() is not None, "uv sync --extra barcodes"
     assert shutil.which("pdftoppm") is not None, "apt install poppler-utils"
+    assert zbar_reader() is not None, "the phone's decoder (S026b): apt install libzbar0"
 
 
 def test_without_zxing_cpp_there_is_no_reader(monkeypatch: pytest.MonkeyPatch) -> None:

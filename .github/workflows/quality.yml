@@ -52,7 +52,7 @@ jobs:
       - name: Install kitinerary-extractor and pdftoppm
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libkpim5itinerary5 poppler-utils
+          sudo apt-get install -y --no-install-recommends libkpim5itinerary5 poppler-utils libzbar0
       - name: Install the workspace
         # with the Linux-only barcode reader, as the app on Linux (S026a)
         run: uv sync --all-packages --locked --extra barcodes

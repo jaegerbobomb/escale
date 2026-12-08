@@ -210,12 +210,14 @@ def action_editor[F](
     note: str | None = None,
     known_travellers: Sequence[str] = (),
     find: Finder[F] | None = None,
+    extra: Sequence[ft.Control] = (),
 ) -> ft.AlertDialog | ft.BottomSheet:
     """A floating dialog, or a bottom sheet on a phone (``sheet``), as libadwaita's
     AdwDialog presents itself. ``data["values"]`` gives the fields as typed so far;
     ``show`` puts a date or time picker above it (no picker buttons without it);
     ``note`` is a line above the form (the file a new booking keeps, S064); ``find``
-    puts "Find in OpenStreetMap" at the end of a field (S075a)."""
+    puts "Find in OpenStreetMap" at the end of a field (S075a); ``extra`` goes above the
+    form, under the note (a new booking's barcode, S026b)."""
     inputs: dict[str, ft.TextField] = {}
     save = ft.FilledButton("Save")
     errors = ft.Column(spacing=2, tight=True)
@@ -341,6 +343,7 @@ def action_editor[F](
                 spacing=6,
             )
         )
+    above.extend(extra)
     form = ft.Column([*above, *groups, errors], spacing=18, scroll=ft.ScrollMode.AUTO, expand=True)
     data = {"editor": r.reference, "values": current}
     if sheet:

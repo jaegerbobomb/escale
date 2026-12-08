@@ -6,7 +6,9 @@ name = "escale"
 description = "Escale, a privacy-first travel companion."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
-dependencies = ["escale-core", "escale-flet"]
+# pyzbar: the phone's barcode decoder (S026b, ADR-0013); Flet's mobile-forge builds it
+# for Android, with zbar (flet-libzbar). zxing-cpp has no Android wheel.
+dependencies = ["escale-core", "escale-flet", "pyzbar>=0.1.9"]
 
 [tool.flet]
 bundle_id = "io.github.jaegerbobomb.Escale"  # the application ID (ADR-0010)
@@ -34,6 +36,15 @@ data = { mimeType = "text/plain" }
 actions = ["android.intent.action.SEND"]
 categories = ["android.intent.category.DEFAULT"]
 data = { mimeType = "*/*" }
+
+[tool.flet.android]
+# Scanning a ticket's barcode (S026b): flet build's "camera" bundle adds the CAMERA
+# permission, the camera not being required to install the app.
+permissions = ["camera"]
+
+[tool.flet.android.permission]
+# The camera plugin may declare RECORD_AUDIO for videos; Escale records none.
+"android.permission.RECORD_AUDIO" = false
 
 [tool.flet.android.gradle_properties]
 # serious_python downloads the Python runtime of every ABI with `useETag("all")`, and

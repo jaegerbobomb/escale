@@ -165,8 +165,11 @@ def inbox_sheet(
     return _sheet("Inbox", [note, listed], [ft.TextButton("Close", on_click=on_close)])
 
 
-def kept_sheet(connected: bool, on_close: Callable[[Any], Any]) -> ft.BottomSheet:
-    """A file the phone cannot read, kept in the Inbox (S025c)."""
+def kept_sheet(
+    connected: bool, on_close: Callable[[Any], Any], why: str | None = None
+) -> ft.BottomSheet:
+    """A file the phone cannot read, kept in the Inbox (S025c); ``why`` replaces the
+    first sentence (a barcode the phone cannot read, S026b)."""
     where = (
         "It waits in the Inbox, on the My trips page, and goes to Escale/inbox on your "
         "Nextcloud: Escale on your computer imports it from there."
@@ -176,6 +179,6 @@ def kept_sheet(connected: bool, on_close: Callable[[Any], Any]) -> ft.BottomShee
     )
     return _sheet(
         "Import on your computer",
-        [ft.Text(f"Escale reads tickets on Linux. {where}")],
+        [ft.Text(f"{why or 'Escale reads tickets on Linux.'} {where}")],
         [ft.FilledButton("OK", on_click=on_close)],
     )
