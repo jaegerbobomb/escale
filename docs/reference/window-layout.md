@@ -38,7 +38,7 @@ Cards come in three densities:
 |---|---|---|
 | Compact | the booking is over | one line: icon, name, day and time |
 | Detailed | every other booking | times, places, platform, seat, duration; the next one outlined in blue |
-| Disruption | the booking is cancelled | a red "CANCELLED" band, the details, and what can be done: **Manage booking on …** when the ticket has the seller's link, and **Ticket** |
+| Disruption | the booking is cancelled | a red "CANCELLED" band, the details, and what can be done: **Find another connection…** for a train or a bus, **Manage booking on …** when the ticket has the seller's link, and **Ticket** |
 
 A rental car shows two cards, as in KDE Itinerary: **Rental Car Pick-up** at the
 pick-up time and place, with the drop-off time, and **Rental Car Drop-off** at the

@@ -23,6 +23,7 @@ from escale_core.account import Account
 from escale_core.adapters.fake_extractor import FakeExtractor
 from escale_core.adapters.fake_nextcloud import FakeNextcloud
 from escale_core.barcodes import Found
+from escale_core.connections import Journey, Query, Ride, Stop, guarded
 from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Imported, Importer, reservation_from_jsonld
@@ -564,6 +565,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/event-find-candidates": None,
     "/event-find-filled": None,
     "/trip-cancelled": None,
+    "/connections": None,
+    "/connections-off": None,
     "/trip-later": None,
     "/trip-car": None,
     "/trip-new-train": None,
@@ -778,6 +781,63 @@ SCAN_ROUTES = ("/scan-detail", "/scan-camera", "/scan-refused", "/scan-new-event
 camera refused, and a new event whose QR code was scanned."""
 
 
+CONNECTION_ROUTES = ("/connections", "/connections-off")
+"""S042a: the other connections for the cancelled first train; live trains off."""
+
+
+def _ride(name: str, origin: str, leaves: str, destination: str, arrives: str) -> Ride:
+    return Ride(
+        "train",
+        name,
+        Stop(origin, datetime.fromisoformat(leaves)),
+        Stop(destination, datetime.fromisoformat(arrives)),
+    )
+
+
+class DemoPlanner:
+    """Made-up journeys from Paris to London for the screenshots (S042a)."""
+
+    async def plan(self, query: Query) -> list[Journey]:
+        nord, pancras, lille = "Paris Gare du Nord", "London St Pancras", "Lille Europe"
+        return [
+            Journey(
+                (
+                    _ride(
+                        "ES 9016", nord, "2026-07-08T09:13+02:00", pancras, "2026-07-08T10:30+01:00"
+                    ),
+                )
+            ),
+            Journey(
+                (
+                    _ride(
+                        "TGV 7031", nord, "2026-07-08T09:16+02:00", lille, "2026-07-08T10:20+02:00"
+                    ),
+                    _ride(
+                        "ES 9112",
+                        lille,
+                        "2026-07-08T10:35+02:00",
+                        pancras,
+                        "2026-07-08T11:06+01:00",
+                    ),
+                )
+            ),
+            Journey(
+                (
+                    _ride(
+                        "ES 9020", nord, "2026-07-08T10:13+02:00", pancras, "2026-07-08T11:31+01:00"
+                    ),
+                )
+            ),
+            Journey(
+                (
+                    _ride(
+                        "ES 9024", nord, "2026-07-08T12:13+02:00", pancras, "2026-07-08T13:30+01:00"
+                    ),
+                )
+            ),
+        ]
+
+
 class DemoBarcodes:
     """Codes "found" in the chosen file, without zxing-cpp (S026a)."""
 
@@ -841,6 +901,7 @@ async def run(page: ft.Page) -> None:
         "/inbox-sheet",
         "/inbox-remove",
         "/trip-cancelled",
+        *CONNECTION_ROUTES,
         "/trip-later",
         "/trip-car",
         "/trip-new-train",
@@ -866,7 +927,7 @@ async def run(page: ft.Page) -> None:
         if route in (*BARCODE_ROUTES, *SCAN_ROUTES):  # S026a: the first train, no code
             kept = {k: v for k, v in elements[0]["reservedTicket"].items() if k != "ticketToken"}
             elements[0] = {**elements[0], "reservedTicket": kept}
-        if route == "/trip-cancelled":
+        if route in ("/trip-cancelled", *CONNECTION_ROUTES):
             elements[0] = {
                 **elements[0],
                 "reservationStatus": "http://schema.org/ReservationCancelled",
@@ -994,7 +1055,8 @@ async def run(page: ft.Page) -> None:
         sources.set(WEATHER, True)
     if route == "/flight-pass-updates":
         sources.set(PASS_UPDATES, True)
-    if route in ("/trip-live", "/trip-delayed", "/trip-cancelled-live"):  # S038, S040b
+    if route in ("/trip-live", "/trip-delayed", "/trip-cancelled-live", "/connections"):
+        # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
     account = Account(
         settings,
@@ -1049,6 +1111,11 @@ async def run(page: ft.Page) -> None:
         pass_changes=changes,
         inbox=inbox,
         barcodes=DemoBarcodes(route) if route in (*BARCODE_ROUTES, *SCAN_ROUTES) else None,
+        planner=guarded(
+            DemoPlanner(),
+            lambda: sources.enabled(TRANSIT_LIVE),
+            clock or (lambda: datetime.now().astimezone()),
+        ),
     )
     shell.mount(page)
     await shell.refresh()
@@ -1087,6 +1154,8 @@ async def run(page: ft.Page) -> None:
         shell._on_move(None)  # S036c
     elif route == "/trip-delete":
         shell._on_delete(None)  # S036d
+    elif route in CONNECTION_ROUTES and shell.trip is not None:  # S042a
+        await shell.find_connections(shell.trip.reservations[0])
     elif route in BARCODE_ROUTES and shell.trip is not None:  # S026a
         shell.open_detail(shell.trip.reservations[0])
         if route != "/barcode-add":

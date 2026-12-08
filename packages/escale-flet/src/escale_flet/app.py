@@ -16,7 +16,9 @@ from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.adapters.nextcloud_dav import NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
+from escale_core.adapters.transitous_planner import TransitousPlanner
 from escale_core.barcodes import reader
+from escale_core.connections import guarded
 from escale_core.documents import Documents
 from escale_core.importer import Importer
 from escale_core.inbox import Inbox
@@ -169,6 +171,12 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         places=OpenStreetMap(allowed=lambda: sources.enabled(OSM_PLACES)),
         weather=MetNorway(allowed=lambda: sources.enabled(WEATHER)),
         live=Transitous(allowed=lambda: sources.enabled(TRANSIT_LIVE)),
+        # S042a, ADR-0014: another provider is another adapter here
+        planner=guarded(
+            TransitousPlanner(),
+            allowed=lambda: sources.enabled(TRANSIT_LIVE),
+            clock=lambda: datetime.now(UTC),
+        ),
         google_links=GoogleLinks(allowed=lambda: sources.enabled(GOOGLE_LINKS)),
         options=settings,
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES)),

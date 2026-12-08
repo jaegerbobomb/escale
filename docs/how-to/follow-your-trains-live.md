@@ -21,10 +21,23 @@ changed is shown in red. A train the operator cancelled becomes a red **Cancelle
 card. While the app is open, Escale asks again every two minutes for a train that leaves
 within the next three hours or is under way; nothing is asked in the background.
 
+## Find another connection
+
+When a train or a bus is cancelled, its card offers **Find another connection…**; any
+train's or bus's detail has it too, in its menu (⋮). A sheet lists the next journeys
+Transitous finds from the booked departure station to the booked arrival station, from
+the booked time (or from now, once it has passed): the times, the trains or buses, the
+changes and how long it takes. Cancelled journeys are left out. With live trains off,
+the sheet says so and nothing is asked. Picking a journey in the sheet comes later.
+
+Escale asks at most six times a minute, and the same question within two minutes is
+answered from what it already has.
+
 **Refresh** is greyed out when there is nothing to ask: the service is off, or the
 trip has no train or bus still to come. Its tooltip says which.
 
 What is sent: the stations' coordinates (or their names), the day and time of your
-trains, then the trip Transitous found. Nothing else about you or your bookings.
+trains, then the trip Transitous found; to find another connection, the two stations'
+coordinates (or names) and the time to leave from. Nothing else about you or your bookings.
 Coverage is best for SNCF trains, RER and Transilien, and NS; see
 [Online services](../reference/online-services.md).
