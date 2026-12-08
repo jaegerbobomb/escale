@@ -28,7 +28,7 @@ from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
-from escale_core.importer import Importer, compare
+from escale_core.importer import Importer, compare, counterpart
 from escale_core.inbox import Inbox
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
@@ -2429,8 +2429,11 @@ class Shell:
 
         store = self.store
         stored = await store.reservations()
-        trips = destinations(
-            stored, result.reservations, await store.trip_names(), await store.trip_ids()
+        trips = destinations(  # a booking Escale has stays in its trip (S079)
+            stored,
+            [counterpart(stored, r) for r in result.reservations],
+            await store.trip_names(),
+            await store.trip_ids(),
         )
         changes = compare(stored, result.reservations)
         self._show_sheet(

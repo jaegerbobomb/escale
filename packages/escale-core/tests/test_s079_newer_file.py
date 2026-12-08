@@ -10,7 +10,7 @@ from pytest_bdd import given, scenario, then, when
 
 from escale_core.adapters.fake_extractor import FakeExtractor
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult
-from escale_core.importer import Imported, Importer, compare, refreshed
+from escale_core.importer import Change, Imported, Importer, compare, refreshed
 from escale_core.importer import reservation_from_jsonld as parsed
 from escale_core.store import InMemoryReservationStore
 
@@ -49,6 +49,7 @@ class World:
         self.store = InMemoryReservationStore()
         self.importer = Importer(FakeExtractor([]), self.store)
         self.imported: Imported | None = None
+        self.changes: list[Change] = []
 
     def keep(self, raw: dict[str, Any]) -> None:
         asyncio.run(self.store.add(None, [reservation(raw)]))
@@ -148,3 +149,136 @@ def test_compare_says_new_ticket_updated_or_same() -> None:
         reservation({**train(), "reservationNumber": "OTHER", "modifiedTime": "2027-01-01"}),
     ]
     assert compare(stored, incoming) == ["ticket", "same", "new", "updated"]
+
+
+# --- a booking known only by its day (KDE's scanned boarding pass) ---
+
+
+def flight(day_only: bool = False, name: str = "Jane Doe", **ticket: Any) -> dict[str, Any]:
+    """AF 719 as Escale keeps it, or, ``day_only``, as KDE Itinerary keeps a boarding
+    pass it scanned on its own: the day, no time, the name in the barcode's capitals."""
+    trip: dict[str, Any] = {
+        "@type": "Flight",
+        "airline": {"@type": "Airline", "iataCode": "AF"},
+        "flightNumber": "719",
+        "departureAirport": {"@type": "Airport", "iataCode": "DSS"},
+        "arrivalAirport": {"@type": "Airport", "iataCode": "CDG"},
+    }
+    if day_only:
+        trip["departureDay"] = "2026-12-07"
+    else:
+        trip["departureTime"] = "2026-12-07T23:55:00+00:00"
+        trip["arrivalTime"] = "2026-12-08T07:30:00+01:00"
+    raw: dict[str, Any] = {
+        "@type": "FlightReservation",
+        "reservationNumber": "Y5D95Y",
+        "underName": {"@type": "Person", "name": name},
+        "reservationFor": trip,
+    }
+    if ticket:
+        raw["reservedTicket"] = {"@type": "Ticket", **ticket}
+    return raw
+
+
+PASS = "aztecCode:M1DOE/JANE"
+
+
+def scanned() -> dict[str, Any]:
+    return flight(day_only=True, name="JANE DOE", ticketToken=PASS)
+
+
+@scenario("S079.feature", "A boarding pass known only by its day")
+def test_a_boarding_pass_known_only_by_its_day() -> None:
+    pass
+
+
+@given("a saved flight with its departure time and no ticket")
+def saved_flight(world: World) -> None:
+    world.keep(flight())
+
+
+@when(
+    "a file holds the same flight known only by its day, with its boarding pass and the "
+    "traveller's name in capitals"
+)
+def file_with_day_only(world: World) -> None:
+    world.changes = compare(asyncio.run(world.store.reservations()), [reservation(scanned())])
+
+
+@then("the confirmation says the flight gets its ticket")
+def says_ticket(world: World) -> None:
+    assert world.changes == ["ticket"]
+
+
+@then("after confirming, the flight keeps its departure time and has the boarding pass barcode")
+def keeps_time_and_gets_pass(world: World) -> None:
+    world.confirm(scanned())
+    [r] = asyncio.run(world.store.reservations())
+    assert r.raw["reservedTicket"]["ticketToken"] == PASS
+    assert r.departure is not None and r.departure.time is not None
+    assert r.departure.time.isoformat() == "2026-12-07T23:55:00+00:00"
+
+
+@scenario("S079.feature", "A copy known only by its day is removed")
+def test_a_copy_known_only_by_its_day_is_removed() -> None:
+    pass
+
+
+@given("a saved flight with its departure time, and a copy of it known only by its day")
+def saved_flight_and_copy(world: World) -> None:
+    world.keep(flight())
+    world.keep(scanned())
+
+
+@when("a file with the flight's boarding pass, known only by its day, is imported and confirmed")
+def confirm_day_only(world: World) -> None:
+    world.confirm(scanned())
+
+
+@then("the flight has the boarding pass barcode")
+def flight_has_pass(world: World) -> None:
+    [r] = [s for s in asyncio.run(world.store.reservations()) if s.departure and s.departure.time]
+    assert r.raw["reservedTicket"]["ticketToken"] == PASS
+
+
+@then("the copy is gone")
+def copy_gone(world: World) -> None:
+    assert len(asyncio.run(world.store.reservations())) == 1
+
+
+@then("Escale says one booking was updated and one copy removed")
+def says_updated_and_removed(world: World) -> None:
+    assert world.imported == Imported(updated=1, removed=1)
+
+
+def test_another_flight_number_is_another_booking(world: World) -> None:
+    world.keep(flight())
+    other = scanned()
+    other["reservationFor"]["flightNumber"] = "718"
+    assert world.confirm(other) == Imported(added=1)
+
+
+def test_another_traveller_is_another_booking(world: World) -> None:
+    world.keep(flight())
+    assert world.confirm(flight(day_only=True, name="JOHN DOE", ticketToken=PASS)) == Imported(
+        added=1
+    )
+
+
+def test_a_day_only_copy_alone_is_still_nothing_new(world: World) -> None:
+    world.keep(scanned())
+    assert world.confirm(scanned()) == Imported(same=1)
+
+
+def test_a_time_saved_in_another_zone_still_matches_its_day(world: World) -> None:
+    saved = flight()
+    saved["reservationFor"]["departureTime"] = "2026-12-08T00:55:00+01:00"  # Paris
+    world.keep(saved)
+    assert world.confirm(scanned()) == Imported(updated=1)
+
+
+def test_two_days_apart_is_another_booking(world: World) -> None:
+    world.keep(flight())
+    other = scanned()
+    other["reservationFor"]["departureDay"] = "2026-12-09"
+    assert world.confirm(other) == Imported(added=1)

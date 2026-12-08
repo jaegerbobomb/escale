@@ -32,6 +32,13 @@ scanned your boarding pass there. The file's values win over Escale's; a value t
 leaves empty keeps Escale's, so a seat corrected by hand stays unless the file gives
 another one.
 
+A boarding pass that KDE Itinerary scanned on its own often has only the flight's day,
+no time, and the name in capitals. It still updates the flight Escale has when the
+reference, the flight number, the traveller and the day match (a day apart at most);
+the flight keeps its time. A copy of it that an import before 0.84.1 saved separately,
+with no time and so in no trip, is removed then: the message says
+**1 duplicate removed**.
+
 Before you confirm, the booking's card says what will happen, under **In Escale**:
 **Gets its ticket**, **Updated** or **Nothing new**. When nothing in the file is new,
 the button says **Update**. Once confirmed, a message at the bottom says how many

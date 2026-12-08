@@ -100,12 +100,19 @@ _KNOWN: dict[Change, str] = {
 
 def imported_text(done: Imported) -> str | None:
     """The toast once an import is confirmed (S079); ``None`` when no booking came."""
+    removed = (
+        f", {done.removed} duplicate{'s' if done.removed > 1 else ''} removed"
+        if done.removed
+        else ""
+    )
     if done.added and done.updated:
-        return f"{_bookings(done.added)} added, {done.updated} updated."
+        return f"{_bookings(done.added)} added, {done.updated} updated{removed}."
     if done.added:
-        return f"{_bookings(done.added)} added."
+        return f"{_bookings(done.added)} added{removed}."
     if done.updated:
-        return f"{_bookings(done.updated)} updated."
+        return f"{_bookings(done.updated)} updated{removed}."
+    if done.removed:
+        return f"Nothing new: already in Escale{removed}."
     return "Nothing new: already in Escale." if done.same else None
 
 

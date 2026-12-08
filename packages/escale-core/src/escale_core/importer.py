@@ -8,8 +8,8 @@ import hashlib
 import mimetypes
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
-from datetime import UTC, datetime
+from dataclasses import dataclass, replace
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -215,21 +215,87 @@ def _change(ours: ExtractedReservation | None, theirs: ExtractedReservation) -> 
     return "ticket" if not _token(ours.raw) and _token(merged) else "updated"
 
 
+def _fold(value: object) -> str:
+    return "".join(str(value).split()).casefold() if isinstance(value, str | int) else ""
+
+
+def _day(r: ExtractedReservation, trip: Mapping[str, Any]) -> date | None:
+    if r.departure is not None and r.departure.time is not None:
+        return r.departure.time.date()
+    try:
+        return date.fromisoformat(str(trip.get("departureDay")))
+    except ValueError:
+        return None
+
+
+def _journey(r: ExtractedReservation) -> tuple[tuple[str, str, str, str], date] | None:
+    """A transport told apart without its time, as KDE Itinerary merges a boarding pass
+    it scanned on its own (S079): type, reference, flight or train number and
+    travellers, case ignored, and its day. ``None`` when one of them is missing."""
+    trip = r.raw.get("reservationFor")
+    if not isinstance(trip, Mapping) or trip.get("@type") not in _ENDS:
+        return None
+    number = _fold(trip.get("flightNumber") or trip.get("trainNumber") or trip.get("busNumber"))
+    airline = trip.get("airline")
+    code = _fold(airline.get("iataCode")) if isinstance(airline, Mapping) else ""
+    if number and not number.startswith(code):
+        number = code + number
+    day = _day(r, trip)
+    if not r.reference or not number or day is None:
+        return None
+    return (r.type, _fold(r.reference), number, _who(r.raw).casefold()), day
+
+
+def _dated(r: ExtractedReservation) -> bool:
+    return r.departure is not None and r.departure.time is not None
+
+
+def _close(a: tuple[tuple[str, str, str, str], date] | None, b: tuple[Any, date]) -> bool:
+    """The same journey, a day apart at most: a saved time may be in another zone than
+    the departure's, where the day can differ."""
+    return a is not None and a[0] == b[0] and abs((a[1] - b[1]).days) <= 1
+
+
+def _match(
+    stored: Sequence[ExtractedReservation], r: ExtractedReservation
+) -> tuple[ExtractedReservation | None, tuple[ExtractedReservation, ...]]:
+    """The saved booking ``r`` is (S079), and the saved copies known only by their day
+    that it makes needless. A transport known only by its day is the saved one with a
+    time around that day, when exactly one matches."""
+    exact = next((s for s in stored if identity(s) == identity(r)), None)
+    journey = _journey(r)
+    if journey is None or _dated(r):
+        return exact, ()
+    dated = [s for s in stored if _dated(s) and _close(_journey(s), journey)]
+    if len(dated) != 1:
+        return exact, ()
+    copies = tuple(s for s in stored if not _dated(s) and _journey(s) == journey)
+    return dated[0], copies
+
+
+def counterpart(
+    stored: Sequence[ExtractedReservation], r: ExtractedReservation
+) -> ExtractedReservation:
+    """The saved booking an imported one updates, or the imported one when it is new."""
+    return _match(stored, r)[0] or r
+
+
 def compare(
     stored: Sequence[ExtractedReservation], incoming: Sequence[ExtractedReservation]
 ) -> list[Change]:
     """For each booking of an import, what confirming it would do (S079)."""
-    known = {identity(r): r for r in stored}
-    return [_change(known.get(identity(r)), r) for r in incoming]
+    return [_change(_match(stored, r)[0], r) for r in incoming]
 
 
 @dataclass(frozen=True)
 class Imported:
-    """What a confirmed import did (S079): bookings added, updated, and unchanged."""
+    """What a confirmed import did (S079): bookings added, updated, unchanged, and saved
+    copies known only by their day that were removed."""
 
     added: int = 0
     updated: int = 0
     same: int = 0
+    removed: int = 0
 
 
 def _who(raw: Mapping[str, Any]) -> str:
@@ -320,10 +386,13 @@ class Importer:
         if not result.reservations:
             return Imported()
         reservations, renewed, unchanged = await self._renewed(result)
-        known = {identity(r): r for r in await self._store.reservations()}
+        stored = await self._store.reservations()
         added = updated = 0
+        saved: list[ExtractedReservation] = []
+        needless: dict[str, ExtractedReservation] = {}
         for r in reservations:
-            ours = known.get(identity(r))
+            ours, copies = _match(stored, r)
+            needless.update((identity(c), c) for c in copies)
             change = _change(ours, r)
             if change == "new":
                 added += 1
@@ -334,6 +403,13 @@ class Importer:
                 newer = reservation_from_jsonld(refreshed(ours.raw, r.raw), ours.subject_of)
                 if newer is not None and newer.raw != ours.raw:
                     await self._store.replace(ours, newer)
+                    ours = newer
+            if ours is None or identity(ours) == identity(r):
+                saved.append(r)
+            else:  # known by its day only: the saved booking gets the file's documents
+                saved.append(replace(ours, subject_of=(*ours.subject_of, *r.subject_of)))
+        if needless:
+            await self._store.delete(list(needless.values()))
         if result.documents:
             folder = Path(tempfile.mkdtemp(prefix="escale-import-"))
             for n, (document, content) in enumerate(result.documents):
@@ -341,5 +417,5 @@ class Importer:
                 source.parent.mkdir()
                 source.write_bytes(content)
                 await self._store.add(document, (), source)
-        await self._store.add(result.document, reservations, result.source)
-        return Imported(added, updated + renewed, unchanged)
+        await self._store.add(result.document, saved, result.source)
+        return Imported(added, updated + renewed, unchanged, len(needless))
