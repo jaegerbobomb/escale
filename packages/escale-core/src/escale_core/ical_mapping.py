@@ -26,7 +26,7 @@ from escale_core.documents import jsonld, split
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime, reservation_from_jsonld
 from escale_core.stays import address
-from escale_core.trips import span
+from escale_core.trips import day_only, span
 
 PAYLOAD = "X-KDE-KITINERARY-RESERVATION"
 ALARM = "X-ESCALE-ALARM"
@@ -152,7 +152,11 @@ def to_event(
     event.add("DTSTAMP", datetime.now(UTC))
     event.add("SUMMARY", summary(first))
     start, end = timing
-    if first.type == "LodgingReservation":
+    day = day_only(first)
+    if day is not None:  # known only by its day (S080): an all-day event
+        event.add("DTSTART", day)
+        event.add("DTEND", day + timedelta(days=1))
+    elif first.type == "LodgingReservation":
         checkout = parse_datetime(first.raw.get("checkoutTime"))
         last = checkout.date() if checkout else start.date()
         event.add("DTSTART", start.date())

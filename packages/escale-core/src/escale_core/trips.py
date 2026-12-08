@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from escale_core.extraction import ExtractedReservation
@@ -74,8 +74,30 @@ def span(reservation: ExtractedReservation) -> tuple[datetime, datetime] | None:
         end = parse_datetime(raw.get("endTime")) or parse_datetime(target.get("endDate"))
     start = start or end
     if start is None:
-        return None
+        known = day_only(reservation)
+        if known is None:
+            return None
+        start = parse_datetime(f"{known.isoformat()}T23:59:59")  # KDE's sortutil (S080)
+        if start is None:
+            return None
     return start, max(end or start, start)
+
+
+def day_only(reservation: ExtractedReservation) -> date | None:
+    """The day of a flight or train known only by it (KItinerary's ``departureDay``, on
+    ``Flight`` and ``TrainTrip``, S080): ``None`` when it has a time, or no day."""
+    if reservation.departure is not None and reservation.departure.time is not None:
+        return None
+    target = _mapping(reservation.raw.get("reservationFor"))
+    try:
+        return date.fromisoformat(str(target.get("departureDay")))
+    except ValueError:
+        return None
+
+
+def undated(reservations: Iterable[ExtractedReservation]) -> tuple[ExtractedReservation, ...]:
+    """The bookings in no trip, having no date at all: listed apart, never hidden (S080)."""
+    return tuple(r for r in reservations if span(r) is None)
 
 
 def _town(place: object) -> str | None:
@@ -242,7 +264,8 @@ def group(
     names: Mapping[str, str] | None = None,
     ids: Mapping[str, str] | None = None,
 ) -> list[Trip]:
-    """Trips and outings, in time order; reservations without any time are left out.
+    """Trips and outings, in time order; a booking with no date at all is left out, for
+    ``undated`` to list (S080).
     ``names``: the names the user gave (booking identity -> name, S036a); a trip with
     one is called so instead of its town. ``ids``: the trips the user merged or split
     (booking identity -> trip id, S036b), which win over Escale's grouping."""

@@ -141,6 +141,10 @@ VIEWS: dict[str, str] = {
     # A weekend in Paris when the clocks go back; the London trip shows its two zones (S050).
     "trip-dst": "/trip-dst",
     "trip-dakar": "/trip-dakar",
+    "trip-day-only": "/trip-day-only",
+    "trips-undated": "/trips-undated",
+    "undated-list": "/undated-list",
+    "undated-detail": "/undated-detail",
     "trip-border": "/trip-border",
     "welcome": "/welcome",
     "trip-weather": "/trip-weather",
