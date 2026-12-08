@@ -13,7 +13,8 @@ import pytest
 from pytest_bdd import given, scenario, then, when
 
 from escale_core.adapters.fake_extractor import FakeExtractor
-from escale_core.importer import Importer
+from escale_core.extraction import ExtractedReservation
+from escale_core.importer import Importer, reservation_from_jsonld
 from escale_core.store import InMemoryReservationStore
 from escale_core.tickets import ticket_of
 from escale_flet.shell import Shell
@@ -154,3 +155,41 @@ def test_a_new_and_an_updated_booking_are_both_counted(world: World) -> None:
     assert "Gets its ticket" in shown
     world.confirms("Add to trip")
     assert world.toast() == "1 booking added, 1 updated."
+
+
+def boarding_pass() -> dict[str, Any]:
+    """The flight as KDE Itinerary keeps a boarding pass it scanned on its own: the day,
+    no time, the name in capitals (the maintainer's export, 2026-12-08)."""
+    raw = flight(TOKEN)
+    trip = raw["reservationFor"]
+    del trip["departureTime"], trip["arrivalTime"]
+    trip["departureDay"] = "2027-12-07"
+    raw["underName"] = {"@type": "Person", "name": "JANE DOE"}
+    return raw
+
+
+def test_a_boarding_pass_known_by_its_day_updates_the_flight_in_its_trip(world: World) -> None:
+    flight_without_ticket(world)
+    shown = world.opens("scanned.itinerary", boarding_pass())
+    assert "Gets its ticket" in shown
+    assert "New trip" not in shown
+    world.confirms("Update")
+    assert world.toast() == "1 booking updated."
+    [stored] = asyncio.run(world.store.reservations())
+    assert ticket_of(stored).barcode is not None
+    assert stored.departure is not None and stored.departure.time is not None
+
+
+def parsed(raw: dict[str, Any]) -> ExtractedReservation:
+    r = reservation_from_jsonld(raw, ())
+    assert r is not None
+    return r
+
+
+def test_the_copy_an_older_import_left_is_removed(world: World) -> None:
+    flight_without_ticket(world)
+    asyncio.run(world.store.add(None, [parsed(boarding_pass())]))
+    world.opens("scanned.itinerary", boarding_pass())
+    world.confirms("Update")
+    assert world.toast() == "1 booking updated, 1 duplicate removed."
+    assert len(asyncio.run(world.store.reservations())) == 1

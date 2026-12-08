@@ -279,7 +279,7 @@ def destinations(
     """For each of ``new`` (an import to confirm, S004): the trip or outing it would join
     among ``existing``'s, or a new one, and of which kind."""
     known = {identity(r) for r in existing}
-    trips = group([*existing, *new], names, ids)
+    trips = group([*existing, *(r for r in new if identity(r) not in known)], names, ids)
     found: list[Destination] = []
     for r in new:
         key = identity(r)

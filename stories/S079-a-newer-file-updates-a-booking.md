@@ -6,7 +6,7 @@ depends_on: [S004, S014, S028]
 status: done
 estimate: M
 bdd: true
-updated: "2026-12-07"
+updated: "2026-12-08"
 released_in: "0.83.0"
 ---
 
@@ -58,6 +58,21 @@ released_in: "0.83.0"
 * **When** it is imported again and confirmed
 * **Then** Escale says nothing was new
 
+### Scenario: A boarding pass known only by its day
+
+* **Given** a saved flight with its departure time and no ticket
+* **When** a file holds the same flight known only by its day, with its boarding pass and the traveller's name in capitals
+* **Then** the confirmation says the flight gets its ticket
+* **And** after confirming, the flight keeps its departure time and has the boarding pass barcode
+
+### Scenario: A copy known only by its day is removed
+
+* **Given** a saved flight with its departure time, and a copy of it known only by its day
+* **When** a file with the flight's boarding pass, known only by its day, is imported and confirmed
+* **Then** the flight has the boarding pass barcode
+* **And** the copy is gone
+* **And** Escale says one booking was updated and one copy removed
+
 ## Notes
 
 - 2026-12-07: reported by the maintainer. A boarding pass scanned in KDE Itinerary on
@@ -81,3 +96,14 @@ released_in: "0.83.0"
   row; the button says "Update" when nothing is new but something changes. Tests:
   `test_s079_newer_file.py` (core), `test_s079_import_updates.py` (sheet and toast).
   S004's test of a confirmed import now finds the toast where it found no dialog.
+- 2026-12-08: the maintainer's export (KDE Itinerary 26.08.3, Android) still gave
+  "Nothing new". The boarding pass scanned in KDE was a booking of its own, not merged
+  into the flight: same reference, but no `departureTime`, only
+  `reservationFor.departureDay`, and the name in capitals ("JANE DOE" style, from the
+  barcode). Escale's identity (type, reference, departure time, travellers) told it
+  apart from the flight. The first import, before 0.83.0, had saved it as a second
+  booking; with no time it is in no trip, so nothing showed. Fix, as KDE's own merge
+  does it: a transport known only by its day is the same booking as a saved one with
+  the same type, reference, flight or train number, day and travellers (case ignored).
+  The saved booking takes the file's values and keeps its time. A saved copy known only
+  by its day is removed, as chosen by the maintainer ("Remove it").

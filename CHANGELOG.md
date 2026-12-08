@@ -6,6 +6,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.84.1] - 2026-12-08
+
+### Fixed
+
+- A boarding pass that KDE Itinerary scanned on its own, exported to `.itinerary`, did
+  not give the flight its ticket: it had only the flight's day, no time, and the name in
+  capitals, so Escale took it for another booking and saved it apart, with no time and
+  so in no trip (S079). It now updates the flight when the reference, flight number,
+  traveller (case ignored) and day (a day apart at most) match; the flight keeps its
+  time and stays in its trip. A copy an earlier import saved this way is removed, and
+  the message says so.
+
 ## [0.84.0] - 2026-12-07
 
 ### Added
@@ -1015,7 +1027,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.84.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.84.1...HEAD
+[0.84.1]: https://github.com/jaegerbobomb/escale/compare/v0.84.0...v0.84.1
 [0.84.0]: https://github.com/jaegerbobomb/escale/compare/v0.83.0...v0.84.0
 [0.83.0]: https://github.com/jaegerbobomb/escale/compare/v0.82.1...v0.83.0
 [0.82.1]: https://github.com/jaegerbobomb/escale/compare/v0.82.0...v0.82.1
