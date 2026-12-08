@@ -3,8 +3,9 @@ id: S026a
 title: "Add a barcode from a picture or PDF"
 epic: import
 depends_on: [S015]
-status: todo
+status: done
 estimate: M
+released_in: 0.84.0
 bdd: true
 updated: "2026-12-07"
 ---
@@ -19,11 +20,14 @@ updated: "2026-12-07"
 
 - Part one of S026, after investigation #90: the decoder, and a picture or a PDF as the
   source. No camera here (S026b).
-- On a reservation's detail: "Add barcode" → the file chooser (an image or a PDF).
-  Also in the editor of a new event (S031a), for a ticket just bought.
-- Core: `escale_core.barcodes.decode(image bytes) -> list[Barcode]` behind an adapter.
-  Linux: **`zxing-cpp`** (PyPI, Apache-2.0, prebuilt wheels): QR, Aztec, PDF417,
-  DataMatrix, 1D. It is also what KItinerary decodes with.
+- On a reservation's detail: "Add barcode…" → the file chooser (an image or a PDF).
+  Offered when the booking has no barcode yet, and not for stays.
+- Core: `escale_core.barcodes`: a `BarcodeReader` port, `read(path) -> list[Found]`,
+  and its adapter `zxing_reader()`. Linux: **`zxing-cpp`** (PyPI, Apache-2.0, prebuilt
+  wheels): QR, Aztec, PDF417, Code 128. It is also what KItinerary decodes
+  with. `zxing-cpp` and Pillow are an optional extra of `escale-core` (`barcodes`),
+  imported lazily: without them the reader is `None` and the action keeps the file in
+  the Inbox, as on a phone.
 - A PDF page is rendered with `pdftoppm` (poppler, on GNOME systems) in a subprocess,
   not PyMuPDF (AGPL).
 - The content goes to `reservedTicket.ticketToken` with KItinerary's prefix (`qrCode:`,
@@ -69,3 +73,10 @@ updated: "2026-12-07"
     nothing. A venue's QR code holds no booking: only "Add barcode" can keep it.
 - Not checked: photos of real tickets taken at an angle, or real UIC 918.3 rail tickets.
 - 2026-12-07: split validated by the maintainer ("Oui je valide").
+- 2026-12-07: "Add barcode" in the editor of a new event (S031a) moved to S026b, whose
+  museum scenario needs it; this story covers a booking that already exists.
+- Delivered in 0.84.0. `pdftoppm` renders at 200 dpi; one page or picture may give the
+  same code twice, kept once. Codes the full-screen ticket cannot draw yet (Data
+  Matrix, 1D codes other than Code 128) are left out: the picture is not kept, so they
+  would be lost behind an empty ticket. A picture holding only such a code gets "No
+  barcode found".

@@ -11,7 +11,9 @@ The code is drawn from the copy of the ticket kept on this device: no network is
 needed, in a tunnel or abroad.
 
 If the booking has no code, or a Data Matrix code that Escale cannot draw yet, the view
-offers **Open the original document** instead: the PDF or file you imported.
+offers **Open the original document** instead: the PDF or file you imported. A booking
+with no code can get one from a picture or a PDF: see
+[Add a ticket's barcode](add-a-ticket-barcode.md).
 
 Hotels and restaurants have no **Ticket**: what you imported for them is a booking, not
 something to scan. Open the booking and use **Booking document** to see the file. On a

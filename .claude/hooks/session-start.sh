@@ -4,7 +4,7 @@ set -euo pipefail
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
 cd "${CLAUDE_PROJECT_DIR:-$(pwd)}"
 if [ -f pyproject.toml ] && command -v uv >/dev/null 2>&1; then
-  uv sync --all-packages >/dev/null
+  uv sync --all-packages --extra barcodes >/dev/null  # the barcode reader (S026a)
 fi
 # Commits are the maintainer's: identity, sign-off and SSH signature (CLAUDE.md).
 # The environment rewrites ~/.gitconfig when a session (re)starts, possibly after this

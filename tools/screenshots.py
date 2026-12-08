@@ -42,6 +42,10 @@ VIEWS: dict[str, str] = {
     "import-outing": "/import-outing",
     # A newer file gives a stored flight its ticket: the sheet, then the toast (S079).
     "import-update": "/import-update",
+    # "Add barcode…" on a train's detail, two codes found in a file, one added (S026a).
+    "barcode-add": "/barcode-add",
+    "barcode-choose": "/barcode-choose",
+    "barcode-added": "/barcode-added",
     "import-updated": "/import-updated",
     "import-phone": "/import-phone",
     # The current trip, 40 minutes before its first train (S010b).

@@ -118,12 +118,13 @@ def detail_view(
     tracking: str | None = None,
     on_find: Action | None = None,
     changed: PassChange | None = None,
+    on_barcode: Action | None = None,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
     ``tracking``: whether a transport is followed live, or why not (S038). ``on_find``
     looks an event's or a table's place up in OpenStreetMap, ``on_map`` opens it
-    (S075a)."""
+    (S075a). ``on_barcode`` adds the ticket's code from a picture or a PDF (S026a)."""
     if r.type == "LodgingReservation":
         return ft.Column(
             stay_body(r, open_url, on_document, titled, on_map, on_complete),
@@ -133,6 +134,8 @@ def detail_view(
             data={"detail": r.reference},
         )
     secondary: list[tuple[ft.IconData, str, Action]] = []
+    if on_barcode is not None:  # S026a
+        secondary.append((ft.Icons.QR_CODE_2, "Add barcode…", on_barcode))
     if on_ticket is None and on_document is not None:
         secondary.append((ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document))
     if on_share is not None:

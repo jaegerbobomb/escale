@@ -7,6 +7,7 @@ keeps the selected tab across layouts.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import mimetypes
 import tempfile
@@ -22,6 +23,7 @@ import flet as ft
 from escale_core import flight_edit, stays, transit_edit, venue_edit
 from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
+from escale_core.barcodes import BarcodeReader, Found, UnreadableFile, token, with_token
 from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
@@ -54,6 +56,7 @@ from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER,
 from escale_core.statistics import summary, years
 from escale_core.stays import cancelled, new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
+from escale_core.tickets import ticket_of
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.transitous import Live, trackable
 from escale_core.travellers import known_travellers
@@ -69,6 +72,7 @@ from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import FolderWatch
 from escale_core.weather import DayWeather, MetNorway, trip_weather, weather_places
 from escale_flet.about import about_dialog
+from escale_flet.barcode_view import barcodes_sheet
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
@@ -367,6 +371,7 @@ class Shell:
         pass_updates: PassUpdates | None = None,
         pass_changes: PassChanges | None = None,
         inbox: Inbox | None = None,
+        barcodes: BarcodeReader | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -393,6 +398,8 @@ class Shell:
         self.last_sync: SyncOutcome | None = None
         """How the last sync run ended (S066)."""
         self.store: ReservationStore = store or importer.store
+        self.barcodes = barcodes
+        """Reads a ticket's code from a picture or a PDF, on Linux (S026a)."""
         self.clock: Callable[[], datetime] = clock or (lambda: datetime.now().astimezone())
         self.trip: Trip | None = None
         """The active trip, shown in "Current"."""
@@ -2234,6 +2241,46 @@ class Shell:
 
         return look_up
 
+    def _add_barcode(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
+        """Add the ticket's code from a picture or a PDF (S026a); ``None`` for a stay, a
+        booking that has one, or when nothing can read it. On a phone the file waits in
+        the Inbox for Escale on Linux."""
+        if r.type == "LodgingReservation" or ticket_of(r).barcode is not None:
+            return None
+        phone = self._phone()
+        if self.barcodes is None and not phone:
+            return None
+        reader = self.barcodes
+
+        async def add(_: Any) -> None:
+            path = await self.choose_file()
+            if path is None or self._page is None:
+                return
+            if phone or reader is None:
+                await self.keep_for_linux(path)
+                return
+            try:
+                found = await asyncio.to_thread(reader.read, path)
+            except UnreadableFile as error:
+                self._page.show_dialog(toast(str(error), self.width))
+                return
+            if not found:
+                self._page.show_dialog(toast(f"No barcode found in {path.name}.", self.width))
+                return
+
+            async def keep(f: Found) -> None:
+                self._close_sheet(None)
+                await self._replaced(r, with_token(r, token(f)))
+                if self._page is not None:
+                    self._page.show_dialog(toast("Barcode added.", self.width))
+
+            if len(found) == 1:
+                await keep(found[0])
+                return
+            self._show_sheet(barcodes_sheet(found, keep, self._close_sheet))
+
+        return add
+
     def _find_place(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
         """Look an event's venue or a table's restaurant up in OpenStreetMap; ``None``
         unless its source is on and the place has a name but no coordinates (S075a)."""
@@ -2466,6 +2513,7 @@ class Shell:
                     tracking=self.tracking(self.detail),
                     changed=self._seen_change(self.detail),
                     on_find=self._find_place(self.detail),
+                    on_barcode=self._add_barcode(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,
