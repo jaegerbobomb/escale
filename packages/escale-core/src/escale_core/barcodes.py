@@ -3,8 +3,10 @@
 The decoder is zxing-cpp (Apache-2.0), the library KItinerary uses too. It comes with
 the ``barcodes`` extra of ``escale-core``, on Linux only: there is no Android wheel
 (investigation #90), so the APK is built without it and nothing here imports it before
-a picture is read. A PDF's pages are rendered with ``pdftoppm`` (poppler) rather than
-with PyMuPDF, which is AGPL.
+a picture is read. On a phone the decoder is zbar (LGPL-2.1-or-later) through pyzbar
+(MIT), both built by Flet's mobile-forge (S026b, ADR-0013): QR and Code 128 codes only,
+from a picture; Aztec and PDF417 codes, and PDFs, are left to Escale on Linux. A PDF's
+pages are rendered with ``pdftoppm`` (poppler) rather than with PyMuPDF, which is AGPL.
 
 The content goes to the reservation's ``reservedTicket.ticketToken`` with KItinerary's
 prefix (``datatypes/token.cpp``), which ``tickets.parse_token`` reads back; binary
@@ -57,6 +59,9 @@ class Found:
 
 
 class BarcodeReader(Protocol):
+    complete: bool
+    """Whether it reads every code the ticket draws, and PDFs; the phone's does not."""
+
     def read(self, path: Path) -> list[Found]: ...
 
 
@@ -86,7 +91,14 @@ def zxing_reader() -> BarcodeReader | None:
     return ZxingReader()
 
 
+def reader() -> BarcodeReader | None:
+    """The best decoder installed: zxing-cpp on Linux, else zbar (a phone), else none."""
+    return zxing_reader() or zbar_reader()
+
+
 class ZxingReader:
+    complete = True
+
     def read(self, path: Path) -> list[Found]:
         """Every barcode the ticket can draw, in a picture or in a PDF's pages."""
         if path.suffix.lower() == ".pdf":
@@ -133,3 +145,52 @@ def _decode(path: Path) -> list[Found]:
 
 def _unique(found: Any) -> list[Found]:
     return list(dict.fromkeys(found))
+
+
+def zbar_reader() -> BarcodeReader | None:
+    """The phone's decoder, or ``None`` without pyzbar or its libzbar (S026b)."""
+    if importlib.util.find_spec("pyzbar") is None or importlib.util.find_spec("PIL") is None:
+        return None
+    try:
+        from pyzbar import zbar_library
+
+        zbar_library.load()
+    except (ImportError, OSError):
+        return None
+    return ZbarReader()
+
+
+_ZBAR: dict[str, BarcodeKind] = {"QRCODE": "qr", "CODE128": "code128"}
+"""zbar reads no Aztec code, and its PDF417 decoder is unfinished."""
+
+
+class ZbarReader:
+    complete = False
+
+    def read(self, path: Path) -> list[Found]:
+        """The QR and Code 128 codes in a picture; a PDF is for Escale on Linux."""
+        if path.suffix.lower() == ".pdf":
+            raise UnreadableFile("A PDF's barcode is read by Escale on Linux.")
+        from PIL import Image, UnidentifiedImageError
+        from pyzbar.pyzbar import ZBarSymbol, decode
+
+        try:
+            with Image.open(path) as image:
+                image.load()
+                results: list[Any] = decode(
+                    image.convert("L"), symbols=[ZBarSymbol.QRCODE, ZBarSymbol.CODE128]
+                )
+        except (UnidentifiedImageError, OSError) as error:
+            raise UnreadableFile(f"{path.name} is not a picture Escale can read.") from error
+        found: list[Found] = []
+        for result in results:
+            kind = _ZBAR.get(result.type)
+            if kind is None:
+                continue
+            data: bytes = result.data
+            try:
+                text: str | None = data.decode("utf-8")
+            except UnicodeDecodeError:
+                text = None
+            found.append(Found(kind, data, text))
+        return _unique(found)

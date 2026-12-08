@@ -12,7 +12,7 @@ import flet as ft
 import pytest
 from pytest_bdd import given, scenario, then, when
 
-from escale_core.barcodes import ZxingReader
+from escale_core.barcodes import BarcodeReader, ZxingReader
 from escale_core.importer import reservation_from_jsonld
 from escale_core.inbox import Inbox
 from escale_core.store import InMemoryReservationStore
@@ -75,6 +75,7 @@ class World:
         self.store = InMemoryReservationStore()
         self.file: Path | None = None
         self.inbox: Inbox | None = None
+        self.reader: BarcodeReader | None = ZxingReader()
 
     async def _chosen(self) -> Path | None:
         return self.file
@@ -89,7 +90,7 @@ class World:
             store=self.store,
             choose_file=self._chosen,
             clock=lambda: START - timedelta(days=1),
-            barcodes=ZxingReader(),
+            barcodes=self.reader,
             inbox=self.inbox,
         )
         self.shell.mount(cast(ft.Page, self.page))
@@ -223,8 +224,10 @@ def test_a_file_that_is_no_picture_is_said(world: World) -> None:
 
 
 def test_on_a_phone_the_picture_waits_in_the_inbox(world: World) -> None:
+    """A phone without a decoder (S026b brought one, for QR and Code 128 codes)."""
     world.keep(train())
     world.page.platform = ft.PagePlatform.ANDROID
+    world.reader = None
     world.inbox = Inbox(world.folder / "inbox")
     world.add_barcode(picture(world.folder / "screenshot.png", "TICKET-QR-42"))
     assert [i.name for i in world.inbox.items()] == ["screenshot.png"]

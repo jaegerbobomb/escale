@@ -16,7 +16,7 @@ from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.adapters.nextcloud_dav import NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
-from escale_core.barcodes import zxing_reader
+from escale_core.barcodes import reader
 from escale_core.documents import Documents
 from escale_core.importer import Importer
 from escale_core.inbox import Inbox
@@ -174,7 +174,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES)),
         pass_changes=PassChanges(data_dir / "pass-changes.json", lambda: datetime.now(UTC)),
         inbox=inbox,
-        barcodes=zxing_reader(),  # S026a: None without the barcodes extra (a phone)
+        barcodes=reader(),  # S026a: zxing-cpp on Linux; S026b: zbar on a phone
     )
     shell.mount(page)
     await shell.refresh()
