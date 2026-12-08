@@ -32,6 +32,8 @@ from escale_flet.theme import ON_OUTING_BAND, OUTING, OUTING_BAND
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 _TRANSPORT = {"TrainReservation", "FlightReservation", "BusReservation", "BoatReservation"}
+_PLANNED = {"TrainReservation", "BusReservation"}
+"""What a journey planner can replace (S042a)."""
 MAX_WIDTH = 720
 
 CARD_RADIUS = 14
@@ -495,22 +497,31 @@ def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = Non
     return ft.Row(row, spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
 
-def _recovery(r: ExtractedReservation, on_link: OnLink | None) -> list[ft.Control]:
-    """What can be done about a cancelled booking today: manage it on the seller's site.
-    Alternative connections come with S042."""
+def _recovery(
+    r: ExtractedReservation, on_link: OnLink | None, on_connections: OnTicket | None = None
+) -> list[ft.Control]:
+    """What can be done about a cancelled booking: look for another connection (S042a,
+    trains and buses) and manage it on the seller's site."""
+    buttons: list[ft.Control] = []
+    if on_connections is not None and r.type in _PLANNED:
+
+        async def find(_: Any) -> None:
+            await on_connections(r)
+
+        buttons.append(ft.FilledButton("Find another connection…", on_click=find))
     link = manage_link(r)
-    if on_link is None or link is None:
-        return []
+    if on_link is not None and link is not None:
 
-    async def manage(_: Any) -> None:
-        await on_link(link.url)
+        async def manage(_: Any) -> None:
+            await on_link(link.url)
 
-    return [
-        ft.Row(
-            [ft.FilledButton(f"Manage booking on {link.site}", on_click=manage)],
-            wrap=True,
+        label = f"Manage booking on {link.site}"
+        buttons.append(
+            ft.OutlinedButton(label, on_click=manage)
+            if buttons
+            else ft.FilledButton(label, on_click=manage)
         )
-    ]
+    return [ft.Row(buttons, wrap=True)] if buttons else []
 
 
 _WEATHER_ICONS = (
@@ -581,6 +592,7 @@ def segment_card(
     weather: DayWeather | None = None,
     live: Live | None = None,
     changed: PassChange | None = None,
+    on_connections: OnTicket | None = None,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
@@ -619,7 +631,9 @@ def segment_card(
                     weight=ft.FontWeight.W_600,
                 )
             )
-        content = ft.Column([body, *said, *_recovery(r, on_link)], spacing=12, tight=True)
+        content = ft.Column(
+            [body, *said, *_recovery(r, on_link, on_connections)], spacing=12, tight=True
+        )
         accent, on_accent = ft.Colors.ERROR, ft.Colors.ON_ERROR
         band = "CANCELLED"
     elif is_next:
@@ -883,10 +897,12 @@ def trip_view(
     weather: Mapping[str, DayWeather] | None = None,
     live: Mapping[str, Live] | None = None,
     changed: Callable[[ExtractedReservation], PassChange | None] | None = None,
+    on_connections: OnTicket | None = None,
 ) -> ft.Column:
     """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051);
     ``live``: Transitous's live data by segment (S040b); ``changed``: what a newer pass
-    of a booking moved, not seen yet (S045b)."""
+    of a booking moved, not seen yet (S045b); ``on_connections``: look for another
+    connection for a cancelled train or bus (S042a)."""
     shown = elements(trip)
     upcoming = next(
         (
@@ -933,6 +949,7 @@ def trip_view(
             (weather or {}).get(segment_ref(r)) if part not in _LATER_PARTS else None,
             (live or {}).get(segment_ref(r)) if part is None else None,
             changed(r) if changed is not None and part is None else None,
+            on_connections if part is None else None,
         )
         if is_next or density(r, now, part, (live or {}).get(segment_ref(r))) == "disruption":
             flush()

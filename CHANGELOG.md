@@ -6,6 +6,22 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.87.0] - 2026-12-08
+
+### Added
+
+- **Find another connection…** on a cancelled train's or bus's card, and in a train's or
+  bus's detail menu: a sheet lists the next journeys Transitous finds between the booked
+  stations, with their times, trains, changes and length (S042a). Nothing is asked while
+  "Live trains from Transitous" is off; the sheet says so.
+- Journey planning sits behind a port with replaceable providers (ADR-0014): Transitous
+  is one adapter; the app asks it at most six times a minute and keeps an answer for two
+  minutes.
+
+### Changed
+
+- ADR-0013 (the phone's camera and zbar) is accepted.
+
 ## [0.86.0] - 2026-12-08
 
 ### Added
@@ -1055,7 +1071,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.86.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.87.0...HEAD
+[0.87.0]: https://github.com/jaegerbobomb/escale/compare/v0.86.0...v0.87.0
 [0.86.0]: https://github.com/jaegerbobomb/escale/compare/v0.85.0...v0.86.0
 [0.85.0]: https://github.com/jaegerbobomb/escale/compare/v0.84.1...v0.85.0
 [0.84.1]: https://github.com/jaegerbobomb/escale/compare/v0.84.0...v0.84.1

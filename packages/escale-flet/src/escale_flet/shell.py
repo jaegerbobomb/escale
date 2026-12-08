@@ -25,6 +25,7 @@ from escale_core import flight_edit, stays, transit_edit, venue_edit
 from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.barcodes import BarcodeReader, Found, UnreadableFile, token, with_token
+from escale_core.connections import JourneyPlanner, alternatives, query_for
 from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
@@ -82,6 +83,7 @@ from escale_core.watched import FolderWatch
 from escale_core.weather import DayWeather, MetNorway, trip_weather, weather_places
 from escale_flet.about import about_dialog
 from escale_flet.barcode_view import KIND, barcodes_sheet
+from escale_flet.connections_view import connections_sheet, journeys_body, zones
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
@@ -385,6 +387,7 @@ class Shell:
         inbox: Inbox | None = None,
         barcodes: BarcodeReader | None = None,
         scan: Callable[[], Awaitable[bytes | None]] | None = None,
+        planner: JourneyPlanner | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -488,6 +491,9 @@ class Shell:
         self.inbox = inbox
         """Files this phone cannot read, waiting for Escale on Linux (S025c)."""
         self.pass_changes = pass_changes
+        self.planner = planner
+        """Other connections for a train or a bus (S042a, ADR-0014), already gated by
+        its source, cached and limited (``connections.guarded``)."""
         """What newer passes moved, until the booking's detail is opened (S045b)."""
         if pass_changes is not None:
             importer.on_renewed = pass_changes.renewed
@@ -1472,6 +1478,21 @@ class Shell:
                     content=menu_label("Move to Another Trip…"), on_click=self._on_move
                 )
             )
+        if (
+            self.planner is not None
+            and self.detail is not None
+            and self.detail.type
+            in (
+                "TrainReservation",
+                "BusReservation",
+            )
+        ):
+            items.append(  # S042a
+                ft.PopupMenuItem(
+                    content=menu_label("Find Another Connection…"),
+                    on_click=self._on_find_connections,
+                )
+            )
         items.append(  # S036e
             ft.PopupMenuItem(
                 content=menu_label("Delete Booking…"), on_click=self._on_delete_booking
@@ -1485,6 +1506,24 @@ class Shell:
                 data={"booking_menu": True},
             )
         ]
+
+    async def _on_find_connections(self, _: Any) -> None:
+        if self.detail is not None:
+            await self.find_connections(self.detail)
+
+    async def find_connections(self, r: ExtractedReservation) -> None:
+        """The other connections for ``r`` (S042a): the sheet opens at once, and lists
+        them once the planner answers."""
+        if self._page is None or self.planner is None:
+            return
+        now = self.clock()
+        query = query_for(r, now)
+        sheet, holder = connections_sheet(query, self._close_sheet)
+        self._show_sheet(sheet)
+        found = await alternatives(r, self.planner, now, at_most=6)  # fits a phone
+        holder.controls = journeys_body(found, query, *zones(r), now)
+        with contextlib.suppress(RuntimeError):  # closed before the answer
+            holder.update()
 
     def _on_delete_booking(self, _: Any) -> None:
         """Delete the booking shown, after a confirmation (S036e)."""
@@ -2686,6 +2725,7 @@ class Shell:
                 self._weather,
                 self._live if self._live_on() else None,
                 self.pass_changes.of if self.pass_changes is not None else None,
+                self.find_connections if self.planner is not None else None,
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:

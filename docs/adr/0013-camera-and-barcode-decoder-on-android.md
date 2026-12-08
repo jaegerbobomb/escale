@@ -1,6 +1,6 @@
 # ADR-0013 — The phone's camera and barcode decoder: flet-camera and zbar
 
-- **Status**: proposed (2026-12-08)
+- **Status**: accepted (2026-12-08)
 - **Date**: 2026-12-08
 - **Deciders**: project maintainer (validated S026b's plan; this records the choice of
   libraries, to accept with the story's screens)
