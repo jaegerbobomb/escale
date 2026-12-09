@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import logging
 import os
+import sys
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ from pathlib import Path
 import flet as ft
 
 from escale_core.account import Account
+from escale_core.adapters.freedesktop_notifier import FreedesktopNotifier
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.adapters.nextcloud_dav import NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
@@ -172,6 +174,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         weather=MetNorway(allowed=lambda: sources.enabled(WEATHER)),
         live=Transitous(allowed=lambda: sources.enabled(TRANSIT_LIVE)),
         # S042a, ADR-0014: another provider is another adapter here
+        # S041a: the desktop's notifications; a phone has its own (S041c)
+        notifier=FreedesktopNotifier() if sys.platform == "linux" else None,
         planner=guarded(
             TransitousPlanner(),
             allowed=lambda: sources.enabled(TRANSIT_LIVE),

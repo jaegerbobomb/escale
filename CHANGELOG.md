@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.89.0] - 2026-12-09
+
+### Added
+
+- On Linux, while Escale is open, a refresh that finds a change to the current trip's
+  trains, buses or flights tells it through the desktop's notifications: a new platform,
+  a delay of 5 minutes or more, a cancellation, a gate or boarding time moved by a newer
+  pass (S041a).
+
+### Changed
+
+- The core depends on `jeepney` (MIT) on Linux, for the session D-Bus; it was already
+  installed through `keyring`. CI installs `dbus` to test the notifications on a real bus.
+
 ## [0.88.0] - 2026-12-09
 
 ### Added
@@ -1084,7 +1098,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.88.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.89.0...HEAD
+[0.89.0]: https://github.com/jaegerbobomb/escale/compare/v0.88.0...v0.89.0
 [0.88.0]: https://github.com/jaegerbobomb/escale/compare/v0.87.0...v0.88.0
 [0.87.0]: https://github.com/jaegerbobomb/escale/compare/v0.86.0...v0.87.0
 [0.86.0]: https://github.com/jaegerbobomb/escale/compare/v0.85.0...v0.86.0

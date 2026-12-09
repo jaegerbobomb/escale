@@ -36,6 +36,7 @@ from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
 from escale_core.maps import map_links, place_of
+from escale_core.notifications import Notice, Notifier, live_news, pass_news
 from escale_core.osm import (
     Candidate,
     completed,
@@ -389,6 +390,7 @@ class Shell:
         barcodes: BarcodeReader | None = None,
         scan: Callable[[], Awaitable[bytes | None]] | None = None,
         planner: JourneyPlanner | None = None,
+        notifier: Notifier | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -492,12 +494,15 @@ class Shell:
         self.inbox = inbox
         """Files this phone cannot read, waiting for Escale on Linux (S025c)."""
         self.pass_changes = pass_changes
+        """What newer passes moved, until the booking's detail is opened (S045b)."""
         self.planner = planner
         """Other connections for a train or a bus (S042a, ADR-0014), already gated by
         its source, cached and limited (``connections.guarded``)."""
-        """What newer passes moved, until the booking's detail is opened (S045b)."""
-        if pass_changes is not None:
-            importer.on_renewed = pass_changes.renewed
+        self.notifier = notifier
+        """Tells what a refresh found (S041a): the desktop's notifications on Linux."""
+        self._renewals: list[tuple[ExtractedReservation, ExtractedReservation]] | None = None
+        """The bookings a pass refresh renewed, while it runs (S041a)."""
+        importer.on_renewed = self._renewed
         self._change_seen: tuple[str, PassChange] | None = None
         """The changes of the detail on screen, shown while it is open (S045b)."""
         """The live data of the segments on screen, by segment (S038)."""
@@ -2103,8 +2108,14 @@ class Shell:
         if not self._passes_on() or self.pass_updates is None or not found:
             return
         problems = dict(self.pass_updates.problems)
-        changed = await self.pass_updates.update(found)
+        self._renewals = []
+        try:
+            changed = await self.pass_updates.update(found)
+        finally:
+            renewed, self._renewals = self._renewals, None
         self._passes_asked = self.clock()
+        for old, new in renewed:  # S041a
+            await self._notify(new, pass_news(old, new))
         if changed:
             opened = self.detail
             self._regroup(await self._grouped())
@@ -2126,6 +2137,25 @@ class Shell:
         if changed:
             await self._synced()
 
+    def _renewed(
+        self, old: ExtractedReservation, new: ExtractedReservation, source: Path | None
+    ) -> None:
+        """A newer pass renewed ``old`` (S045b); during a pass refresh, it is told too
+        (S041a)."""
+        if self.pass_changes is not None:
+            self.pass_changes.renewed(old, new, source)
+        if self._renewals is not None:
+            self._renewals.append((old, new))
+
+    async def _notify(self, r: ExtractedReservation, lines: tuple[str, ...]) -> None:
+        """Tell ``lines`` about ``r`` (S041a); not on a phone, which has its own (S041c)."""
+        if not lines or self.notifier is None or self._phone():
+            return
+        title = headline(r)
+        if r.departure and r.arrival and r.departure.name and r.arrival.name:
+            title = f"{title} · {r.departure.name} → {r.arrival.name}"
+        await self.notifier.notify(Notice(segment_ref(r), title, lines))
+
     async def load_live(self) -> None:
         """The live data of the trip on screen's trains and buses (S038); nothing is
         asked while the source is off."""
@@ -2133,7 +2163,9 @@ class Shell:
             return
         found = dict(self._live)
         for r in self._followed():
-            found[segment_ref(r)] = await self.live.live(r)
+            ref = segment_ref(r)
+            found[ref] = await self.live.live(r)
+            await self._notify(r, live_news(r, self._live.get(ref), found[ref]))  # S041a
         if found != self._live:
             self._live = found
             self._apply()

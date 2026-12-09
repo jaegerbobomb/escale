@@ -1,6 +1,6 @@
 [project]
 name = "escale-core"
-version = "0.88.0"
+version = "0.89.0"
 description = "Escale core: domain, services and adapters. Never imports a UI toolkit."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
@@ -13,6 +13,9 @@ dependencies = [
     # HTTP for the online services (S039, S051); Apache-2.0, already there through caldav.
     # It reads the system's certificate store, which Python's urllib does not on Android.
     "niquests>=3.11",
+    # Desktop notifications on Linux (S041a), over the session D-Bus; MIT, pure Python,
+    # already there through keyring.
+    "jeepney>=0.9; sys_platform == 'linux'",
 ]
 
 [project.optional-dependencies]
