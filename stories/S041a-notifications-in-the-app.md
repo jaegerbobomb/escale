@@ -3,10 +3,10 @@ id: S041a
 title: "Notify changes on Linux while Escale is open"
 epic: live
 depends_on: [S040b, S045]
-status: todo
-estimate: M
+status: done
 bdd: true
-updated: "2026-12-07"
+updated: "2026-12-09"
+released_in: 0.89.0
 ---
 
 ## User story
@@ -47,3 +47,16 @@ updated: "2026-12-07"
   Flet extension wrapping a Flutter plugin (as S025b's share extension), its licence
   checked, and an APK build to see it work: S041c. Both together are over a day.
 - 2026-12-07: split validated by the maintainer ("je valide les proposed").
+- 2026-12-09: delivered. The D-Bus client is `jeepney` (MIT, pure Python), already
+  installed on Linux through `keyring`, now an explicit dependency of the core
+  (`sys_platform == 'linux'`). `gdbus` was not kept: it is a binary the app would
+  have to find on the system. A port, `notifications.Notifier`, and one adapter,
+  `adapters.freedesktop_notifier` (S041c adds Android's); the adapter is tested on a
+  private `dbus-daemon` (CI installs `dbus`, `ESCALE_REQUIRE_DBUS=1`).
+- What is told: a platform other than the last one known (else the booked one); a delay
+  of 5 min or more, and again when it moves by 5 min; a cancellation, once; what a newer
+  pass moved. One notification per segment per refresh. What was told is remembered
+  in memory only: after a restart, a train still late is told again. A pass the user
+  imports is not told. No preference in Escale: the desktop silences an app.
+- No screen changes: no screenshots.
+

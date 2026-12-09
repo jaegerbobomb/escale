@@ -44,15 +44,17 @@ jobs:
       ESCALE_REQUIRE_KITINERARY: "1"
       # The barcode reader (S026a): zxing-cpp and pdftoppm; missing ones fail the tests.
       ESCALE_REQUIRE_BARCODES: "1"
+      # S041a: desktop notifications are tested on a private D-Bus
+      ESCALE_REQUIRE_DBUS: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
-      - name: Install kitinerary-extractor and pdftoppm
+      - name: Install kitinerary-extractor, pdftoppm, zbar and dbus-daemon
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libkpim5itinerary5 poppler-utils libzbar0
+          sudo apt-get install -y --no-install-recommends libkpim5itinerary5 poppler-utils libzbar0 dbus
       - name: Install the workspace
         # with the Linux-only barcode reader, as the app on Linux (S026a)
         run: uv sync --all-packages --locked --extra barcodes

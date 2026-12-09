@@ -1,6 +1,6 @@
 [project]
 name = "escale-workspace"
-version = "0.88.0"
+version = "0.89.0"
 description = "Escale workspace root (not published)."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
@@ -49,8 +49,10 @@ module = ["escale_core", "escale_core.*"]
 strict = true
 
 [[tool.mypy.overrides]]
-# Barcode libraries and Flet's extensions, without type information.
+# Barcode libraries, Flet's extensions and jeepney (D-Bus, S041a), without type information.
 module = [
+    "jeepney",
+    "jeepney.*",
     "aztec_code_generator",
     "barcode",
     "barcode.*",
