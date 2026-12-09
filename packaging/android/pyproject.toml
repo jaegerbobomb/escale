@@ -42,6 +42,13 @@ data = { mimeType = "*/*" }
 # permission, the camera not being required to install the app.
 permissions = ["camera"]
 
+# Notifications (S041c): flutter_local_notifications needs Java 8+ APIs on old Androids
+# through desugaring (its README, "Gradle setup"); the plugin declares POST_NOTIFICATIONS.
+gradle_dependencies = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+
+[tool.flet.android.compile_options]
+isCoreLibraryDesugaringEnabled = "true"
+
 [tool.flet.android.permission]
 # The camera plugin may declare RECORD_AUDIO for videos; Escale records none.
 "android.permission.RECORD_AUDIO" = false

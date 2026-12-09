@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.90.0] - 2026-12-09
+
+### Added
+
+- On Android, while Escale is open, a change found by a refresh (a platform, a delay of
+  5 minutes or more, a cancellation) is shown as a notification (S041c, ADR-0015). Android
+  13 and later ask for the permission the first time; refused, the change stays in the
+  app.
+
+### Changed
+
+- The APK ships Escale's `escale-notify` extension on `flutter_local_notifications`
+  22.3.3 (BSD-3-Clause), with Java desugaring enabled; CI checks the APK carries it.
+
 ## [0.89.0] - 2026-12-09
 
 ### Added
@@ -1098,7 +1112,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.89.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.90.0...HEAD
+[0.90.0]: https://github.com/jaegerbobomb/escale/compare/v0.89.0...v0.90.0
 [0.89.0]: https://github.com/jaegerbobomb/escale/compare/v0.88.0...v0.89.0
 [0.88.0]: https://github.com/jaegerbobomb/escale/compare/v0.87.0...v0.88.0
 [0.87.0]: https://github.com/jaegerbobomb/escale/compare/v0.86.0...v0.87.0

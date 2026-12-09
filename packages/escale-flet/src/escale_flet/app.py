@@ -24,6 +24,7 @@ from escale_core.connections import guarded
 from escale_core.documents import Documents
 from escale_core.importer import Importer
 from escale_core.inbox import Inbox
+from escale_core.notifications import Notifier
 from escale_core.osm import OpenStreetMap
 from escale_core.pass_changes import PassChanges
 from escale_core.pass_updates import PassUpdates
@@ -123,6 +124,19 @@ def listen_for_shares(page: ft.Page, shell: Shell) -> object | None:
     return service
 
 
+def notifier_for(page: ft.Page) -> Notifier | None:
+    """Who tells what a refresh found: Android's notifications on a phone (S041c), the
+    desktop's on Linux (S041a); nothing elsewhere yet."""
+    if page.platform == ft.PagePlatform.ANDROID and not page.web:
+        from escale_flet.phone_notify import phone_notifier
+
+        found: Notifier = phone_notifier()  # a Flet service: joins the current page
+        return found
+    if sys.platform == "linux" and page.platform not in PHONES:
+        return FreedesktopNotifier()
+    return None
+
+
 def _secure_storage() -> SecureStorage:
     from flet_secure_storage import SecureStorage as FletSecureStorage
 
@@ -174,8 +188,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         weather=MetNorway(allowed=lambda: sources.enabled(WEATHER)),
         live=Transitous(allowed=lambda: sources.enabled(TRANSIT_LIVE)),
         # S042a, ADR-0014: another provider is another adapter here
-        # S041a: the desktop's notifications; a phone has its own (S041c)
-        notifier=FreedesktopNotifier() if sys.platform == "linux" else None,
+        notifier=notifier_for(page),  # S041a, S041c
         planner=guarded(
             TransitousPlanner(),
             allowed=lambda: sources.enabled(TRANSIT_LIVE),

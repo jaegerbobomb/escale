@@ -40,7 +40,8 @@ train as well as for a connection you will miss.
 Escale asks at most six times a minute, and the same question within two minutes is
 answered from what it already has.
 
-On Linux, Escale also tells you of a change through your desktop's notifications:
+On Linux and Android, Escale also tells you of a change through the system's
+notifications:
 see [Get notified of changes](get-notified-of-changes.md).
 
 **Refresh** is greyed out when there is nothing to ask: the service is off, or the

@@ -499,7 +499,8 @@ class Shell:
         """Other connections for a train or a bus (S042a, ADR-0014), already gated by
         its source, cached and limited (``connections.guarded``)."""
         self.notifier = notifier
-        """Tells what a refresh found (S041a): the desktop's notifications on Linux."""
+        """Tells what a refresh found: the desktop's notifications on Linux (S041a),
+        Android's on a phone (S041c)."""
         self._renewals: list[tuple[ExtractedReservation, ExtractedReservation]] | None = None
         """The bookings a pass refresh renewed, while it runs (S041a)."""
         importer.on_renewed = self._renewed
@@ -2148,8 +2149,9 @@ class Shell:
             self._renewals.append((old, new))
 
     async def _notify(self, r: ExtractedReservation, lines: tuple[str, ...]) -> None:
-        """Tell ``lines`` about ``r`` (S041a); not on a phone, which has its own (S041c)."""
-        if not lines or self.notifier is None or self._phone():
+        """Tell ``lines`` about ``r`` through the device's notifier: the desktop's (S041a),
+        the phone's (S041c)."""
+        if not lines or self.notifier is None:
             return
         title = headline(r)
         if r.departure and r.arrival and r.departure.name and r.arrival.name:
