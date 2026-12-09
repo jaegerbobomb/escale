@@ -56,34 +56,58 @@ def changes_text(journey: Journey) -> str:
     return "Direct" if n == 0 else f"{n} change" + ("s" if n > 1 else "")
 
 
+def pickable(journey: Journey) -> bool:
+    """A journey with a train or a bus, which can go in the trip (S042b)."""
+    return any(r.mode in ("train", "bus") for r in journey.rides)
+
+
 def journey_row(
-    journey: Journey, leaves_in: tzinfo | None, arrives_in: tzinfo | None, today: datetime
+    journey: Journey,
+    leaves_in: tzinfo | None,
+    arrives_in: tzinfo | None,
+    today: datetime,
+    on_pick: Callable[[Journey], Any] | None = None,
+    picked: bool = False,
 ) -> ft.Control:
     """``Wed 9 Dec · 09:00 → 11:01`` and its length, then the rides and the changes;
-    times in the booked stations' time zones."""
+    times in the booked stations' time zones. With ``on_pick``, a radio row (S042b)."""
     leaves = journey.departure.astimezone(leaves_in)
     arrives = journey.arrival.astimezone(arrives_in)
     when = f"{leaves:%H:%M} → {arrives:%H:%M}"
     if leaves.date() != today.astimezone(leaves_in).date():
         when = f"{_day(leaves)} · {when}"
     rides = " · ".join(r.name for r in journey.rides)
+    choosing = on_pick is not None and pickable(journey)
+    text = ft.Column(
+        [
+            ft.Row(
+                [
+                    ft.Text(when, weight=ft.FontWeight.W_600, expand=True),
+                    _dim(duration(journey.duration)),
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            _dim(f"{rides} · {changes_text(journey)}"),
+        ],
+        spacing=2,
+        tight=True,
+        expand=True,
+    )
+    content: ft.Control = text
+    if choosing:
+        radio = ft.Icons.RADIO_BUTTON_CHECKED if picked else ft.Icons.RADIO_BUTTON_UNCHECKED
+        tone = ft.Colors.PRIMARY if picked else ft.Colors.ON_SURFACE_VARIANT
+        content = ft.Row(
+            [ft.Icon(radio, size=20, color=tone), text],
+            spacing=12,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
     return ft.Container(
-        ft.Column(
-            [
-                ft.Row(
-                    [
-                        ft.Text(when, weight=ft.FontWeight.W_600, expand=True),
-                        _dim(duration(journey.duration)),
-                    ],
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                ),
-                _dim(f"{rides} · {changes_text(journey)}"),
-            ],
-            spacing=2,
-            tight=True,
-        ),
+        content,
         padding=ft.Padding.symmetric(horizontal=16, vertical=10),
-        data={"journey": journey},
+        bgcolor=ft.Colors.with_opacity(0.08, ft.Colors.PRIMARY) if picked else None,
+        on_click=(lambda _: on_pick(journey)) if choosing and on_pick is not None else None,
+        data={"journey": journey, "picked": picked},
     )
 
 
@@ -93,8 +117,11 @@ def journeys_body(
     leaves_in: tzinfo | None,
     arrives_in: tzinfo | None,
     today: datetime,
+    on_pick: Callable[[Journey], Any] | None = None,
+    picked: Journey | None = None,
 ) -> list[ft.Control]:
-    """The journeys in a boxed list, or why there are none."""
+    """The journeys in a boxed list, or why there are none; with ``on_pick``, one can
+    be picked (S042b)."""
     if found.reason is not None:
         return [ft.Text(SAID[found.reason], data={"connections_said": found.reason})]
     if not found.journeys:
@@ -104,7 +131,7 @@ def journeys_body(
     for i, journey in enumerate(found.journeys):
         if i:
             rows.append(ft.Divider(height=1))
-        rows.append(journey_row(journey, leaves_in, arrives_in, today))
+        rows.append(journey_row(journey, leaves_in, arrives_in, today, on_pick, journey == picked))
     return [
         ft.Container(
             ft.Column(rows, spacing=0, tight=True),
@@ -126,17 +153,29 @@ def asking() -> list[ft.Control]:
     ]
 
 
+USE = "Use This Connection"
+
+
 def connections_sheet(
-    query: Query | None, on_close: Callable[[Any], Any]
-) -> tuple[ft.BottomSheet, ft.Column]:
-    """The sheet, still asking, and the column its answer goes in."""
+    query: Query | None,
+    on_close: Callable[[Any], Any],
+    on_use: Callable[[Any], Any] | None = None,
+) -> tuple[ft.BottomSheet, ft.Column, ft.FilledButton | None]:
+    """The sheet, still asking, the column its answer goes in and, with ``on_use``,
+    "Use This Connection", off until a journey is picked (S042b)."""
     where = [_dim(f"{query.origin.name} → {query.destination.name}")] if query is not None else []
     holder = ft.Column(asking(), spacing=8, tight=True, data={"connections": True})
-    sheet = _sheet(TITLE, [*where, holder], [ft.TextButton("Close", on_click=on_close)])
+    use = (
+        ft.FilledButton(USE, on_click=on_use, disabled=True, data={"use_connection": True})
+        if on_use is not None
+        else None
+    )
+    actions: list[ft.Control] = [ft.TextButton("Close", on_click=on_close)]
+    sheet = _sheet(TITLE, [*where, holder], actions + ([use] if use is not None else []))
     # as tall as what it says, up to the whole window: a list of journeys may take more
     # than half of it, a sentence much less
     sheet.scrollable = True
     for c in walk(sheet):
         if isinstance(c, ft.Column) and isinstance(c.data, dict) and c.data.get("sheet_body"):
             c.expand, c.expand_loose = False, False
-    return sheet, holder
+    return sheet, holder, use

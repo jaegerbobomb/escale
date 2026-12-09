@@ -111,6 +111,8 @@ VIEWS: dict[str, str] = {
     "trip-cancelled": "/trip-cancelled",
     "connections": "/connections",
     "connections-off": "/connections-off",
+    "connection-picked": "/connection-picked",
+    "connection-used": "/connection-used",
     "trip-later": "/trip-later",
     # The trip with a rental car's pick-up and drop-off cards (S031b).
     "trip-car": "/trip-car",

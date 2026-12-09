@@ -25,7 +25,7 @@ from escale_core import flight_edit, stays, transit_edit, venue_edit
 from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.barcodes import BarcodeReader, Found, UnreadableFile, token, with_token
-from escale_core.connections import JourneyPlanner, alternatives, query_for
+from escale_core.connections import Journey, JourneyPlanner, alternatives, query_for
 from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
@@ -51,6 +51,7 @@ from escale_core.outings import create_outing, create_trip
 from escale_core.pass_changes import PassChange, PassChanges
 from escale_core.pass_changes import key as pass_key
 from escale_core.pass_updates import PassUpdates
+from escale_core.replacement import replace_with, replaced
 from escale_core.settings import NetworkSources, SettingsFile
 from escale_core.shared_place import GoogleLinks, ShortLink
 from escale_core.shared_place import parse as parse_shared
@@ -1481,11 +1482,8 @@ class Shell:
         if (
             self.planner is not None
             and self.detail is not None
-            and self.detail.type
-            in (
-                "TrainReservation",
-                "BusReservation",
-            )
+            and self.detail.type in ("TrainReservation", "BusReservation")
+            and not replaced(self.detail)  # S042b: settled already
         ):
             items.append(  # S042a
                 ft.PopupMenuItem(
@@ -1513,17 +1511,58 @@ class Shell:
 
     async def find_connections(self, r: ExtractedReservation) -> None:
         """The other connections for ``r`` (S042a): the sheet opens at once, and lists
-        them once the planner answers."""
+        them once the planner answers; one can be picked and put in the trip in place
+        of ``r`` (S042b)."""
         if self._page is None or self.planner is None:
             return
         now = self.clock()
         query = query_for(r, now)
-        sheet, holder = connections_sheet(query, self._close_sheet)
+        trip = next((t for t in self.trips if r in t.reservations), None)
+        picked: list[Journey] = []
+
+        async def use(_: Any) -> None:
+            if picked and trip is not None:
+                self._close_sheet(None)
+                await self._replace(trip, r, picked[0])
+
+        can_use = trip is not None and not replaced(r)
+        sheet, holder, button = connections_sheet(
+            query, self._close_sheet, use if can_use else None
+        )
         self._show_sheet(sheet)
         found = await alternatives(r, self.planner, now, at_most=6)  # fits a phone
-        holder.controls = journeys_body(found, query, *zones(r), now)
-        with contextlib.suppress(RuntimeError):  # closed before the answer
-            holder.update()
+
+        def show() -> None:
+            holder.controls = journeys_body(
+                found,
+                query,
+                *zones(r),
+                now,
+                pick if button is not None else None,
+                picked[0] if picked else None,
+            )
+            with contextlib.suppress(RuntimeError):  # closed before the answer
+                holder.update()
+
+        def pick(journey: Journey) -> None:
+            picked[:] = [journey]
+            if button is not None:
+                button.disabled = False
+                with contextlib.suppress(RuntimeError):
+                    button.update()
+            show()
+
+        show()
+
+    async def _replace(self, trip: Trip, old: ExtractedReservation, journey: Journey) -> None:
+        """``journey`` in ``trip`` in place of ``old``, which is kept, replaced (S042b)."""
+        added = await replace_with(self.store, trip, old, journey)
+        self.detail = None
+        if added:
+            self.highlight = segment_ref(added[0])
+        await self._regrouped(added[0] if added else old)
+        if self._page is not None:
+            self._page.show_dialog(toast("Connection added to the trip.", self.width))
 
     def _on_delete_booking(self, _: Any) -> None:
         """Delete the booking shown, after a confirmation (S036e)."""

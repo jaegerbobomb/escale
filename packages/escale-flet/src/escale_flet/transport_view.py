@@ -14,7 +14,9 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation, Stop
+from escale_core.outings import PENDING
 from escale_core.pass_changes import PassChange
+from escale_core.replacement import replaced
 from escale_core.trips import day_only
 from escale_flet.import_sheet import headline, travellers
 from escale_flet.stay_view import TINT, Action, action_rows, card, fact, facts
@@ -185,6 +187,10 @@ def _chips(r: ExtractedReservation) -> list[ft.Control]:
     return [ft.Row(found, spacing=8, wrap=True, run_spacing=8)] if found else []
 
 
+REPLACED_TEXT = "Cancelled, replaced by another connection"
+PLANNED_TEXT = "Planned: no ticket yet"
+
+
 def transport_body(
     r: ExtractedReservation,
     on_ticket: Action | None,
@@ -207,6 +213,10 @@ def transport_body(
     if tracking is not None:
         icon = ft.Icons.SENSORS if tracking in (LIVE, PASS_FOLLOWED) else ft.Icons.SENSORS_OFF
         booking.append(fact(icon, "Live data", tracking))
+    if replaced(r):  # S042b
+        booking.append(fact(ft.Icons.SWAP_HORIZ, "Status", REPLACED_TEXT))
+    elif r.raw.get("reservationStatus") == PENDING:
+        booking.append(fact(ft.Icons.SCHEDULE, "Status", PLANNED_TEXT))
     if r.reference:
         booking.append(
             fact(ft.Icons.CONFIRMATION_NUMBER_OUTLINED, "Booking reference", r.reference)

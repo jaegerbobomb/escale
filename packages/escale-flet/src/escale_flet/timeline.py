@@ -17,8 +17,9 @@ from escale_core.clocks import ClockChange, clock_changes
 from escale_core.countries import BorderCrossing, border_crossings
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
-from escale_core.outings import bookings, is_planned, is_planned_trip
+from escale_core.outings import PENDING, bookings, is_planned, is_planned_trip
 from escale_core.pass_changes import PassChange
+from escale_core.replacement import replaced
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
 from escale_core.transitous import Live
@@ -248,6 +249,8 @@ def _transport(r: ExtractedReservation, live: Live | None = None) -> list[ft.Con
         ),
     ]
     facts: list[ft.Control] = []
+    if r.raw.get("reservationStatus") == PENDING:  # S042b: a connection picked, no ticket
+        facts.append(chip("Planned", "accent"))
     seat = _m(_m(r.raw.get("reservedTicket")).get("ticketedSeat"))
     coach, number, seat_class = (
         seat.get("seatSection"),
@@ -465,10 +468,11 @@ def segment_ref(r: ExtractedReservation) -> str:
 def density(
     r: ExtractedReservation, now: datetime, part: str | None = None, live: Live | None = None
 ) -> str:
-    """``compact`` once the segment is over, ``disruption`` when it is cancelled, by the
+    """``compact`` once the segment is over or replaced (S042b), ``disruption`` when it
+    is cancelled, by the
     booking or by the operator in Transitous (S040b), else ``detailed`` (S010c)."""
     timing = _when(r, part)
-    if timing is not None and timing[1] < now:
+    if (timing is not None and timing[1] < now) or replaced(r):  # S042b: settled
         return "compact"
     gone = cancelled(r) or (live is not None and live.cancelled)
     return "disruption" if gone else "detailed"
@@ -489,9 +493,13 @@ def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = Non
             expand=True,
             max_lines=1,
             overflow=ft.TextOverflow.ELLIPSIS,
+            # S042b: struck out, as KDE Itinerary strikes out a cancelled booking
+            style=ft.TextStyle(decoration=ft.TextDecoration.LINE_THROUGH) if replaced(r) else None,
         ),
     ]
-    if cancelled(r):
+    if replaced(r):
+        row.append(chip("Replaced"))
+    elif cancelled(r):
         row.append(chip("Cancelled", "error"))
     row.append(_dim(moment_text(r, start), 12.5))
     return ft.Row(row, spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
@@ -924,9 +932,10 @@ def trip_view(
             pending.clear()
 
     # between the cards: borders (S049a), then clock changes (S050), each at its time
+    travelled = [r for r in trip.reservations if not replaced(r)]  # S042b: not taken
     markers: list[tuple[datetime, int, ft.Control]] = [
-        (c.at, 0, _border_card(c)) for c in border_crossings(trip.reservations)
-    ] + [(c.at, 1, _clock_row(c)) for c in clock_changes(trip.reservations)]
+        (c.at, 0, _border_card(c)) for c in border_crossings(travelled)
+    ] + [(c.at, 1, _clock_row(c)) for c in clock_changes(travelled)]
     markers.sort(key=lambda m: (m[0], m[1]))
     previous: ExtractedReservation | None = None
     for r, part in shown:

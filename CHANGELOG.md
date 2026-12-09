@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.88.0] - 2026-12-09
+
+### Added
+
+- In the "Other connections" sheet, pick a journey, then **Use This Connection**: its
+  trains and buses join the trip as planned bookings, and the old booking is kept,
+  struck out and marked **Replaced** (S042b). The calendar, and KDE Itinerary, read it
+  cancelled; its ticket and reference stay, for a refund.
+
+### Changed
+
+- ADR-0014 (journey planning behind a port) is accepted.
+
 ## [0.87.0] - 2026-12-08
 
 ### Added
@@ -1071,7 +1084,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.87.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.88.0...HEAD
+[0.88.0]: https://github.com/jaegerbobomb/escale/compare/v0.87.0...v0.88.0
 [0.87.0]: https://github.com/jaegerbobomb/escale/compare/v0.86.0...v0.87.0
 [0.86.0]: https://github.com/jaegerbobomb/escale/compare/v0.85.0...v0.86.0
 [0.85.0]: https://github.com/jaegerbobomb/escale/compare/v0.84.1...v0.85.0
