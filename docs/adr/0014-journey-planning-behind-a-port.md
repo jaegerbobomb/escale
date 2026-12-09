@@ -1,6 +1,6 @@
 # ADR-0014 — Journey planning behind a port, with replaceable providers
 
-- **Status**: proposed (2026-12-08)
+- **Status**: accepted (2026-12-09)
 - **Date**: 2026-12-08
 - **Deciders**: project maintainer (asked for S042a to keep the provider replaceable, "si
   Transitous disparaît ou qu'on fait trop de requêtes")

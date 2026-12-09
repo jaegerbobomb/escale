@@ -428,7 +428,7 @@ wheels = [
 
 [[package]]
 name = "escale-core"
-version = "0.87.0"
+version = "0.88.0"
 source = { editable = "packages/escale-core" }
 dependencies = [
     { name = "caldav" },
@@ -456,7 +456,7 @@ provides-extras = ["barcodes"]
 
 [[package]]
 name = "escale-flet"
-version = "0.87.0"
+version = "0.88.0"
 source = { editable = "packages/escale-flet" }
 dependencies = [
     { name = "aztec-code-generator" },
@@ -496,7 +496,7 @@ provides-extras = ["desktop", "web"]
 
 [[package]]
 name = "escale-workspace"
-version = "0.87.0"
+version = "0.88.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]

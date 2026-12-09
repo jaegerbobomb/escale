@@ -28,7 +28,14 @@ train's or bus's detail has it too, in its menu (⋮). A sheet lists the next jo
 Transitous finds from the booked departure station to the booked arrival station, from
 the booked time (or from now, once it has passed): the times, the trains or buses, the
 changes and how long it takes. Cancelled journeys are left out. With live trains off,
-the sheet says so and nothing is asked. Picking a journey in the sheet comes later.
+the sheet says so and nothing is asked.
+
+To take one of them, pick it, then **Use This Connection**. Each of its trains and buses
+joins the trip as a planned booking (no ticket yet), and becomes the next segment. The old
+booking stays in the trip, struck out and marked **Replaced**, with its ticket and
+reference for a refund; in your calendar, and so in KDE Itinerary, it reads cancelled.
+A walk, a tram or a metro between two stations is not added. This works for a cancelled
+train as well as for a connection you will miss.
 
 Escale asks at most six times a minute, and the same question within two minutes is
 answered from what it already has.

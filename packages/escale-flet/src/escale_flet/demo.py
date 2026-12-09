@@ -567,6 +567,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-cancelled": None,
     "/connections": None,
     "/connections-off": None,
+    "/connection-picked": None,
+    "/connection-used": None,
     "/trip-later": None,
     "/trip-car": None,
     "/trip-new-train": None,
@@ -781,8 +783,9 @@ SCAN_ROUTES = ("/scan-detail", "/scan-camera", "/scan-refused", "/scan-new-event
 camera refused, and a new event whose QR code was scanned."""
 
 
-CONNECTION_ROUTES = ("/connections", "/connections-off")
-"""S042a: the other connections for the cancelled first train; live trains off."""
+CONNECTION_ROUTES = ("/connections", "/connections-off", "/connection-picked", "/connection-used")
+"""S042a: the other connections for the cancelled first train; live trains off. S042b:
+one picked, then put in the trip."""
 
 
 def _ride(name: str, origin: str, leaves: str, destination: str, arrives: str) -> Ride:
@@ -1055,7 +1058,9 @@ async def run(page: ft.Page) -> None:
         sources.set(WEATHER, True)
     if route == "/flight-pass-updates":
         sources.set(PASS_UPDATES, True)
-    if route in ("/trip-live", "/trip-delayed", "/trip-cancelled-live", "/connections"):
+    if route in ("/trip-live", "/trip-delayed", "/trip-cancelled-live") or (
+        route in CONNECTION_ROUTES and route != "/connections-off"
+    ):
         # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
     account = Account(
@@ -1154,8 +1159,14 @@ async def run(page: ft.Page) -> None:
         shell._on_move(None)  # S036c
     elif route == "/trip-delete":
         shell._on_delete(None)  # S036d
-    elif route in CONNECTION_ROUTES and shell.trip is not None:  # S042a
+    elif route in CONNECTION_ROUTES and shell.trip is not None:  # S042a, S042b
         await shell.find_connections(shell.trip.reservations[0])
+        if route in ("/connection-picked", "/connection-used"):
+            sheet = getattr(page, "_dialogs", None)
+            first = next(c for c in walk(sheet) if isinstance(c.data, dict) and "journey" in c.data)
+            first.on_click(None)
+        if route == "/connection-used":
+            await tagged(getattr(page, "_dialogs", None), "use_connection").on_click(None)
     elif route in BARCODE_ROUTES and shell.trip is not None:  # S026a
         shell.open_detail(shell.trip.reservations[0])
         if route != "/barcode-add":
