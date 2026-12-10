@@ -3,10 +3,10 @@ id: S043
 title: "Local transfers between places"
 epic: live
 depends_on: [S039, S040]
-status: proposed
+status: split
 estimate: M
 bdd: true
-updated: "2026-11-25"
+updated: "2026-12-10"
 ---
 
 ## User story
@@ -28,3 +28,7 @@ updated: "2026-11-25"
 ## Notes
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
+- 2026-12-10: validated by the maintainer, then split at their choice ("les deux"):
+  Escale has no routing engine of its own; it either hands the way to another app
+  (S043a) or asks the journey planner port, Transitous today (S043b, ADR-0014).
+

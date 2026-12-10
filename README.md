@@ -117,7 +117,7 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 20 / 23 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 10 / 15 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 10 / 16 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
@@ -255,8 +255,10 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S042](stories/S042-alternative-connections.md) | Find alternative connections | live | split |
 | [S042a](stories/S042a-search-alternative-connections.md) | Search alternative connections | live | done |
 | [S042b](stories/S042b-replace-a-segment-with-a-connection.md) | Put an alternative connection in the trip | live | done |
-| [S043](stories/S043-local-transfers.md) | Local transfers between places | live | proposed |
-| [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | proposed |
+| [S043](stories/S043-local-transfers.md) | Local transfers between places | live | split |
+| [S043a](stories/S043a-get-there-in-another-app.md) | Get there in another app | live | todo |
+| [S043b](stories/S043b-transfer-cards.md) | Transfer cards between places | live | todo |
+| [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | todo |
 | [S045](stories/S045-pass-updates.md) | Update passes | live | split |
 | [S045a](stories/S045a-fetch-pass-updates.md) | Fetch newer versions of updatable passes | live | done |
 | [S045b](stories/S045b-pass-changes-on-the-booking.md) | Pass changes shown on the booking | live | done |
@@ -277,7 +279,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S055b](stories/S055b-passes-on-nextcloud.md) | Passes & programs on Nextcloud | comfort | done |
 | [S055c](stories/S055c-wallet-passes.md) | Wallet passes that belong to no trip | comfort | done |
 | [S056](stories/S056-share-location-matrix.md) | Share my location over Matrix | comfort | proposed |
-| [S057](stories/S057-linux-flatpak.md) | Linux package with the extractor | packaging | proposed |
+| [S057](stories/S057-linux-flatpak.md) | Linux package with the extractor | packaging | todo |
 | [S058](stories/S058-signed-release-apk.md) | Signed release APK from a tag | packaging | split |
 | [S058a](stories/S058a-release-each-version.md) | A GitHub release for each version | packaging | done |
 | [S058b](stories/S058b-release-key-in-secrets.md) | Releases signed with a private key | packaging | todo |
