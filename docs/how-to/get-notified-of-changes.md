@@ -42,7 +42,24 @@ They are planned again each time Escale learns something new: an import, an edit
 a live refresh (a delay known then moves the reminder). They may come a few minutes late
 when the phone is in deep sleep. A cancelled or replaced booking has none.
 
+Tapping a reminder opens the booking's ticket in Escale, or its detail when it has
+none.
+
 To turn them off: **Preferences → Reminders → Departure reminders on this phone**. On
 Linux, your calendar's reminders do the same when your Nextcloud calendar is synced
 (see [Get reminders in your calendar](get-reminders-in-your-calendar.md)).
+
+## Your ticket at hand in a notification
+
+On an Android phone, a booking with a ticket (a barcode, or the ticket's file) also has a
+lasting notification while the ticket is about to be needed: from 30 minutes before a
+train, a bus or a ferry, 3 hours before a flight, an hour before an event or a visit,
+until the arrival or the end of the event (3 hours after it starts when its end is not
+known). It names the booking and the seat, with **Show Ticket**.
+
+Tapping it, or **Show Ticket**, opens the ticket full screen in Escale, whether Escale
+was running or not. The barcode itself is never in the notification nor on the lock
+screen. Swipe the notification away if you do not want it; it goes by itself at the end.
+
+To turn it off: **Preferences → Reminders → The ticket in a notification during a trip**.
 

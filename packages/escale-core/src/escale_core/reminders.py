@@ -38,11 +38,14 @@ class Reminder:
     at: datetime
     title: str
     body: str
+    key: str | None = None
+    """The booking a tap opens (S083), as the shell names it."""
 
 
 class ReminderPlanner(Protocol):
-    async def plan(self, reminders: Sequence[Reminder]) -> None:
-        """Replace the reminders planned before with ``reminders``; never raises."""
+    async def plan(self, reminders: Sequence[Reminder], tickets: Sequence[Any] = ()) -> None:
+        """Replace the reminders planned before with ``reminders``, and the tickets'
+        notices (S083, ``ticket_notices.TicketNotice``) with ``tickets``; never raises."""
         ...
 
 
@@ -90,6 +93,7 @@ def reminders(
     bookings: Sequence[ExtractedReservation],
     now: datetime,
     expected: Callable[[ExtractedReservation], datetime | None] | None = None,
+    key: Callable[[ExtractedReservation], str] | None = None,
 ) -> list[Reminder]:
     """The reminders of the departures in the next ``AHEAD``, still to come, by time.
     ``expected``: a departure's time as last known live (a delay), else the booked."""
@@ -102,9 +106,10 @@ def reminders(
         leaves = (expected(r) if expected is not None else None) or booked
         if not now < leaves <= now + AHEAD:
             continue
-        what = name(r)
+        what, opens = name(r), key(r) if key is not None else None
         if leaves - before > now:
-            found.append(Reminder(leaves - before, f"{what} leaves at {leaves:%H:%M}", _where(r)))
+            said = f"{what} leaves at {leaves:%H:%M}"
+            found.append(Reminder(leaves - before, said, _where(r), opens))
         at = _m(r.raw.get("reservationFor")).get("boardingTime")
         boarding = parse_datetime(at) if isinstance(at, str) else None
         if r.type == "FlightReservation" and boarding is not None and boarding > now:
@@ -114,6 +119,7 @@ def reminders(
                     boarding,
                     f"{what}: boarding at {boarding:%H:%M}",
                     f"Gate {gate}" if gate else "Boarding starts",
+                    opens,
                 )
             )
     return sorted(found, key=lambda m: m.at)

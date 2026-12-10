@@ -32,7 +32,9 @@ class Android:
     def __init__(self) -> None:
         self.asked: list[list[dict[str, Any]]] = []
 
-    async def plan(self, reminders: list[dict[str, Any]]) -> bool:
+    async def plan(
+        self, reminders: list[dict[str, Any]], tickets: list[dict[str, Any]] | None = None
+    ) -> bool:
         self.asked.append(reminders)
         return True
 

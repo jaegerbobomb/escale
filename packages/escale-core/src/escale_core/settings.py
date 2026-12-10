@@ -21,6 +21,8 @@ _WATCHED = "watched_folder"
 REMINDERS = "calendar_reminders"
 DEPARTURE_REMINDERS = "departure_reminders"
 """Reminders planned on the phone before each departure (S041d); on by default."""
+TICKET_NOTICES = "ticket_notices"
+"""The ticket in a lasting notification while it is about to be needed (S083); on."""
 """Whether the events Escale writes carry its reminders (S065); on by default."""
 
 

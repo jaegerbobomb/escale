@@ -3,10 +3,10 @@ id: S083
 title: "The ticket in a notification"
 epic: live
 depends_on: [S041d, S015]
-status: todo
-estimate: M
+status: done
 bdd: true
 updated: "2026-12-10"
+released_in: 0.92.0
 adr: [15]
 ---
 
@@ -66,3 +66,17 @@ adr: [15]
 - To check while building: what flutter_local_notifications 22.3.3 gives on a tap that
   launched the app (`getNotificationAppLaunchDetails`) and on one while it runs
   (`onDidReceiveNotificationResponse`), through a Flet extension.
+- 2026-12-10: delivered. `escale_core.ticket_notices` (a pure function, as S041d's
+  reminders); the phone's planner sends them with the reminders to `escale-notify`,
+  which schedules each as an ongoing notification with a "Show Ticket" action and
+  `timeoutAfter`, under an id taken from its booking (a CRC32 of its key), so that one
+  planned again while shown replaces it rather than doubling it; notices no longer
+  wanted are cancelled. The Dart side initialises the plugin when the service starts,
+  hears taps (`onDidReceiveNotificationResponse`) and the tap that launched Escale
+  (`getNotificationAppLaunchDetails`), and sends an `opened` event with the booking's
+  key; the shell opens its ticket, else its detail, after the first refresh when Escale
+  is starting, and says when the booking is gone.
+- Checked against flutter_local_notifications 22.3.3's sources: `initialize`,
+  `getNotificationAppLaunchDetails`, `getActiveNotifications`, `AndroidNotificationAction`,
+  `ongoing`, `autoCancel`, `onlyAlertOnce`, `timeoutAfter`. Not checked on a phone.
+

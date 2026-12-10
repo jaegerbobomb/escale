@@ -169,7 +169,7 @@ class Page:
 def test_the_device_picks_its_notifier(monkeypatch: pytest.MonkeyPatch) -> None:
     import escale_flet.phone_notify as phone
 
-    monkeypatch.setattr(phone, "EscaleNotify", lambda: Android())  # no page to join
+    monkeypatch.setattr(phone, "EscaleNotify", lambda **_: Android())  # no page to join
     on_phone = notifier_for(cast(ft.Page, Page(ft.PagePlatform.ANDROID)))
     assert isinstance(on_phone, PhoneNotifier)
     monkeypatch.setattr("escale_flet.app.sys.platform", "linux")

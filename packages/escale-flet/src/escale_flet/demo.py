@@ -849,7 +849,7 @@ class DemoPlanner:
 class DemoReminders:
     """Departure reminders planned nowhere: the screenshots only show the switch (S041d)."""
 
-    async def plan(self, reminders: Any) -> None:
+    async def plan(self, reminders: Any, tickets: Any = ()) -> None:
         return None
 
 

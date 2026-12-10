@@ -125,13 +125,16 @@ def listen_for_shares(page: ft.Page, shell: Shell) -> object | None:
     return service
 
 
-def notifier_for(page: ft.Page) -> Notifier | None:
+def notifier_for(
+    page: ft.Page, on_opened: Callable[[str], object] | None = None
+) -> Notifier | None:
     """Who tells what a refresh found: Android's notifications on a phone (S041c), the
-    desktop's on Linux (S041a); nothing elsewhere yet."""
+    desktop's on Linux (S041a); nothing elsewhere yet. ``on_opened``: a tapped
+    notification's booking (S083)."""
     if page.platform == ft.PagePlatform.ANDROID and not page.web:
         from escale_flet.phone_notify import phone_notifier
 
-        found: Notifier = phone_notifier()  # a Flet service: joins the current page
+        found: Notifier = phone_notifier(on_opened)  # a Flet service: joins the page
         return found
     if sys.platform == "linux" and page.platform not in PHONES:
         return FreedesktopNotifier()
@@ -189,6 +192,10 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     sync = Sync(store, account, lambda: settings.option(REMINDERS, True), passes, inbox)
     sources = NetworkSources(settings)
     importer = Importer(KitineraryCli(), store, passes)
+
+    def tapped(key: str) -> None:
+        page.run_task(shell.open_from_notification, key)
+
     shell = Shell(
         importer=importer,
         account=account,
@@ -199,7 +206,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         weather=MetNorway(allowed=lambda: sources.enabled(WEATHER)),
         live=Transitous(allowed=lambda: sources.enabled(TRANSIT_LIVE)),
         # S042a, ADR-0014: another provider is another adapter here
-        notifier=(notifier := notifier_for(page)),  # S041a, S041c
+        # S041a, S041c; S083: a tapped notification opens its booking's ticket
+        notifier=(notifier := notifier_for(page, tapped)),
         reminders=reminders_for(notifier),  # S041d
         planner=guarded(
             TransitousPlanner(),
