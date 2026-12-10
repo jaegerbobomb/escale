@@ -117,9 +117,9 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 20 / 23 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 10 / 16 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 10 / 18 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 11 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 12 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
 Counted from the stories at 0.90.0 (split stories count through their parts). Each
@@ -250,8 +250,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S040b](stories/S040b-delays-on-the-timeline.md) | Delays, platforms and cancellations on the timeline | live | done |
 | [S041](stories/S041-change-notifications.md) | Notify changes | live | split |
 | [S041a](stories/S041a-notifications-in-the-app.md) | Notify changes on Linux while Escale is open | live | done |
-| [S041b](stories/S041b-ntfy-watcher.md) | Notify changes through ntfy, Escale closed | live | todo |
+| [S041b](stories/S041b-ntfy-watcher.md) | Notify changes through ntfy, Escale closed | live | proposed |
 | [S041c](stories/S041c-notifications-on-android.md) | Notify changes on Android while Escale is open | live | done |
+| [S041d](stories/S041d-departure-reminders-on-the-phone.md) | Departure reminders on the phone, Escale closed | live | todo |
 | [S042](stories/S042-alternative-connections.md) | Find alternative connections | live | split |
 | [S042a](stories/S042a-search-alternative-connections.md) | Search alternative connections | live | done |
 | [S042b](stories/S042b-replace-a-segment-with-a-connection.md) | Put an alternative connection in the trip | live | done |
@@ -308,6 +309,8 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S077](stories/S077-country-names-in-addresses.md) | Country names in addresses | import | done |
 | [S079](stories/S079-a-newer-file-updates-a-booking.md) | A newer file updates a known booking | import | done |
 | [S080](stories/S080-no-booking-is-hidden.md) | No booking is hidden | timeline | done |
+| [S081](stories/S081-offer-trips-to-other-apps.md) | Offer the next journey to other apps | comfort | proposed |
+| [S082](stories/S082-ntfy-watcher-boarding-passes.md) | Boarding pass changes through ntfy | live | proposed |
 
 </details>
 
