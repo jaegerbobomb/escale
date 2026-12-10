@@ -101,7 +101,7 @@ runs:
         sys.exit(0 if found else 1)
         PY
     - name: Check the APK carries the notifications
-      # S041c: Escale's escale-notify extension and flutter_local_notifications; without
+      # S041c, S041d: Escale's escale-notify extension and flutter_local_notifications; without
       # them the phone shows no notification and nothing fails. The plugin's Java code is
       # in the APK's dex files, its notification permission in the manifest (binary XML,
       # whose strings are UTF-16 or UTF-8: both are looked for).
@@ -113,11 +113,19 @@ runs:
         apk = zipfile.ZipFile(sys.argv[1])
         dex = b"".join(apk.read(n) for n in apk.namelist() if n.endswith(".dex"))
         manifest = apk.read("AndroidManifest.xml")
-        permission = "android.permission.POST_NOTIFICATIONS"
+        def declared(name):
+            return any(name.encode(e) in manifest for e in ("utf-16-le", "utf-8"))
+
         checks = {
             "the plugin's code": b"com/dexterous/flutterlocalnotifications" in dex,
-            "POST_NOTIFICATIONS": any(
-                permission.encode(e) in manifest for e in ("utf-16-le", "utf-8")
+            "POST_NOTIFICATIONS": declared("android.permission.POST_NOTIFICATIONS"),
+            # S041d: departure reminders, shown at their time and after a restart
+            "RECEIVE_BOOT_COMPLETED": declared("android.permission.RECEIVE_BOOT_COMPLETED"),
+            "the reminders' receiver": declared(
+                "com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            ),
+            "the restart receiver": declared(
+                "com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
             ),
         }
         for what, ok in checks.items():

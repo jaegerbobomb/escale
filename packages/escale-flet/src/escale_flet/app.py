@@ -30,6 +30,7 @@ from escale_core.pass_changes import PassChanges
 from escale_core.pass_updates import PassUpdates
 from escale_core.passes import PassBook
 from escale_core.passwords import PasswordStore
+from escale_core.reminders import ReminderPlanner
 from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, default_config_dir
 from escale_core.shared_place import GoogleLinks
 from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, PASS_UPDATES, TRANSIT_LIVE, WEATHER
@@ -137,6 +138,16 @@ def notifier_for(page: ft.Page) -> Notifier | None:
     return None
 
 
+def reminders_for(notifier: Notifier | None) -> ReminderPlanner | None:
+    """The departure reminders (S041d): the phone's notifier plans them too."""
+    from escale_flet.phone_notify import PhoneNotifier, phone_reminders
+
+    if isinstance(notifier, PhoneNotifier):
+        planner: ReminderPlanner = phone_reminders(notifier)
+        return planner
+    return None
+
+
 def _secure_storage() -> SecureStorage:
     from flet_secure_storage import SecureStorage as FletSecureStorage
 
@@ -188,7 +199,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         weather=MetNorway(allowed=lambda: sources.enabled(WEATHER)),
         live=Transitous(allowed=lambda: sources.enabled(TRANSIT_LIVE)),
         # S042a, ADR-0014: another provider is another adapter here
-        notifier=notifier_for(page),  # S041a, S041c
+        notifier=(notifier := notifier_for(page)),  # S041a, S041c
+        reminders=reminders_for(notifier),  # S041d
         planner=guarded(
             TransitousPlanner(),
             allowed=lambda: sources.enabled(TRANSIT_LIVE),

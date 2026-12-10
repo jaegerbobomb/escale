@@ -3,10 +3,10 @@ id: S041d
 title: "Departure reminders on the phone, Escale closed"
 epic: live
 depends_on: [S041c]
-status: todo
-estimate: M
+status: done
 bdd: true
 updated: "2026-12-10"
+released_in: 0.91.0
 adr: [15]
 ---
 
@@ -21,7 +21,7 @@ adr: [15]
 - Escale plans notifications on the phone for the coming departures (the next 7 days):
   a flight 3 hours before it leaves, and at its boarding time when known; a train, a
   bus or a ferry 30 minutes before. Each says what, when and from where: "TGV 6613
-  leaves at 10:12 from Paris Gare de Lyon, platform 7".
+  leaves at 10:12", then "From Paris Gare de Lyon, platform 7".
 - Android shows them at their time whether Escale runs or not, and after a restart:
   `flutter_local_notifications`'s scheduled notifications in the `escale-notify`
   extension (S041c), with its two receivers and `RECEIVE_BOOT_COMPLETED` declared
@@ -44,7 +44,7 @@ adr: [15]
 
 * **Given** a train at 10:12 from Paris Gare de Lyon, Escale opened once and closed
 * **When** it is 09:42
-* **Then** the phone shows "TGV 6613 leaves at 10:12 from Paris Gare de Lyon"
+* **Then** the phone shows "TGV 6613 leaves at 10:12" from Paris Gare de Lyon
 
 ### Scenario: Moved by an edit
 
@@ -59,3 +59,13 @@ adr: [15]
 - 2026-12-10: validated by the maintainer ("oui fais ça").
 - Not checked: the reminders on a real phone after a restart, and how late an inexact
   alarm comes; checked on the CI's APK.
+- 2026-12-10: delivered. The core's `reminders()` and the `ReminderPlanner` port; the
+  phone's adapter (`PhoneReminders`) sends the list to `escale-notify`'s new `plan`
+  method, which cancels the pending reminders and schedules the new ones
+  (`zonedSchedule`, UTC, `inexactAllowWhileIdle`). The same list is not sent twice, and
+  an empty one only to clear reminders planned before: a phone with nothing to remind
+  is not asked for the permission. A replaced booking is cancelled (S042b): no reminder.
+- The receivers and `RECEIVE_BOOT_COMPLETED` are declared in `packaging/android`; CI
+  checks they are in the APK's manifest.
+- Screens: one switch in Preferences, on a phone only (view `preferences-phone`).
+

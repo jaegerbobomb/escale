@@ -6,6 +6,22 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.91.0] - 2026-12-10
+
+### Added
+
+- On an Android phone, a reminder before each departure of the coming week, shown even
+  with Escale closed: 30 minutes before a train, a bus or a ferry, 3 hours before a flight
+  and at its boarding time (S041d). Planned again after an import, an edit, a sync or a
+  live refresh; off in Preferences, "Departure reminders on this phone".
+
+### Changed
+
+- The APK declares flutter_local_notifications's scheduled-notification receivers and
+  `RECEIVE_BOOT_COMPLETED`; CI checks them.
+- Stories: S044, S043a, S043b, S057 and S041d validated; S041b back to proposed (low
+  priority) with ADR-0016 (proposed); S081 and S082 proposed; investigation #149 opened.
+
 ## [0.90.0] - 2026-12-09
 
 ### Added
@@ -1112,7 +1128,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.90.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.91.0...HEAD
+[0.91.0]: https://github.com/jaegerbobomb/escale/compare/v0.90.0...v0.91.0
 [0.90.0]: https://github.com/jaegerbobomb/escale/compare/v0.89.0...v0.90.0
 [0.89.0]: https://github.com/jaegerbobomb/escale/compare/v0.88.0...v0.89.0
 [0.88.0]: https://github.com/jaegerbobomb/escale/compare/v0.87.0...v0.88.0

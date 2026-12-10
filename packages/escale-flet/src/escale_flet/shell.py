@@ -52,8 +52,10 @@ from escale_core.outings import create_outing, create_trip
 from escale_core.pass_changes import PassChange, PassChanges
 from escale_core.pass_changes import key as pass_key
 from escale_core.pass_updates import PassUpdates
+from escale_core.reminders import ReminderPlanner
+from escale_core.reminders import reminders as departure_reminders
 from escale_core.replacement import replace_with, replaced
-from escale_core.settings import NetworkSources, SettingsFile
+from escale_core.settings import DEPARTURE_REMINDERS, NetworkSources, SettingsFile
 from escale_core.shared_place import GoogleLinks, ShortLink
 from escale_core.shared_place import parse as parse_shared
 from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER, SourceOff
@@ -391,6 +393,7 @@ class Shell:
         scan: Callable[[], Awaitable[bytes | None]] | None = None,
         planner: JourneyPlanner | None = None,
         notifier: Notifier | None = None,
+        reminders: ReminderPlanner | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -501,6 +504,8 @@ class Shell:
         self.notifier = notifier
         """Tells what a refresh found: the desktop's notifications on Linux (S041a),
         Android's on a phone (S041c)."""
+        self.reminders = reminders
+        """Plans the departure reminders on a phone (S041d)."""
         self._renewals: list[tuple[ExtractedReservation, ExtractedReservation]] | None = None
         """The bookings a pass refresh renewed, while it runs (S041a)."""
         importer.on_renewed = self._renewed
@@ -988,6 +993,7 @@ class Shell:
 
     async def _synced(self) -> None:
         await self.synchronise()
+        await self.plan_reminders()
 
     async def _calendar_chosen(self) -> None:
         """A calendar chosen (or connected again): read all of it, not only its changes
@@ -1125,6 +1131,7 @@ class Shell:
             self.clock,
             None if self._phone() else self._pick_folder,
             lambda: {WEATHER: self.weather_note} if self.weather_note else {},
+            self.plan_reminders if self.reminders is not None and self._phone() else None,
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:
@@ -1775,6 +1782,21 @@ class Shell:
         self._update()
         await self.load_weather()
         await self.load_live()
+        await self.plan_reminders()
+
+    async def plan_reminders(self) -> None:
+        """Plan again the reminders of the coming departures on a phone (S041d): after a
+        refresh, a sync, a live refresh. Off in Preferences, none are planned."""
+        if self.reminders is None or not self._phone():
+            return
+        on = self.options is None or self.options.option(DEPARTURE_REMINDERS, True)
+        bookings = [r for t in self.trips for r in t.reservations] if on else []
+
+        def expected(r: ExtractedReservation) -> datetime | None:
+            live = self._live.get(segment_ref(r))
+            return live.departure.expected if live and live.departure else None
+
+        await self.reminders.plan(departure_reminders(bookings, self.clock(), expected))
 
     async def load_weather(self) -> None:
         """The forecasts of the current and the opened trip (S051); the timeline is shown
@@ -2172,6 +2194,7 @@ class Shell:
             self._live = found
             self._apply()
             self._update()
+            await self.plan_reminders()  # a delay moves its reminder (S041d)
 
     async def _grouped(self) -> list[Trip]:
         """The trips, with the names the user gave them (S036a) and as the user merged
