@@ -117,7 +117,7 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 20 / 23 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 11 / 18 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 11 / 19 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 12 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
@@ -311,6 +311,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S080](stories/S080-no-booking-is-hidden.md) | No booking is hidden | timeline | done |
 | [S081](stories/S081-offer-trips-to-other-apps.md) | Offer the next journey to other apps | comfort | proposed |
 | [S082](stories/S082-ntfy-watcher-boarding-passes.md) | Boarding pass changes through ntfy | live | proposed |
+| [S083](stories/S083-ticket-in-a-notification.md) | The ticket in a notification | live | todo |
 
 </details>
 
