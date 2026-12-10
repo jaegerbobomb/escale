@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.92.0] - 2026-12-10
+
+### Added
+
+- On an Android phone, the ticket in a lasting notification while it is about to be
+  needed, from shortly before a train, a flight or an event until it ends; a tap, or
+  **Show Ticket**, opens the ticket in Escale, running or not (S083). Tapping a departure
+  reminder (S041d) opens the booking's ticket too. Off in Preferences, "The ticket in a
+  notification during a trip".
+
 ## [0.91.0] - 2026-12-10
 
 ### Added
@@ -1128,7 +1138,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.91.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.92.0...HEAD
+[0.92.0]: https://github.com/jaegerbobomb/escale/compare/v0.91.0...v0.92.0
 [0.91.0]: https://github.com/jaegerbobomb/escale/compare/v0.90.0...v0.91.0
 [0.90.0]: https://github.com/jaegerbobomb/escale/compare/v0.89.0...v0.90.0
 [0.89.0]: https://github.com/jaegerbobomb/escale/compare/v0.88.0...v0.89.0

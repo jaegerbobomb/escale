@@ -55,13 +55,19 @@ from escale_core.pass_updates import PassUpdates
 from escale_core.reminders import ReminderPlanner
 from escale_core.reminders import reminders as departure_reminders
 from escale_core.replacement import replace_with, replaced
-from escale_core.settings import DEPARTURE_REMINDERS, NetworkSources, SettingsFile
+from escale_core.settings import (
+    DEPARTURE_REMINDERS,
+    TICKET_NOTICES,
+    NetworkSources,
+    SettingsFile,
+)
 from escale_core.shared_place import GoogleLinks, ShortLink
 from escale_core.shared_place import parse as parse_shared
 from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER, SourceOff
 from escale_core.statistics import summary, years
 from escale_core.stays import cancelled, new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore
+from escale_core.ticket_notices import ticket_notices
 from escale_core.tickets import parse_token, ticket_of
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.transitous import Live, trackable
@@ -505,7 +511,10 @@ class Shell:
         """Tells what a refresh found: the desktop's notifications on Linux (S041a),
         Android's on a phone (S041c)."""
         self.reminders = reminders
-        """Plans the departure reminders on a phone (S041d)."""
+        """Plans the departure reminders (S041d) and the tickets' notices (S083) on a
+        phone."""
+        self._opening: str | None = None
+        """A tapped notification's booking, until the trips are read (S083)."""
         self._renewals: list[tuple[ExtractedReservation, ExtractedReservation]] | None = None
         """The bookings a pass refresh renewed, while it runs (S041a)."""
         importer.on_renewed = self._renewed
@@ -1783,20 +1792,52 @@ class Shell:
         await self.load_weather()
         await self.load_live()
         await self.plan_reminders()
+        if self._opening is not None:  # a tap launched Escale before its trips were read
+            key, self._opening = self._opening, None
+            await self.open_from_notification(key)
+
+    async def open_from_notification(self, key: str) -> None:
+        """A reminder or a ticket's notice was tapped (S083): its booking's ticket, else
+        its detail; said when the booking is gone."""
+        if not self.trips and self._opening is None and self._page is not None:
+            self._opening = key  # Escale is starting: after the first refresh
+            return
+        found = next((r for t in self.trips for r in t.reservations if segment_ref(r) == key), None)
+        if found is None:
+            if self._page is not None:
+                self._page.show_dialog(toast("This booking is no longer in Escale.", self.width))
+        elif has_ticket(found):
+            await self.show_ticket(found)
+        else:
+            self.open_detail(found)
 
     async def plan_reminders(self) -> None:
         """Plan again the reminders of the coming departures on a phone (S041d): after a
         refresh, a sync, a live refresh. Off in Preferences, none are planned."""
         if self.reminders is None or not self._phone():
             return
-        on = self.options is None or self.options.option(DEPARTURE_REMINDERS, True)
-        bookings = [r for t in self.trips for r in t.reservations] if on else []
+
+        def wanted(option: str) -> bool:
+            return self.options is None or self.options.option(option, True)
+
+        every = [r for t in self.trips for r in t.reservations]
+        now = self.clock()
 
         def expected(r: ExtractedReservation) -> datetime | None:
             live = self._live.get(segment_ref(r))
             return live.departure.expected if live and live.departure else None
 
-        await self.reminders.plan(departure_reminders(bookings, self.clock(), expected))
+        reminders = (
+            departure_reminders(every, now, expected, segment_ref)
+            if wanted(DEPARTURE_REMINDERS)
+            else []
+        )
+        tickets = (  # S083
+            ticket_notices(every, now, has_ticket, segment_ref, expected)
+            if wanted(TICKET_NOTICES)
+            else []
+        )
+        await self.reminders.plan(reminders, tickets)
 
     async def load_weather(self) -> None:
         """The forecasts of the current and the opened trip (S051); the timeline is shown

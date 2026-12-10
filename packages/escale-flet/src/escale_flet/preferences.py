@@ -17,7 +17,13 @@ from typing import Any
 import flet as ft
 
 from escale_core.account import Account
-from escale_core.settings import DEPARTURE_REMINDERS, REMINDERS, NetworkSources, SettingsFile
+from escale_core.settings import (
+    DEPARTURE_REMINDERS,
+    REMINDERS,
+    TICKET_NOTICES,
+    NetworkSources,
+    SettingsFile,
+)
 from escale_core.sources import SOURCES
 from escale_core.watched import WatchedFolder
 from escale_flet.stay_view import facts, primary
@@ -326,6 +332,21 @@ class Preferences:
                     "A notification before each train, bus, ferry or flight, even with "
                     "Escale closed.",
                     departures,
+                )
+            )
+            tickets = ft.Switch(value=options.option(TICKET_NOTICES, True), data=TICKET_NOTICES)
+
+            async def flip_tickets(_: Any) -> None:  # S083
+                options.save_option(TICKET_NOTICES, bool(tickets.value))
+                await on_phone()
+
+            tickets.on_change = flip_tickets
+            rows.append(
+                _switch_row(
+                    "The ticket in a notification during a trip",
+                    "From shortly before a train, a flight or an event until it ends; a "
+                    "tap opens the ticket.",
+                    tickets,
                 )
             )
         group = _group("Reminders", facts(rows), note)

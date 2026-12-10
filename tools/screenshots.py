@@ -207,7 +207,7 @@ CLICKS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
 SCROLLS: dict[str, int] = {
     # S041d: the phone's reminders, halfway down Preferences; the demo scrolls the
     # dialog to them, but a narrow window rebuilds it as a sheet, at its top.
-    "preferences-phone": 1000,
+    "preferences-phone": 1400,
 }
 """View name -> pixels to scroll down with the mouse wheel, under 450 px."""
 
