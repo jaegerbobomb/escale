@@ -1,0 +1,43 @@
+---
+id: S043b
+title: "Transfer cards between places"
+epic: live
+depends_on: [S042a, S043a]
+status: todo
+estimate: M
+bdd: true
+updated: "2026-12-10"
+adr: [14]
+---
+
+## User story
+
+> **As a** traveller, **I want** to see how to get from home to the station and from the
+> station to the hotel in my timeline, **so that** the whole door-to-door journey is
+> there, with its times.
+
+## Technical description
+
+- A home place in Preferences (an address, found by name; kept on this device).
+- Transfer cards in the timeline: before the first segment of a trip (from home), after
+  the last (to home), and between two segments in different places (a station and a
+  hotel). Each shows the leaving time, the length, the lines (walk, metro, bus, tram)
+  and "Get There" (S043a).
+- Asked through the journey planner port (ADR-0014), with local transport modes added
+  to its query: Transitous today, gated by "Live trains from Transitous", cached and
+  limited like S042a. Nothing is asked while the source is off: the cards then offer
+  only "Get There".
+
+## Acceptance Criteria
+
+### Scenario: To the station
+
+* **Given** a home place and a train at 10:12 from Paris Gare de Lyon
+* **Then** a transfer card before the train proposes a way from home, leaving early
+  enough
+
+## Notes
+
+- Split from S043 on 2026-12-10 at the maintainer's choice ("les deux"). Validated
+  with it.
+- Proposed 2026-11-25 (as S043) to bring Escale close to KDE Itinerary on Android.
