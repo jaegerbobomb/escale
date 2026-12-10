@@ -225,12 +225,14 @@ def test_the_same_news_is_told_once(world: World) -> None:
     assert world.said() == ["Platform now 9", "15 min late: leaves at 10:27"]
 
 
-def test_a_phone_is_not_told_here(world: World) -> None:
+def test_the_shell_tells_whichever_notifier_it_has(world: World) -> None:
+    """The device picks the notifier (``app.notifier_for``): a phone's tells too (S041c,
+    which replaced "a phone is not told here")."""
     world.page = FakePage(width=400, platform=ft.PagePlatform.ANDROID)
     world.with_train()
     world.transitous.platform = "9"
     asyncio.run(world.shell.load_live())
-    assert world.notifier.told == []
+    assert world.said() == ["Platform now 9"]
 
 
 def test_a_pass_imported_by_hand_is_not_told(world: World) -> None:

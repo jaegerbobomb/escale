@@ -3,10 +3,11 @@ id: S041c
 title: "Notify changes on Android while Escale is open"
 epic: live
 depends_on: [S041a, S025b]
-status: todo
-estimate: M
+status: done
 bdd: true
-updated: "2026-12-07"
+updated: "2026-12-09"
+released_in: 0.90.0
+adr: [15]
 ---
 
 ## User story
@@ -44,3 +45,17 @@ updated: "2026-12-07"
 
 - Split from S041a on 2026-12-07 (proposed), to validate.
 - 2026-12-07: validated by the maintainer ("je valide les proposed").
+- 2026-12-09: delivered. Plugin: `flutter_local_notifications` 22.3.3 (BSD-3-Clause,
+  pub.dev), the last on AGP 8 and compileSdk 36; 23.0.0 needs AGP 9.1.1, which Flet
+  1.1.3's template does not have (AGP 8.13.2). Java desugaring enabled in
+  `packaging/android` (`gradle_dependencies`, `compile_options`). ADR-0015.
+- One notification per notice, as on Linux: per segment and refresh, its changes as
+  lines, grouped by segment (`groupKey`), rather than one per change.
+- The shell no longer skips phones (S041a's "not on a phone" test is replaced): the
+  device's notifier is picked by `app.notifier_for`.
+- On a phone only live trains are told: pass updates do not run there yet (S078).
+- Not checked from the dev container (no Android SDK): a notification shown on a phone,
+  the permission prompt, the small icon (the launcher's). CI checks that the APK carries
+  the plugin's code and `POST_NOTIFICATIONS`; the rest is checked on the CI's APK.
+- No screen of Escale changes (the permission prompt is Android's): no screenshots.
+

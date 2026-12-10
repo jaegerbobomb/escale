@@ -16,6 +16,7 @@
 | [0012](0012-rail-cards-as-files-on-nextcloud.md) | Rail cards as files on Nextcloud, not calendar events | accepted | 2026-12-01 |
 | [0013](0013-camera-and-barcode-decoder-on-android.md) | The phone's camera and barcode decoder: flet-camera and zbar | accepted | 2026-12-08 |
 | [0014](0014-journey-planning-behind-a-port.md) | Journey planning behind a port, with replaceable providers | accepted | 2026-12-08 |
+| [0015](0015-notifications-behind-a-port.md) | Notifications behind a port: the desktop's and Android's | proposed | 2026-12-09 |
 
 These seven record the decisions taken while planning, before any code. New ADRs start
 as `proposed` (template: `.story-spec/modules/adr/templates/NNNN-title.md`).

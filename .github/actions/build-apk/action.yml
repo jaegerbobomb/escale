@@ -100,3 +100,27 @@ runs:
         print("\n".join(found) or "::error::libzbar is not in the APK")
         sys.exit(0 if found else 1)
         PY
+    - name: Check the APK carries the notifications
+      # S041c: Escale's escale-notify extension and flutter_local_notifications; without
+      # them the phone shows no notification and nothing fails. The plugin's Java code is
+      # in the APK's dex files, its notification permission in the manifest (binary XML,
+      # whose strings are UTF-16 or UTF-8: both are looked for).
+      shell: bash
+      run: |
+        python3 - build/apk/*.apk <<'PY'
+        import sys, zipfile
+
+        apk = zipfile.ZipFile(sys.argv[1])
+        dex = b"".join(apk.read(n) for n in apk.namelist() if n.endswith(".dex"))
+        manifest = apk.read("AndroidManifest.xml")
+        permission = "android.permission.POST_NOTIFICATIONS"
+        checks = {
+            "the plugin's code": b"com/dexterous/flutterlocalnotifications" in dex,
+            "POST_NOTIFICATIONS": any(
+                permission.encode(e) in manifest for e in ("utf-16-le", "utf-8")
+            ),
+        }
+        for what, ok in checks.items():
+            print(("found: " if ok else "::error::missing in the APK: ") + what)
+        sys.exit(0 if all(checks.values()) else 1)
+        PY
