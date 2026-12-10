@@ -614,6 +614,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/preferences-refused": None,
     "/preferences-connected": None,
     "/preferences-sync-failed": None,
+    "/preferences-phone": None,
     "/about": None,
     "/changed-elsewhere": None,
     "/document-not-here": None,
@@ -704,13 +705,17 @@ def demo_forecast(url: str, headers: dict[str, str]) -> dict[str, Any]:
     return {"properties": {"timeseries": series}}
 
 
-async def _scroll_dialog_down(page: ft.Page) -> None:
-    """The open dialog's scrolling list, to its end (for a screenshot)."""
+async def _scroll_dialog_down(page: ft.Page, to: str | None = None) -> None:
+    """The open dialog's scrolling list, to its end or to the control keyed ``to`` (for
+    a screenshot)."""
     for _ in range(3):  # until a sheet has its height
         await asyncio.sleep(0.5)
         for found in walk(getattr(page, "_dialogs", None)):
             if isinstance(found, ft.Column) and found.scroll is not None:
-                await found.scroll_to(offset=-1, duration=0)
+                if to is None:
+                    await found.scroll_to(offset=-1, duration=0)
+                else:
+                    await found.scroll_to(scroll_key=to, duration=0)
 
 
 def demo_export(path: Path) -> Path:
@@ -839,6 +844,13 @@ class DemoPlanner:
                 )
             ),
         ]
+
+
+class DemoReminders:
+    """Departure reminders planned nowhere: the screenshots only show the switch (S041d)."""
+
+    async def plan(self, reminders: Any) -> None:
+        return None
 
 
 class DemoBarcodes:
@@ -1068,7 +1080,12 @@ async def run(page: ft.Page) -> None:
         MemoryPasswords(lasting=True),
         lambda url, login, password: server,
     )
-    connected = ("/preferences-refused", "/preferences-connected", "/preferences-sync-failed")
+    connected = (
+        "/preferences-refused",
+        "/preferences-connected",
+        "/preferences-sync-failed",
+        "/preferences-phone",
+    )
     if route in (*connected, "/document-not-here"):
         await account.connect("cloud.example.org", "jane", "demo-app-password")
     if account.calendars:
@@ -1335,6 +1352,10 @@ async def run(page: ft.Page) -> None:
         elif route == "/preferences-sync-failed":
             reason = "ZoneInfoNotFoundError: 'No time zone found with key Europe/Paris'"
             shell.last_sync = SyncOutcome(shell.clock() - timedelta(minutes=3), reason)
+        if route == "/preferences-phone":  # S041d: the departure reminders' switch
+            shell._phone = lambda: True  # type: ignore[method-assign]
+            shell.reminders = DemoReminders()
+            shell.last_sync = SyncOutcome(shell.clock() - timedelta(minutes=3))
         await shell.open_preferences()
         if route == "/preferences-refused" and shell.preferences is not None:
             shell.preferences.draft.update(
@@ -1343,6 +1364,8 @@ async def run(page: ft.Page) -> None:
             shell.preferences.render()
         if route in ("/preferences-watched", "/preferences-weather"):  # scrolled down
             await _scroll_dialog_down(page)
+        if route == "/preferences-phone":
+            await _scroll_dialog_down(page, to="reminders")
     elif route.startswith("/flight-") and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         if route.startswith("/flight-editor"):

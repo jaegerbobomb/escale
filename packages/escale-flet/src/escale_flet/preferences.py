@@ -17,7 +17,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.account import Account
-from escale_core.settings import REMINDERS, NetworkSources, SettingsFile
+from escale_core.settings import DEPARTURE_REMINDERS, REMINDERS, NetworkSources, SettingsFile
 from escale_core.sources import SOURCES
 from escale_core.watched import WatchedFolder
 from escale_flet.stay_view import facts, primary
@@ -136,8 +136,11 @@ class Preferences:
         clock: Callable[[], datetime] | None = None,
         pick_folder: Callable[[], Awaitable[str | None]] | None = None,
         source_notes: Callable[[], Mapping[str, str]] | None = None,
+        on_departure_reminders: Callable[[], Awaitable[object]] | None = None,
     ) -> None:
         self.account = account
+        self.on_departure_reminders = on_departure_reminders
+        """On a phone only (S041d): run when its switch changes, to plan them again."""
         self.source_notes = source_notes
         """How the online services last went, by source (S051)."""
         self.pick_folder = pick_folder
@@ -301,11 +304,33 @@ class Preferences:
             "30 minutes before a departure, an hour before an event or a table.",
             switch,
         )
+        rows = [row]
         note = (
             "Your calendar reminds you on every device, without Escale running. Changing "
             "this writes every trip to the calendar again at the next sync."
         )
-        return [_group("Reminders", facts([row]), note)]
+        on_phone = self.on_departure_reminders
+        if on_phone is not None:  # S041d
+            departures = ft.Switch(
+                value=options.option(DEPARTURE_REMINDERS, True), data=DEPARTURE_REMINDERS
+            )
+
+            async def flip_departures(_: Any) -> None:
+                options.save_option(DEPARTURE_REMINDERS, bool(departures.value))
+                await on_phone()
+
+            departures.on_change = flip_departures
+            rows.append(
+                _switch_row(
+                    "Departure reminders on this phone",
+                    "A notification before each train, bus, ferry or flight, even with "
+                    "Escale closed.",
+                    departures,
+                )
+            )
+        group = _group("Reminders", facts(rows), note)
+        group.key = ft.ScrollKey("reminders")  # type: ignore[call-arg]  # stubs disagree
+        return [group]
 
     # --- not connected ---
 

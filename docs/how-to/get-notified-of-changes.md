@@ -30,3 +30,19 @@ change your mind, open the phone's **Settings → Apps → Escale → Notificati
 notifications are in a channel called **Changes to your trips**.
 
 Escale must be open. Notifications while it is closed are not available yet.
+
+## Reminders before each departure, Escale closed
+
+On an Android phone, Escale also plans a reminder before each train, bus, ferry or flight
+of the coming week: 30 minutes before a train, a bus or a ferry, 3 hours before a flight
+and at its boarding time when the boarding pass gives it. The phone shows them at their
+time even with Escale closed, and after it restarts.
+
+They are planned again each time Escale learns something new: an import, an edit, a sync,
+a live refresh (a delay known then moves the reminder). They may come a few minutes late
+when the phone is in deep sleep. A cancelled or replaced booking has none.
+
+To turn them off: **Preferences → Reminders → Departure reminders on this phone**. On
+Linux, your calendar's reminders do the same when your Nextcloud calendar is synced
+(see [Get reminders in your calendar](get-reminders-in-your-calendar.md)).
+

@@ -93,6 +93,7 @@ VIEWS: dict[str, str] = {
     "preferences-connected": "/preferences-connected",
     # ... and after a sync that failed, with its reason (S066).
     "preferences-sync-failed": "/preferences-sync-failed",
+    "preferences-phone": "/preferences-phone",
     # About Escale: version, licence, links (S070).
     "about": "/about",
     # The toast after a change made here gave way to one made elsewhere (S008c).
@@ -203,6 +204,13 @@ CLICKS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
 """View name -> point to click, in px from the top-LEFT corner, before each capture:
 (on a window 550 px wide or more, under 550 px)."""
 
+SCROLLS: dict[str, int] = {
+    # S041d: the phone's reminders, halfway down Preferences; the demo scrolls the
+    # dialog to them, but a narrow window rebuilds it as a sheet, at its top.
+    "preferences-phone": 1000,
+}
+"""View name -> pixels to scroll down with the mouse wheel, under 450 px."""
+
 WIDTHS = (1000, 500, 380)
 HEIGHT = 720
 SCHEMES = ("light", "dark")
@@ -301,6 +309,10 @@ def _shoot(
                 wide, narrow = CLICKS[view]
                 x, y = wide if width >= 550 else narrow
                 page.mouse.click(x, y)
+                time.sleep(SETTLE_S)
+            if view in SCROLLS and width < 450:  # where a dialog becomes a sheet
+                page.mouse.move(width / 2, HEIGHT * 0.7)
+                page.mouse.wheel(0, SCROLLS[view])
                 time.sleep(SETTLE_S)
             path = out / f"{view}-{width}-{scheme}.png"
             page.screenshot(path=str(path))

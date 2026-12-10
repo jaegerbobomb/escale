@@ -19,6 +19,8 @@ _ACCOUNT = "nextcloud"
 _OPTIONS = "options"
 _WATCHED = "watched_folder"
 REMINDERS = "calendar_reminders"
+DEPARTURE_REMINDERS = "departure_reminders"
+"""Reminders planned on the phone before each departure (S041d); on by default."""
 """Whether the events Escale writes carry its reminders (S065); on by default."""
 
 
