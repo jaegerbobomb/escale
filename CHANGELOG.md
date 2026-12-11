@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.93.0] - 2026-12-11
+
+### Added
+
+- **Get There** on a train's, bus's, ferry's or flight's detail: the departure station,
+  stop, terminal or airport opens in the routing app the user picks on a phone (a `geo:`
+  link), or on openstreetmap.org's directions elsewhere (S043a). Escale sends nothing
+  itself.
+
 ## [0.92.0] - 2026-12-10
 
 ### Added
@@ -1138,7 +1147,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.92.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.93.0...HEAD
+[0.93.0]: https://github.com/jaegerbobomb/escale/compare/v0.92.0...v0.93.0
 [0.92.0]: https://github.com/jaegerbobomb/escale/compare/v0.91.0...v0.92.0
 [0.91.0]: https://github.com/jaegerbobomb/escale/compare/v0.90.0...v0.91.0
 [0.90.0]: https://github.com/jaegerbobomb/escale/compare/v0.89.0...v0.90.0
