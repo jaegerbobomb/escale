@@ -117,9 +117,9 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 20 / 23 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 13 / 19 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 13 / 21 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 12 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 10 / 14 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
 Counted from the stories at 0.93.0 (split stories count through their parts). Each
@@ -312,6 +312,10 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S081](stories/S081-offer-trips-to-other-apps.md) | Offer the next journey to other apps | comfort | proposed |
 | [S082](stories/S082-ntfy-watcher-boarding-passes.md) | Boarding pass changes through ntfy | live | proposed |
 | [S083](stories/S083-ticket-in-a-notification.md) | The ticket in a notification | live | done |
+| [S084](stories/S084-misleading-airport-warning.md) | Warn about a misleading airport | comfort | proposed |
+| [S085](stories/S085-intermediate-stops.md) | Intermediate stops of a train or a bus | live | proposed |
+| [S086](stories/S086-departures-board.md) | Departures from a station | live | proposed |
+| [S087](stories/S087-home-country.md) | Home country | comfort | proposed |
 
 </details>
 
