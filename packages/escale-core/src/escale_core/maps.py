@@ -102,3 +102,34 @@ def place_of(r: object) -> Mapping[str, Any] | None:
     if kind in ("LodgingReservation", "FoodEstablishmentReservation"):
         return target or None
     return None
+
+
+_STARTS = {
+    "TrainReservation": "departureStation",
+    "BusReservation": "departureBusStop",
+    "BoatReservation": "departureBoatTerminal",
+    "FlightReservation": "departureAirport",
+}
+"""Where each kind of journey starts (S043a)."""
+
+
+def departure_place(r: object) -> Mapping[str, Any] | None:
+    """The station, stop, terminal or airport a journey leaves from (S043a); ``None``
+    for anything else."""
+    key = _STARTS.get(getattr(r, "type", ""))
+    if key is None:
+        return None
+    place = _m(_m(_m(getattr(r, "raw", None)).get("reservationFor")).get(key))
+    return place or None
+
+
+def directions(place: object) -> MapLinks | None:
+    """The way to a place (S043a): the ``geo:`` link a routing app picks up, and
+    openstreetmap.org's directions to it, the start left to the user; by its address
+    only the place itself, on openstreetmap.org."""
+    found = map_links(place)
+    coordinates = _coordinates(place)
+    if found is None or coordinates is None:
+        return found
+    lat, lon = coordinates
+    return MapLinks(found.geo, f"{OSM}/directions?route=%3B{lat}%2C{lon}")

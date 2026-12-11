@@ -120,13 +120,15 @@ def detail_view(
     changed: PassChange | None = None,
     on_barcode: Action | None = None,
     on_scan: Action | None = None,
+    on_get_there: Action | None = None,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
     ``tracking``: whether a transport is followed live, or why not (S038). ``on_find``
     looks an event's or a table's place up in OpenStreetMap, ``on_map`` opens it
     (S075a). ``on_barcode`` adds the ticket's code from a picture or a PDF (S026a),
-    ``on_scan`` with the phone's camera (S026b)."""
+    ``on_scan`` with the phone's camera (S026b). ``on_get_there`` hands a journey's
+    departure place to the user's routing app (S043a)."""
     if r.type == "LodgingReservation":
         return ft.Column(
             stay_body(r, open_url, on_document, titled, on_map, on_complete),
@@ -146,6 +148,8 @@ def detail_view(
         secondary.append((ft.Icons.SHARE_OUTLINED, "Share flight", on_share))
     if on_find is not None:  # S075a
         secondary.append((ft.Icons.TRAVEL_EXPLORE, "Find in OpenStreetMap…", on_find))
+    if on_get_there is not None:  # S043a
+        secondary.append((ft.Icons.DIRECTIONS_OUTLINED, "Get There", on_get_there))
     if on_map is not None:
         secondary.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if r.departure is not None or r.arrival is not None:

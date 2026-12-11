@@ -35,7 +35,7 @@ from escale_core.inbox import Inbox
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
-from escale_core.maps import map_links, place_of
+from escale_core.maps import departure_place, directions, map_links, place_of
 from escale_core.notifications import Notice, Notifier, live_news, pass_news
 from escale_core.osm import (
     Candidate,
@@ -2695,6 +2695,20 @@ class Shell:
 
         return open_it
 
+    def _get_there(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
+        """The way to a journey's departure place in the user's routing app (S043a): a
+        ``geo:`` link on a phone, which Android hands to the app the user picks;
+        openstreetmap.org's directions elsewhere, or when nothing takes ``geo:``."""
+        links = directions(departure_place(r))
+        if links is None:
+            return None
+
+        async def go(_: Any) -> None:
+            phone = self._phone() and await self.can_launch(links.geo)
+            await self.launch(links.geo if phone else links.web)
+
+        return go
+
     async def _share_text(self, text: str) -> str | None:
         page = self._page
         if not isinstance(page, ft.Page):
@@ -2839,6 +2853,7 @@ class Shell:
                     on_find=self._find_place(self.detail),
                     on_barcode=self._add_barcode(self.detail),
                     on_scan=self._scan_barcode(self.detail),
+                    on_get_there=self._get_there(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,

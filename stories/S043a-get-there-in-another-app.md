@@ -3,10 +3,10 @@ id: S043a
 title: "Get there in another app"
 epic: live
 depends_on: [S017a]
-status: todo
-estimate: S
+status: done
 bdd: true
-updated: "2026-12-10"
+updated: "2026-12-11"
+released_in: 0.93.0
 ---
 
 ## User story
@@ -49,3 +49,10 @@ updated: "2026-12-10"
 - Not checked: which apps answer a `geo:` link with a way rather than a place, and
   whether Citymapper answers `geo:` at all (it may need its own link). The user's
   choice of app decides; Escale only hands the place over.
+- 2026-12-11: delivered. `maps.departure_place` and `maps.directions`: the same `geo:`
+  link as "Open in a map app", and `openstreetmap.org/directions?route=;lat,lon` on the
+  web. By address only, the place itself (OSM's search), with no directions. On a phone
+  the `geo:` link is used when something takes it; elsewhere the web page.
+- Not checked: that openstreetmap.org's directions page fills the destination from
+  `route=;lat,lon` with an empty start (not reachable from the dev session's tests).
+
