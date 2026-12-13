@@ -53,3 +53,6 @@ adr: [14]
 - 2026-12-10: validated by the maintainer ("je valide S044 et S043 et S57, relis-les
   d'abord"); re-read to build on S042a/S042b and ADR-0014: the four-screen mockup flow
   became one form and S042a's sheet; the current location is left for later.
+- 2026-12-11: put aside by the maintainer ("on la zappe") before it was split; kept
+  `todo` for later.
+
