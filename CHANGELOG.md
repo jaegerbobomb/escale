@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.94.0] - 2026-12-13
+
+### Added
+
+- A warning on a flight or a ferry whose airport or port is far from the city its name
+  suggests (Beauvais, Charleroi, Frankfurt-Hahn, Weeze, Tanger Med), with the distance
+  as the crow flies, on its card and its detail; **Ignore for This Trip** and **Ignore
+  Always**, kept on the device (S084).
+
 ## [0.93.0] - 2026-12-11
 
 ### Added
@@ -1147,7 +1156,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.93.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.94.0...HEAD
+[0.94.0]: https://github.com/jaegerbobomb/escale/compare/v0.93.0...v0.94.0
 [0.93.0]: https://github.com/jaegerbobomb/escale/compare/v0.92.0...v0.93.0
 [0.92.0]: https://github.com/jaegerbobomb/escale/compare/v0.91.0...v0.92.0
 [0.91.0]: https://github.com/jaegerbobomb/escale/compare/v0.90.0...v0.91.0

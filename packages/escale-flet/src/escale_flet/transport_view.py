@@ -7,7 +7,8 @@ Ticket" wide at the bottom with the other actions as rows (ADR-0008).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -191,6 +192,47 @@ REPLACED_TEXT = "Cancelled, replaced by another connection"
 PLANNED_TEXT = "Planned: no ticket yet"
 
 
+@dataclass(frozen=True)
+class Warned:
+    """A warning, and its two ways to be ignored (S084)."""
+
+    text: str
+    for_trip: Action
+    always: Action
+
+
+def warning_banner(warned: Warned) -> ft.Control:
+    """The warning above a flight's or a ferry's facts, with its two "ignore" buttons."""
+    return ft.Container(
+        ft.Column(
+            [
+                ft.Row(
+                    [
+                        ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=ft.Colors.ERROR, size=20),
+                        ft.Text(warned.text, expand=True),
+                    ],
+                    spacing=10,
+                    vertical_alignment=ft.CrossAxisAlignment.START,
+                ),
+                ft.Row(
+                    [
+                        ft.TextButton("Ignore for This Trip", on_click=warned.for_trip),
+                        ft.TextButton("Ignore Always", on_click=warned.always),
+                    ],
+                    alignment=ft.MainAxisAlignment.END,
+                    wrap=True,
+                ),
+            ],
+            spacing=4,
+            tight=True,
+        ),
+        padding=ft.Padding.only(left=14, right=8, top=12, bottom=4),
+        border_radius=12,
+        bgcolor=ft.Colors.with_opacity(0.10, ft.Colors.ERROR),
+        data={"misleading": warned.text},
+    )
+
+
 def transport_body(
     r: ExtractedReservation,
     on_ticket: Action | None,
@@ -198,10 +240,13 @@ def transport_body(
     titled: bool = True,
     tracking: str | None = None,
     changed: PassChange | None = None,
+    warnings: Sequence[Warned] = (),
 ) -> list[ft.Control]:
     """Everything under the header bar of a transport's detail; ``tracking``: whether it
-    is followed live, or why not (S038); ``changed``: what a newer pass moved (S045b)."""
-    body: list[ft.Control] = [_identity(r, titled), _journey(r), *_chips(r)]
+    is followed live, or why not (S038); ``changed``: what a newer pass moved (S045b);
+    ``warnings``: an airport or a port far from the city its name suggests (S084)."""
+    body: list[ft.Control] = [_identity(r, titled), _journey(r), *map(warning_banner, warnings)]
+    body += _chips(r)
     booking: list[ft.Control] = []
     if changed is not None:
         body.append(pass_change_chips(changed))

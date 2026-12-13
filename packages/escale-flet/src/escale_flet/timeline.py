@@ -601,6 +601,7 @@ def segment_card(
     live: Live | None = None,
     changed: PassChange | None = None,
     on_connections: OnTicket | None = None,
+    warning: str | None = None,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
@@ -628,6 +629,9 @@ def segment_card(
         body = ft.Column([body, ft.Row([weather_chip(ref, weather)])], spacing=8, tight=True)
     if changed is not None:  # S045b: what a newer pass moved, until the detail is opened
         body = ft.Column([body, pass_change_chips(changed)], spacing=8, tight=True)
+    if warning is not None:  # S084: an airport far from the city in its name
+        tag = ft.Container(chip(warning, "error"), data={"misleading": warning})
+        body = ft.Column([body, ft.Row([tag], wrap=True)], spacing=8, tight=True)
     content: ft.Control
     if kind == "disruption":
         said: list[ft.Control] = []
@@ -906,6 +910,7 @@ def trip_view(
     live: Mapping[str, Live] | None = None,
     changed: Callable[[ExtractedReservation], PassChange | None] | None = None,
     on_connections: OnTicket | None = None,
+    warning: Callable[[ExtractedReservation], str | None] | None = None,
 ) -> ft.Column:
     """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051);
     ``live``: Transitous's live data by segment (S040b); ``changed``: what a newer pass
@@ -959,6 +964,7 @@ def trip_view(
             (live or {}).get(segment_ref(r)) if part is None else None,
             changed(r) if changed is not None and part is None else None,
             on_connections if part is None else None,
+            warning(r) if warning is not None and part is None else None,
         )
         if is_next or density(r, now, part, (live or {}).get(segment_ref(r))) == "disruption":
             flush()

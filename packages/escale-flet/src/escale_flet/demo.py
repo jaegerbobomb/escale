@@ -195,6 +195,20 @@ FLIGHT: dict[str, Any] = {
     },
 }
 """A synthetic flight for screenshots and tests (S016); no real booking."""
+TO_BEAUVAIS: dict[str, Any] = {
+    **FLIGHT,
+    "reservationNumber": "ESC-F2011",
+    "reservationFor": {
+        **FLIGHT["reservationFor"],
+        "airline": {"@type": "Airline", "iataCode": "FR"},
+        "flightNumber": "2011",
+        "departureAirport": {"@type": "Airport", "iataCode": "BCN", "name": "Barcelona"},
+        "departureTime": "2026-09-14T10:25:00+02:00",
+        "arrivalAirport": {"@type": "Airport", "iataCode": "BVA", "name": "Paris Beauvais"},
+        "arrivalTime": "2026-09-14T12:20:00+02:00",
+    },
+}
+"""A synthetic flight to Beauvais, far from Paris (S084)."""
 
 
 class DemoPlaces:
@@ -545,6 +559,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-delayed": None,
     "/trip-cancelled-live": None,
     "/flight-detail": None,
+    "/flight-misleading": None,
+    "/trip-misleading": None,
     "/flight-editor": None,
     "/flight-editor-date": None,
     "/flight-pass-updates": None,
@@ -631,6 +647,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 
 ``/trip`` shows the synthetic London trip in "Current", 40 minutes before it starts;
 ``/ticket`` opens its first train's ticket; ``/flight-detail`` opens a flight's detail,
+``/flight-misleading`` a flight to Beauvais's, warned about, ``/trip-misleading`` its card
+(S084),
 ``/stay-detail`` the hotel's,
 ``/stay-editor`` its editor, ``/flight-editor`` the flight's (S029a) and
 ``/flight-editor-date`` with its departure's date picker open; ``/flight-pass-updates``
@@ -1042,6 +1060,11 @@ async def run(page: ft.Page) -> None:
         renewed = (before, after, path)
         leaves = datetime.fromisoformat(FLIGHT["reservationFor"]["departureTime"])
         clock = lambda: leaves - timedelta(hours=2)  # noqa: E731
+    elif route in ("/flight-misleading", "/trip-misleading"):  # S084
+        [flight] = [r for r in [reservation_from_jsonld(TO_BEAUVAIS, ("demo",))] if r]
+        await store.add(None, [flight])
+        leaves = datetime.fromisoformat(TO_BEAUVAIS["reservationFor"]["departureTime"])
+        clock = lambda: leaves - timedelta(hours=4)  # noqa: E731
     elif route in ("/flight-detail", "/flight-editor", "/flight-editor-date"):
         [flight] = [r for r in [reservation_from_jsonld(FLIGHT, ("demo",))] if r]
         await store.add(Document("demo", "boarding-pass.pdf", "application/pdf"), [flight])
