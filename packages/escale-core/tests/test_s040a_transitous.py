@@ -205,3 +205,20 @@ def test_buses_and_trains_can_be_tracked(kind: str) -> None:
     from escale_core.transitous import trackable
 
     assert trackable(reservation_from_jsonld({"@type": kind}, ()))  # type: ignore[arg-type]
+
+
+# --- S085: the stops between ---
+
+
+def test_s085_the_stops_between_departure_and_arrival() -> None:
+    from escale_core.transitous import Call, Stop
+
+    found = live(tgv(), Server())
+    utc = datetime.fromisoformat
+    assert found.stops == (
+        Call(
+            "Le Creusot-TGV",
+            Stop(utc("2026-12-02T12:12:00+00:00"), utc("2026-12-02T12:12:00+00:00"), "3"),
+            "Europe/Paris",
+        ),
+    )

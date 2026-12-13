@@ -21,6 +21,18 @@ changed is shown in red. A train the operator cancelled becomes a red **Cancelle
 card. While the app is open, Escale asks again every two minutes for a train that leaves
 within the next three hours or is under way; nothing is asked in the background.
 
+## See the stops on the way
+
+A train's or bus's detail lists, under **Stops**, the stations between your departure
+and your arrival, each with its time (at the station's own time zone) and its platform
+when Transitous knows it. A late stop shows its booked time struck through and the
+expected one in red, as on the timeline; the stops already passed are dimmed.
+
+The stops come with the live data: nothing more is asked for a train Escale already
+follows. For one it does not follow yet (days ahead, or in a past trip), Escale asks
+Transitous once, when you open its detail. With live trains off, **Stops** says so and
+nothing is asked.
+
 ## Find another connection
 
 When a train or a bus is cancelled, its card offers **Find another connection…**; any

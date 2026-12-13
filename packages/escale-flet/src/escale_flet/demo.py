@@ -763,7 +763,7 @@ class DemoLive:
         self.late, self.cancelled = late, cancelled
 
     async def live(self, r: Any) -> Live:
-        from escale_core.transitous import Stop, trackable
+        from escale_core.transitous import Call, Stop, trackable
 
         if not trackable(r) or r.departure is None or r.arrival is None:
             return Live(False, "not covered")
@@ -772,11 +772,23 @@ class DemoLive:
         if first and self.cancelled:
             return Live(True, cancelled=True, real_time=True)
         delay = timedelta(minutes=15) if first and self.late else timedelta(0)
+        stops: tuple[Call, ...] = ()
+        if first and leaves is not None:  # S085: the stops between, synthetic
+            lille, calais = leaves + timedelta(minutes=62), leaves + timedelta(minutes=92)
+            stops = (
+                Call("Lille Europe", Stop(lille, lille + delay, "44"), "Europe/Paris"),
+                Call(
+                    "Calais-Fréthun",
+                    Stop(calais, calais + delay + timedelta(minutes=4), None),
+                    "Europe/Paris",
+                ),
+            )
         return Live(
             True,
             departure=Stop(leaves, leaves + delay if leaves else None, "7" if delay else "4"),
             arrival=Stop(arrives, arrives + delay if arrives else None, None),
             real_time=True,
+            stops=stops,
         )
 
 

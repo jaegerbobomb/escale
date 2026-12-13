@@ -10,6 +10,7 @@ and S017b (stay).
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime
 from typing import Any
 
 import flet as ft
@@ -18,6 +19,7 @@ from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
 from escale_core.pass_changes import PassChange
 from escale_core.stays import cancelled
+from escale_core.transitous import Call
 from escale_core.trips import span
 from escale_flet.import_sheet import format_when, headline, travellers
 from escale_flet.stay_view import Opener, action_rows, opens, primary, stay_body
@@ -122,6 +124,8 @@ def detail_view(
     on_scan: Action | None = None,
     on_get_there: Action | None = None,
     warnings: Sequence[Warned] = (),
+    stops: Sequence[Call] | str | None = None,
+    now: datetime | None = None,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
@@ -155,7 +159,9 @@ def detail_view(
         secondary.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if r.departure is not None or r.arrival is not None:
         return ft.Column(
-            transport_body(r, on_ticket, secondary, titled, tracking, changed, warnings),
+            transport_body(
+                r, on_ticket, secondary, titled, tracking, changed, warnings, stops, now
+            ),
             spacing=14,
             scroll=ft.ScrollMode.AUTO,
             expand=True,

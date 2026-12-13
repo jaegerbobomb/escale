@@ -71,7 +71,7 @@ from escale_core.store import InMemoryReservationStore, ReservationStore, identi
 from escale_core.ticket_notices import ticket_notices
 from escale_core.tickets import parse_token, ticket_of
 from escale_core.transit_edit import new_boat, new_bus, new_train
-from escale_core.transitous import Live, trackable
+from escale_core.transitous import Call, Live, trackable
 from escale_core.travellers import known_travellers
 from escale_core.trip_changes import (
     delete_booking,
@@ -184,6 +184,14 @@ NOT_TRACKED = {
     "offline": "Not tracked: no network at the last refresh",
 }
 """Why a segment is not followed live, by ``Live.reason`` (S038, ADR-0005)."""
+STOPS_SAID = {
+    "off": "Live trains are off in Preferences: Transitous gives the stops",
+    "asking": "Asking Transitous…",
+    "not covered": "Transitous does not know this train",
+    "offline": "No network: the stops come from Transitous",
+    "none": "No stop between departure and arrival",
+}
+"""What a train's or bus's **Stops** says when it lists none (S085)."""
 
 WELCOMED = "welcomed"
 """The device option set once the welcome page was answered (S059)."""
@@ -758,6 +766,31 @@ class Shell:
         self._see(reservation)
         self._apply()
         self._update()
+        asked = segment_ref(reservation) in self._live
+        if self._live_on() and trackable(reservation) and not asked and self._page is not None:
+            self._page.run_task(self._ask_live, reservation)  # S085: once, for its stops
+
+    async def _ask_live(self, r: ExtractedReservation) -> None:
+        if self.live is None or segment_ref(r) in self._live:
+            return
+        found = await self.live.live(r)
+        self._live = {**self._live, segment_ref(r): found}
+        self._apply()
+        self._update()
+
+    def stops(self, r: ExtractedReservation) -> Sequence[Call] | str | None:
+        """A train's or bus's stops between departure and arrival, from Transitous
+        (S085), or what to say instead; ``None`` for what Transitous does not follow."""
+        if not trackable(r):
+            return None
+        if not self._live_on():
+            return STOPS_SAID["off"]
+        found = self._live.get(segment_ref(r))
+        if found is None:
+            return STOPS_SAID["asking"]
+        if not found.tracked:
+            return STOPS_SAID.get(found.reason or "", STOPS_SAID["not covered"])
+        return found.stops or STOPS_SAID["none"]
 
     @staticmethod
     def _editor_for(r: ExtractedReservation) -> tuple[EditorKind[Any], Writer] | None:
@@ -2891,6 +2924,8 @@ class Shell:
                     on_scan=self._scan_barcode(self.detail),
                     on_get_there=self._get_there(self.detail),
                     warnings=self.warnings(self.detail),
+                    stops=self.stops(self.detail),
+                    now=self.clock(),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,
