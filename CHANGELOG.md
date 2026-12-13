@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.95.0] - 2026-12-13
+
+### Added
+
+- **Stops** on a train's or bus's detail: the stations between the booked departure and
+  arrival, from Transitous, each with its time at its own time zone and its platform; a
+  late stop struck through with the expected time in red, the stops passed dimmed
+  (S085). Asked once when the detail opens for a train not followed yet; with live
+  trains off, the section says so.
+
 ## [0.94.0] - 2026-12-13
 
 ### Added
@@ -1156,7 +1166,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.94.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.95.0...HEAD
+[0.95.0]: https://github.com/jaegerbobomb/escale/compare/v0.94.0...v0.95.0
 [0.94.0]: https://github.com/jaegerbobomb/escale/compare/v0.93.0...v0.94.0
 [0.93.0]: https://github.com/jaegerbobomb/escale/compare/v0.92.0...v0.93.0
 [0.92.0]: https://github.com/jaegerbobomb/escale/compare/v0.91.0...v0.92.0

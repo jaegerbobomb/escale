@@ -3,10 +3,9 @@ id: S085
 title: "Intermediate stops of a train or a bus"
 epic: live
 depends_on: [S040a]
-status: proposed
-estimate: M
+status: done
 bdd: true
-updated: "2026-12-11"
+updated: "2026-12-13"
 ---
 
 ## User story
@@ -29,9 +28,9 @@ updated: "2026-12-11"
 
 ### Scenario: The stops of a train
 
-* **Given** a followed TGV from Paris Gare de Lyon to Marseille Saint-Charles
+* **Given** a followed TGV 6613 from Paris Gare de Lyon to Lyon Part-Dieu
 * **When** the user opens its detail
-* **Then** it lists Lyon Part-Dieu and Avignon TGV between them, with their times
+* **Then** it lists Le Creusot-TGV between them, at 13:12, platform 3
 
 ### Scenario: Live trains off
 
@@ -43,3 +42,8 @@ updated: "2026-12-11"
 
 - 2026-12-11 (proposed): from the inventory of KDE Itinerary's features (its journey
   sections show the stops). To validate.
+- 2026-12-13 (todo): validated by delegation (night mode). The first scenario now uses
+  the answer Transitous gave for TGV 6613 on 2026-12-02 (the S040a fixture), not a
+  made-up Marseille train: one stop, Le Creusot-TGV, between Paris and Lyon Part-Dieu.
+  A stop's time is its arrival, else its departure. Asked once when the detail opens
+  only when the train has no live data yet; the answer then serves the timeline too.

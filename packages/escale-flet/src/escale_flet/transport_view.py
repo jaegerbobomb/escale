@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, tzinfo
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import flet as ft
 
@@ -18,6 +19,7 @@ from escale_core.extraction import ExtractedReservation, Stop
 from escale_core.outings import PENDING
 from escale_core.pass_changes import PassChange
 from escale_core.replacement import replaced
+from escale_core.transitous import Call
 from escale_core.trips import day_only
 from escale_flet.import_sheet import headline, travellers
 from escale_flet.stay_view import TINT, Action, action_rows, card, fact, facts
@@ -192,6 +194,95 @@ REPLACED_TEXT = "Cancelled, replaced by another connection"
 PLANNED_TEXT = "Planned: no ticket yet"
 
 
+_LATE = timedelta(minutes=1)
+
+
+def _zone_of(call: Call) -> tzinfo | None:
+    try:
+        return ZoneInfo(call.zone) if call.zone else None
+    except (ValueError, ZoneInfoNotFoundError):
+        return None
+
+
+def _call(call: Call, zone: tzinfo | None, now: datetime | None) -> ft.Control:
+    """One stop between: its time (the booked one struck through and the expected one
+    in red when late, as on the timeline), its name, its platform; dimmed once passed."""
+    booked, expected = call.at.scheduled, call.at.expected
+    zone = _zone_of(call) or zone
+    late = booked is not None and expected is not None and abs(expected - booked) >= _LATE
+    clock: list[ft.Control] = []
+    if booked is not None:
+        clock.append(
+            ft.Text(
+                f"{booked.astimezone(zone):%H:%M}",
+                size=14 if not late else 12,
+                weight=ft.FontWeight.W_600 if not late else None,
+                style=ft.TextStyle(decoration=ft.TextDecoration.LINE_THROUGH) if late else None,
+                color=ft.Colors.ON_SURFACE_VARIANT if late else None,
+            )
+        )
+    if expected is not None and (late or booked is None):
+        clock.append(
+            ft.Text(
+                f"{expected.astimezone(zone):%H:%M}",
+                size=14,
+                weight=ft.FontWeight.W_600,
+                color=ft.Colors.ERROR if late else None,
+            )
+        )
+    when = expected or booked
+    passed = now is not None and when is not None and when < now
+    row = ft.Row(
+        [
+            ft.Container(ft.Column(clock, spacing=0, tight=True), width=64),
+            ft.Text(call.name, size=14.5, expand=True),
+            *([chip(f"Platform {call.at.platform}")] if call.at.platform else []),
+        ],
+        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+    )
+    return ft.Container(
+        row,
+        padding=ft.Padding.symmetric(horizontal=18, vertical=8),
+        opacity=0.5 if passed else 1.0,
+        data={"call": call.name, "passed": passed},
+    )
+
+
+def stops_section(
+    r: ExtractedReservation, stops: Sequence[Call] | str, now: datetime | None
+) -> ft.Control:
+    """**Stops** (S085): the stops between the booked departure and arrival, or why
+    there are none to show."""
+    title = ft.Text(
+        "Stops", size=13, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE_VARIANT
+    )
+    if isinstance(stops, str):
+        said: ft.Control = ft.Container(
+            ft.Row([ft.Text(stops, size=13.5, color=ft.Colors.ON_SURFACE_VARIANT, expand=True)]),
+            padding=ft.Padding.symmetric(horizontal=18, vertical=14),
+            data={"stops_said": stops},
+        )
+        listed = card(said)
+    else:
+        zone = r.departure.time.tzinfo if r.departure and r.departure.time else None
+        rows: list[ft.Control] = []
+        for i, call in enumerate(stops):
+            if i:
+                rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
+            rows.append(_call(call, zone, now))
+        listed = card(
+            ft.Container(
+                ft.Column(rows, spacing=0, tight=True), padding=ft.Padding.symmetric(vertical=4)
+            )
+        )
+    return ft.Column(
+        [ft.Container(title, padding=ft.Padding.only(left=4)), listed],
+        spacing=6,
+        tight=True,
+        data={"stops": True},
+    )
+
+
 @dataclass(frozen=True)
 class Warned:
     """A warning, and its two ways to be ignored (S084)."""
@@ -241,12 +332,17 @@ def transport_body(
     tracking: str | None = None,
     changed: PassChange | None = None,
     warnings: Sequence[Warned] = (),
+    stops: Sequence[Call] | str | None = None,
+    now: datetime | None = None,
 ) -> list[ft.Control]:
     """Everything under the header bar of a transport's detail; ``tracking``: whether it
     is followed live, or why not (S038); ``changed``: what a newer pass moved (S045b);
-    ``warnings``: an airport or a port far from the city its name suggests (S084)."""
+    ``warnings``: an airport or a port far from the city its name suggests (S084);
+    ``stops``: the stops between, or why there are none to show (S085)."""
     body: list[ft.Control] = [_identity(r, titled), _journey(r), *map(warning_banner, warnings)]
     body += _chips(r)
+    if stops is not None:
+        body.append(stops_section(r, stops, now))
     booking: list[ft.Control] = []
     if changed is not None:
         body.append(pass_change_chips(changed))

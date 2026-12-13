@@ -63,6 +63,17 @@ class Stop:
 
 
 @dataclass(frozen=True)
+class Call:
+    """A stop between the booking's departure and arrival (S085): when the train
+    arrives there (else leaves, at a stop it only leaves from), by the timetable and now."""
+
+    name: str
+    at: Stop
+    zone: str | None = None
+    """The stop's time zone (IANA), as Transitous gives it: its times are shown there."""
+
+
+@dataclass(frozen=True)
 class Live:
     """A booking's live data, or why there is none (``reason``)."""
 
@@ -73,6 +84,8 @@ class Live:
     cancelled: bool = False
     real_time: bool = False
     """Whether Transitous has real-time data for the trip, not only its timetable."""
+    stops: tuple[Call, ...] = ()
+    """The stops between the booking's departure and arrival (S085), in order."""
 
 
 def trackable(r: ExtractedReservation) -> bool:
@@ -222,6 +235,7 @@ def _read(r: ExtractedReservation, found: Any) -> Live:
     first = 0 if first is None else first
     last = _nearest(_m(trip.get(arr_key)), stops[first + 1 :])
     departure, arrival = stops[first], stops[first + 1 + last] if last is not None else {}
+    between = stops[first + 1 : first + 1 + last] if last is not None else []
     return Live(
         True,
         departure=_stop(departure, "Departure"),
@@ -230,4 +244,13 @@ def _read(r: ExtractedReservation, found: Any) -> Live:
         or bool(departure.get("cancelled"))
         or bool(arrival.get("cancelled")),
         real_time=bool(leg.get("realTime")),
+        stops=tuple(_call(p) for p in between),
     )
+
+
+def _call(place: Mapping[str, Any]) -> Call:
+    at = _stop(place, "Arrival")
+    if at.scheduled is None and at.expected is None:
+        at = _stop(place, "Departure")
+    zone = place.get("tz")
+    return Call(str(place.get("name") or "?"), at, zone if isinstance(zone, str) else None)
