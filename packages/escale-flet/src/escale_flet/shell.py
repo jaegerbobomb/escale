@@ -12,7 +12,7 @@ import contextlib
 import logging
 import mimetypes
 import tempfile
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, fields, replace
 from datetime import UTC, date, datetime, timedelta
 from enum import Enum, StrEnum
@@ -36,6 +36,7 @@ from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
 from escale_core.maps import departure_place, directions, map_links, place_of
+from escale_core.misleading import always, for_trip, shown, warnings_of
 from escale_core.notifications import Notice, Notifier, live_news, pass_news
 from escale_core.osm import (
     Candidate,
@@ -66,7 +67,7 @@ from escale_core.shared_place import parse as parse_shared
 from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, TRANSIT_LIVE, WEATHER, SourceOff
 from escale_core.statistics import summary, years
 from escale_core.stays import cancelled, new_stay
-from escale_core.store import InMemoryReservationStore, ReservationStore
+from escale_core.store import InMemoryReservationStore, ReservationStore, identity
 from escale_core.ticket_notices import ticket_notices
 from escale_core.tickets import parse_token, ticket_of
 from escale_core.transit_edit import new_boat, new_bus, new_train
@@ -131,7 +132,7 @@ from escale_flet.timeline import (
     trip_view,
 )
 from escale_flet.transit_editor import KINDS as TRANSIT
-from escale_flet.transport_view import LIVE, PASS_FOLLOWED
+from escale_flet.transport_view import LIVE, PASS_FOLLOWED, Warned
 from escale_flet.trip_move import move_dialog
 from escale_flet.trip_split import split_dialog
 from escale_flet.trips_view import search_field, trips_bar, trips_page, trips_sections
@@ -486,6 +487,8 @@ class Shell:
         """The online services the user allowed (S023a)."""
         self.places = places
         self.options = options
+        self.ignored: frozenset[str] = options.ignored() if options is not None else frozenset()
+        """The warnings the user chose to ignore (S084), kept on the device."""
         self._watch: FolderWatch | None = None
         self.weather = weather
         """MET Norway's forecasts (S051); asked only while its source is on."""
@@ -715,6 +718,39 @@ class Shell:
     def _seen_change(self, r: ExtractedReservation) -> PassChange | None:
         kept = self._change_seen
         return kept[1] if kept is not None and kept[0] == pass_key(r) else None
+
+    def _trip_bookings(self, r: ExtractedReservation) -> list[str]:
+        trip = self._shown()
+        return [identity(b) for b in (trip.reservations if trip is not None else (r,))]
+
+    def warnings(self, r: ExtractedReservation) -> list[Warned]:
+        """An airport or a port far from the city its name suggests (S084), unless the
+        user chose to ignore it, for this trip or always."""
+        bookings = self._trip_bookings(r)
+        return [
+            Warned(w.text(), self._ignore(for_trip(w, bookings)), self._ignore({always(w)}))
+            for w in warnings_of(r)
+            if shown(w, bookings, self.ignored)
+        ]
+
+    def _warning(self, trip: Trip) -> Callable[[ExtractedReservation], str | None]:
+        bookings = [identity(b) for b in trip.reservations]
+
+        def of(r: ExtractedReservation) -> str | None:
+            found = [w.short() for w in warnings_of(r) if shown(w, bookings, self.ignored)]
+            return " · ".join(found) or None
+
+        return of
+
+    def _ignore(self, keys: Iterable[str]) -> Callable[[Any], None]:
+        def ignore(_: Any) -> None:
+            self.ignored = self.ignored | frozenset(keys)
+            if self.options is not None:
+                self.options.save_ignored(self.ignored)
+            self._apply()
+            self._update()
+
+        return ignore
 
     def open_detail(self, reservation: ExtractedReservation) -> None:
         self.detail = reservation
@@ -2854,6 +2890,7 @@ class Shell:
                     on_barcode=self._add_barcode(self.detail),
                     on_scan=self._scan_barcode(self.detail),
                     on_get_there=self._get_there(self.detail),
+                    warnings=self.warnings(self.detail),
                 ),
                 max_width=MAX_WIDTH,
                 expand=True,
@@ -2878,6 +2915,7 @@ class Shell:
                 self._live if self._live_on() else None,
                 self.pass_changes.of if self.pass_changes is not None else None,
                 self.find_connections if self.planner is not None else None,
+                self._warning(shown),
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:

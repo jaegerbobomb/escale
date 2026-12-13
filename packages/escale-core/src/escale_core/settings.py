@@ -18,6 +18,7 @@ from escale_core.watched import WatchedFolder, default_folder
 _ACCOUNT = "nextcloud"
 _OPTIONS = "options"
 _WATCHED = "watched_folder"
+_IGNORED = "ignored_warnings"
 REMINDERS = "calendar_reminders"
 DEPARTURE_REMINDERS = "departure_reminders"
 """Reminders planned on the phone before each departure (S041d); on by default."""
@@ -100,6 +101,16 @@ class SettingsFile:
         options = dict(options) if isinstance(options, dict) else {}
         options[name] = value
         data[_OPTIONS] = options
+        self._write(data)
+
+    def ignored(self) -> frozenset[str]:
+        """The warnings the user chose to ignore (S084), as ``misleading`` keeps them."""
+        saved = self._read().get(_IGNORED)
+        return frozenset(str(k) for k in saved) if isinstance(saved, list) else frozenset()
+
+    def save_ignored(self, keys: frozenset[str]) -> None:
+        data = self._read()
+        data[_IGNORED] = sorted(keys)
         self._write(data)
 
     def _write(self, data: dict[str, Any]) -> None:

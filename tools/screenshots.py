@@ -71,6 +71,9 @@ VIEWS: dict[str, str] = {
     "trip-cancelled-live": "/trip-cancelled-live",
     # A flight's detail, with "Share flight" (S016).
     "flight-detail": "/flight-detail",
+    # A flight to Beauvais, warned about: its detail, its card (S084).
+    "flight-misleading": "/flight-misleading",
+    "trip-misleading": "/trip-misleading",
     # A flight whose boarding pass is followed for newer versions (S045a).
     "flight-pass-updates": "/flight-pass-updates",
     # A newer pass moved the flight's gate and time: its card, its detail (S045b).
