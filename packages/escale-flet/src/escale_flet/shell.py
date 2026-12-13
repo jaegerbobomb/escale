@@ -27,6 +27,7 @@ from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.barcodes import BarcodeReader, Found, UnreadableFile, token, with_token
 from escale_core.connections import Journey, JourneyPlanner, alternatives, query_for
 from escale_core.countries import Country, country, device_country
+from escale_core.departures import DepartureBoard, board, board_query
 from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
@@ -96,6 +97,7 @@ from escale_core.weather import DayWeather, MetNorway, trip_weather, weather_pla
 from escale_flet.about import about_dialog
 from escale_flet.barcode_view import KIND, barcodes_sheet
 from escale_flet.connections_view import connections_sheet, journeys_body, zones
+from escale_flet.departures_view import departures_body, departures_sheet
 from escale_flet.detail_view import detail_view
 from escale_flet.editor import EditorKind, Finder, action_editor
 from escale_flet.flight_editor import flight_kind
@@ -408,6 +410,7 @@ class Shell:
         barcodes: BarcodeReader | None = None,
         scan: Callable[[], Awaitable[bytes | None]] | None = None,
         planner: JourneyPlanner | None = None,
+        departures: DepartureBoard | None = None,
         notifier: Notifier | None = None,
         reminders: ReminderPlanner | None = None,
     ) -> None:
@@ -517,6 +520,8 @@ class Shell:
         self.pass_changes = pass_changes
         """What newer passes moved, until the booking's detail is opened (S045b)."""
         self.planner = planner
+        self.departures = departures
+        """The next departures from a station (S086), within the planner's budget."""
         """Other connections for a train or a bus (S042a, ADR-0014), already gated by
         its source, cached and limited (``connections.guarded``)."""
         self.notifier = notifier
@@ -1652,6 +1657,29 @@ class Shell:
             show()
 
         show()
+
+    def _departures(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
+        if self.departures is None or board_query(r, self.clock()) is None:
+            return None
+
+        async def show(_: Any) -> None:
+            await self.show_departures(r)
+
+        return show
+
+    async def show_departures(self, r: ExtractedReservation) -> None:
+        """The next departures from ``r``'s station (S086): the sheet opens at once, and
+        lists them once Transitous answers."""
+        if self._page is None or self.departures is None:
+            return
+        now = self.clock()
+        query, zone = board_query(r, now), zones(r)[0]
+        sheet, holder = departures_sheet(query, zone, self._close_sheet)
+        self._show_sheet(sheet)
+        found = await board(r, self.departures, now)
+        holder.controls = departures_body(found, query, zone)
+        with contextlib.suppress(RuntimeError):  # closed before the answer
+            holder.update()
 
     async def _replace(self, trip: Trip, old: ExtractedReservation, journey: Journey) -> None:
         """``journey`` in ``trip`` in place of ``old``, which is kept, replaced (S042b)."""
@@ -2931,6 +2959,7 @@ class Shell:
                     on_barcode=self._add_barcode(self.detail),
                     on_scan=self._scan_barcode(self.detail),
                     on_get_there=self._get_there(self.detail),
+                    on_departures=self._departures(self.detail),
                     warnings=self.warnings(self.detail),
                     stops=self.stops(self.detail),
                     now=self.clock(),

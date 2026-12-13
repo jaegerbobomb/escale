@@ -3,10 +3,9 @@ id: S086
 title: "Departures from a station"
 epic: live
 depends_on: [S040a]
-status: proposed
-estimate: M
+status: done
 bdd: true
-updated: "2026-12-11"
+updated: "2026-12-13"
 ---
 
 ## User story
@@ -28,17 +27,26 @@ updated: "2026-12-11"
 
 ### Scenario: The board
 
-* **Given** a train from Paris Gare de Lyon at 10:12
+* **Given** a train from Paris Gare de Lyon at 11:52
 * **When** the user opens "Departures"
-* **Then** it lists the departures from Paris Gare de Lyon from 10:12, with their
-  platforms
+* **Then** it lists the departures Transitous gives from 11:52, TGV INOUI 6613 on platform 13
 
 ### Scenario: Live trains off
 
 * **Given** the "Live trains from Transitous" source is off
-* **Then** "Departures" says live trains are off, and nothing is asked
+* **When** the user opens "Departures"
+* **Then** it says live trains are off, and nothing is asked
 
 ## Notes
 
 - 2026-12-11 (proposed): from the inventory of KDE Itinerary's features (its departure
   query page). To validate.
+- 2026-12-13 (todo): validated by delegation (night mode). The first scenario uses the
+  answer Transitous gave at Paris Gare de Lyon on 2026-12-02 (the S040a fixture), not a
+  made-up 10:12 train. The board's questions count in the journey planner's budget
+  (six a minute for both, `Limited.take`), since both ask Transitous. "Direction" is
+  MOTIS's `headsign`: for the RER it is a mission code ("QIWI"), not a terminus, and
+  for the TGVs it is empty in that answer. Departures before the question's time are
+  left out, unless late enough to leave after it.
+- Size: about 300 lines of production code, a third of them docstrings and the demo
+  board for the screenshots; kept in one story rather than split, said in the PR.

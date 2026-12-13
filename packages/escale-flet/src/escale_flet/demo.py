@@ -23,7 +23,8 @@ from escale_core.account import Account
 from escale_core.adapters.fake_extractor import FakeExtractor
 from escale_core.adapters.fake_nextcloud import FakeNextcloud
 from escale_core.barcodes import Found
-from escale_core.connections import Journey, Query, Ride, Stop, guarded
+from escale_core.connections import Journey, Query, Ride, Stop
+from escale_core.departures import BoardQuery, Departure, guarded_pair
 from escale_core.documents import Documents
 from escale_core.extraction import Document
 from escale_core.importer import Imported, Importer, reservation_from_jsonld
@@ -552,6 +553,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-jump": None,
     "/trip-detail": None,
     "/trip-live": None,
+    "/departures": None,
     "/shared-paste": None,
     "/shared-found": None,
     "/shared-for-booking": None,
@@ -833,6 +835,32 @@ def _ride(name: str, origin: str, leaves: str, destination: str, arrives: str) -
     )
 
 
+class DemoBoard:
+    """Made-up departures from Paris Gare du Nord for the screenshots (S086)."""
+
+    async def departures(self, query: BoardQuery) -> list[Departure]:
+        rows = [
+            ("IC 9014", "London St Pancras", 0, 0, "4", False),
+            ("TER 847203", "Lille Flandres", 6, 0, "11", False),
+            ("RER B", "Aéroport CDG 2", 8, 3, "42", False),
+            ("TGV 7031", "Lille Europe", 15, 0, "6", False),
+            ("TER 847105", "Amiens", 22, 0, "17", True),
+            ("ES 9016", "London St Pancras", 72, 0, "3", False),
+        ]
+        start = query.after
+        return [
+            Departure(
+                line,
+                direction,
+                start + timedelta(minutes=at),
+                start + timedelta(minutes=at + late),
+                platform,
+                cancelled,
+            )
+            for line, direction, at, late, platform, cancelled in rows
+        ]
+
+
 class DemoPlanner:
     """Made-up journeys from Paris to London for the screenshots (S042a)."""
 
@@ -925,6 +953,7 @@ async def run(page: ft.Page) -> None:
         "/trip-jump",
         "/trip-detail",
         "/trip-live",
+        "/departures",
         "/trip-delayed",
         "/trip-cancelled-live",
         "/stay-detail",
@@ -1107,7 +1136,7 @@ async def run(page: ft.Page) -> None:
         sources.set(WEATHER, True)
     if route == "/flight-pass-updates":
         sources.set(PASS_UPDATES, True)
-    if route in ("/trip-live", "/trip-delayed", "/trip-cancelled-live") or (
+    if route in ("/trip-live", "/departures", "/trip-delayed", "/trip-cancelled-live") or (
         route in CONNECTION_ROUTES and route != "/connections-off"
     ):
         # S038, S040b, S042a
@@ -1156,6 +1185,12 @@ async def run(page: ft.Page) -> None:
     changes = PassChanges(None, lambda: updated - timedelta(hours=2, minutes=8))
     if renewed is not None:
         changes.renewed(*renewed)
+    planner, departures = guarded_pair(
+        DemoPlanner(),
+        DemoBoard(),
+        lambda: sources.enabled(TRANSIT_LIVE),
+        clock or (lambda: datetime.now().astimezone()),
+    )
     shell = Shell(
         importer=importer,
         choose_file=choose_file,
@@ -1171,11 +1206,8 @@ async def run(page: ft.Page) -> None:
         pass_changes=changes,
         inbox=inbox,
         barcodes=DemoBarcodes(route) if route in (*BARCODE_ROUTES, *SCAN_ROUTES) else None,
-        planner=guarded(
-            DemoPlanner(),
-            lambda: sources.enabled(TRANSIT_LIVE),
-            clock or (lambda: datetime.now().astimezone()),
-        ),
+        planner=planner,
+        departures=departures,
     )
     shell.mount(page)
     await shell.refresh()
@@ -1292,6 +1324,9 @@ async def run(page: ft.Page) -> None:
             tagged(getattr(page, "_dialogs", None), "action_button", "booking").on_click(None)
     elif route == "/trip-live" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
+    elif route == "/departures" and shell.trip is not None:  # S086
+        shell.open_detail(shell.trip.reservations[0])
+        await shell.show_departures(shell.trip.reservations[0])
     elif route == "/trip-detail" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[-1])
     elif route == "/stay-detail" and shell.trip is not None:

@@ -60,6 +60,8 @@ VIEWS: dict[str, str] = {
     "trip-jump": "/trip-jump",
     "trip-detail": "/trip-detail",
     "trip-live": "/trip-live",
+    # The next departures from the first train's station (S086).
+    "departures": "/departures",
     # A place shared from a maps app: pasted, then understood (S019).
     "shared-paste": "/shared-paste",
     "shared-found": "/shared-found",
