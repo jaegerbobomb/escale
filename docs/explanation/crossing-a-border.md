@@ -14,6 +14,18 @@ When nothing differs, there is no card: Paris to Brussels keeps the euro, the sa
 plugs and the same side of the road. The time difference is not on the card: it is the
 clock line next to it (see [Time zones and clock changes](time-zones-and-clock-changes.md)).
 
+## From home
+
+With a home country (see [Set your home country](../how-to/set-your-home-country.md)),
+a trip that starts abroad starts with a card too: a flight from Paris to London shows
+"Entering United Kingdom" from home, though no booking says where you left from. Without
+one, the first country of a trip has no card, since Escale cannot tell what you came from.
+
+The plugs are then always compared with home's: your chargers come from home, not from
+the last country. France, then Switzerland, then Italy: the card for Italy says nothing
+of plugs, as French plugs fit Italian sockets, even though Swiss ones would not. The
+currency and the driving side are still compared with the country you left.
+
 ## Where the countries come from
 
 Escale reads the country of each place of your bookings: the stations or airports of a

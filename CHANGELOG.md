@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-12-13
+
+### Added
+
+- **Home country** in Preferences, guessed from the device's region until chosen, kept on
+  the device (S087). A trip that starts abroad starts with a border card from home, and
+  every card's plug line speaks of the chargers from home.
+
 ## [0.95.0] - 2026-12-13
 
 ### Added
@@ -1166,7 +1174,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.95.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.96.0...HEAD
+[0.96.0]: https://github.com/jaegerbobomb/escale/compare/v0.95.0...v0.96.0
 [0.95.0]: https://github.com/jaegerbobomb/escale/compare/v0.94.0...v0.95.0
 [0.94.0]: https://github.com/jaegerbobomb/escale/compare/v0.93.0...v0.94.0
 [0.93.0]: https://github.com/jaegerbobomb/escale/compare/v0.92.0...v0.93.0

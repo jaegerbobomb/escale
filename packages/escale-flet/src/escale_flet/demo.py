@@ -631,6 +631,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/preferences-connected": None,
     "/preferences-sync-failed": None,
     "/preferences-phone": None,
+    "/preferences-home": None,
     "/about": None,
     "/changed-elsewhere": None,
     "/document-not-here": None,
@@ -1087,6 +1088,7 @@ async def run(page: ft.Page) -> None:
     sources = NetworkSources(settings)
     if route != "/welcome":
         settings.save_option(WELCOMED, True)  # only "/welcome" shows the first launch
+    settings.save_home_country("FR")  # S087: Jane Doe lives in France, whatever the machine
     if route == "/watched-ticket":  # S053: a ticket just saved in the watched folder
         downloads = ticket.parent / "Downloads"
         downloads.mkdir()
@@ -1120,6 +1122,7 @@ async def run(page: ft.Page) -> None:
         "/preferences-connected",
         "/preferences-sync-failed",
         "/preferences-phone",
+        "/preferences-home",
     )
     if route in (*connected, "/document-not-here"):
         await account.connect("cloud.example.org", "jane", "demo-app-password")
@@ -1401,6 +1404,8 @@ async def run(page: ft.Page) -> None:
             await _scroll_dialog_down(page)
         if route == "/preferences-phone":
             await _scroll_dialog_down(page, to="reminders")
+        if route == "/preferences-home":  # S087
+            await _scroll_dialog_down(page, to="home")
     elif route.startswith("/flight-") and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         if route.startswith("/flight-editor"):

@@ -14,7 +14,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.clocks import ClockChange, clock_changes
-from escale_core.countries import BorderCrossing, border_crossings
+from escale_core.countries import BorderCrossing, Country, border_crossings
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
 from escale_core.outings import PENDING, bookings, is_planned, is_planned_trip
@@ -911,6 +911,7 @@ def trip_view(
     changed: Callable[[ExtractedReservation], PassChange | None] | None = None,
     on_connections: OnTicket | None = None,
     warning: Callable[[ExtractedReservation], str | None] | None = None,
+    home: Country | None = None,
 ) -> ft.Column:
     """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051);
     ``live``: Transitous's live data by segment (S040b); ``changed``: what a newer pass
@@ -939,7 +940,7 @@ def trip_view(
     # between the cards: borders (S049a), then clock changes (S050), each at its time
     travelled = [r for r in trip.reservations if not replaced(r)]  # S042b: not taken
     markers: list[tuple[datetime, int, ft.Control]] = [
-        (c.at, 0, _border_card(c)) for c in border_crossings(travelled)
+        (c.at, 0, _border_card(c)) for c in border_crossings(travelled, home=home)
     ] + [(c.at, 1, _clock_row(c)) for c in clock_changes(travelled)]
     markers.sort(key=lambda m: (m[0], m[1]))
     previous: ExtractedReservation | None = None
