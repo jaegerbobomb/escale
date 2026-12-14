@@ -8,8 +8,11 @@ facts come from a local table built from Wikidata (``data/countries.csv``, CC0, 
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import functools
+import locale
+import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -69,6 +72,33 @@ def country(code_or_name: str) -> Country | None:
     return _table().get(key.upper()) or _by_name().get(key.casefold())
 
 
+def countries() -> list[Country]:
+    """Every country of the table, by name."""
+    return sorted(_table().values(), key=lambda c: c.name.casefold())
+
+
+def from_locale(name: str | None) -> Country | None:
+    """The country of a locale such as ``fr_FR.UTF-8`` or ``en-GB`` (S087): the device's
+    region, as a first guess of the home country; ``None`` without a region."""
+    if not name:
+        return None
+    language = name.split(".", 1)[0].split("@", 1)[0].replace("-", "_")
+    parts = language.split("_")
+    region = parts[-1] if len(parts) > 1 else ""
+    return _table().get(region.upper()) if len(region) == 2 else None
+
+
+def device_country() -> Country | None:
+    """The device's region (S087), from ``LANG`` (or ``LC_ALL``), else Python's locale."""
+    for name in ("LC_ALL", "LANG"):
+        found = from_locale(os.environ.get(name))
+        if found is not None:
+            return found
+    with contextlib.suppress(ValueError):
+        return from_locale(locale.getlocale()[0])
+    return None
+
+
 def country_name(value: str) -> str:
     """How an address shows its country (S077): the English name of an ISO code, else
     ``value`` as it is (a name already, or a code the table does not know)."""
@@ -95,12 +125,17 @@ def _fits(plug: str, sockets: str) -> bool:
     return any(s in sockets for s in FITS.get(plug, plug))
 
 
-def _facts(left: Country, entered: Country, rates: Rates) -> tuple[str, ...]:
+def _facts(
+    left: Country, entered: Country, rates: Rates, chargers: Country | None = None
+) -> tuple[str, ...]:
+    """What differs from ``left``; the plugs, from ``chargers``' when the home country is
+    known (S087): the traveller's chargers come from home, not from the last country."""
     facts: list[str] = []
     if entered.currency and left.currency and entered.currency != left.currency:
         rate = rate_line(rates, left.currency, entered.currency)  # S049b
         facts.append(f"Currency: {entered.currency}" + (f" · {rate}" if rate else ""))
-    unfit = "".join(p for p in left.plugs if not _fits(p, entered.plugs))
+    plugs = (chargers or left).plugs
+    unfit = "".join(p for p in plugs if not _fits(p, entered.plugs))
     if entered.plugs and unfit:
         kind = "type" if len(entered.plugs) == 1 else "types"
         need = "needs" if len(unfit) == 1 else "need"
@@ -113,10 +148,14 @@ def _facts(left: Country, entered: Country, rates: Rates) -> tuple[str, ...]:
 
 
 def border_crossings(
-    reservations: Sequence[ExtractedReservation], rates: Rates | None = None
+    reservations: Sequence[ExtractedReservation],
+    rates: Rates | None = None,
+    home: Country | None = None,
 ) -> list[BorderCrossing]:
     """The borders a trip crosses, in time order, with what changes; a crossing where
-    nothing in the table differs is left out. ``rates``: the shipped ones by default."""
+    nothing in the table differs is left out. ``rates``: the shipped ones by default.
+    ``home`` (S087): a trip that starts abroad enters its first country from home, and
+    every card's plugs are compared with home's, the traveller's chargers."""
     rates = rates or Rates.shipped()
     seen: list[tuple[datetime, Country]] = []
     for r in reservations:
@@ -127,10 +166,10 @@ def border_crossings(
                 seen.append((moment, found))
     seen.sort(key=lambda m: m[0])
     crossings: list[BorderCrossing] = []
-    here: Country | None = None
+    here: Country | None = home
     for moment, found in seen:
         if here is not None and found.code != here.code:
-            facts = _facts(here, found, rates)
+            facts = _facts(here, found, rates, home)
             if facts:
                 crossings.append(BorderCrossing(moment, found, facts))
         here = found

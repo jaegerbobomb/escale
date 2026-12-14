@@ -97,6 +97,8 @@ VIEWS: dict[str, str] = {
     # ... and after a sync that failed, with its reason (S066).
     "preferences-sync-failed": "/preferences-sync-failed",
     "preferences-phone": "/preferences-phone",
+    # The home country, under the account (S087).
+    "preferences-home": "/preferences-home",
     # About Escale: version, licence, links (S070).
     "about": "/about",
     # The toast after a change made here gave way to one made elsewhere (S008c).
@@ -210,7 +212,9 @@ CLICKS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
 SCROLLS: dict[str, int] = {
     # S041d: the phone's reminders, halfway down Preferences; the demo scrolls the
     # dialog to them, but a narrow window rebuilds it as a sheet, at its top.
-    "preferences-phone": 1400,
+    "preferences-phone": 1650,
+    # S087: the home country, under the account.
+    "preferences-home": 1150,
 }
 """View name -> pixels to scroll down with the mouse wheel, under 450 px."""
 

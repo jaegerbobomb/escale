@@ -3,10 +3,9 @@ id: S087
 title: "Home country"
 epic: comfort
 depends_on: [S049a]
-status: proposed
-estimate: S
+status: done
 bdd: true
-updated: "2026-12-11"
+updated: "2026-12-13"
 ---
 
 ## User story
@@ -28,15 +27,21 @@ updated: "2026-12-11"
 ### Scenario: Flying from home
 
 * **Given** home is France, and a trip whose first booking is a stay in London
-* **Then** the trip starts with "Entering United Kingdom", saying plugs differ and
-  traffic drives on the left
+* **Then** the trip starts with "Entering United Kingdom", plugs and driving side included
 
 ### Scenario: The chargers from home
 
 * **Given** home is France, and a trip from Switzerland to Italy
-* **Then** the card for Italy speaks of the French chargers, not of Swiss ones
+* **Then** the card for Italy needs no adapter for French plugs, unlike Swiss ones
 
 ## Notes
 
 - 2026-12-11 (proposed): from the inventory of KDE Itinerary's features ("Home
   Country" in its My Data page). To validate.
+- 2026-12-13 (todo): validated by delegation (night mode). The second scenario is now
+  written from the country table: Italy's sockets (C, F, L) take French plugs (C, E,
+  as the CEE 7/7 hybrid), so the card for Italy has no plug line with French chargers,
+  and one for type J with Swiss chargers. The currency and the driving side still
+  compare with the country left. The device's region is read from its locale
+  (`LANG`, else Python's `locale`); on Android it may not be set, then there is no home
+  country until the user chooses one (not checked on a phone).

@@ -17,6 +17,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.account import Account
+from escale_core.countries import countries, device_country
 from escale_core.settings import (
     DEPARTURE_REMINDERS,
     REMINDERS,
@@ -214,7 +215,13 @@ class Preferences:
 
     def render(self) -> None:
         page = self._account() if self.account.connected else self._form()
-        self.body.controls = [*page, *self._reminders(), *self._sources(), *self._watched()]
+        self.body.controls = [
+            *page,
+            *self._home(),
+            *self._reminders(),
+            *self._sources(),
+            *self._watched(),
+        ]
         with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
             self.body.update()
 
@@ -290,6 +297,41 @@ class Preferences:
             switch,
         )
         return [_group("Watched folder", facts([row, folder]))]
+
+    # --- home country (S087) ---
+
+    def _home(self) -> list[ft.Control]:
+        options = self.options
+        if options is None:
+            return []
+        chosen = options.home_country()
+        guessed = device_country()
+        value = chosen or (guessed.code if guessed is not None else None)
+
+        def choose(e: Any) -> None:
+            if e.control.value:
+                options.save_home_country(str(e.control.value))
+
+        menu = ft.Dropdown(
+            value=value,
+            options=[ft.DropdownOption(key=c.code, text=c.name) for c in countries()],
+            label="Home country",
+            hint_text="Not set",
+            enable_filter=True,
+            editable=True,
+            menu_height=320,
+            expand=True,
+            on_select=choose,
+            data={"home_country": True},
+        )
+        note = (
+            "The first border of a trip that starts abroad, and the plugs your chargers "
+            "need, are told from here."
+        )
+        boxed = facts([ft.Container(ft.Row([menu]), padding=12)])
+        group = _group("Home", boxed, note)
+        group.key = ft.ScrollKey("home")  # type: ignore[call-arg]  # stubs disagree
+        return [group]
 
     # --- reminders (S065) ---
 

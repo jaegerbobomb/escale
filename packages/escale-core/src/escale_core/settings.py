@@ -19,6 +19,7 @@ _ACCOUNT = "nextcloud"
 _OPTIONS = "options"
 _WATCHED = "watched_folder"
 _IGNORED = "ignored_warnings"
+_HOME = "home_country"
 REMINDERS = "calendar_reminders"
 DEPARTURE_REMINDERS = "departure_reminders"
 """Reminders planned on the phone before each departure (S041d); on by default."""
@@ -111,6 +112,16 @@ class SettingsFile:
     def save_ignored(self, keys: frozenset[str]) -> None:
         data = self._read()
         data[_IGNORED] = sorted(keys)
+        self._write(data)
+
+    def home_country(self) -> str | None:
+        """The home country the user chose (S087), an ISO code; ``None`` until chosen."""
+        saved = self._read().get(_HOME)
+        return saved if isinstance(saved, str) and saved else None
+
+    def save_home_country(self, code: str) -> None:
+        data = self._read()
+        data[_HOME] = code
         self._write(data)
 
     def _write(self, data: dict[str, Any]) -> None:

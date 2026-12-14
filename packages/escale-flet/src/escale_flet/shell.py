@@ -26,6 +26,7 @@ from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.barcodes import BarcodeReader, Found, UnreadableFile, token, with_token
 from escale_core.connections import Journey, JourneyPlanner, alternatives, query_for
+from escale_core.countries import Country, country, device_country
 from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
@@ -727,6 +728,12 @@ class Shell:
         kept = self._change_seen
         return kept[1] if kept is not None and kept[0] == pass_key(r) else None
 
+    def home(self) -> Country | None:
+        """The home country (S087): the one chosen in Preferences, else the device's
+        region; ``None`` when neither is known."""
+        chosen = self.options.home_country() if self.options is not None else None
+        return country(chosen) if chosen else device_country()
+
     def _trip_bookings(self, r: ExtractedReservation) -> list[str]:
         trip = self._shown()
         return [identity(b) for b in (trip.reservations if trip is not None else (r,))]
@@ -1235,6 +1242,7 @@ class Shell:
 
     def _on_close_preferences(self, _: Any) -> None:
         self._close_preferences()
+        self._apply()  # the home country may have changed (S087)
         self._update()
         if self.weather is not None and self._page is not None:
             self._page.run_task(self.load_weather)  # the weather source may be on now
@@ -2951,6 +2959,7 @@ class Shell:
                 self.pass_changes.of if self.pass_changes is not None else None,
                 self.find_connections if self.planner is not None else None,
                 self._warning(shown),
+                home=self.home(),
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:
