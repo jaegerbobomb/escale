@@ -123,6 +123,7 @@ def detail_view(
     on_barcode: Action | None = None,
     on_scan: Action | None = None,
     on_get_there: Action | None = None,
+    on_departures: Action | None = None,
     warnings: Sequence[Warned] = (),
     stops: Sequence[Call] | str | None = None,
     now: datetime | None = None,
@@ -155,6 +156,8 @@ def detail_view(
         secondary.append((ft.Icons.TRAVEL_EXPLORE, "Find in OpenStreetMap…", on_find))
     if on_get_there is not None:  # S043a
         secondary.append((ft.Icons.DIRECTIONS_OUTLINED, "Get There", on_get_there))
+    if on_departures is not None:  # S086
+        secondary.append((ft.Icons.DEPARTURE_BOARD_OUTLINED, "Departures", on_departures))
     if on_map is not None:
         secondary.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if r.departure is not None or r.arrival is not None:

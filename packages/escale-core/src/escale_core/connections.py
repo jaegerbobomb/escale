@@ -221,13 +221,18 @@ class Limited:
     per: timedelta = timedelta(minutes=1)
     _asked: deque[datetime] = field(default_factory=deque)
 
-    async def plan(self, query: Query) -> list[Journey]:
+    def take(self) -> None:
+        """Count one question, or refuse it (``PlannerBusy``): the departures' board
+        (S086) asks the same provider within the same budget."""
         now = self.clock()
         while self._asked and now - self._asked[0] >= self.per:
             self._asked.popleft()
         if len(self._asked) >= self.at_most:
             raise PlannerBusy
         self._asked.append(now)
+
+    async def plan(self, query: Query) -> list[Journey]:
+        self.take()
         return await self.inner.plan(query)
 
 

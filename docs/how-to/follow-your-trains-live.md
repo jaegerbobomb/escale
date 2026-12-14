@@ -33,6 +33,15 @@ follows. For one it does not follow yet (days ahead, or in a past trip), Escale 
 Transitous once, when you open its detail. With live trains off, **Stops** says so and
 nothing is asked.
 
+## See the next departures from your station
+
+On a train's or bus's detail, **Departures** opens the next departures from its
+departure station, from the booked time (or from now, once it has passed): each with its
+time (struck through and the expected one in red when late), its train or line, its
+direction when Transitous gives one, and its platform; a cancelled one is marked. For
+some lines Transitous gives a code rather than a terminus as the direction (the Paris
+RER, for example). With live trains off, the sheet says so and nothing is asked.
+
 ## Find another connection
 
 When a train or a bus is cancelled, its card offers **Find another connection…**; any
@@ -49,8 +58,8 @@ reference for a refund; in your calendar, and so in KDE Itinerary, it reads canc
 A walk, a tram or a metro between two stations is not added. This works for a cancelled
 train as well as for a connection you will miss.
 
-Escale asks at most six times a minute, and the same question within two minutes is
-answered from what it already has.
+Escale asks at most six times a minute, for the connections and the departures
+together, and the same question within two minutes is answered from what it already has.
 
 On Linux and Android, Escale also tells you of a change through the system's
 notifications:
@@ -61,6 +70,7 @@ trip has no train or bus still to come. Its tooltip says which.
 
 What is sent: the stations' coordinates (or their names), the day and time of your
 trains, then the trip Transitous found; to find another connection, the two stations'
-coordinates (or names) and the time to leave from. Nothing else about you or your bookings.
+coordinates (or names) and the time to leave from; for the departures, the station's
+coordinates (or name) and the time. Nothing else about you or your bookings.
 Coverage is best for SNCF trains, RER and Transilien, and NS; see
 [Online services](../reference/online-services.md).
