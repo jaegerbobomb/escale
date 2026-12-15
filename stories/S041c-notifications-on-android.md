@@ -5,7 +5,7 @@ epic: live
 depends_on: [S041a, S025b]
 status: done
 bdd: true
-updated: "2026-12-09"
+updated: "2026-12-15"
 released_in: 0.90.0
 adr: [15]
 ---
@@ -58,4 +58,12 @@ adr: [15]
   the permission prompt, the small icon (the launcher's). CI checks that the APK carries
   the plugin's code and `POST_NOTIFICATIONS`; the rest is checked on the CI's APK.
 - No screen of Escale changes (the permission prompt is Android's): no screenshots.
+- 2026-12-15 (fix): on the maintainer's phone the small icon was "a big empty disc".
+  Android draws it from the image's alpha, and the launcher's icon is opaque. Escale
+  now ships a white silhouette of its suitcase and paper plane,
+  `packaging/android/res/drawable/ic_stat_escale.xml`, copied into the app's `res` by
+  `flet build` (`tool.flet.android.res_dir`, read in Flet 1.1.3's `build_base.py`),
+  and initialises the plugin with it. Red → green test:
+  `test_s041c_notification_icon.py`; CI checks the icon's name in the APK's resource
+  table. To check on a phone: the icon itself.
 

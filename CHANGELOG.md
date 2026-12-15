@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.97.1] - 2026-12-15
+
+### Fixed
+
+- On Android, the notifications' small icon is Escale's suitcase, white on transparent,
+  instead of a plain disc: Android draws it from the image's alpha, and the launcher's
+  full colour icon has none to show (S041c).
+
 ## [0.97.0] - 2026-12-13
 
 ### Added
@@ -1184,7 +1192,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.97.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.97.1...HEAD
+[0.97.1]: https://github.com/jaegerbobomb/escale/compare/v0.97.0...v0.97.1
 [0.97.0]: https://github.com/jaegerbobomb/escale/compare/v0.96.0...v0.97.0
 [0.96.0]: https://github.com/jaegerbobomb/escale/compare/v0.95.0...v0.96.0
 [0.95.0]: https://github.com/jaegerbobomb/escale/compare/v0.94.0...v0.95.0
