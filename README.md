@@ -114,7 +114,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 22 / 22 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 20 / 23 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 20 / 24 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 15 / 21 |
@@ -316,6 +316,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S085](stories/S085-intermediate-stops.md) | Intermediate stops of a train or a bus | live | done |
 | [S086](stories/S086-departures-board.md) | Departures from a station | live | done |
 | [S087](stories/S087-home-country.md) | Home country | comfort | done |
+| [S088](stories/S088-add-a-document-to-a-booking.md) | Add a document to a booking | import | proposed |
 
 </details>
 
