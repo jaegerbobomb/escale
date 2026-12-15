@@ -46,5 +46,6 @@ Checked on 2026-12-09:
 - Dart code to maintain, as for `escale-share`.
 - A notification needs Escale running; S041b (ntfy) is the one for a closed app.
 - Not checked from the dev container: a notification on a real phone, the permission
-  prompt, the small icon (the launcher's, not a monochrome one). They are checked on
-  the CI's APK.
+  prompt. They are checked on the CI's APK.
+- The small icon is a white silhouette shipped in `packaging/android/res` (2026-12-15):
+  the launcher's opaque icon showed as a plain disc.

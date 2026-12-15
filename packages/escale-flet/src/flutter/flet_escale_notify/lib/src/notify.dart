@@ -51,7 +51,9 @@ class EscaleNotifyService extends FletService {
   Future<void> _initialize() async {
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings("@mipmap/ic_launcher"),
+        // packaging/android/res: a white silhouette, as Android draws a small icon
+        // from its alpha only (the launcher's full colour icon came out as a disc).
+        android: AndroidInitializationSettings("ic_stat_escale"),
       ),
       onDidReceiveNotificationResponse: _tapped,
     );

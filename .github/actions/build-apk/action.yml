@@ -112,6 +112,7 @@ runs:
 
         apk = zipfile.ZipFile(sys.argv[1])
         dex = b"".join(apk.read(n) for n in apk.namelist() if n.endswith(".dex"))
+        resources = apk.read("resources.arsc")
         manifest = apk.read("AndroidManifest.xml")
         def declared(name):
             return any(name.encode(e) in manifest for e in ("utf-16-le", "utf-8"))
@@ -126,6 +127,11 @@ runs:
             ),
             "the restart receiver": declared(
                 "com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            ),
+            # S041c: the small icon, from packaging/android/res (its name is in the
+            # resource table, whatever path the build gives the file)
+            "the notification icon": any(
+                "ic_stat_escale".encode(e) in resources for e in ("utf-16-le", "utf-8")
             ),
         }
         for what, ok in checks.items():
