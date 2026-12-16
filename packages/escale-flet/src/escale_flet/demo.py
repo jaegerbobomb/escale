@@ -22,6 +22,7 @@ import flet as ft
 from escale_core.account import Account
 from escale_core.adapters.fake_extractor import FakeExtractor
 from escale_core.adapters.fake_nextcloud import FakeNextcloud
+from escale_core.attach import attach
 from escale_core.barcodes import Found
 from escale_core.connections import Journey, Query, Ride, Stop
 from escale_core.departures import BoardQuery, Departure, guarded_pair
@@ -552,6 +553,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/ticket": None,
     "/trip-jump": None,
     "/trip-detail": None,
+    "/event-documents": None,
     "/trip-live": None,
     "/departures": None,
     "/shared-paste": None,
@@ -952,6 +954,7 @@ async def run(page: ft.Page) -> None:
         "/ticket",
         "/trip-jump",
         "/trip-detail",
+        "/event-documents",
         "/trip-live",
         "/departures",
         "/trip-delayed",
@@ -1327,6 +1330,13 @@ async def run(page: ft.Page) -> None:
     elif route == "/departures" and shell.trip is not None:  # S086
         shell.open_detail(shell.trip.reservations[0])
         await shell.show_departures(shell.trip.reservations[0])
+    elif route == "/event-documents" and shell.trip is not None:  # S088
+        event = next(r for r in shell.trip.reservations if r.reference == "ESC-E1")
+        plan = ticket.parent / "floor-plan.pdf"
+        plan.write_bytes(b"%PDF-1.4 demo floor plan")
+        added = await attach(store, event, plan)
+        await shell.refresh()
+        shell.open_detail(next(r for r in shell.trip.reservations if r == added))
     elif route == "/trip-detail" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[-1])
     elif route == "/stay-detail" and shell.trip is not None:

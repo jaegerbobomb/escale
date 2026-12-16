@@ -155,8 +155,8 @@ def deleted_from_detail(world: World) -> None:
     assert "Without a date" in world.appbar_texts()
     assert world.page.appbar is not None
     menu = tagged(world.page.appbar.actions, "booking_menu")
-    assert [i.content.value for i in menu.items] == ["Delete Booking…"]
-    [item] = menu.items
+    assert [i.content.value for i in menu.items] == ["Add Document…", "Delete Booking…"]
+    [item] = [i for i in menu.items if i.content.value == "Delete Booking…"]
     click(item)
     click(button(world.page.dialog, "Delete"))
     assert asyncio.run(world.store.reservations()) == ()

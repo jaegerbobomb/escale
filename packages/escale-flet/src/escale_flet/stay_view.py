@@ -9,7 +9,7 @@ mockup's photo, price and map need data Escale does not have yet.
 from __future__ import annotations
 
 import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -230,6 +230,7 @@ def stay_body(
     titled: bool = True,
     on_map: Action | None = None,
     on_complete: Action | None = None,
+    documents: Sequence[tuple[str, Action]] = (),
 ) -> list[ft.Control]:
     """A stay's detail; back and Edit are in the header bar (ADR-0008). ``on_map`` opens
     the place in a map app (S022)."""
@@ -282,6 +283,7 @@ def stay_body(
         rows.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
     if on_document is not None:
         rows.append((ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document))
+    rows += [(ft.Icons.ATTACH_FILE, name, opener) for name, opener in documents]  # S088
     if rows:
         body.append(action_rows(rows))
     return body

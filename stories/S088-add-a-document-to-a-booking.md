@@ -3,10 +3,9 @@ id: S088
 title: "Add a document to a booking"
 epic: import
 depends_on: [S009a, S009b]
-status: proposed
-estimate: M
+status: done
 bdd: true
-updated: "2026-12-15"
+updated: "2026-12-16"
 ---
 
 ## User story
@@ -25,10 +24,10 @@ updated: "2026-12-15"
   they are, and **Show Ticket** shows the same ticket.
 - The file is not given to the extractor: it changes no booking and adds none. A file
   already in the booking (same content) is not added twice.
-- The detail lists **Documents**: every document of the booking by its name, each
-  opening it as **Booking document** does today (the local copy, else downloaded,
-  S009b), also when the booking has a ticket. It replaces the single "Booking document"
-  row.
+- The detail lists each added document as a row with its name, opening it as
+  **Booking document** does (the local copy, else downloaded, S009b), also when the
+  booking has a ticket. The booking's own document (the first) keeps its
+  **Booking document** row, or is the one **Show Ticket** opens.
 - Sent to Nextcloud as any document (S009a): `Escale/documents/<sha256>/`, and the
   calendar event's booking points to it through `subjectOf`, as KDE Itinerary does
   (SPEC.md § Documents). KDE Itinerary shows it in the booking's documents.
@@ -41,7 +40,7 @@ updated: "2026-12-15"
 
 * **Given** a concert whose booking has a ticket
 * **When** the user adds "venue-map.pdf" to it
-* **Then** its detail lists venue-map.pdf under Documents, and Show Ticket shows the same ticket
+* **Then** its detail offers venue-map.pdf, and Show Ticket shows the same ticket
 
 ### Scenario: The document reaches Nextcloud
 
@@ -55,3 +54,9 @@ updated: "2026-12-15"
   évènement même s'il a déjà un ticket, sans que ça remplace le ticket"). Today a
   booking's documents come only from the files it was imported from; the detail shows a
   single "Booking document" row, and only when there is no ticket. To validate.
+- 2026-12-16 (todo): validated by the maintainer ("Parfait fais ça"). Changed while
+  building: the booking's own document keeps its "Booking document" row (S015, S017a,
+  S061 and their tests name it so), the added ones are rows by their names rather than
+  a "Documents" list. A document ticket (an event's PDF) is now always the booking's
+  first document: before, Show Ticket opened any document on the device, which could
+  have been an added map.
