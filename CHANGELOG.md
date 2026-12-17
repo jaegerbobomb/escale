@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.98.0] - 2026-12-16
+
+### Added
+
+- **Add Document…** in a booking's menu: any file goes with the booking, beside its
+  ticket, shown on its detail by its name, sent to Nextcloud and linked from the
+  calendar event as KDE Itinerary does (S088).
+
+### Changed
+
+- A booking whose ticket is a document (an event's PDF) shows its first document as the
+  ticket, rather than any document on the device (S088).
+
 ## [0.97.1] - 2026-12-15
 
 ### Fixed
@@ -1192,7 +1205,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.97.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.98.0...HEAD
+[0.98.0]: https://github.com/jaegerbobomb/escale/compare/v0.97.1...v0.98.0
 [0.97.1]: https://github.com/jaegerbobomb/escale/compare/v0.97.0...v0.97.1
 [0.97.0]: https://github.com/jaegerbobomb/escale/compare/v0.96.0...v0.97.0
 [0.96.0]: https://github.com/jaegerbobomb/escale/compare/v0.95.0...v0.96.0

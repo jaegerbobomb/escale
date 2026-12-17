@@ -127,6 +127,7 @@ def detail_view(
     warnings: Sequence[Warned] = (),
     stops: Sequence[Call] | str | None = None,
     now: datetime | None = None,
+    documents: Sequence[tuple[str, Action]] = (),
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
@@ -134,10 +135,11 @@ def detail_view(
     looks an event's or a table's place up in OpenStreetMap, ``on_map`` opens it
     (S075a). ``on_barcode`` adds the ticket's code from a picture or a PDF (S026a),
     ``on_scan`` with the phone's camera (S026b). ``on_get_there`` hands a journey's
-    departure place to the user's routing app (S043a)."""
+    departure place to the user's routing app (S043a). ``documents``: those the user
+    added (S088), each a row by its name."""
     if r.type == "LodgingReservation":
         return ft.Column(
-            stay_body(r, open_url, on_document, titled, on_map, on_complete),
+            stay_body(r, open_url, on_document, titled, on_map, on_complete, documents),
             spacing=14,
             scroll=ft.ScrollMode.AUTO,
             expand=True,
@@ -150,6 +152,7 @@ def detail_view(
         secondary.append((ft.Icons.QR_CODE_2, "Add barcode…", on_barcode))
     if on_ticket is None and on_document is not None:
         secondary.append((ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document))
+    secondary += [(ft.Icons.ATTACH_FILE, name, opener) for name, opener in documents]  # S088
     if on_share is not None:
         secondary.append((ft.Icons.SHARE_OUTLINED, "Share flight", on_share))
     if on_find is not None:  # S075a

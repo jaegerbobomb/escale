@@ -74,7 +74,8 @@ class World:
 
 def test_delete_one_booking_after_a_confirmation(tmp_path: Path) -> None:
     world = World(tmp_path)
-    assert world.entries() == ["Delete Booking…"]  # no other trip: nowhere to move it
+    # no other trip: nowhere to move it (S088: a document can be added)
+    assert world.entries() == ["Add Document…", "Delete Booking…"]
     dialog = world.delete()
     assert isinstance(dialog, ft.AlertDialog)
     assert "Delete Hotel L1?" in texts(dialog)

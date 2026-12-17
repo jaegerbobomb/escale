@@ -24,6 +24,7 @@ import flet as ft
 from escale_core import flight_edit, stays, transit_edit, venue_edit
 from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
+from escale_core.attach import attach
 from escale_core.barcodes import BarcodeReader, Found, UnreadableFile, token, with_token
 from escale_core.connections import Journey, JourneyPlanner, alternatives, query_for
 from escale_core.countries import Country, country, device_country
@@ -389,6 +390,7 @@ class Shell:
         self,
         importer: Importer | None = None,
         choose_file: FileChooser | None = None,
+        choose_document: FileChooser | None = None,
         store: ReservationStore | None = None,
         clock: Callable[[], datetime] | None = None,
         share: Sharer | None = None,
@@ -489,6 +491,9 @@ class Shell:
         self.width: float | None = None
         self._timeline: ft.Column | None = None
         self.choose_file: FileChooser = choose_file or self._pick_file
+        self.choose_document: FileChooser = choose_document or self._pick_any_file
+        """Any file, to add to a booking (S088)."""
+        self.document_names: dict[str, str] = {}
         self.save_file: FileSaver = save_file or self._save_file
         self.share: Sharer = share or self._share_text
         self.launch: Callable[[str], Awaitable[None]] = launch or self._launch_url
@@ -1595,6 +1600,12 @@ class Shell:
                     on_click=self._on_find_connections,
                 )
             )
+        if self.detail is not None:
+            items.append(  # S088
+                ft.PopupMenuItem(
+                    content=menu_label("Add Document…"), on_click=self._on_add_document
+                )
+            )
         items.append(  # S036e
             ft.PopupMenuItem(
                 content=menu_label("Delete Booking…"), on_click=self._on_delete_booking
@@ -2348,6 +2359,8 @@ class Shell:
         store = self.store
         kept = await store.reservations()
         self.undated = undated(kept)
+        # S088: the documents' names, for the detail's rows
+        self.document_names = {d.id: d.name for d in await store.documents()}
         return group(kept, await store.trip_names(), await store.trip_ids())
 
     def _regroup(self, trips: list[Trip]) -> None:
@@ -2467,13 +2480,16 @@ class Shell:
             return
 
     def _open_document(
-        self, reservation: ExtractedReservation
+        self, reservation: ExtractedReservation, which: Sequence[str] | None = None
     ) -> Callable[[Any], Awaitable[None]] | None:
         """Open the reservation's document: the copy on this device, else downloaded
-        (S009b); ``None`` when there is no way to get one."""
+        (S009b); ``None`` when there is no way to get one. Its own document is the first
+        one: those the user added (S088) come after it and are opened by their rows."""
         locate = getattr(self.store, "document_path", None)
-        if locate is None or self._page is None or not reservation.subject_of:
+        chosen = tuple(which) if which is not None else reservation.subject_of[:1]
+        if locate is None or self._page is None or not chosen:
             return None
+        reservation = replace(reservation, subject_of=chosen)
         local = next((p for d in reservation.subject_of if (p := locate(d))), None)
         connected = self.account is not None and self.account.connected
         if local is None and (self.documents is None or not connected):
@@ -2891,6 +2907,61 @@ class Shell:
         if self._page is not None:
             self._page.pop_dialog()
 
+    async def _pick_any_file(self) -> Path | None:
+        """The system file chooser, any file (S088); copied in a browser or a phone."""
+        page = self._page
+        copied = page is not None and (page.web or page.platform in PHONES)
+        files = await ft.FilePicker().pick_files(dialog_title="Add a document", with_data=copied)
+        if not files:
+            return None
+        picked = files[0]
+        if picked.path and not copied:
+            return Path(picked.path)
+        if picked.bytes is None:
+            return Path(picked.path) if picked.path else None
+        target = Path(tempfile.mkdtemp(prefix="escale-document-")) / Path(picked.name).name
+        target.write_bytes(picked.bytes)
+        return target
+
+    def _added_documents(self, r: ExtractedReservation) -> list[tuple[str, Any]]:
+        """A booking's documents as rows by their names (S088), but the one "Booking
+        document" or "Show Ticket" opens: the first, unless the ticket is a barcode."""
+        found = []
+        start = 0 if ticket_of(r).barcode is not None else 1
+        for document_id in r.subject_of[start:]:
+            opener = self._open_document(r, (document_id,))
+            if opener is not None:
+                found.append((self.document_names.get(document_id, "Document"), opener))
+        return found
+
+    async def _on_add_document(self, _: Any) -> None:
+        if self.detail is not None:
+            await self.add_document(self.detail)
+
+    async def add_document(self, r: ExtractedReservation) -> None:
+        """Add any file to ``r`` (S088), after its own documents: its ticket stays."""
+        path = await self.choose_document()
+        if path is None:
+            return
+        try:
+            added = await attach(self.store, r, path)
+        except OSError as error:
+            if self._page is not None:
+                said = f"Cannot read {path.name}: {error.strerror or error}"
+                self._page.show_dialog(toast(said, self.width))
+            return
+        self._regroup(await self._grouped())
+        shown = self._shown()
+        key = identity(added)
+        kept = [b for b in shown.reservations if identity(b) == key] if shown else []
+        self.detail = kept[0] if kept else self.detail
+        self._apply()
+        self._update()
+        if self._page is not None:
+            said = "Already added." if added is r else f"Added {path.name}."
+            self._page.show_dialog(toast(said, self.width))
+        await self._synced()
+
     async def _pick_file(self) -> Path | None:
         """The system file chooser; in a browser the file is copied to a temporary folder."""
         page = self._page
@@ -2960,6 +3031,7 @@ class Shell:
                     on_scan=self._scan_barcode(self.detail),
                     on_get_there=self._get_there(self.detail),
                     on_departures=self._departures(self.detail),
+                    documents=self._added_documents(self.detail),
                     warnings=self.warnings(self.detail),
                     stops=self.stops(self.detail),
                     now=self.clock(),

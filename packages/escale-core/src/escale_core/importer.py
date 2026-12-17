@@ -103,7 +103,7 @@ def reservation_from_jsonld(
     )
 
 
-def _document(path: Path) -> Document:
+def document_of(path: Path) -> Document:
     """The document a file is: a pass by its type and serial (S076a), any other file by
     the SHA-256 of its content."""
     named = wallet_of(path) if path.suffix.lower() == ".pkpass" else None
@@ -120,7 +120,7 @@ def _document(path: Path) -> Document:
 async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
     """Extract the reservations of one file. Failures are results, not exceptions."""
     try:
-        document = _document(path)
+        document = document_of(path)
     except OSError as e:
         return ExtractionResult(document=None, error=f"cannot read {path.name}: {e.strerror}")
     try:
