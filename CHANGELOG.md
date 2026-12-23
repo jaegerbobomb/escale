@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.99.0] - 2026-12-23
+
+### Added
+
+- A train or bus known only by its day and number is found in Transitous among that
+  day's departures from its station, and the times it lacked are filled in; it is then
+  followed live like any other (S089).
+
+### Fixed
+
+- A train number with leading zeros ("08905") matched no train in Transitous; a train
+  with neither a time nor a number said "Transitous does not know this train" instead of
+  having no time to match on (S089).
+
 ## [0.98.0] - 2026-12-16
 
 ### Added
@@ -1205,7 +1219,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.98.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.99.0...HEAD
+[0.99.0]: https://github.com/jaegerbobomb/escale/compare/v0.98.0...v0.99.0
 [0.98.0]: https://github.com/jaegerbobomb/escale/compare/v0.97.1...v0.98.0
 [0.97.1]: https://github.com/jaegerbobomb/escale/compare/v0.97.0...v0.97.1
 [0.97.0]: https://github.com/jaegerbobomb/escale/compare/v0.96.0...v0.97.0
