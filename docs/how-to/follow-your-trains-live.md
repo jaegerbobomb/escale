@@ -21,6 +21,15 @@ changed is shown in red. A train the operator cancelled becomes a red **Cancelle
 card. While the app is open, Escale asks again every two minutes for a train that leaves
 within the next three hours or is under way; nothing is asked in the background.
 
+## A ticket with a day but no time
+
+Some tickets give the train's number and its day, not its time. Escale then looks for
+that number among the trains leaving the station that day, and once it finds it, fills
+in the departure and arrival times the booking lacked: the card shows them, your
+calendar gets them at the next sync, and the train is followed live like any other. Times
+the booking has are never changed. Without a number either, there is nothing to look
+for: the detail says "Not tracked: no departure time".
+
 ## See the stops on the way
 
 A train's or bus's detail lists, under **Stops**, the stations between your departure

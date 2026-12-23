@@ -218,7 +218,12 @@ def test_s085_the_stops_between_departure_and_arrival() -> None:
     assert found.stops == (
         Call(
             "Le Creusot-TGV",
-            Stop(utc("2026-12-02T12:12:00+00:00"), utc("2026-12-02T12:12:00+00:00"), "3"),
+            Stop(
+                utc("2026-12-02T12:12:00+00:00"),
+                utc("2026-12-02T12:12:00+00:00"),
+                "3",
+                "Europe/Paris",
+            ),
             "Europe/Paris",
         ),
     )

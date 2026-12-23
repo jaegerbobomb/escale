@@ -13,12 +13,14 @@ one. The trip found is kept, so a refresh asks ``trip`` only: one request per tr
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from escale_core import http
 from escale_core.extraction import ExtractedReservation
@@ -39,7 +41,15 @@ _MODES = {
 }
 """Booking type -> (departure key, arrival key, number key, MOTIS modes)."""
 
-Reason = Literal["off", "flight", "not trackable", "not covered", "offline"]
+Reason = Literal["off", "flight", "not trackable", "not covered", "offline", "no time"]
+LONG_DISTANCE = "HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL"
+"""Asked first for a train known by its day (S089): a big station's suburban trains
+would fill the pages before its long-distance ones."""
+DAY_PAGES = 4
+"""At most this many ``stoptimes`` requests to find a train known by its day."""
+DAY_STARTS = timedelta(hours=2)
+"""The day's search starts this long before its midnight UTC: Western Europe's local
+midnight (S089)."""
 Fetch = Callable[[str, dict[str, str]], Any]
 
 
@@ -54,6 +64,8 @@ class Stop:
     scheduled: datetime | None
     expected: datetime | None
     platform: str | None
+    zone: str | None = None
+    """The stop's time zone (IANA), as Transitous gives it (S089)."""
 
     @property
     def delay(self) -> timedelta | None:
@@ -106,16 +118,35 @@ def _utc(moment: datetime) -> str:
 
 
 def _digits(value: object) -> str | None:
+    """A train's number, its leading zeros dropped: tickets write "08905" (S089)."""
     found = re.findall(r"\d+", value) if isinstance(value, str) else []
-    return found[-1] if found else None
+    return (found[-1].lstrip("0") or "0") if found else None
 
 
 def _stop(place: Mapping[str, Any], end: str) -> Stop:
+    zone = place.get("tz")
     return Stop(
         scheduled=_time(place.get(f"scheduled{end}")),
         expected=_time(place.get(end.lower())),
         platform=place.get("track") if isinstance(place.get("track"), str) else None,
+        zone=zone if isinstance(zone, str) else None,
     )
+
+
+def _local_date(moment: datetime, zone: object) -> date:
+    try:
+        return moment.astimezone(ZoneInfo(zone)).date() if isinstance(zone, str) else moment.date()
+    except (ValueError, ZoneInfoNotFoundError):
+        return moment.date()
+
+
+def _booked_day(trip: Mapping[str, Any]) -> date | None:
+    """KItinerary's ``departureDay``, for a booking with no time (S080)."""
+    value = trip.get("departureDay")
+    try:
+        return date.fromisoformat(str(value)[:10]) if value else None
+    except ValueError:
+        return None
 
 
 @dataclass
@@ -150,13 +181,50 @@ class Transitous:
         first = found[0] if isinstance(found, list) and found else {}
         return first.get("id") if isinstance(first, Mapping) else None
 
+    async def _trip_on_day(self, stop_id: str, day: date, number: str, modes: str) -> str | None:
+        """The trip whose number is ``number`` leaving ``stop_id`` on ``day`` (S089):
+        long-distance trains first, then every one of the booking's modes, following
+        MOTIS's pages while the day lasts, at most ``DAY_PAGES`` requests in all."""
+        starts = datetime.combine(day, datetime.min.time(), UTC) - DAY_STARTS
+        asked = 0
+        for mode in dict.fromkeys([LONG_DISTANCE, modes] if "RAIL" in modes else [modes]):
+            cursor: str | None = None
+            while asked < DAY_PAGES:
+                query = {"stopId": stop_id, "n": "100", "radius": str(RADIUS_M), "mode": mode}
+                query.update({"pageCursor": cursor} if cursor else {"time": _utc(starts)})
+                found = _m(await self._ask("stoptimes", **query))
+                asked += 1
+                past = False
+                for departure in found.get("stopTimes") or ():
+                    place = _m(_m(departure).get("place"))
+                    scheduled = _time(place.get("scheduledDeparture"))
+                    if scheduled is None:
+                        continue
+                    local = _local_date(scheduled, place.get("tz"))
+                    past = past or local > day
+                    names = (departure.get("tripShortName"), departure.get("displayName"))
+                    trip_id = departure.get("tripId")
+                    found_it = local == day and number in {_digits(n) for n in names}
+                    if found_it and isinstance(trip_id, str):
+                        return trip_id
+                next_cursor = found.get("nextPageCursor")
+                if past or not isinstance(next_cursor, str):
+                    break
+                cursor = next_cursor
+        return None
+
     async def _trip_id(self, r: ExtractedReservation) -> str | None:
         dep_key, _, number_key, modes = _MODES[r.type]
         trip = _m(r.raw.get("reservationFor"))
         leaves = _time(trip.get("departureTime"))
         stop_id = await self._stop_id(_m(trip.get(dep_key)))
-        if leaves is None or stop_id is None:
+        if stop_id is None:
             return None
+        if leaves is None:  # S089: known by its day and its number only
+            day, number = _booked_day(trip), _digits(trip.get(number_key))
+            if day is None or number is None:
+                return None
+            return await self._trip_on_day(stop_id, day, number, modes)
         found = await self._ask(
             "stoptimes",
             stopId=stop_id,
@@ -188,6 +256,8 @@ class Transitous:
             return Live(False, "not trackable")
         if not self.allowed():
             return Live(False, "off")
+        if not _timed_or_numbered(r):
+            return Live(False, "no time")  # nothing to match on: nothing is asked
         key = repr(sorted(r.raw.items()))
         try:
             match = self._matches.get(key)
@@ -200,6 +270,33 @@ class Transitous:
         except (OSError, ValueError):
             return Live(False, "offline")
         return _read(r, found)
+
+
+def _timed_or_numbered(r: ExtractedReservation) -> bool:
+    _, _, number_key, _ = _MODES[r.type]
+    trip = _m(r.raw.get("reservationFor"))
+    if _time(trip.get("departureTime")) is not None:
+        return True
+    return _booked_day(trip) is not None and _digits(trip.get(number_key)) is not None
+
+
+def with_times(r: ExtractedReservation, live: Live) -> dict[str, Any] | None:
+    """``r``'s JSON-LD with the times it lacks, from the timetable of the trip found
+    (S089), at each stop's own offset; ``None`` when it has them or none was found.
+    Times the booking has are kept."""
+    trip = dict(_m(r.raw.get("reservationFor")))
+    filled = False
+    for key, stop in (("departureTime", live.departure), ("arrivalTime", live.arrival)):
+        if _time(trip.get(key)) is not None or stop is None or stop.scheduled is None:
+            continue
+        moment = stop.scheduled
+        with contextlib.suppress(ValueError, ZoneInfoNotFoundError):
+            moment = moment.astimezone(ZoneInfo(stop.zone)) if stop.zone else moment
+        trip[key] = moment.isoformat()
+        filled = True
+    if not filled or not live.tracked:
+        return None
+    return {**r.raw, "reservationFor": trip}
 
 
 def _nearest(station: Mapping[str, Any], places: Sequence[Mapping[str, Any]]) -> int | None:

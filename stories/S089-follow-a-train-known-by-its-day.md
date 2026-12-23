@@ -3,8 +3,7 @@ id: S089
 title: "Follow a train known only by its day"
 epic: live
 depends_on: [S040a, S080]
-status: proposed
-estimate: S
+status: done
 bdd: true
 updated: "2026-12-23"
 ---
@@ -24,12 +23,13 @@ updated: "2026-12-23"
   a page, following MOTIS's `nextPageCursor` while the day lasts, at most 4 requests in
   all. The first departure of that day whose number is the booking's is the train; it is
   then followed as S040a does (`trip`, one request per refresh).
-- Once found, the card and the detail show Transitous's times for it (the booked day
-  stays the booking's): its departure and arrival, then its delays as for any train.
-  Nothing is written to the booking.
+- Once found, its **empty times are filled in** from Transitous's timetable: the
+  booking gets the departure and arrival times (at each station's own offset) it lacked,
+  and becomes a booking like any other: its card shows them, its calendar event is
+  written again with them, and it is followed live by its time from then on. Times the
+  booking has are never changed; the booked day stays.
 - Without a number there is nothing to match on: "Not tracked: no departure time"
   instead of "Transitous does not know this train", which was said wrongly.
-- Not in this story: writing the times found into the booking.
 
 ## Acceptance Criteria
 
@@ -37,7 +37,7 @@ updated: "2026-12-23"
 
 * **Given** a booking for TGV 8905 from Paris Montparnasse on 23 December, with no time
 * **When** Escale asks Transitous for live trains
-* **Then** the train is followed, leaving at 17:34
+* **Then** the train is followed, and its booking gets 17:34 from Paris and 20:34 at Saint-Nazaire
 
 ### Scenario: No number, no time
 
@@ -55,3 +55,9 @@ updated: "2026-12-23"
   ended at 05:35 UTC (RER and Transilien first): hence the long-distance modes first.
   The fixture for the tests is to be recorded from that answer, without the traveller's
   data. To validate.
+- 2026-12-23 (todo): validated by the maintainer, who added: "ça devrait pré-remplir
+  aussi les horaires s'ils sont vides". The times found are written into the booking
+  (they were left out in the proposal). The day's search starts at 22:00 UTC the day
+  before (local midnight in Western Europe) and keeps the departures whose local date,
+  by MOTIS's `tz`, is the booked day; a stop far east of Europe could miss its earliest
+  departures (not handled).

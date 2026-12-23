@@ -33,7 +33,7 @@ from escale_core.documents import Documents
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
-from escale_core.importer import Importer, compare, counterpart
+from escale_core.importer import Importer, compare, counterpart, reservation_from_jsonld
 from escale_core.inbox import Inbox
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
@@ -74,7 +74,7 @@ from escale_core.store import InMemoryReservationStore, ReservationStore, identi
 from escale_core.ticket_notices import ticket_notices
 from escale_core.tickets import parse_token, ticket_of
 from escale_core.transit_edit import new_boat, new_bus, new_train
-from escale_core.transitous import Call, Live, trackable
+from escale_core.transitous import Call, Live, trackable, with_times
 from escale_core.travellers import known_travellers
 from escale_core.trip_changes import (
     delete_booking,
@@ -88,8 +88,10 @@ from escale_core.trips import (
     TripFilter,
     active_trip,
     browse,
+    day_only,
     destinations,
     group,
+    span,
     undated,
 )
 from escale_core.venue_edit import new_event, new_restaurant
@@ -186,6 +188,7 @@ NOT_TRACKED = {
     "off": "Not tracked: live trains are off in Preferences",
     "not covered": "Not tracked: Transitous does not know this train",
     "offline": "Not tracked: no network at the last refresh",
+    "no time": "Not tracked: no departure time",
 }
 """Why a segment is not followed live, by ``Live.reason`` (S038, ADR-0005)."""
 STOPS_SAID = {
@@ -194,6 +197,7 @@ STOPS_SAID = {
     "not covered": "Transitous does not know this train",
     "offline": "No network: the stops come from Transitous",
     "none": "No stop between departure and arrival",
+    "no time": "No departure time: Transitous cannot find the train",
 }
 """What a train's or bus's **Stops** says when it lists none (S085)."""
 
@@ -2192,6 +2196,8 @@ class Shell:
         for r in shown.reservations:
             ends = r.arrival.time if r.arrival and r.arrival.time else None
             ends = ends or (r.departure.time if r.departure else None)
+            if ends is None and day_only(r) is not None:  # S089: followed for its day
+                ends = (span(r) or (None, None))[1]
             if trackable(r) and ends is not None and ends >= soon and not cancelled(r):
                 found.append(r)
         return found
@@ -2343,10 +2349,25 @@ class Shell:
         if not self._live_on() or self.live is None:
             return
         found = dict(self._live)
+        timed: list[tuple[ExtractedReservation, ExtractedReservation]] = []
         for r in self._followed():
             ref = segment_ref(r)
             found[ref] = await self.live.live(r)
             await self._notify(r, live_news(r, self._live.get(ref), found[ref]))  # S041a
+            filled = with_times(r, found[ref]) if day_only(r) is not None else None
+            new = reservation_from_jsonld(filled, r.subject_of) if filled else None
+            if new is not None:  # S089: the times it lacked, from Transitous
+                timed.append((r, new))
+                found[segment_ref(new)] = found[ref]
+        for old, new in timed:
+            await self.store.replace(old, new)
+        if timed:
+            self._live = found
+            self._regroup(await self._grouped())
+            self._apply()
+            self._update()
+            await self._synced()
+            return
         if found != self._live:
             self._live = found
             self._apply()
