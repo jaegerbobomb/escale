@@ -117,7 +117,7 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 21 / 24 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 15 / 21 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 15 / 22 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 12 / 14 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
@@ -317,6 +317,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S086](stories/S086-departures-board.md) | Departures from a station | live | done |
 | [S087](stories/S087-home-country.md) | Home country | comfort | done |
 | [S088](stories/S088-add-a-document-to-a-booking.md) | Add a document to a booking | import | done |
+| [S089](stories/S089-follow-a-train-known-by-its-day.md) | Follow a train known only by its day | live | proposed |
 
 </details>
 
