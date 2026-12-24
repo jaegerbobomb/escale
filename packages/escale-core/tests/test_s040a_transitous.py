@@ -97,7 +97,8 @@ def off() -> dict[str, Any]:
     target_fixture="world",
 )
 def unknown() -> dict[str, Any]:
-    booking = tgv(leaves="2026-12-02T11:37:00+01:00")
+    # S090: a known number at another time is a wrong time, found; this one is no train
+    booking = tgv(number="7777", leaves="2026-12-02T11:37:00+01:00")
     world: dict[str, Any] = {"server": Server(), "booking": booking, "on": True}
     world["live"] = live(world["booking"], world["server"])
     return world
@@ -169,7 +170,12 @@ def test_without_a_train_number_the_time_alone_matches() -> None:
 
 
 def test_another_number_at_that_time_is_not_my_train() -> None:
-    assert live(tgv(number="9269"), Server()).reason == "not covered"
+    """TGV 6613 leaves at 11:52; a booking for 9269 at 11:52 is not matched to it, but
+    found at its own time (S090: a wrong booked time)."""
+    server = Server()
+    live(tgv(number="9269"), server)
+    [trip] = [q for path, q, _ in server.calls if path.endswith("/trip")]
+    assert "9269" in trip["tripId"][0] and "6613" not in trip["tripId"][0]
 
 
 def test_a_network_error_says_offline() -> None:

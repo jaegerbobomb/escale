@@ -62,6 +62,9 @@ VIEWS: dict[str, str] = {
     # A document added to the museum's booking, beside its ticket (S088).
     "event-documents": "/event-documents",
     "trip-live": "/trip-live",
+    # The first train's timetable says 4 min later than its booking: detail, card (S090).
+    "timetable-offer": "/timetable-offer",
+    "trip-timetable": "/trip-timetable",
     # The next departures from the first train's station (S086).
     "departures": "/departures",
     # A place shared from a maps app: pasted, then understood (S019).

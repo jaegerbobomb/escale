@@ -63,3 +63,6 @@ updated: "2026-12-02"
 - 2026-12-02: checked end to end against the live API: TGV INOUI 6613 boarded at Lyon
   Part-Dieu (a stop along its trip) found 15 min late at departure and arrival,
   platforms E and B. The timeline shows nothing yet: S038 and S040b use this.
+- 2026-12-24 (S090): a booking at a time Transitous does not have is now also looked for
+  by its number on its day; found at another time, it is a wrong booked time, offered to
+  correct. "Not known at that time" in the scenario means a number not on that day.

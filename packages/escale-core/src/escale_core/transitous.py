@@ -162,6 +162,8 @@ class Transitous:
     fetch: Fetch = _get
     allowed: Callable[[], bool] = lambda: False
     _matches: dict[str, _Match] = field(default_factory=dict)
+    _missed: set[tuple[str, str, str]] = field(default_factory=set)
+    """Trains looked for on their day and not found (S090): not asked again."""
 
     async def _ask(self, endpoint: str, **query: str) -> Any:
         url = API + endpoint + "?" + urlencode(query)
@@ -234,7 +236,7 @@ class Transitous:
             mode=modes,
         )
         number = _digits(trip.get(number_key))
-        for departure in _m(found).get("stopTimes") or ():
+        for departure in _m(found).get("stopTimes") or ():  # its number at its time
             if not isinstance(departure, Mapping):
                 continue
             scheduled = _time(_m(departure.get("place")).get("scheduledDeparture"))
@@ -246,7 +248,18 @@ class Transitous:
             trip_id = departure.get("tripId")
             if isinstance(trip_id, str):
                 return trip_id
-        return None
+        if number is None:
+            return None
+        # S090: its number on its day, at another time than booked: a wrong time; looked
+        # for once per run, not at every refresh
+        day = _local_date(leaves, None)
+        key = (stop_id, day.isoformat(), number)
+        if key in self._missed:
+            return None
+        found_id = await self._trip_on_day(stop_id, day, number, modes)
+        if found_id is None:
+            self._missed.add(key)
+        return found_id
 
     async def live(self, r: ExtractedReservation) -> Live:
         """The booking's live data; never raises for the network or a miss."""
@@ -296,6 +309,52 @@ def with_times(r: ExtractedReservation, live: Live) -> dict[str, Any] | None:
         filled = True
     if not filled or not live.tracked:
         return None
+    return {**r.raw, "reservationFor": trip}
+
+
+LATE = timedelta(minutes=1)
+"""A booked time this far from the timetable is a different time (S090)."""
+
+
+def _at(stop: Stop) -> datetime | None:
+    """The timetable's time at a stop, at the stop's own offset."""
+    moment = stop.scheduled
+    if moment is not None:
+        with contextlib.suppress(ValueError, ZoneInfoNotFoundError):
+            moment = moment.astimezone(ZoneInfo(stop.zone)) if stop.zone else moment
+    return moment
+
+
+def timetable_differs(
+    r: ExtractedReservation, live: Live
+) -> tuple[datetime | None, datetime | None] | None:
+    """The timetable's departure and arrival when one of the booking's times is not
+    theirs (S090), ``None`` when both are or nothing was found. A delay is not a wrong
+    time: only the timetable's times are compared, never the expected ones."""
+    if not live.tracked or live.cancelled:
+        return None
+    trip = _m(r.raw.get("reservationFor"))
+    found: list[datetime | None] = []
+    differs = False
+    for key, stop in (("departureTime", live.departure), ("arrivalTime", live.arrival)):
+        booked = _time(trip.get(key))
+        timetable = _at(stop) if stop is not None else None
+        found.append(timetable)
+        if booked is not None and timetable is not None and abs(booked - timetable) >= LATE:
+            differs = True
+    return (found[0], found[1]) if differs else None
+
+
+def with_timetable(r: ExtractedReservation, live: Live) -> dict[str, Any] | None:
+    """``r``'s JSON-LD with the timetable's departure and arrival in place of its own
+    (S090): what "Use These Times" writes; ``None`` when there is nothing to change."""
+    times = timetable_differs(r, live)
+    if times is None:
+        return None
+    trip = dict(_m(r.raw.get("reservationFor")))
+    for key, moment in zip(("departureTime", "arrivalTime"), times, strict=True):
+        if moment is not None:
+            trip[key] = moment.isoformat()
     return {**r.raw, "reservationFor": trip}
 
 

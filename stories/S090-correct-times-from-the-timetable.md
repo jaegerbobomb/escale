@@ -3,8 +3,7 @@ id: S090
 title: "Offer the timetable's times instead of wrong ones"
 epic: live
 depends_on: [S089, S040a]
-status: proposed
-estimate: S
+status: done
 bdd: true
 updated: "2026-12-24"
 ---
@@ -19,8 +18,10 @@ updated: "2026-12-24"
 
 - A train or bus with a time and a number that Transitous does not find at that time
   (S040a matches the exact booked time) is looked for by its number on its day, as S089
-  does. Found at another time, its detail shows, under the journey: "The timetable says
-  17:34 → 20:34" with **Use These Times**; its card a short "Timetable: 17:34" chip.
+  does, once per run. Found at another time, or found with an **arrival** time that is
+  not the booking's, its detail shows, under the journey: "The timetable says 17:34 →
+  20:34" with **Use These Times**; its card a short "Timetable: 17:34" chip ("Timetable:
+  arrives 20:34" when only the arrival differs).
 - **Use These Times** writes the timetable's departure and arrival times into the
   booking (as S089 fills them, at each station's offset); its calendar event is written
   again at the next sync. Nothing changes until the user chooses it; **Not Now** hides
@@ -47,3 +48,8 @@ updated: "2026-12-24"
 
 - 2026-12-24 (proposed): from the maintainer ("un indicateur qui propose d'écraser les
   horaires indiqués s'ils sont faux"), after S089. To validate.
+- 2026-12-24 (todo): validated by the maintainer. Widened to a wrong arrival time, after
+  they reported that a wrong arrival showed nothing: the train was found by its
+  departure, and the card showed the timetable's arrival as if it were a delay. S040a's
+  "not known at that time" now means a number not on that day: a known number at
+  another time is a wrong time, found.

@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.100.0] - 2026-12-24
+
+### Added
+
+- When a train's or bus's booked departure or arrival is not the timetable's, its detail
+  shows "The timetable says 17:34 → 20:34" with **Use These Times** and **Not Now**, and
+  its card a "Timetable" chip; a train not found at its booked time is looked for by its
+  number on its day (S090). Delays are not offered.
+
 ## [0.99.1] - 2026-12-24
 
 ### Fixed
@@ -1226,7 +1235,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.99.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.100.0...HEAD
+[0.100.0]: https://github.com/jaegerbobomb/escale/compare/v0.99.1...v0.100.0
 [0.99.1]: https://github.com/jaegerbobomb/escale/compare/v0.99.0...v0.99.1
 [0.99.0]: https://github.com/jaegerbobomb/escale/compare/v0.98.0...v0.99.0
 [0.98.0]: https://github.com/jaegerbobomb/escale/compare/v0.97.1...v0.98.0
