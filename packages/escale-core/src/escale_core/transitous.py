@@ -86,6 +86,15 @@ class Call:
 
 
 @dataclass(frozen=True)
+class Found:
+    """A train or bus looked up by its number (S091): where it leaves, and the stops
+    after it, each with its name, its point and its time (arrival, else departure)."""
+
+    departure: Stop
+    later: tuple[tuple[Call, float | None, float | None], ...]
+
+
+@dataclass(frozen=True)
 class Live:
     """A booking's live data, or why there is none (``reason``)."""
 
@@ -260,6 +269,45 @@ class Transitous:
         if found_id is None:
             self._missed.add(key)
         return found_id
+
+    async def look_up(
+        self, number: str, day: date, station: Mapping[str, Any], bus: bool = False
+    ) -> Found | None:
+        """The train (or ``bus``) with ``number`` leaving ``station`` on ``day``
+        (S091); ``None`` when there is none. Raises ``OSError`` for the network and
+        ``PermissionError`` while the source is off."""
+        if not self.allowed():
+            raise PermissionError("live trains are off")
+        digits = _digits(number)
+        stop_id = await self._stop_id(station)
+        if digits is None or stop_id is None:
+            return None
+        modes = "BUS,COACH" if bus else "RAIL"
+        try:
+            trip_id = await self._trip_on_day(stop_id, day, digits, modes)
+            if trip_id is None:
+                return None
+            found = await self._ask("trip", tripId=trip_id)
+        except ValueError as error:
+            raise OSError(str(error)) from error
+        legs = _m(found).get("legs")
+        leg = _m(legs[0]) if isinstance(legs, list) and legs else {}
+        stops = [
+            _m(leg.get("from")),
+            *map(_m, leg.get("intermediateStops") or ()),
+            _m(leg.get("to")),
+        ]
+        first = _nearest(station, stops[:-1])
+        first = 0 if first is None else first
+        later = tuple(
+            (
+                _call(p),
+                float(p["lat"]) if isinstance(p.get("lat"), int | float) else None,
+                float(p["lon"]) if isinstance(p.get("lon"), int | float) else None,
+            )
+            for p in stops[first + 1 :]
+        )
+        return Found(_stop(stops[first], "Departure"), later) if later else None
 
     async def live(self, r: ExtractedReservation) -> Live:
         """The booking's live data; never raises for the network or a miss."""

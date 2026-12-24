@@ -152,6 +152,8 @@ VIEWS: dict[str, str] = {
     "new-flight": "/new-flight",
     # ... a new train opened from the London trip: its date is the trip's (S067).
     "trip-new-train": "/trip-new-train",
+    # A new train looked up by its number: its arrivals offered (S091).
+    "look-up": "/look-up",
     # Renaming the London trip (S036a).
     "trip-rename": "/trip-rename",
     "trip-split": "/trip-split",

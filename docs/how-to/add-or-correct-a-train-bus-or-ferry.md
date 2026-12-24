@@ -19,6 +19,17 @@
 Escale opens it in the trip it belongs to, and sends it to your calendar at the
 next sync.
 
+## Fill a train or bus from its number
+
+With **Live trains from Transitous** on (Preferences), type the train's or bus's number,
+the date and the departure station, then press the search button at the end of the
+number (**Look Up**). Escale asks Transitous for that number leaving that station that
+day: it fills the departure time and platform, then lists the stops after it under the
+number ("Where do you get off?"); pick yours to fill the arrival (station, coordinates,
+time, platform). Only the departure fields you left empty are filled; the stop you pick
+replaces the arrival. A flight cannot be looked up: Escale has no source
+for flight schedules.
+
 ## Correct one
 
 Open the trip's detail and click the pencil (**Edit**). Times are shown and entered in
