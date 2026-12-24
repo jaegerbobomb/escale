@@ -5,7 +5,7 @@ epic: live
 depends_on: [S040a, S080]
 status: done
 bdd: true
-updated: "2026-12-23"
+updated: "2026-12-24"
 ---
 
 ## User story
@@ -61,3 +61,7 @@ updated: "2026-12-23"
   before (local midnight in Western Europe) and keeps the departures whose local date,
   by MOTIS's `tz`, is the booked day; a stop far east of Europe could miss its earliest
   departures (not handled).
+- 2026-12-24 (fix): once the day was over the refresh no longer followed the train, and
+  opening its detail asked Transitous (S085) without filling its times. Now that answer
+  fills them too, as the maintainer asked. Red → green test:
+  `test_opening_the_detail_after_its_day_fills_the_times`.
