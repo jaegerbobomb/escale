@@ -74,7 +74,14 @@ from escale_core.store import InMemoryReservationStore, ReservationStore, identi
 from escale_core.ticket_notices import ticket_notices
 from escale_core.tickets import parse_token, ticket_of
 from escale_core.transit_edit import new_boat, new_bus, new_train
-from escale_core.transitous import Call, Live, trackable, with_times
+from escale_core.transitous import (
+    Call,
+    Live,
+    timetable_differs,
+    trackable,
+    with_times,
+    with_timetable,
+)
 from escale_core.travellers import known_travellers
 from escale_core.trip_changes import (
     delete_booking,
@@ -385,6 +392,11 @@ def _add_menu_items(
     entries: Sequence[str], actions: Mapping[str, Callable[[Any], Any]]
 ) -> list[ft.PopupMenuItem]:
     return [ft.PopupMenuItem(content=menu_label(e), on_click=actions[e]) for e in entries]
+
+
+def _not_now(r: ExtractedReservation) -> str:
+    """How "Not Now" on the timetable's times is kept (S090), in the ignored warnings."""
+    return f"timetable:{identity(r)}"
 
 
 class Shell:
@@ -756,17 +768,58 @@ class Shell:
         """An airport or a port far from the city its name suggests (S084), unless the
         user chose to ignore it, for this trip or always."""
         bookings = self._trip_bookings(r)
-        return [
+        found = [
             Warned(w.text(), self._ignore(for_trip(w, bookings)), self._ignore({always(w)}))
             for w in warnings_of(r)
             if shown(w, bookings, self.ignored)
         ]
+        times = self._timetable(r)
+        if times is not None:  # S090: the booking's times are not the timetable's
+            text = "The timetable says " + " → ".join(f"{t:%H:%M}" for t in times if t)
+            labels = ("Use These Times", "Not Now")
+            found.append(
+                Warned(
+                    text, self._use_timetable(r), self._ignore({_not_now(r)}), labels, "timetable"
+                )
+            )
+        return found
+
+    def _timetable(self, r: ExtractedReservation) -> tuple[Any, Any] | None:
+        """The timetable's departure and arrival, when the booking's differ (S090) and the
+        user did not say "Not Now"."""
+        found = self._live.get(segment_ref(r)) if self._live_on() else None
+        if found is None or _not_now(r) in self.ignored:
+            return None
+        return timetable_differs(r, found)
+
+    def _use_timetable(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]]:
+        async def use(_: Any) -> None:
+            found = self._live.get(segment_ref(r))
+            if found is None:
+                return
+            raw = with_timetable(r, found)
+            new = reservation_from_jsonld(raw, r.subject_of) if raw else None
+            if new is not None:
+                self._live[segment_ref(new)] = found
+                await self._fill_times([(r, new)])
+                if self._page is not None:
+                    self._page.show_dialog(toast("Times updated.", self.width))
+
+        return use
 
     def _warning(self, trip: Trip) -> Callable[[ExtractedReservation], str | None]:
         bookings = [identity(b) for b in trip.reservations]
 
         def of(r: ExtractedReservation) -> str | None:
             found = [w.short() for w in warnings_of(r) if shown(w, bookings, self.ignored)]
+            times = self._timetable(r)
+            if times is not None:  # S090: the time that is not the timetable's
+                leaves, arrives = times
+                booked = r.departure.time if r.departure else None
+                if leaves is not None and booked is not None and leaves != booked:
+                    found.append(f"Timetable: {leaves:%H:%M}")
+                elif arrives is not None:
+                    found.append(f"Timetable: arrives {arrives:%H:%M}")
             return " · ".join(found) or None
 
         return of

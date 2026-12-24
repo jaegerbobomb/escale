@@ -285,11 +285,14 @@ def stops_section(
 
 @dataclass(frozen=True)
 class Warned:
-    """A warning, and its two ways to be ignored (S084)."""
+    """A warning, and its two ways to be ignored (S084); or the timetable's times, to
+    use or not (S090), with ``labels`` and ``kind``."""
 
     text: str
     for_trip: Action
     always: Action
+    labels: tuple[str, str] = ("Ignore for This Trip", "Ignore Always")
+    kind: str = "misleading"
 
 
 def warning_banner(warned: Warned) -> ft.Control:
@@ -299,7 +302,13 @@ def warning_banner(warned: Warned) -> ft.Control:
             [
                 ft.Row(
                     [
-                        ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=ft.Colors.ERROR, size=20),
+                        ft.Icon(
+                            ft.Icons.WARNING_AMBER_ROUNDED
+                            if warned.kind == "misleading"
+                            else ft.Icons.SCHEDULE,
+                            color=ft.Colors.ERROR,
+                            size=20,
+                        ),
                         ft.Text(warned.text, expand=True),
                     ],
                     spacing=10,
@@ -307,8 +316,8 @@ def warning_banner(warned: Warned) -> ft.Control:
                 ),
                 ft.Row(
                     [
-                        ft.TextButton("Ignore for This Trip", on_click=warned.for_trip),
-                        ft.TextButton("Ignore Always", on_click=warned.always),
+                        ft.TextButton(warned.labels[0], on_click=warned.for_trip),
+                        ft.TextButton(warned.labels[1], on_click=warned.always),
                     ],
                     alignment=ft.MainAxisAlignment.END,
                     wrap=True,
@@ -320,7 +329,7 @@ def warning_banner(warned: Warned) -> ft.Control:
         padding=ft.Padding.only(left=14, right=8, top=12, bottom=4),
         border_radius=12,
         bgcolor=ft.Colors.with_opacity(0.10, ft.Colors.ERROR),
-        data={"misleading": warned.text},
+        data={warned.kind: warned.text},
     )
 
 

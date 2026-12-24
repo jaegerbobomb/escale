@@ -30,6 +30,15 @@ calendar gets them at the next sync, and the train is followed live like any oth
 the booking has are never changed. Without a number either, there is nothing to look
 for: the detail says "Not tracked: no departure time".
 
+## When your booking's times are wrong
+
+When a train with a number is not where the booking says, at another time on that day,
+or arrives at another time than the booking says, its detail shows what the timetable
+says ("The timetable says 17:34 → 20:34") and its card a "Timetable" chip. **Use These
+Times** writes them into the booking, and into your calendar at the next sync; **Not
+Now** hides the offer for that booking on this device. A delay is not offered: only the
+timetable's times are.
+
 ## See the stops on the way
 
 A train's or bus's detail lists, under **Stops**, the stations between your departure

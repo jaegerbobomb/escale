@@ -555,6 +555,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-detail": None,
     "/event-documents": None,
     "/trip-live": None,
+    "/timetable-offer": None,
+    "/trip-timetable": None,
     "/departures": None,
     "/shared-paste": None,
     "/shared-found": None,
@@ -764,8 +766,10 @@ class DemoLive:
     """Transitous for the screenshots: every train found, on time (S038); the first one
     15 min late from platform 7 (``late``) or cancelled (``cancelled``) (S040b)."""
 
-    def __init__(self, late: bool = False, cancelled: bool = False) -> None:
+    def __init__(self, late: bool = False, cancelled: bool = False, moved: bool = False) -> None:
         self.late, self.cancelled = late, cancelled
+        self.moved = moved
+        """S090: the first train's timetable says 4 minutes later than its booking."""
 
     async def live(self, r: Any) -> Live:
         from escale_core.transitous import Call, Stop, trackable
@@ -788,6 +792,8 @@ class DemoLive:
                     "Europe/Paris",
                 ),
             )
+        if first and self.moved and leaves is not None and arrives is not None:
+            leaves, arrives = leaves + timedelta(minutes=4), arrives + timedelta(minutes=4)
         return Live(
             True,
             departure=Stop(leaves, leaves + delay if leaves else None, "7" if delay else "4"),
@@ -956,6 +962,8 @@ async def run(page: ft.Page) -> None:
         "/trip-detail",
         "/event-documents",
         "/trip-live",
+        "/timetable-offer",
+        "/trip-timetable",
         "/departures",
         "/trip-delayed",
         "/trip-cancelled-live",
@@ -1139,9 +1147,14 @@ async def run(page: ft.Page) -> None:
         sources.set(WEATHER, True)
     if route == "/flight-pass-updates":
         sources.set(PASS_UPDATES, True)
-    if route in ("/trip-live", "/departures", "/trip-delayed", "/trip-cancelled-live") or (
-        route in CONNECTION_ROUTES and route != "/connections-off"
-    ):
+    if route in (
+        "/trip-live",
+        "/departures",
+        "/trip-delayed",
+        "/trip-cancelled-live",
+        "/timetable-offer",
+        "/trip-timetable",
+    ) or (route in CONNECTION_ROUTES and route != "/connections-off"):
         # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
     account = Account(
@@ -1203,7 +1216,11 @@ async def run(page: ft.Page) -> None:
         sources=sources,
         places=DemoPlaces(),
         weather=MetNorway(demo_forecast, allowed=lambda: sources.enabled(WEATHER)),
-        live=DemoLive(late=route == "/trip-delayed", cancelled=route == "/trip-cancelled-live"),
+        live=DemoLive(
+            late=route == "/trip-delayed",
+            cancelled=route == "/trip-cancelled-live",
+            moved=route in ("/timetable-offer", "/trip-timetable"),
+        ),
         options=settings,
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES), _offline),
         pass_changes=changes,
@@ -1325,7 +1342,7 @@ async def run(page: ft.Page) -> None:
         await shell.read_shared(SHARED_GEO)
         if route == "/shared-bookings":
             tagged(getattr(page, "_dialogs", None), "action_button", "booking").on_click(None)
-    elif route == "/trip-live" and shell.trip is not None:
+    elif route in ("/trip-live", "/timetable-offer") and shell.trip is not None:  # S038, S090
         shell.open_detail(shell.trip.reservations[0])
     elif route == "/departures" and shell.trip is not None:  # S086
         shell.open_detail(shell.trip.reservations[0])
