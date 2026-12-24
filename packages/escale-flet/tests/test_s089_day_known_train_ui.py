@@ -136,3 +136,25 @@ def not_tracked(world: dict[str, Any]) -> None:
     r = w.booked()
     assert w.shell.tracking(r) == NOT_TRACKED["no time"]
     assert w.server.calls == []
+
+
+def test_opening_the_detail_after_its_day_fills_the_times(tmp_path: Path) -> None:
+    """The day is over, so the refresh no longer follows the train; opening its detail
+    asks Transitous once (S085), and that answer fills the times too."""
+    world = World(tmp_path, "08905")
+    later = datetime.fromisoformat("2026-12-24T10:00:00+01:00")
+    world.shell.clock = lambda: later
+    asyncio.run(world.shell.refresh())
+    assert world.server.calls == []  # not followed: its day is over
+    trip = world.shell.trips[0]
+    world.shell.browsed = trip
+    from escale_flet.shell import Tab
+
+    world.shell.selected = Tab.TRIPS
+    world.shell.open_detail(trip.reservations[0])
+    r = world.booked()
+    assert r.departure.time == datetime.fromisoformat("2026-12-23T17:34:00+01:00")
+    assert r.arrival.time == datetime.fromisoformat("2026-12-23T20:34:00+01:00")
+    detail = world.shell.detail
+    assert detail is not None and detail.departure is not None
+    assert detail.departure.time is not None  # the detail open shows the booking filled

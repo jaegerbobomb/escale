@@ -796,8 +796,34 @@ class Shell:
             return
         found = await self.live.live(r)
         self._live = {**self._live, segment_ref(r): found}
+        new = self._timed(r, found)
+        if new is not None:  # S089: the times it lacked, also once its day is over
+            self._live[segment_ref(new)] = found
+            await self._fill_times([(r, new)])
+            return
         self._apply()
         self._update()
+
+    @staticmethod
+    def _timed(r: ExtractedReservation, found: Live) -> ExtractedReservation | None:
+        """``r`` with the times it lacked from Transitous (S089), if it had none."""
+        filled = with_times(r, found) if day_only(r) is not None else None
+        return reservation_from_jsonld(filled, r.subject_of) if filled else None
+
+    async def _fill_times(
+        self, timed: list[tuple[ExtractedReservation, ExtractedReservation]]
+    ) -> None:
+        """Store the bookings given their times (S089), and show them; the detail open
+        on one of them stays open on it."""
+        for old, new in timed:
+            await self.store.replace(old, new)
+            if self.detail == old:
+                self.detail = new
+                self.highlight = segment_ref(new)
+        self._regroup(await self._grouped())
+        self._apply()
+        self._update()
+        await self._synced()
 
     def stops(self, r: ExtractedReservation) -> Sequence[Call] | str | None:
         """A train's or bus's stops between departure and arrival, from Transitous
@@ -2354,19 +2380,13 @@ class Shell:
             ref = segment_ref(r)
             found[ref] = await self.live.live(r)
             await self._notify(r, live_news(r, self._live.get(ref), found[ref]))  # S041a
-            filled = with_times(r, found[ref]) if day_only(r) is not None else None
-            new = reservation_from_jsonld(filled, r.subject_of) if filled else None
+            new = self._timed(r, found[ref])
             if new is not None:  # S089: the times it lacked, from Transitous
                 timed.append((r, new))
                 found[segment_ref(new)] = found[ref]
-        for old, new in timed:
-            await self.store.replace(old, new)
         if timed:
             self._live = found
-            self._regroup(await self._grouped())
-            self._apply()
-            self._update()
-            await self._synced()
+            await self._fill_times(timed)
             return
         if found != self._live:
             self._live = found
