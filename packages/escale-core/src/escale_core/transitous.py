@@ -358,6 +358,22 @@ def with_timetable(r: ExtractedReservation, live: Live) -> dict[str, Any] | None
     return {**r.raw, "reservationFor": trip}
 
 
+def with_platforms(r: ExtractedReservation, live: Live) -> dict[str, Any] | None:
+    """``r``'s JSON-LD with the departure and arrival platforms Transitous gives, where
+    the booking has none or another one (S092); ``None`` when there is nothing to write."""
+    if not live.tracked:
+        return None
+    trip = dict(_m(r.raw.get("reservationFor")))
+    changed = False
+    for key, stop in (("departurePlatform", live.departure), ("arrivalPlatform", live.arrival)):
+        given = stop.platform.strip() if stop is not None and stop.platform else ""
+        booked = trip.get(key)
+        if given and (not isinstance(booked, str) or booked.strip() != given):
+            trip[key] = given
+            changed = True
+    return {**r.raw, "reservationFor": trip} if changed else None
+
+
 def _nearest(station: Mapping[str, Any], places: Sequence[Mapping[str, Any]]) -> int | None:
     """The index of the trip's stop that is ``station``: the nearest to its coordinates,
     else the one with its name; ``None`` when none is."""

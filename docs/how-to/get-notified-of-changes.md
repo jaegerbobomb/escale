@@ -10,12 +10,17 @@ fetch pass updates yet).
 
 You are told:
 
+- **Leaves from platform 4**: Transitous gives a departure platform where the booking
+  had none;
 - **Platform now 9**: the departure platform is not the one known before;
 - **15 min late: leaves at 10:27**: a delay of 5 minutes or more, and again when it
   moves by 5 minutes or more;
 - **Cancelled by the operator**;
 - **Gate now K40**, **Boarding now 10:30**, and the like: what a newer boarding pass
   moved.
+
+The platform Transitous gives is also written into the booking (departure and arrival),
+so its detail and your calendar show it.
 
 One notification per train or flight and per refresh, titled with the train or flight
 and its route. The same change is told once while Escale stays open; it may be told

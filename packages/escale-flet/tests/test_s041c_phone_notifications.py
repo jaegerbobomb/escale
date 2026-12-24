@@ -23,7 +23,7 @@ from escale_core.transitous import Live, Stop
 from escale_flet.app import notifier_for
 from escale_flet.phone_notify import EscaleNotify, PhoneNotifier
 from escale_flet.shell import WELCOMED, Shell
-from escale_flet.testing import FakePage, tagged
+from escale_flet.testing import FakePage, texts
 
 LEAVES = datetime.fromisoformat("2026-12-10T10:12:00+01:00")
 
@@ -140,7 +140,8 @@ def shown(world: World) -> None:
 @then("the change is shown in the app only, without an error")
 def in_the_app(world: World) -> None:
     assert world.android.shown == [] and world.notifier.refused == 1
-    assert tagged(world.shell.body, "platform_changed", "9") is not None
+    # S092: platform 9 is written into the booking, so the card shows it as booked
+    assert "Platform 9" in texts(world.shell.body)
     assert world.page.dialog is None  # no error said
 
 

@@ -79,6 +79,7 @@ from escale_core.transitous import (
     Live,
     timetable_differs,
     trackable,
+    with_platforms,
     with_times,
     with_timetable,
 )
@@ -859,9 +860,16 @@ class Shell:
 
     @staticmethod
     def _timed(r: ExtractedReservation, found: Live) -> ExtractedReservation | None:
-        """``r`` with the times it lacked from Transitous (S089), if it had none."""
-        filled = with_times(r, found) if day_only(r) is not None else None
-        return reservation_from_jsonld(filled, r.subject_of) if filled else None
+        """``r`` with what Transitous knows that it does not: the times it lacked
+        (S089), the platforms (S092); ``None`` when there is nothing to write."""
+        raw: dict[str, Any] | None = None
+        if day_only(r) is not None:
+            raw = with_times(r, found)
+        current = reservation_from_jsonld(raw, r.subject_of) if raw else r
+        if current is None:
+            return None
+        raw = with_platforms(current, found) or raw
+        return reservation_from_jsonld(raw, r.subject_of) if raw else None
 
     async def _fill_times(
         self, timed: list[tuple[ExtractedReservation, ExtractedReservation]]
