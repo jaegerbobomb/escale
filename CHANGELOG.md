@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.101.0] - 2026-12-24
+
+### Added
+
+- The departure and arrival platforms Transitous gives are written into the booking, so
+  the detail and the calendar show them; a departure platform where there was none is
+  told: "Leaves from platform 4" (S092).
+
 ## [0.100.0] - 2026-12-24
 
 ### Added
@@ -1235,7 +1243,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.100.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.101.0...HEAD
+[0.101.0]: https://github.com/jaegerbobomb/escale/compare/v0.100.0...v0.101.0
 [0.100.0]: https://github.com/jaegerbobomb/escale/compare/v0.99.1...v0.100.0
 [0.99.1]: https://github.com/jaegerbobomb/escale/compare/v0.99.0...v0.99.1
 [0.99.0]: https://github.com/jaegerbobomb/escale/compare/v0.98.0...v0.99.0

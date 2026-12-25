@@ -68,6 +68,8 @@ def live_news(r: ExtractedReservation, before: Live | None, after: Live) -> tupl
         )
         if known is not None and known != leaves.platform:
             lines.append(f"Platform now {leaves.platform}")
+        elif known is None:  # S092: a platform where there was none
+            lines.append(f"Leaves from platform {leaves.platform}")
     if leaves is not None and leaves.expected is not None:
         late = _minutes(leaves.delay)
         told = _minutes(before.departure.delay) if before and before.departure else 0

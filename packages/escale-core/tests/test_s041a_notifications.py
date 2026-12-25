@@ -57,8 +57,9 @@ def test_a_platform_other_than_the_last_one_told() -> None:
     assert live_news(train("7"), live(platform="9"), live(platform="9")) == ()
 
 
-def test_no_platform_known_before_is_no_change() -> None:
-    assert live_news(train(None), None, live(platform="9")) == ()
+def test_a_platform_where_there_was_none_is_told() -> None:
+    """S092 (was "no change" in S041a): the maintainer asked to be told when it appears."""
+    assert live_news(train(None), None, live(platform="9")) == ("Leaves from platform 9",)
 
 
 def test_a_delay_of_five_minutes_or_more() -> None:
