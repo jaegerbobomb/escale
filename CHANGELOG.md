@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.102.1] - 2026-12-25
+
+### Fixed
+
+- A late train or bus stays followed until 30 min after its expected arrival, not its
+  booked one: 50 min late, it was dropped before it arrived and its delay vanished (S038).
+
 ## [0.102.0] - 2026-12-24
 
 ### Added
@@ -1251,7 +1258,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.102.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.102.1...HEAD
+[0.102.1]: https://github.com/jaegerbobomb/escale/compare/v0.102.0...v0.102.1
 [0.102.0]: https://github.com/jaegerbobomb/escale/compare/v0.101.0...v0.102.0
 [0.101.0]: https://github.com/jaegerbobomb/escale/compare/v0.100.0...v0.101.0
 [0.100.0]: https://github.com/jaegerbobomb/escale/compare/v0.99.1...v0.100.0

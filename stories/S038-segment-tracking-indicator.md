@@ -6,7 +6,7 @@ depends_on: [S010b, S039, S040a]
 status: done
 released_in: 0.70.0
 bdd: true
-updated: "2026-12-02"
+updated: "2026-12-25"
 ---
 
 ## User story
@@ -38,3 +38,8 @@ updated: "2026-12-02"
 
 - Proposed 2026-11-25 to bring Escale close to KDE Itinerary on Android (gap review against apps.kde.org/itinerary and its release notes).
 - 2026-12-02: approved by the maintainer ("Ok pour lancer s38 et s40"), done on S040a.
+- 2026-12-25 (fix, red → green `test_a_late_train_is_followed_until_it_really_arrives`):
+  "not over yet" counts from the expected arrival Transitous gave, not the booked one.
+  A train 50 min late was dropped 30 min after its booked arrival, 20 min before it
+  arrived, and its delay was no longer shown (reported by the maintainer). Still not
+  covered: a trip made of that train alone stops being "current" at its booked arrival.

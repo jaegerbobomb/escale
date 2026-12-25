@@ -2341,6 +2341,10 @@ class Shell:
             ends = ends or (r.departure.time if r.departure else None)
             if ends is None and day_only(r) is not None:  # S089: followed for its day
                 ends = (span(r) or (None, None))[1]
+            known = self._live.get(segment_ref(r))  # a late train is over when it arrives
+            late = known.arrival.expected if known and known.arrival else None
+            if late is not None and (ends is None or late > ends):
+                ends = late
             if trackable(r) and ends is not None and ends >= soon and not cancelled(r):
                 found.append(r)
         return found

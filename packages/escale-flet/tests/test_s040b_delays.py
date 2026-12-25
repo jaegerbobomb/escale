@@ -161,3 +161,63 @@ def test_the_next_band_counts_down_to_the_expected_departure() -> None:
     shown = view(train(), Live(True, departure=Stop(LEAVES, later, "4")))
     texts = [c.value for c in walk(shown) if isinstance(c, ft.Text)]
     assert "NEXT · leaves in 1 h 15" in texts  # not 1 h 00: the booked time
+
+
+def test_a_late_train_is_followed_until_it_really_arrives(tmp_path: Any) -> None:
+    """Fix (S038): "not over yet" counts from the expected arrival, not the booked one.
+    50 min late, the train was dropped 30 min after its booked arrival, 20 min before
+    it really arrived: its delay was no longer shown."""
+    import asyncio
+    from typing import cast
+
+    from escale_core.settings import NetworkSources, SettingsFile
+    from escale_core.sources import TRANSIT_LIVE
+    from escale_core.store import InMemoryReservationStore
+    from escale_flet.shell import WELCOMED, Shell
+    from escale_flet.testing import FakePage
+
+    late = timedelta(minutes=50)
+
+    class Late:
+        asked = 0
+
+        async def live(self, r: Any) -> Live:
+            Late.asked += 1
+            return Live(
+                True,
+                departure=Stop(LEAVES, LEAVES + late, "4"),
+                arrival=Stop(ARRIVES, ARRIVES + late, None),
+            )
+
+    settings = SettingsFile(tmp_path / "s.json")
+    settings.save_option(WELCOMED, True)
+    sources = NetworkSources(settings)
+    sources.set(TRANSIT_LIVE, True)
+    store = InMemoryReservationStore()
+    back = reservation_from_jsonld(  # the trip goes on: it is still the current one
+        {
+            "@type": "TrainReservation",
+            "reservationNumber": "T2",
+            "reservationFor": {
+                "@type": "TrainTrip",
+                "trainNumber": "TGV 6620",
+                "departureStation": {"@type": "TrainStation", "name": "Lyon Part-Dieu"},
+                "arrivalStation": {"@type": "TrainStation", "name": "Paris Gare de Lyon"},
+                "departureTime": (LEAVES + timedelta(days=1)).isoformat(),
+                "arrivalTime": (ARRIVES + timedelta(days=1)).isoformat(),
+            },
+        },
+        (),
+    )
+    assert back is not None
+    asyncio.run(store.add(None, [*train().reservations, back]))
+    now = [ARRIVES - timedelta(minutes=30)]
+    shell = Shell(store=store, clock=lambda: now[0], sources=sources, options=settings, live=Late())
+    shell.mount(cast(ft.Page, FakePage(width=1000)))
+    asyncio.run(shell.refresh())
+    assert Late.asked == 2  # both trains
+    now[0] = ARRIVES + timedelta(minutes=40)  # booked arrival + 40 min, 10 min before it
+    asyncio.run(shell.refresh())
+    assert Late.asked == 4  # still asked: it has not arrived
+    [expected] = [e for e in tagged(shell.body, "expected") if e.value == "13:00"]
+    assert expected is not None
