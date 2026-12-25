@@ -14,7 +14,7 @@ a 24-hour time picker; typing still works.
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, fields, replace
 from datetime import datetime, time
 from typing import Any, cast
@@ -55,12 +55,27 @@ class EditorKind[F]:
 
 
 @dataclass(frozen=True)
+class Offer:
+    """One of the choices a look-up lists under its field (S091): picking it puts
+    ``values`` in the editor."""
+
+    title: str
+    subtitle: str
+    values: Mapping[str, str]
+
+
+@dataclass(frozen=True)
 class Finder[F]:
     """A field's "Find in OpenStreetMap" button (S075a): ``look_up`` gets the fields as
-    typed and a function that puts found ones in the editor."""
+    typed and a function that puts found ones in the editor; the offers it returns, if
+    any, are listed under the field, headed ``offers_title`` (S091)."""
 
     field: str
-    look_up: Callable[[F, Callable[[F], None]], Awaitable[None]]
+    look_up: Callable[[F, Callable[[F], None]], Awaitable[Sequence[Offer] | None]]
+    icon: ft.IconData = ft.Icons.TRAVEL_EXPLORE
+    tooltip: str = "Find in OpenStreetMap…"
+    """A train's number has "Look Up" (S091) instead."""
+    offers_title: str = ""
 
 
 TRAVELLERS_HELP = "Several travellers? Separate their names with commas."
@@ -197,6 +212,57 @@ def _suggestions(
     return box
 
 
+def _offers[F](
+    title: str,
+    current: Callable[[], F],
+    fill: Callable[[F], None],
+    shown: list[Sequence[Offer]],
+) -> tuple[ft.Control, Callable[[Sequence[Offer]], None]]:
+    """The look-up's offers under its field, hidden until there are some; picking one
+    fills its values and hides them (S091). ``shown[0]`` follows what is listed."""
+    rows = ft.Column(spacing=0, tight=True)
+    box = ft.Container(
+        ft.Column(
+            [
+                ft.Text(title, size=13, weight=ft.FontWeight.W_700, color=ft.Colors.PRIMARY),
+                rows,
+            ],
+            spacing=4,
+            tight=True,
+        ),
+        padding=ft.Padding.only(left=16, right=8, bottom=8),
+        visible=False,
+        data={"offers": True},
+    )
+
+    def refresh() -> None:
+        with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
+            box.update()
+
+    def show(found: Sequence[Offer]) -> None:
+        shown[0] = tuple(found)
+        rows.controls = [_offer(o) for o in found]
+        box.visible = bool(found)
+        refresh()
+
+    def _offer(o: Offer) -> ft.Control:
+        def take(_: Any) -> None:
+            fill(replace(current(), **o.values))  # type: ignore[type-var]
+            show(())
+
+        return ft.ListTile(
+            title=ft.Text(o.title),
+            subtitle=ft.Text(o.subtitle) if o.subtitle else None,
+            trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
+            dense=True,
+            content_padding=ft.Padding.symmetric(horizontal=8),
+            on_click=take,
+            data={"stop": o.title},
+        )
+
+    return box, show
+
+
 def action_editor[F](
     kind: EditorKind[F],
     r: ExtractedReservation,
@@ -211,14 +277,18 @@ def action_editor[F](
     known_travellers: Sequence[str] = (),
     find: Finder[F] | None = None,
     extra: Sequence[ft.Control] = (),
+    offered: Sequence[Offer] = (),
 ) -> ft.AlertDialog | ft.BottomSheet:
     """A floating dialog, or a bottom sheet on a phone (``sheet``), as libadwaita's
     AdwDialog presents itself. ``data["values"]`` gives the fields as typed so far;
     ``show`` puts a date or time picker above it (no picker buttons without it);
     ``note`` is a line above the form (the file a new booking keeps, S064); ``find``
     puts "Find in OpenStreetMap" at the end of a field (S075a); ``extra`` goes above the
-    form, under the note (a new booking's barcode, S026b)."""
+    form, under the note (a new booking's barcode, S026b); ``offered``: the look-up's
+    offers shown before the editor was rebuilt for another width (S091);
+    ``data["offered"]`` gives those shown now."""
     inputs: dict[str, ft.TextField] = {}
+    shown: list[Sequence[Offer]] = [()]
     save = ft.FilledButton("Save")
     errors = ft.Column(spacing=2, tight=True)
 
@@ -276,14 +346,17 @@ def action_editor[F](
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):
                 field.suffix_icon = picker_button(name, hint, field, check, show)
+            offers: ft.Control | None = None
             if find is not None and name == find.field:
+                offers, show_offers = _offers(find.offers_title, current, fill, shown)
+                show_offers(offered)
 
-                async def look_up(_: Any) -> None:
-                    await find.look_up(current(), fill)
+                async def look_up(_: Any, show: Any = show_offers) -> None:
+                    show(await find.look_up(current(), fill) or ())
 
                 field.suffix_icon = ft.IconButton(
-                    ft.Icons.TRAVEL_EXPLORE,
-                    tooltip="Find in OpenStreetMap…",
+                    find.icon,
+                    tooltip=find.tooltip,
                     on_click=look_up,
                     data={"find": name},
                 )
@@ -292,6 +365,8 @@ def action_editor[F](
             rows.append(_entry_row(field))
             if suggestions is not None:
                 rows.append(suggestions)
+            if offers is not None:
+                rows.append(offers)
         groups.append(
             ft.Column(
                 [
@@ -345,7 +420,7 @@ def action_editor[F](
         )
     above.extend(extra)
     form = ft.Column([*above, *groups, errors], spacing=18, scroll=ft.ScrollMode.AUTO, expand=True)
-    data = {"editor": r.reference, "values": current}
+    data = {"editor": r.reference, "values": current, "offered": lambda: shown[0]}
     if sheet:
         return ft.BottomSheet(
             clear_of_system_bars(

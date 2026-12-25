@@ -3,8 +3,7 @@ id: S091
 title: "A new train or bus from its number"
 epic: import
 depends_on: [S012, S030, S089]
-status: proposed
-estimate: M
+status: done
 bdd: true
 updated: "2026-12-24"
 ---
@@ -54,3 +53,12 @@ updated: "2026-12-24"
   soient remplies automatiquement ... quelque soit le moyen de transport en fonction des
   infos accessibles à escale"). Flights are out for want of a source: said so rather
   than promised. To validate.
+- 2026-12-24 (todo): validated by the maintainer ("je valide S090 et S091").
+- 2026-12-24 (done): **Look Up** is the train's or bus's number field's button, in a new
+  booking's editor and in an existing one's. It fills only fields left empty (a typed
+  departure time stays); the stop the user picks is their answer, so it replaces the
+  arrival. The stops are listed in the editor, under the number ("Where do you get
+  off?"), not in a dialog above it: the maintainer turned down a dialog on a dialog.
+  They stay listed when the editor is rebuilt for another width. Ferries
+  get no **Look Up** yet: whether their operators' timetables are in Transitous was not
+  checked crossing by crossing; buses ask Transitous for buses and coaches only.

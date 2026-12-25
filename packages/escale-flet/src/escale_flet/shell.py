@@ -18,6 +18,7 @@ from datetime import UTC, date, datetime, timedelta
 from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Any, Literal, Protocol
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import flet as ft
 
@@ -30,6 +31,7 @@ from escale_core.connections import Journey, JourneyPlanner, alternatives, query
 from escale_core.countries import Country, country, device_country
 from escale_core.departures import DepartureBoard, board, board_query
 from escale_core.documents import Documents
+from escale_core.editing import coordinates as editing_coordinates
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
@@ -110,7 +112,7 @@ from escale_flet.barcode_view import KIND, barcodes_sheet
 from escale_flet.connections_view import connections_sheet, journeys_body, zones
 from escale_flet.departures_view import departures_body, departures_sheet
 from escale_flet.detail_view import detail_view
-from escale_flet.editor import EditorKind, Finder, action_editor
+from escale_flet.editor import EditorKind, Finder, Offer, action_editor
 from escale_flet.flight_editor import flight_kind
 from escale_flet.import_sheet import (
     confirmation_sheet,
@@ -398,6 +400,58 @@ def _add_menu_items(
 def _not_now(r: ExtractedReservation) -> str:
     """How "Not Now" on the timetable's times is kept (S090), in the ignored warnings."""
     return f"timetable:{identity(r)}"
+
+
+LOOK_UP_OFF = "Live trains are off in Preferences: nothing was asked."
+"""What "Look Up" says while the source is off (S091)."""
+
+
+def _local(moment: Any, zone: str | None) -> Any:
+    if moment is None:
+        return None
+    try:
+        return moment.astimezone(ZoneInfo(zone)) if zone else moment
+    except (ValueError, ZoneInfoNotFoundError):
+        return moment
+
+
+def _departure_fields(stop: Any) -> dict[str, str]:
+    at = _local(stop.scheduled, stop.zone)
+    found = {"departure_time": f"{at:%H:%M}" if at else ""}
+    if stop.platform:
+        found["departure_platform"] = stop.platform
+    return found
+
+
+def _arrival_fields(call: Any, lat: float | None, lon: float | None) -> dict[str, str]:
+    at = _local(call.at.scheduled, call.zone)
+    found = {
+        "arrival_name": call.name,
+        "arrival_date": f"{at:%Y-%m-%d}" if at else "",
+        "arrival_time": f"{at:%H:%M}" if at else "",
+        "arrival_platform": call.at.platform or "",
+    }
+    if lat is not None and lon is not None:
+        found |= {"arrival_latitude": f"{lat:.6f}", "arrival_longitude": f"{lon:.6f}"}
+    return found
+
+
+def _arrival_offer(call: Any, lat: float | None, lon: float | None) -> Offer:
+    """A stop after the looked-up departure, to get off at (S091)."""
+    at = _local(call.at.scheduled, call.zone)
+    when = [f"{at:%H:%M}"] if at else []
+    if call.at.platform:
+        when.append(f"Platform {call.at.platform}")
+    return Offer(call.name, " · ".join(when), _arrival_fields(call, lat, lon))
+
+
+def _empty_filled(typed: Any, found: dict[str, str]) -> Any:
+    """``typed`` with ``found`` in the fields left empty: nothing typed is overwritten."""
+    names = {f.name for f in fields(typed)}
+    return replace(
+        typed,
+        **{k: v for k, v in found.items() if k in names and v and not getattr(typed, k).strip()},
+    )
 
 
 class Shell:
@@ -913,7 +967,7 @@ class Shell:
             return VENUES[r.type], venue_edit.edited
         return None
 
-    def edit(self, values: Any = None) -> None:
+    def edit(self, values: Any = None, offered: Sequence[Offer] = ()) -> None:
         """The detail's editor, as an action dialog (S061); ``values``: what was typed
         before the window crossed 450 px."""
         target = self.adding or self.detail
@@ -944,8 +998,9 @@ class Shell:
             show=self._show_picker,
             note=self._attached(),
             known_travellers=known_travellers(r for t in self.trips for r in t.reservations),
-            find=self._venue_finder(target),
+            find=self._venue_finder(target) or self._number_finder(target),
             extra=self._ticket_row(target) if self.adding is not None else (),
+            offered=offered,
         )
         self._page.show_dialog(self._editor)
         self._update()
@@ -980,8 +1035,9 @@ class Shell:
             return
         if isinstance(editor, ft.BottomSheet) != self._sheet():
             values = editor.data["values"]()  # keep what was typed
+            offered = editor.data.get("offered", tuple)()  # S091: the looked-up stops
             self._close_editor()
-            self.edit(values)
+            self.edit(values, offered)
 
     def _close_editor(self) -> None:
         if self.editing and self._page is not None:
@@ -2840,6 +2896,46 @@ class Shell:
             await self._look_up_place(*query, pick)
 
         return look_up
+
+    def _number_finder(self, r: ExtractedReservation) -> Finder[Any] | None:
+        """ "Look Up" next to a new train's or bus's number (S091): its day and its
+        departure station given, Transitous fills the departure and offers the stops
+        after it as the arrival. Only fields left empty are filled."""
+        finder = getattr(self.live, "look_up", None)
+        if r.type not in ("TrainReservation", "BusReservation") or finder is None:
+            return None
+
+        async def look_up(typed: Any, fill: Callable[[Any], None]) -> list[Offer] | None:
+            number, day = typed.number.strip(), typed.departure_date.strip()
+            station = typed.departure_name.strip()
+            if not (number and day and station):
+                self._say("Type the number, the date and the departure station first")
+                return None
+            if not self._live_on():
+                self._say(LOOK_UP_OFF)
+                return None
+            point = editing_coordinates(typed.departure_latitude, typed.departure_longitude)
+            place: dict[str, Any] = {"name": station}
+            if isinstance(point, tuple):
+                place["geo"] = {"latitude": point[0], "longitude": point[1]}
+            try:
+                found = await finder(
+                    number, date.fromisoformat(day), place, bus=r.type == "BusReservation"
+                )
+            except (OSError, ValueError, PermissionError):
+                self._say("Transitous did not answer: check the network and try again.")
+                return None
+            if found is None:
+                self._say(f"No {number} from {station} that day in Transitous")
+                return None
+            fill(_empty_filled(typed, _departure_fields(found.departure)))
+            return [_arrival_offer(call, lat, lon) for call, lat, lon in found.later]
+
+        return Finder("number", look_up, ft.Icons.MANAGE_SEARCH, "Look Up", "Where do you get off?")
+
+    def _say(self, text: str) -> None:
+        if self._page is not None:
+            self._page.show_dialog(toast(text, self.width))
 
     def _venue_finder(self, r: ExtractedReservation) -> Finder[Any] | None:
         """The editor's "Find in OpenStreetMap" button, next to an event's venue or a

@@ -594,6 +594,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-later": None,
     "/trip-car": None,
     "/trip-new-train": None,
+    "/look-up": None,
     "/trip-rename": None,
     "/trip-split": None,
     "/trip-move": None,
@@ -762,6 +763,36 @@ def enabled() -> bool:
     return os.environ.get("ESCALE_DEMO") == "1"
 
 
+async def _demo_look_up(number: str, day: Any, station: Any, bus: bool = False) -> Any:
+    """S091 for the screenshots: the first train of the London trip, by its number."""
+    from escale_core.transitous import Call, Found, Stop
+
+    def at(hhmm: str, zone: str) -> datetime:
+        offset = "+02:00" if zone == "Europe/Paris" else "+01:00"
+        return datetime.fromisoformat(f"{day.isoformat()}T{hhmm}:00{offset}")
+
+    later = (
+        (
+            Call("Lille Europe", Stop(at("09:03", "Europe/Paris"), None, "44"), "Europe/Paris"),
+            50.6392,
+            3.0755,
+        ),
+        (
+            Call("Calais-Fréthun", Stop(at("09:33", "Europe/Paris"), None, None), "Europe/Paris"),
+            50.9013,
+            1.8113,
+        ),
+        (
+            Call(
+                "London St Pancras", Stop(at("09:30", "Europe/London"), None, "5"), "Europe/London"
+            ),
+            51.5319,
+            -0.1263,
+        ),
+    )
+    return Found(Stop(at("08:01", "Europe/Paris"), None, "4", "Europe/Paris"), later)
+
+
 class DemoLive:
     """Transitous for the screenshots: every train found, on time (S038); the first one
     15 min late from platform 7 (``late``) or cancelled (``cancelled``) (S040b)."""
@@ -770,6 +801,8 @@ class DemoLive:
         self.late, self.cancelled = late, cancelled
         self.moved = moved
         """S090: the first train's timetable says 4 minutes later than its booking."""
+
+    look_up = staticmethod(_demo_look_up)  # S091
 
     async def live(self, r: Any) -> Live:
         from escale_core.transitous import Call, Stop, trackable
@@ -991,6 +1024,7 @@ async def run(page: ft.Page) -> None:
         "/trip-later",
         "/trip-car",
         "/trip-new-train",
+        "/look-up",
         "/trip-rename",
         "/trip-split",
         "/trip-move",
@@ -1154,6 +1188,7 @@ async def run(page: ft.Page) -> None:
         "/trip-cancelled-live",
         "/timetable-offer",
         "/trip-timetable",
+        "/look-up",
     ) or (route in CONNECTION_ROUTES and route != "/connections-off"):
         # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
@@ -1310,6 +1345,12 @@ async def run(page: ft.Page) -> None:
             await tagged(shell.body, "action", "Scan barcode").on_click(None)
     elif route == "/trip-new-train":
         shell.new_booking(new_train())  # from the London trip: on its first day (S067)
+    elif route == "/look-up":  # S091: IC 9014 by its number, then its arrivals offered
+        shell.new_booking(new_train())
+        editor = shell._editor
+        for name, value in (("number", "IC 9014"), ("departure_name", "Paris Gare du Nord")):
+            tagged(editor, "field", name).value = value
+        await tagged(editor, "find", "number").on_click(None)
     elif route == "/bus-editor" and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         shell.edit()
