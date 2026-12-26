@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.105.0] - 2026-12-26
+
+### Added
+
+- Editing the card of several travellers changes what they share (times, stations,
+  platforms, number) for everyone, their names, seats and references staying theirs;
+  deleting it asks: only this traveller, or everyone (S005b).
+
 ## [0.104.0] - 2026-12-26
 
 ### Added
@@ -1301,7 +1309,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.104.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.105.0...HEAD
+[0.105.0]: https://github.com/jaegerbobomb/escale/compare/v0.104.0...v0.105.0
 [0.104.0]: https://github.com/jaegerbobomb/escale/compare/v0.103.3...v0.104.0
 [0.103.3]: https://github.com/jaegerbobomb/escale/compare/v0.103.2...v0.103.3
 [0.103.2]: https://github.com/jaegerbobomb/escale/compare/v0.103.1...v0.103.2

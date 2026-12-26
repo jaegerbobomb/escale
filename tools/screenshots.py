@@ -134,6 +134,8 @@ VIEWS: dict[str, str] = {
     "batch": "/batch",
     "batch-ticket": "/batch-ticket",
     "batch-detail": "/batch-detail",
+    # Deleting a batch's card: this traveller, or everyone (S005b).
+    "batch-delete": "/batch-delete",
     # The trip with a rental car's pick-up and drop-off cards (S031b).
     "trip-car": "/trip-car",
     # The hotel's candidates from OpenStreetMap (S023a).

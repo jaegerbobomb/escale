@@ -468,6 +468,26 @@ def _seat_of(r: ExtractedReservation) -> str | None:
     return number if isinstance(number, str) and number else None
 
 
+_OWN = ("underName", "reservedTicket", "reservationNumber", "ticketToken", "@id")
+"""A traveller's own fields in a batch (S005b); the rest is the trip they share."""
+
+
+def _shared(
+    old: Mapping[str, Any], new: Mapping[str, Any], other: Mapping[str, Any]
+) -> dict[str, Any]:
+    """``other``'s JSON-LD with what was edited in ``old`` (now ``new``) and is shared by
+    the batch: everything but each traveller's own fields (S005b)."""
+    found = dict(other)
+    for key in set(old) | set(new):
+        if key in _OWN or old.get(key) == new.get(key):
+            continue
+        if key in new:
+            found[key] = new[key]
+        else:
+            found.pop(key, None)
+    return found
+
+
 class Shell:
     """The window's top-level structure; ``mount`` attaches it to a Flet page."""
 
@@ -1236,6 +1256,13 @@ class Shell:
         if self.adding is not None:
             await self._save_new(new)
             return
+        for other in self._batch(old):  # S005b: what they share, for everyone of the batch
+            if other is not old:
+                moved = reservation_from_jsonld(
+                    _shared(old.raw, new.raw, other.raw), other.subject_of
+                )
+                if moved is not None and moved != other:
+                    await self.store.replace(other, moved)
         await self._replaced(old, new)
 
     async def _replaced(self, old: ExtractedReservation, new: ExtractedReservation) -> None:
@@ -1875,13 +1902,23 @@ class Shell:
         if booking is None or self._page is None:
             return
         title = segment_ref_title(booking)
+        batch = self._batch(booking)
 
-        async def delete(_: Any) -> None:
-            if self._page is not None:
-                self._page.pop_dialog()
-            await delete_booking(self.store, booking)
+        def deleting(which: Sequence[ExtractedReservation]) -> Callable[[Any], Awaitable[None]]:
+            async def delete(_: Any) -> None:
+                if self._page is not None:
+                    self._page.pop_dialog()
+                for r in which:
+                    await delete_booking(self.store, r)
+                await deleted()
+
+            return delete
+
+        async def deleted() -> None:
             shown = self._shown()
-            kept = [r for r in shown.reservations if r != booking] if shown else []
+            gone = batch if len(batch) > 1 else (booking,)
+            kept = [r for r in shown.reservations if r not in gone] if shown else []
+            kept = [r for r in kept if r != booking]
             self.detail = None
             if kept:
                 await self._regrouped(kept[0])
@@ -1894,6 +1931,7 @@ class Shell:
             if self._page is not None:
                 self._page.show_dialog(toast(f"Deleted {title}.", self.width))
 
+        name = ", ".join(travellers(booking)) or "this traveller"
         self._page.show_dialog(
             ft.AlertDialog(
                 modal=True,
@@ -1901,8 +1939,28 @@ class Shell:
                 content=ft.Text("It is deleted here and, at the next sync, from your calendar."),
                 actions=[
                     ft.TextButton("Cancel", on_click=self._pop_dialog),
-                    ft.TextButton(
-                        "Delete", on_click=delete, style=ft.ButtonStyle(color=ft.Colors.ERROR)
+                    *(
+                        [
+                            ft.TextButton(
+                                f"Only {name}",
+                                on_click=deleting((booking,)),
+                                data={"delete_only": name},
+                            ),
+                            ft.TextButton(
+                                "Everyone",
+                                on_click=deleting(batch),
+                                style=ft.ButtonStyle(color=ft.Colors.ERROR),
+                                data={"delete_everyone": True},
+                            ),
+                        ]
+                        if len(batch) > 1  # S005b: this traveller, or everyone
+                        else [
+                            ft.TextButton(
+                                "Delete",
+                                on_click=deleting((booking,)),
+                                style=ft.ButtonStyle(color=ft.Colors.ERROR),
+                            )
+                        ]
                     ),
                 ],
                 shape=ft.RoundedRectangleBorder(radius=14),

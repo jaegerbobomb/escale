@@ -561,6 +561,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/batch": None,
     "/batch-ticket": None,
     "/batch-detail": None,
+    "/batch-delete": None,
     "/trip-real-times-detail": None,
     "/departures": None,
     "/shared-paste": None,
@@ -1032,6 +1033,7 @@ async def run(page: ft.Page) -> None:
         "/batch",
         "/batch-ticket",
         "/batch-detail",
+        "/batch-delete",
         "/trip-car",
         "/trip-new-train",
         "/look-up",
@@ -1054,7 +1056,7 @@ async def run(page: ft.Page) -> None:
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
-        if route in ("/batch", "/batch-ticket", "/batch-detail"):  # S005a: a ticket each
+        if route in ("/batch", "/batch-ticket", "/batch-detail", "/batch-delete"):  # S005a
             head, seats = elements[0], ("41", "42")
             elements[0:1] = [
                 {
@@ -1429,6 +1431,9 @@ async def run(page: ft.Page) -> None:
         shell.open_detail(shell.trip.reservations[0])
     elif route == "/batch-ticket" and shell.trip is not None:  # S005a: whose ticket?
         shell._on_ticket(shell.trip.reservations[0])
+    elif route == "/batch-delete" and shell.trip is not None:  # S005b: one, or everyone
+        shell.open_detail(shell.trip.reservations[0])
+        shell._on_delete_booking(None)
     elif route == "/departures" and shell.trip is not None:  # S086
         shell.open_detail(shell.trip.reservations[0])
         await shell.show_departures(shell.trip.reservations[0])
