@@ -129,8 +129,8 @@ flowchart LR
 |---|---|---|
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 22 / 22 |
-| `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 24 / 26 |
+| `sync` | your devices in step through Nextcloud, the Android build | 13 / 15 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 24 / 27 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 19 / 25 |
@@ -341,6 +341,8 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S092](stories/S092-platform-from-transitous.md) | Keep the platform Transitous gives | live | done |
 | [S093](stories/S093-keep-a-trips-real-times.md) | Keep a train's real times | live | done |
 | [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | todo |
+| [S095](stories/S095-sync-with-any-caldav-calendar.md) | Sync with any CalDAV calendar | sync | proposed |
+| [S096](stories/S096-read-a-ticket-through-nextcloud.md) | Read a ticket through your Nextcloud | import | proposed |
 
 </details>
 

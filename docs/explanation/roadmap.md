@@ -132,5 +132,6 @@ finish:
   the repository's secrets).
 - [ ] **In French as well as English**, dates included, translations on Weblate (S094,
   proposed).
-- [ ] **Several travellers on one booking** (S005, deferred until now).
+- [x] **Several travellers on one booking** (S005a, S005b).
+- [ ] **Any CalDAV calendar**, not only Nextcloud (S095, proposed).
 - [ ] The Flatpak (S057) stays a 1.x goal unless the maintainer says otherwise.
