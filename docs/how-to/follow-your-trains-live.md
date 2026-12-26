@@ -30,6 +30,15 @@ calendar gets them at the next sync, and the train is followed live like any oth
 the booking has are never changed. Without a number either, there is nothing to look
 for: the detail says "Not tracked: no departure time".
 
+## After the train: how late it was
+
+Escale keeps the last times Transitous gave for each train or bus, on this device. Once
+the train is over, its folded card says how late it arrived ("50 min late") and its
+detail's **Live data** row "Arrived 13:00 · 50 min late", or "Arrived on time"; after a
+restart too, and with live trains turned off. The booking itself keeps its ticket's
+times. These times are not synced to your other devices, nor put in the calendar or in
+an `.itinerary` export.
+
 ## When your booking's times are wrong
 
 When a train with a number is not where the booking says, at another time on that day,

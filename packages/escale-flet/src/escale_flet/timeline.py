@@ -472,13 +472,20 @@ def density(
     is cancelled, by the
     booking or by the operator in Transitous (S040b), else ``detailed`` (S010c)."""
     timing = _when(r, part)
-    if (timing is not None and timing[1] < now) or replaced(r):  # S042b: settled
+    ends = timing[1] if timing is not None else None
+    late = live.arrival.expected if live is not None and live.arrival is not None else None
+    if ends is not None and late is not None and part is None and late > ends:
+        ends = late  # S093: a late train is not over before it arrives
+    if (ends is not None and ends < now) or replaced(r):  # S042b: settled
         return "compact"
     gone = cancelled(r) or (live is not None and live.cancelled)
     return "disruption" if gone else "detailed"
 
 
-def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = None) -> ft.Control:
+def _compact_body(
+    r: ExtractedReservation, now: datetime, part: str | None = None, live: Live | None = None
+) -> ft.Control:
+    """``live``: what Transitous last said of a train that is over (S093): its delay."""
     start, _ = _when(r, part) or (now, now)
     row: list[ft.Control] = [
         ft.Icon(
@@ -499,8 +506,13 @@ def _compact_body(r: ExtractedReservation, now: datetime, part: str | None = Non
     ]
     if replaced(r):
         row.append(chip("Replaced"))
-    elif cancelled(r):
+    elif cancelled(r) or (live is not None and live.cancelled):
         row.append(chip("Cancelled", "error"))
+    elif live is not None and live.arrival is not None and live.arrival.delay is not None:
+        minutes = round(live.arrival.delay.total_seconds() / 60)
+        if minutes > 0:  # S093: how late it arrived
+            row.append(chip(f"{minutes} min late", "error"))
+            row[-1].data = {"late": minutes}
     row.append(_dim(moment_text(r, start), 12.5))
     return ft.Row(row, spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
@@ -617,7 +629,7 @@ def segment_card(
     key = ft.ScrollKey(ref)  # type: ignore[call-arg]  # dataclass field, stubs disagree
     if kind == "compact":
         return ft.Container(
-            _compact_body(r, now, part),
+            _compact_body(r, now, part, live),
             padding=ft.Padding.symmetric(horizontal=16, vertical=10),
             bgcolor=tint,
             key=key,

@@ -219,5 +219,4 @@ def test_a_late_train_is_followed_until_it_really_arrives(tmp_path: Any) -> None
     now[0] = ARRIVES + timedelta(minutes=40)  # booked arrival + 40 min, 10 min before it
     asyncio.run(shell.refresh())
     assert Late.asked == 4  # still asked: it has not arrived
-    [expected] = [e for e in tagged(shell.body, "expected") if e.value == "13:00"]
-    assert expected is not None
+    assert any(e.value == "13:00" for e in tagged(shell.body, "expected"))

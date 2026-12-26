@@ -79,6 +79,8 @@ from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.transitous import (
     Call,
     Live,
+    from_kept,
+    kept,
     timetable_differs,
     trackable,
     with_platforms,
@@ -588,6 +590,11 @@ class Shell:
         self.share_target: object | None = None
         """Android's share target (S025b), when the app runs as an APK."""
         self._live: dict[str, Live] = {}
+        saved = options.real_times() if options is not None else {}
+        self._kept: dict[str, Live] = {
+            ref: got for ref, data in saved.items() if (got := from_kept(data)) is not None
+        }
+        """The last live data of trains and buses, kept on the device (S093)."""
         self.pass_updates = pass_updates
         """Newer versions of updatable passes (S045a); asked only while its source is on."""
         self._passes_asked: datetime | None = None
@@ -904,6 +911,7 @@ class Shell:
             return
         found = await self.live.live(r)
         self._live = {**self._live, segment_ref(r): found}
+        self._keep({segment_ref(r): found})
         new = self._timed(r, found)
         if new is not None:  # S089: the times it lacked, also once its day is over
             self._live[segment_ref(new)] = found
@@ -2050,6 +2058,7 @@ class Shell:
     async def refresh(self) -> None:
         """Reload the stored reservations and show the active trip in "Current"."""
         self._regroup(await self._grouped())
+        self._keep({})  # S093: a deleted booking's times go with it
         self._apply()
         self._update()
         await self.load_weather()
@@ -2361,6 +2370,9 @@ class Shell:
             return NOT_TRACKED["flight"]
         if not trackable(r):
             return None
+        over = self._over(r)  # S093: what was kept, live trains on or off
+        if over is not None:
+            return over
         if not self._live_on():
             return NOT_TRACKED["off"]
         found = self._live.get(segment_ref(r))
@@ -2490,6 +2502,42 @@ class Shell:
             title = f"{title} · {r.departure.name} → {r.arrival.name}"
         await self.notifier.notify(Notice(segment_ref(r), title, lines))
 
+    def _keep(self, found: dict[str, Live]) -> None:
+        """Keep the times Transitous gave (S093), for once the train is over; only the
+        bookings still in Escale keep theirs."""
+        known = {segment_ref(r) for t in self.trips for r in t.reservations}
+        kept_now = {ref: live for ref, live in self._kept.items() if ref in known}
+        for ref, live in found.items():
+            if ref in known and kept(live) is not None:
+                kept_now[ref] = live
+        if kept_now != self._kept or len(kept_now) != len(self._kept):
+            self._kept = kept_now
+            if self.options is not None:
+                self.options.save_real_times(
+                    {ref: kept(live) for ref, live in kept_now.items() if kept(live)}
+                )
+
+    def _over(self, r: ExtractedReservation) -> str | None:
+        """What became of a train or bus that is over (S093), from what was kept."""
+        found = self._live.get(segment_ref(r)) or self._kept.get(segment_ref(r))
+        if found is None or not found.tracked:
+            return None
+        end = found.arrival
+        booked = r.arrival.time if r.arrival else None
+        ends = (end.expected if end else None) or booked
+        if ends is None or ends > self.clock():
+            return None
+        if found.cancelled:
+            return "Cancelled by the operator"
+        if end is None or end.expected is None or end.delay is None:
+            return None
+        minutes = round(end.delay.total_seconds() / 60)
+        if minutes == 0:
+            return "Arrived on time"
+        at = end.expected.astimezone(booked.tzinfo) if booked else end.expected
+        late = f"{minutes} min late" if minutes > 0 else f"{-minutes} min early"
+        return f"Arrived {at:%H:%M} · {late}"
+
     async def load_live(self) -> None:
         """The live data of the trip on screen's trains and buses (S038); nothing is
         asked while the source is off."""
@@ -2505,6 +2553,7 @@ class Shell:
             if new is not None:  # S089: the times it lacked, from Transitous
                 timed.append((r, new))
                 found[segment_ref(new)] = found[ref]
+        self._keep(found)
         if timed:
             self._live = found
             await self._fill_times(timed)
@@ -3258,7 +3307,7 @@ class Shell:
                 self._jump_control(),
                 self.launch,
                 self._weather,
-                self._live if self._live_on() else None,
+                ({**self._kept, **self._live} if self._live_on() else self._kept) or None,
                 self.pass_changes.of if self.pass_changes is not None else None,
                 self.find_connections if self.planner is not None else None,
                 self._warning(shown),

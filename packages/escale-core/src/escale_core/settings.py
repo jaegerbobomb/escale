@@ -20,6 +20,7 @@ _OPTIONS = "options"
 _WATCHED = "watched_folder"
 _IGNORED = "ignored_warnings"
 _HOME = "home_country"
+_REAL = "real_times"
 REMINDERS = "calendar_reminders"
 DEPARTURE_REMINDERS = "departure_reminders"
 """Reminders planned on the phone before each departure (S041d); on by default."""
@@ -122,6 +123,16 @@ class SettingsFile:
     def save_home_country(self, code: str) -> None:
         data = self._read()
         data[_HOME] = code
+        self._write(data)
+
+    def real_times(self) -> dict[str, Any]:
+        """The real times of trains and buses, by booking (S093), as ``kept`` wrote."""
+        saved = self._read().get(_REAL)
+        return dict(saved) if isinstance(saved, dict) else {}
+
+    def save_real_times(self, times: dict[str, Any]) -> None:
+        data = self._read()
+        data[_REAL] = times
         self._write(data)
 
     def _write(self, data: dict[str, Any]) -> None:

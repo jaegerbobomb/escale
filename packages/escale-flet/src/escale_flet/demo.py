@@ -557,6 +557,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-live": None,
     "/timetable-offer": None,
     "/trip-timetable": None,
+    "/trip-real-times": None,
+    "/trip-real-times-detail": None,
     "/departures": None,
     "/shared-paste": None,
     "/shared-found": None,
@@ -1022,6 +1024,8 @@ async def run(page: ft.Page) -> None:
         "/trip-cancelled",
         *CONNECTION_ROUTES,
         "/trip-later",
+        "/trip-real-times",
+        "/trip-real-times-detail",
         "/trip-car",
         "/trip-new-train",
         "/look-up",
@@ -1072,7 +1076,7 @@ async def run(page: ft.Page) -> None:
             await store.add(Document("more", "more.pdf", "application/pdf"), [r for r in more if r])
         # 40 minutes before the first train leaves; "later": an hour after it arrived.
         start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["departureTime"])
-        if route == "/trip-later":
+        if route in ("/trip-later", "/trip-real-times", "/trip-real-times-detail"):
             start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["arrivalTime"])
             start += timedelta(minutes=100)
         clock = lambda: start - timedelta(minutes=40)  # noqa: E731
@@ -1181,6 +1185,20 @@ async def run(page: ft.Page) -> None:
         sources.set(WEATHER, True)
     if route == "/flight-pass-updates":
         sources.set(PASS_UPDATES, True)
+    if route in ("/trip-real-times", "/trip-real-times-detail"):  # S093: kept, 50 min late
+        from escale_core.transitous import Stop
+        from escale_core.transitous import kept as kept_of
+
+        first = LONDON_TRIP[0]["reservationFor"]
+        left = datetime.fromisoformat(first["departureTime"])
+        came = datetime.fromisoformat(first["arrivalTime"])
+        fifty = timedelta(minutes=50)
+        was = Live(
+            True,
+            departure=Stop(left, left + fifty, "4"),
+            arrival=Stop(came, came + fifty, None),
+        )
+        settings.save_real_times({"ESC-T1": kept_of(was)})
     if route in (
         "/trip-live",
         "/departures",
@@ -1383,7 +1401,10 @@ async def run(page: ft.Page) -> None:
         await shell.read_shared(SHARED_GEO)
         if route == "/shared-bookings":
             tagged(getattr(page, "_dialogs", None), "action_button", "booking").on_click(None)
-    elif route in ("/trip-live", "/timetable-offer") and shell.trip is not None:  # S038, S090
+    elif (
+        route in ("/trip-live", "/timetable-offer", "/trip-real-times-detail")
+        and shell.trip is not None
+    ):  # S038, S090, S093
         shell.open_detail(shell.trip.reservations[0])
     elif route == "/departures" and shell.trip is not None:  # S086
         shell.open_detail(shell.trip.reservations[0])
