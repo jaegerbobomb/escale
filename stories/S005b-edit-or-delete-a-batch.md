@@ -3,8 +3,7 @@ id: S005b
 title: "Edit or delete a batch of travellers"
 epic: import
 depends_on: [S005a]
-status: todo
-estimate: S
+status: done
 bdd: true
 updated: "2026-12-26"
 ---
@@ -37,3 +36,6 @@ updated: "2026-12-26"
 ## Notes
 
 - 2026-12-26 (todo): split from S005, validated by the maintainer.
+- 2026-12-26 (done): what a traveller owns is `underName`, `reservedTicket` and
+  `reservationNumber`; every other field edited is copied to the batch's other
+  reservations.

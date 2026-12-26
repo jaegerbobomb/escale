@@ -19,3 +19,8 @@ When each traveller has a ticket of their own for the same train, bus, flight, s
 table, Escale shows one card for all of them, saying how many travel ("2 travellers").
 Its detail lists everyone, with their seat when they differ, and **Ticket** asks whose
 ticket to show. Each ticket stays a booking of its own, as in KDE Itinerary.
+
+Edit that card to change what the travellers share (times, stations, platforms, the
+train's number): it changes for everyone. A name, a seat or a booking reference stays
+that traveller's. Deleting the card asks whether to delete only that traveller's ticket
+or everyone's.
