@@ -13,6 +13,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.batches import batch_of, firsts
 from escale_core.clocks import ClockChange, clock_changes
 from escale_core.countries import BorderCrossing, Country, border_crossings
 from escale_core.extraction import ExtractedReservation
@@ -229,7 +230,9 @@ def _stop(
     )
 
 
-def _transport(r: ExtractedReservation, live: Live | None = None) -> list[ft.Control]:
+def _transport(
+    r: ExtractedReservation, live: Live | None = None, party: int = 1
+) -> list[ft.Control]:
     trip = _m(r.raw.get("reservationFor"))
     dep_platform = trip.get("departurePlatform")
     arr_platform = trip.get("arrivalPlatform")
@@ -251,6 +254,9 @@ def _transport(r: ExtractedReservation, live: Live | None = None) -> list[ft.Con
     facts: list[ft.Control] = []
     if r.raw.get("reservationStatus") == PENDING:  # S042b: a connection picked, no ticket
         facts.append(chip("Planned", "accent"))
+    if party > 1:  # S005a: everyone on this train, on one card
+        facts.append(chip(f"{party} travellers"))
+        facts[-1].data = {"party": party}
     seat = _m(_m(r.raw.get("reservedTicket")).get("ticketedSeat"))
     coach, number, seat_class = (
         seat.get("seatSection"),
@@ -416,6 +422,7 @@ def _segment_body(
     on_ticket: OnTicket | None,
     part: str | None = None,
     live: Live | None = None,
+    party: int = 1,
 ) -> ft.Control:
     if part == "checkout":
         return _checkout_body(r, now)
@@ -440,7 +447,7 @@ def _segment_body(
         )
     lines: list[ft.Control] = [ft.Row(title_row, vertical_alignment=ft.CrossAxisAlignment.CENTER)]
     if r.type in _TRANSPORT:
-        lines += _transport(r, live)
+        lines += _transport(r, live, party)
     elif r.type == "LodgingReservation":
         lines += _lodging(r, start, end)
     else:
@@ -614,6 +621,7 @@ def segment_card(
     changed: PassChange | None = None,
     on_connections: OnTicket | None = None,
     warning: str | None = None,
+    party: int = 1,
 ) -> ft.Control:
     """One segment in one of three densities (S010c): a one-line row once it is over, the
     accented "next" card, a cancelled booking's card with what can be done about it, or a
@@ -636,7 +644,7 @@ def segment_card(
             on_click=click,
             data=data,
         )
-    body = _segment_body(r, now, on_ticket, part, live)
+    body = _segment_body(r, now, on_ticket, part, live, party)
     if weather is not None:  # S051
         body = ft.Column([body, ft.Row([weather_chip(ref, weather)])], spacing=8, tight=True)
     if changed is not None:  # S045b: what a newer pass moved, until the detail is opened
@@ -849,7 +857,7 @@ def _header(trip: Trip, trailing: ft.Control | None = None) -> ft.Control:
 def jump_entries(trip: Trip, on_jump: OnTicket) -> list[ft.Control]:
     """One entry per segment: time and title; a click jumps to its card (S011)."""
     entries: list[ft.Control] = []
-    for r in bookings(trip.reservations):
+    for r in firsts(bookings(trip.reservations)):  # S005a: one entry per batch
         start, _ = span(r) or (trip.start, trip.start)
         entries.append(
             ft.Container(
@@ -899,7 +907,7 @@ def elements(trip: Trip) -> list[tuple[ExtractedReservation, str | None]]:
     """What the timeline shows, in time order: each booking, a rental car as its pick-up
     and its drop-off (S031b), and a stay as its card and its check-out (S072)."""
     found: list[tuple[ExtractedReservation, str | None]] = []
-    for r in bookings(trip.reservations):  # S074: a planned trip's card while it is empty
+    for r in firsts(bookings(trip.reservations)):  # S074, S005a: one card per batch
         if r.type == RENTAL:
             parts = [p for p in ("pickup", "dropoff") if _when(r, p) is not None]
             found += [(r, p) for p in parts] if len(parts) == 2 else [(r, None)]
@@ -950,7 +958,7 @@ def trip_view(
             pending.clear()
 
     # between the cards: borders (S049a), then clock changes (S050), each at its time
-    travelled = [r for r in trip.reservations if not replaced(r)]  # S042b: not taken
+    travelled = firsts([r for r in trip.reservations if not replaced(r)])  # S042b, S005a
     markers: list[tuple[datetime, int, ft.Control]] = [
         (c.at, 0, _border_card(c)) for c in border_crossings(travelled, home=home)
     ] + [(c.at, 1, _clock_row(c)) for c in clock_changes(travelled)]
@@ -978,6 +986,7 @@ def trip_view(
             changed(r) if changed is not None and part is None else None,
             on_connections if part is None else None,
             warning(r) if warning is not None and part is None else None,
+            len(batch_of(r, trip.reservations)) if part is None else 1,  # S005a
         )
         if is_next or density(r, now, part, (live or {}).get(segment_ref(r))) == "disruption":
             flush()

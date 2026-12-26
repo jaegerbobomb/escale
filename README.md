@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.103.3-informational)
+![Version](https://img.shields.io/badge/version-0.104.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.103.3)
+## 🚆 What it does today (0.104.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -71,7 +71,8 @@ Escale is an independent project, not affiliated with KDE.
 - **See your trips** — bookings grouped into trips, which you can rename, merge,
   split or delete; **My trips** lists upcoming and past ones; the current trip is a
   timeline with a "next" card, compact cards for what is over, a jump index and a
-  detail page for every booking.
+  detail page for every booking; everyone's tickets for one train or one hotel are one
+  card, and **Ticket** asks whose.
 - **Clock changes** — a line in the timeline when you reach another time zone or when
   the clocks go forward or back during a trip.
 - **Statistics** — per year: trips, distance and an estimate of the CO₂ by mode, nights
@@ -129,7 +130,7 @@ flowchart LR
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 22 / 22 |
 | `sync` | your devices in step through Nextcloud, the Android build | 13 / 14 |
-| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 22 / 25 |
+| `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 23 / 26 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 19 / 25 |
@@ -137,7 +138,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 12 / 15 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.103.3 (split stories count through their parts). Each
+Counted from the stories at 0.104.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -196,7 +197,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S002](stories/S002-adaptive-shell.md) | Adaptive shell with Adwaita theme | foundation | done |
 | [S003](stories/S003-extract-ticket-with-kitinerary.md) | Extract a ticket with kitinerary | import | done |
 | [S004](stories/S004-import-confirmation.md) | Import with confirmation | import | done |
-| [S005](stories/S005-merge-traveller-batches.md) | Merge reservations into traveller batches | import | deferred |
+| [S005](stories/S005-merge-traveller-batches.md) | Merge reservations into traveller batches | import | split |
+| [S005a](stories/S005a-one-card-for-everyone-on-a-train.md) | One card for everyone on a train | import | done |
+| [S005b](stories/S005b-edit-or-delete-a-batch.md) | Edit or delete a batch of travellers | import | todo |
 | [S006](stories/S006-connect-nextcloud-account.md) | Connect a Nextcloud account | sync | split |
 | [S006a](stories/S006a-nextcloud-connection-core.md) | Nextcloud connection (core) | sync | done |
 | [S006b](stories/S006b-nextcloud-account-preferences.md) | Nextcloud account in the preferences | sync | done |

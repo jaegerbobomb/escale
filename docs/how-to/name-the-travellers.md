@@ -12,5 +12,10 @@ from the ticket; for a booking added or corrected by hand, you type it.
 Upper and lower case do not matter: "jane doe" and "Jane Doe" are the same person. A
 name typed twice is kept once, and the trip counts each traveller once.
 
-A ticket per traveller for the same train is still a booking each; putting them
-together is planned (S005).
+
+## Several tickets for one train
+
+When each traveller has a ticket of their own for the same train, bus, flight, stay or
+table, Escale shows one card for all of them, saying how many travel ("2 travellers").
+Its detail lists everyone, with their seat when they differ, and **Ticket** asks whose
+ticket to show. Each ticket stays a booking of its own, as in KDE Itinerary.
