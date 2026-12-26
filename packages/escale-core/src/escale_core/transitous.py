@@ -109,6 +109,52 @@ class Live:
     """The stops between the booking's departure and arrival (S085), in order."""
 
 
+def kept(live: Live) -> dict[str, Any] | None:
+    """What a train's live data leaves once it is over (S093): its two ends and whether
+    it was cancelled, as JSON; ``None`` for a train Transitous did not follow."""
+    if not live.tracked:
+        return None
+
+    def end(stop: Stop | None) -> dict[str, Any] | None:
+        if stop is None:
+            return None
+        return {
+            "scheduled": stop.scheduled.isoformat() if stop.scheduled else None,
+            "expected": stop.expected.isoformat() if stop.expected else None,
+            "platform": stop.platform,
+            "zone": stop.zone,
+        }
+
+    found: dict[str, Any] = {"departure": end(live.departure), "arrival": end(live.arrival)}
+    if live.cancelled:
+        found["cancelled"] = True
+    return found
+
+
+def from_kept(data: object) -> Live | None:
+    """The live data :func:`kept` wrote, read back; ``None`` if it is not that."""
+    if not isinstance(data, Mapping):
+        return None
+
+    def end(value: object) -> Stop | None:
+        if not isinstance(value, Mapping):
+            return None
+        platform, zone = value.get("platform"), value.get("zone")
+        return Stop(
+            _time(value.get("scheduled")),
+            _time(value.get("expected")),
+            platform if isinstance(platform, str) else None,
+            zone if isinstance(zone, str) else None,
+        )
+
+    return Live(
+        True,
+        departure=end(data.get("departure")),
+        arrival=end(data.get("arrival")),
+        cancelled=data.get("cancelled") is True,
+    )
+
+
 def trackable(r: ExtractedReservation) -> bool:
     """A train or a bus: what Transitous can follow."""
     return r.type in _MODES

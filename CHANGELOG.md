@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.103.0] - 2026-12-26
+
+### Added
+
+- A train's or bus's real times are kept on the device once it is over: its folded card
+  says "50 min late" and its detail "Arrived 13:00 · 50 min late", after a restart and
+  with live trains off (S093).
+
+### Fixed
+
+- A late train's card stays detailed, with its expected times, until it really arrives,
+  not only until its booked arrival (S093).
+
 ## [0.102.1] - 2026-12-25
 
 ### Fixed
@@ -1258,7 +1271,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.102.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.103.0...HEAD
+[0.103.0]: https://github.com/jaegerbobomb/escale/compare/v0.102.1...v0.103.0
 [0.102.1]: https://github.com/jaegerbobomb/escale/compare/v0.102.0...v0.102.1
 [0.102.0]: https://github.com/jaegerbobomb/escale/compare/v0.101.0...v0.102.0
 [0.101.0]: https://github.com/jaegerbobomb/escale/compare/v0.100.0...v0.101.0
