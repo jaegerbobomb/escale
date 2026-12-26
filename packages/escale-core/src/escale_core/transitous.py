@@ -178,6 +178,19 @@ def _digits(value: object) -> str | None:
     return (found[-1].lstrip("0") or "0") if found else None
 
 
+def _numbers(departure: Mapping[str, Any]) -> set[str | None]:
+    """The numbers a departure goes by: its trip's short name and display name; when
+    neither has a digit, as in TER BreizhGo's feed ("Nantes - Le Croisic"), the runs of
+    4 to 6 digits in its trip id ("…_OCESN858091F12859767"), past its date."""
+    names = (departure.get("tripShortName"), departure.get("displayName"))
+    found = {_digits(n) for n in names}
+    if found - {None}:
+        return found
+    trip_id = departure.get("tripId")
+    runs = re.findall(r"\d+", trip_id) if isinstance(trip_id, str) else []
+    return {run.lstrip("0") for run in runs if 4 <= len(run) <= 6}
+
+
 def _stop(place: Mapping[str, Any], end: str) -> Stop:
     zone = place.get("tz")
     return Stop(
@@ -259,9 +272,8 @@ class Transitous:
                         continue
                     local = _local_date(scheduled, place.get("tz"))
                     past = past or local > day
-                    names = (departure.get("tripShortName"), departure.get("displayName"))
                     trip_id = departure.get("tripId")
-                    found_it = local == day and number in {_digits(n) for n in names}
+                    found_it = local == day and number in _numbers(_m(departure))
                     if found_it and isinstance(trip_id, str):
                         return trip_id
                 next_cursor = found.get("nextPageCursor")
@@ -297,8 +309,7 @@ class Transitous:
             scheduled = _time(_m(departure.get("place")).get("scheduledDeparture"))
             if scheduled != leaves:
                 continue
-            names = (departure.get("tripShortName"), departure.get("displayName"))
-            if number is not None and number not in {_digits(n) for n in names}:
+            if number is not None and number not in _numbers(departure):
                 continue
             trip_id = departure.get("tripId")
             if isinstance(trip_id, str):

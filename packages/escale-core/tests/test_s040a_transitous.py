@@ -233,3 +233,59 @@ def test_s085_the_stops_between_departure_and_arrival() -> None:
             "Europe/Paris",
         ),
     )
+
+
+def test_a_number_only_in_the_trip_id_is_found() -> None:
+    """Fix: some feeds (TER BreizhGo, seen 2026-12-26) give no trip number but the
+    line's name ("Nantes - Le Croisic"); the number is only in the trip's id. The
+    train was "not covered" though Transitous had it at its time."""
+    trip = {
+        "@type": "TrainTrip",
+        "trainNumber": "TER 858099",
+        "departureStation": {
+            "@type": "TrainStation",
+            "name": "Saint-Nazaire",
+            "geo": {"@type": "GeoCoordinates", "latitude": 47.2865, "longitude": -2.2111},
+        },
+        "arrivalStation": {"@type": "TrainStation", "name": "La Baule-Escoublac"},
+        "departureTime": "2026-12-20T22:55:00+01:00",
+        "arrivalTime": "2026-12-20T23:12:00+01:00",
+    }
+    r = reservation_from_jsonld({"@type": "TrainReservation", "reservationFor": trip}, ())
+    assert r is not None
+    breizhgo = {
+        "tripId": "20261220_22:13_fr-breizhgo-ter_OCESN858099F12859767",
+        "tripShortName": "",
+        "displayName": "Nantes - Le Croisic",
+        "routeShortName": "Nantes - Le Croisic",
+        "realTime": False,
+        "place": {
+            "name": "Gare de Saint-Nazaire",
+            "scheduledDeparture": "2026-12-20T21:55:00Z",
+            "departure": "2026-12-20T21:55:00Z",
+            "tz": "Europe/Paris",
+        },
+    }
+    other = {**breizhgo, "tripId": "20261220_22:13_fr-breizhgo-ter_OCESN858013F1"}
+
+    def server(url: str, headers: dict[str, str]) -> Any:
+        path = urlparse(url).path
+        if path.endswith("/reverse-geocode"):
+            return [
+                {
+                    "id": "fr-sncf:saint-nazaire",
+                    "name": "Saint-Nazaire",
+                    "lat": 47.2865,
+                    "lon": -2.2111,
+                    "type": "STOP",
+                }
+            ]
+        if path.endswith("/stoptimes"):
+            return {"stopTimes": [other, breizhgo]}
+        if path.endswith("/trip"):
+            assert "858099" in url
+            return {"legs": []}
+        raise AssertionError(url)
+
+    asked = asyncio.run(Transitous(server, allowed=lambda: True)._trip_id(r))
+    assert asked == breizhgo["tripId"]
