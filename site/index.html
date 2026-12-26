@@ -85,6 +85,10 @@
     .feature h3 { font-size: 26px; margin: 0 0 10px; }
     .feature p { color: var(--fg-2); margin: 0 0 10px; }
     @media (max-width: 760px) { .feature { grid-template-columns: 1fr; gap: 24px; } .feature.rev .text { order: 0; } }
+    .all-title { font-size: 22px; margin: 72px 0 16px; }
+    .all { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .all li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--fg-2); }
+    .all li > b:first-child { display: block; color: var(--fg); font-size: 16px; margin-bottom: 4px; }
 
     .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     .step { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
@@ -195,8 +199,8 @@
         <p>Bookings are grouped into trips. The current one is a timeline with a "next" card, compact cards for what is behind you, and a detail page for every booking. Your ticket goes full screen, offline, in one tap.</p>
       </div>
       <picture>
-        <source srcset="screenshots/trips-380-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="screenshots/trips-380-light.png" alt="My trips: upcoming and past trips" loading="lazy">
+        <source srcset="screenshots/my-trips-380-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/my-trips-380-light.png" alt="My trips: upcoming and past trips" loading="lazy">
       </picture>
     </div>
 
@@ -221,6 +225,22 @@
         <img src="screenshots/preferences-connected-380-light.png" alt="Preferences connected to a Nextcloud account" loading="lazy">
       </picture>
     </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Trains live, and told when they change</h3>
+        <p>If you allow it, Transitous's open data gives each train and bus its delay, its platform and its stops on the way; a change comes as a notification, and how late it arrived stays once it is over.</p>
+      </div>
+      <picture>
+        <source srcset="screenshots/trip-delayed-380-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="screenshots/trip-delayed-380-light.png" alt="A train 15 minutes late on the trip's timeline" loading="lazy">
+      </picture>
+    </div>
+
+    <h3 class="all-title">Everything it does</h3>
+    <ul class="all">
+__FEATURES__
+    </ul>
   </div>
 </section>
 

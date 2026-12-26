@@ -78,7 +78,12 @@ Escale is an independent project, not affiliated with KDE.
   in a stay and countries, computed on your device.
 - **Fix or add anything by hand** — trains, flights (airports by their IATA code, in
   their time zone), buses, ferries, stays, events, restaurant tables and rental cars
-  (pick-up and drop-off cards), with KDE Itinerary's fields.
+  (pick-up and drop-off cards), with KDE Itinerary's fields; a train or a bus filled
+  from its number, its day and its station (Transitous).
+- **Barcodes and documents** — add a ticket's barcode from a picture or a PDF, or scan
+  it with the phone's camera; attach any document to a booking, its ticket kept.
+- **Evenings out** — a dinner and a concert as one outing, grouped for you or made by
+  hand.
 - **Sync with your Nextcloud** — bookings become calendar events in KDE Itinerary's
   format, changes come back from other devices, a conflict keeps the server's version,
   ticket files follow in your `Escale` folder (old ones trimmed past a size limit), and
@@ -98,7 +103,17 @@ Escale is an independent project, not affiliated with KDE.
   **Open in a map app**, and stays completed or found nearby from OpenStreetMap (opt-in).
 - **Trains live** — opt-in, from Transitous: delays (the booked time struck through),
   changed platforms and cancellations on the timeline, asked again while a train is
-  near; each segment says whether it is followed and why not.
+  near; the stops on the way; the platform written into the booking; the timetable's
+  times offered when the booking's are wrong; how late it arrived, kept once it is
+  over. Each segment says whether it is followed and why not.
+- **Told when it changes** — a delay, a new platform or a cancellation as a
+  notification on Linux and Android while Escale is open; reminders before you leave
+  on the phone, even when Escale is closed, with the ticket one tap away.
+- **Another way there** — when a train is cancelled, other connections from Transitous,
+  put in the trip in one tap; the next departures from a station.
+- **Crossing a border** — a card with the currency and an approximate exchange rate,
+  the plugs and the driving side; the weather forecast for each place (opt-in, MET
+  Norway); a warning when an airport's name misleads.
 - **Share a flight** — a Flightradar24 link so whoever picks you up can follow it live.
 
 ## 🗺️ Where it is going
