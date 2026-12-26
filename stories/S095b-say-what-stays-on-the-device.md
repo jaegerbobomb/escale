@@ -3,8 +3,7 @@ id: S095b
 title: "Say what stays on the device"
 epic: sync
 depends_on: [S095a]
-status: todo
-estimate: S
+status: done
 bdd: true
 updated: "2026-12-26"
 ---
@@ -17,10 +16,14 @@ updated: "2026-12-26"
 
 ## Technical description
 
-- The account dialog asks for a "Nextcloud or CalDAV server"; a server that is neither
-  says "No Nextcloud or CalDAV server answers at this address."
-- Connected to a CalDAV server, the preferences say: "Ticket files, passes and the inbox
-  stay on this device: they need a Nextcloud." No mention of the `Escale` folder.
+- The account's group is "Sync account", its field "Server address", its help: "Your
+  trips are saved to a calendar on your server, so you find them on all your devices.
+  With Nextcloud, your tickets and passes are saved too. On Nextcloud, use an app
+  password (Settings › Security)." A server that is neither says "No Nextcloud or
+  CalDAV calendar found at this address."
+- Connected to a CalDAV server, the group is "CalDAV calendar" and says: "Only your
+  trips are synced. Your tickets, passes and shared files stay on this device: syncing
+  them needs Nextcloud."
 
 ## Acceptance Criteria
 
@@ -33,3 +36,6 @@ updated: "2026-12-26"
 ## Notes
 
 - 2026-12-26 (todo): split from S095, validated by the maintainer.
+- 2026-12-26 (done): the wording was rewritten with the maintainer, who found the first
+  one clumsy ("on ne comprend pas trop"): what is synced first, then what is not;
+  "shared files" rather than "inbox".

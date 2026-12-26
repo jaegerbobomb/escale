@@ -101,6 +101,8 @@ VIEWS: dict[str, str] = {
     "preferences": "/preferences",
     "preferences-refused": "/preferences-refused",
     "preferences-connected": "/preferences-connected",
+    # Connected to a CalDAV server that is not a Nextcloud: what stays here (S095b).
+    "preferences-caldav": "/preferences-caldav",
     # ... and after a sync that failed, with its reason (S066).
     "preferences-sync-failed": "/preferences-sync-failed",
     "preferences-phone": "/preferences-phone",

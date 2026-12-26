@@ -29,7 +29,7 @@ class Problem(Enum):
 
     REFUSED = "The server refused the login or the app password."
     UNREACHABLE = "The server cannot be reached."
-    NOT_NEXTCLOUD = "No Nextcloud answers at this address."
+    NOT_NEXTCLOUD = "No Nextcloud or CalDAV calendar found at this address."
     CHANGED = "The event was changed on the server meanwhile."
     BUSY = "The server asks to try again later."
     REFUSED_CHANGE = "The server refused a change."

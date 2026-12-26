@@ -33,14 +33,20 @@ from escale_flet.timeline import day_label
 
 WIDTH = 560
 _FIELDS = (
-    ("url", "Server", "cloud.example.org"),
+    ("url", "Server address", "cloud.example.org"),
     ("login", "Login", ""),
     ("password", "App password", ""),
 )
 _HELP = (
-    "Escale keeps your trips in a calendar of your Nextcloud and your tickets in its "
-    "files. Create an app password in Nextcloud, under Settings › Security."  # noqa: RUF001
+    "Your trips are saved to a calendar on your server, so you find them on all your "
+    "devices. With Nextcloud, your tickets and passes are saved too. On Nextcloud, use an "
+    "app password (Settings › Security)."  # noqa: RUF001
 )
+STAYS_HERE = (
+    "Only your trips are synced. Your tickets, passes and shared files stay on this "
+    "device: syncing them needs Nextcloud."
+)
+"""Said under a CalDAV account (S095b)."""
 
 
 def sources_group(sources: NetworkSources, notes: Mapping[str, str] | None = None) -> ft.Control:
@@ -418,7 +424,7 @@ class Preferences:
             entries.append(
                 ft.Container(field, padding=ft.Padding.symmetric(horizontal=16, vertical=2))
             )
-        shown: list[ft.Control] = [_group("Nextcloud", facts(entries), _HELP)]
+        shown: list[ft.Control] = [_group("Sync account", facts(entries), _HELP)]
         if self.account.problem is not None:
             shown.append(ft.Text(self.account.problem.value, size=13, color=ft.Colors.ERROR))
         shown.append(ft.Row([connect], alignment=ft.MainAxisAlignment.CENTER))
@@ -476,16 +482,20 @@ class Preferences:
             ),
             padding=ft.Padding.symmetric(horizontal=16, vertical=12),
         )
-        note = (
-            None
+        notes = (
+            []
             if a.remembered
-            else (
+            else [
                 "No system keyring: Escale will forget the app password when it quits, and "
                 "it will be asked again."
-            )
+            ]
         )
+        caldav = a.saved.kind == "caldav"
+        if caldav:  # S095b: what a CalDAV server does not keep
+            notes.append(STAYS_HERE)
+        note = " ".join(notes) or None
         account = _group(
-            "Nextcloud",
+            "CalDAV calendar" if caldav else "Nextcloud",
             facts([who, _row("Disconnect", self._act(a.disconnect), ft.Colors.ERROR)]),
             note,
         )
