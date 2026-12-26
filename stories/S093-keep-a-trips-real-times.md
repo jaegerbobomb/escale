@@ -49,3 +49,9 @@ updated: "2026-12-26"
   over ("il m'a laissé l'heure d'arrivée d'origine et je n'ai pas de trace du retard");
   written and started on their go ("Oui ouvre la story et enchaîne"). The part that was
   a bug (the train dropped before it arrived) was fixed under S038 (0.102.1).
+- 2026-12-26 (maintainer: "Il faudrait arrêter de chercher quand on dépasse la date"):
+  once the day a train arrived on is over, opening it asks Transitous nothing; its
+  Live data row shows what was kept, else "Over: Transitous is no longer asked". A
+  train known by its day only (S089) is still asked once, for its times. Tests
+  `test_past_its_date_transitous_is_no_longer_asked` (red before) and
+  `test_on_its_date_after_it_arrived_it_is_still_asked`.

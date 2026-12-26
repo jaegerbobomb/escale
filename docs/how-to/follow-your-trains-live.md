@@ -37,7 +37,8 @@ the train is over, its folded card says how late it arrived ("50 min late") and 
 detail's **Live data** row "Arrived 13:00 · 50 min late", or "Arrived on time"; after a
 restart too, and with live trains turned off. The booking itself keeps its ticket's
 times. These times are not synced to your other devices, nor put in the calendar or in
-an `.itinerary` export.
+an `.itinerary` export. Once the day it arrived on is over, Escale no longer asks
+Transitous about it.
 
 ## When your booking's times are wrong
 

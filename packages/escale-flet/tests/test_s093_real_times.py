@@ -209,3 +209,33 @@ def test_a_late_train_still_running_shows_its_real_time_after_a_restart(tmp_path
         c.value for c in walk(shell.body) if isinstance(c.data, dict) and "expected" in c.data
     ]
     assert "13:00" in expected
+
+
+class Counting(Source):
+    asked = 0
+
+    async def live(self, r: Any) -> Live:
+        Counting.asked += r.reference == "T1"  # the way back, still to come, is followed
+        return await super().live(r)
+
+
+def test_past_its_date_transitous_is_no_longer_asked(tmp_path: Path) -> None:
+    """Asked by the maintainer: once a train's date is past, opening it asks nothing."""
+    w = World(tmp_path)
+    w.now = ARRIVES + timedelta(days=2)
+    Counting.asked = 0
+    shell = w.open(Counting(timedelta()))
+    [r] = [r for t in shell.trips for r in t.reservations if r.reference == "T1"]
+    shell.open_detail(r)
+    assert Counting.asked == 0
+    assert shell.tracking(r) == "Over: Transitous is no longer asked"
+
+
+def test_on_its_date_after_it_arrived_it_is_still_asked(tmp_path: Path) -> None:
+    w = World(tmp_path)
+    w.now = ARRIVES + timedelta(hours=5)  # 17:10, the same day
+    Counting.asked = 0
+    shell = w.open(Counting(timedelta()))
+    [r] = [r for t in shell.trips for r in t.reservations if r.reference == "T1"]
+    shell.open_detail(r)
+    assert Counting.asked == 1
