@@ -27,6 +27,7 @@ from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.attach import attach
 from escale_core.barcodes import BarcodeReader, Found, UnreadableFile, token, with_token
+from escale_core.batches import batch_of
 from escale_core.connections import Journey, JourneyPlanner, alternatives, query_for
 from escale_core.countries import Country, country, device_country
 from escale_core.departures import DepartureBoard, board, board_query
@@ -122,6 +123,7 @@ from escale_flet.import_sheet import (
     headline,
     imported_text,
     phone_sheet,
+    travellers,
 )
 from escale_flet.inbox_view import inbox_card, inbox_sheet, kept_sheet
 from escale_flet.manual_entry import kind_chooser
@@ -456,6 +458,14 @@ def _empty_filled(typed: Any, found: dict[str, str]) -> Any:
         typed,
         **{k: v for k, v in found.items() if k in names and v and not getattr(typed, k).strip()},
     )
+
+
+def _seat_of(r: ExtractedReservation) -> str | None:
+    """A booking's seat number, if its ticket says (S005a)."""
+    ticket = r.raw.get("reservedTicket")
+    seat = ticket.get("ticketedSeat") if isinstance(ticket, Mapping) else None
+    number = seat.get("seatNumber") if isinstance(seat, Mapping) else None
+    return number if isinstance(number, str) and number else None
 
 
 class Shell:
@@ -3283,7 +3293,7 @@ class Shell:
         if shown is not None and self.detail is not None:
             self.body.content = ft.Container(
                 detail_view(
-                    self.detail,
+                    self._together(self.detail),  # S005a: everyone of its batch
                     self._ticket_handler(self.detail) if has_ticket(self.detail) else None,
                     self._open_document(self.detail),
                     self._share_flight(self.detail),
@@ -3495,7 +3505,65 @@ class Shell:
         if reservation is not None:
             self._on_ticket(reservation)
 
+    def _batch(self, r: ExtractedReservation) -> tuple[ExtractedReservation, ...]:
+        """``r``'s batch (S005a): everyone on its train, in its room, at its table."""
+        return batch_of(r, [o for t in self.trips for o in t.reservations])
+
+    def _together(self, r: ExtractedReservation) -> ExtractedReservation:
+        """``r`` as its detail shows it (S005a): with every traveller of its batch, and
+        their seats when they differ. Shown only: the stored bookings are unchanged."""
+        batch = self._batch(r)
+        if len(batch) < 2:
+            return r
+        seats = [_seat_of(b) for b in batch]
+        differ = len(set(seats)) > 1
+        people = []
+        for b, seat in zip(batch, seats, strict=True):
+            for name in travellers(b):
+                shown = f"{name} (seat {seat})" if differ and seat else name
+                people.append({"@type": "Person", "name": shown})
+        return replace(r, raw={**r.raw, "underName": people})
+
     def _on_ticket(self, reservation: ExtractedReservation) -> None:
+        tickets = [b for b in self._batch(reservation) if has_ticket(b)]
+        if len(tickets) > 1 and self._page is not None:  # S005a: whose ticket?
+            self._ask_whose(tickets)
+            return
+        self._show_one_ticket(reservation)
+
+    def _ask_whose(self, tickets: Sequence[ExtractedReservation]) -> None:
+        page = self._page
+        if page is None:
+            return
+
+        def shown(b: ExtractedReservation) -> Callable[[Any], Awaitable[None]]:
+            async def show(_: Any) -> None:
+                page.pop_dialog()
+                await self.show_ticket(b)
+
+            return show
+
+        rows: list[ft.Control] = []
+        for b in tickets:
+            name = ", ".join(travellers(b)) or b.reference or "?"
+            rows.append(
+                ft.ListTile(
+                    title=ft.Text(name),
+                    leading=ft.Icon(ft.Icons.PERSON_OUTLINE),
+                    on_click=shown(b),
+                    data={"whose": name},
+                )
+            )
+        page.show_dialog(
+            ft.AlertDialog(
+                title=ft.Text("Whose ticket?"),
+                content=ft.Column(rows, tight=True, spacing=0),
+                actions=[ft.TextButton("Cancel", on_click=lambda _: page.pop_dialog())],
+                data={"whose_ticket": True},
+            )
+        )
+
+    def _show_one_ticket(self, reservation: ExtractedReservation) -> None:
         if self._page is not None and isinstance(self._page, ft.Page):
             self._page.run_task(self.show_ticket, reservation)
         else:

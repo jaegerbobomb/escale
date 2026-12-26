@@ -130,6 +130,10 @@ VIEWS: dict[str, str] = {
     # A train that arrived 50 min late, kept once over: its card and detail (S093).
     "trip-real-times": "/trip-real-times",
     "trip-real-times-detail": "/trip-real-times-detail",
+    # Two tickets on one train, one card; whose ticket; the detail's travellers (S005a).
+    "batch": "/batch",
+    "batch-ticket": "/batch-ticket",
+    "batch-detail": "/batch-detail",
     # The trip with a rental car's pick-up and drop-off cards (S031b).
     "trip-car": "/trip-car",
     # The hotel's candidates from OpenStreetMap (S023a).

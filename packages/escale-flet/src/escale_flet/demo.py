@@ -558,6 +558,9 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/timetable-offer": None,
     "/trip-timetable": None,
     "/trip-real-times": None,
+    "/batch": None,
+    "/batch-ticket": None,
+    "/batch-detail": None,
     "/trip-real-times-detail": None,
     "/departures": None,
     "/shared-paste": None,
@@ -1026,6 +1029,9 @@ async def run(page: ft.Page) -> None:
         "/trip-later",
         "/trip-real-times",
         "/trip-real-times-detail",
+        "/batch",
+        "/batch-ticket",
+        "/batch-detail",
         "/trip-car",
         "/trip-new-train",
         "/look-up",
@@ -1048,6 +1054,21 @@ async def run(page: ft.Page) -> None:
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
+        if route in ("/batch", "/batch-ticket", "/batch-detail"):  # S005a: a ticket each
+            head, seats = elements[0], ("41", "42")
+            elements[0:1] = [
+                {
+                    **head,
+                    "reservationNumber": f"ESC-T1-{n + 1}",
+                    "underName": person,
+                    "reservedTicket": {
+                        **head["reservedTicket"],
+                        "ticketedSeat": {"@type": "Seat", "seatSection": "12", "seatNumber": seat},
+                        "ticketToken": f"qrCode:ESCALE-DEMO-IC9014-{n + 1}",
+                    },
+                }
+                for n, (person, seat) in enumerate(zip(_TRAVELLERS, seats, strict=True))
+            ]
         if route in (*BARCODE_ROUTES, *SCAN_ROUTES):  # S026a: the first train, no code
             kept = {k: v for k, v in elements[0]["reservedTicket"].items() if k != "ticketToken"}
             elements[0] = {**elements[0], "reservedTicket": kept}
@@ -1402,10 +1423,12 @@ async def run(page: ft.Page) -> None:
         if route == "/shared-bookings":
             tagged(getattr(page, "_dialogs", None), "action_button", "booking").on_click(None)
     elif (
-        route in ("/trip-live", "/timetable-offer", "/trip-real-times-detail")
+        route in ("/trip-live", "/timetable-offer", "/trip-real-times-detail", "/batch-detail")
         and shell.trip is not None
-    ):  # S038, S090, S093
+    ):  # S038, S090, S093, S005a
         shell.open_detail(shell.trip.reservations[0])
+    elif route == "/batch-ticket" and shell.trip is not None:  # S005a: whose ticket?
+        shell._on_ticket(shell.trip.reservations[0])
     elif route == "/departures" and shell.trip is not None:  # S086
         shell.open_detail(shell.trip.reservations[0])
         await shell.show_departures(shell.trip.reservations[0])
