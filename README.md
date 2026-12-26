@@ -337,7 +337,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S091](stories/S091-a-new-train-from-its-number.md) | A new train or bus from its number | import | done |
 | [S092](stories/S092-platform-from-transitous.md) | Keep the platform Transitous gives | live | done |
 | [S093](stories/S093-keep-a-trips-real-times.md) | Keep a train's real times | live | done |
-| [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | proposed |
+| [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | todo |
 
 </details>
 

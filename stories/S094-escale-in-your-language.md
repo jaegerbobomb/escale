@@ -3,7 +3,7 @@ id: S094
 title: "Escale in your language"
 epic: comfort
 depends_on: []
-status: proposed
+status: todo
 estimate: L
 bdd: true
 updated: "2026-12-26"
@@ -57,3 +57,5 @@ updated: "2026-12-26"
   investigation is settled, likely S094a (strings and dates through the catalogue,
   English only), S094b (French), S094c (Weblate connected, which needs the
   maintainer's Weblate account).
+- 2026-12-26 (todo): validated by the maintainer ("Oui très bien"). Its investigation
+  comes first; the split follows its outcome.
