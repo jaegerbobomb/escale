@@ -2,11 +2,11 @@
 id: S043b
 title: "Transfer cards between places"
 epic: live
-depends_on: [S042a, S043a]
+depends_on: [S042a, S043a, S043c]
 status: todo
 estimate: M
 bdd: true
-updated: "2026-12-10"
+updated: "2026-12-27"
 adr: [14]
 ---
 
@@ -18,7 +18,7 @@ adr: [14]
 
 ## Technical description
 
-- A home place in Preferences (an address, found by name; kept on this device).
+- The home place is S043c's.
 - Transfer cards in the timeline: before the first segment of a trip (from home), after
   the last (to home), and between two segments in different places (a station and a
   hotel). Each shows the leaving time, the length, the lines (walk, metro, bus, tram)
@@ -41,3 +41,5 @@ adr: [14]
 - Split from S043 on 2026-12-10 at the maintainer's choice ("les deux"). Validated
   with it.
 - Proposed 2026-11-25 (as S043) to bring Escale close to KDE Itinerary on Android.
+- 2026-12-27: the home place moved to S043c (proposed), so that this story is the
+  transfer cards only; to validate with S043c.

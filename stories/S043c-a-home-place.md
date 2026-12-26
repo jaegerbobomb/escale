@@ -1,0 +1,48 @@
+---
+id: S043c
+title: "A home place"
+epic: live
+depends_on: [S039]
+status: proposed
+estimate: S
+bdd: true
+adr: [14]
+updated: "2026-12-27"
+---
+
+## User story
+
+> **As a** traveller, **I want** to tell Escale where I live, **so that** it can show the
+> way from home to my first train and back (S043b).
+
+## Technical description
+
+- **Preferences › Home**: under the home country (S077), a **Home place** row: an address
+  typed and found by name, the user picking one of the answers; "Remove" clears it.
+- Found with Transitous's `geocode` (`type=ADDRESS`), gated by "Live trains from
+  Transitous" (S039) like the other Transitous requests; while the source is off the row
+  says so and nothing is sent.
+- Kept on this device only (`settings.json`, the name and its point), never in the
+  calendar nor on the Nextcloud: an address is personal.
+
+## Acceptance Criteria
+
+### Scenario: Set a home place
+
+* **Given** "Live trains from Transitous" on
+* **When** the user types "10 rue de Rivoli, Paris" under Home place and picks the first
+  answer
+* **Then** Preferences show that address as the home place, and it is kept after a
+  restart
+
+### Scenario: The source is off
+
+* **Given** "Live trains from Transitous" off
+* **When** the user opens Preferences › Home
+* **Then** the Home place row says it needs Transitous, and no address is searched
+
+## Notes
+
+- 2026-12-27 (proposed): taken out of S043b, which held two things (where home is, and
+  the transfer cards) and would have gone well past ~300 lines of code; S043b then uses
+  this home place. To validate with S043b's narrower scope.
