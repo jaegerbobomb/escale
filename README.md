@@ -134,7 +134,7 @@ flowchart LR
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 19 / 25 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 12 / 14 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 12 / 15 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
 Counted from the stories at 0.103.3 (split stories count through their parts). Each
@@ -337,6 +337,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S091](stories/S091-a-new-train-from-its-number.md) | A new train or bus from its number | import | done |
 | [S092](stories/S092-platform-from-transitous.md) | Keep the platform Transitous gives | live | done |
 | [S093](stories/S093-keep-a-trips-real-times.md) | Keep a train's real times | live | done |
+| [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | proposed |
 
 </details>
 
