@@ -1,17 +1,17 @@
 [project]
 name = "escale-flet"
-version = "0.103.2"
+version = "0.103.3"
 description = "Escale user interface built with Flet."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
 dependencies = [
     "escale-core",
-    "flet>=1.1",
+    "flet>=1.2",
     # The app password on a phone (S069); Flet's own extension, Apache-2.0, same version
     # as Flet.
-    "flet-secure-storage>=1.1",
+    "flet-secure-storage>=1.2",
     # Scanning a ticket's barcode on a phone (S026b, ADR-0013); Apache-2.0.
-    "flet-camera>=1.1",
+    "flet-camera>=1.2",
     # Ticket barcodes, drawn on the device (S015); all under permissive licences.
     "aztec-code-generator>=0.12",
     "pdf417gen>=0.8",
@@ -21,8 +21,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-desktop = ["flet[desktop]>=1.1"]
-web = ["flet[web]>=1.1"]
+desktop = ["flet[desktop]>=1.2"]
+web = ["flet[web]>=1.2"]
 
 [project.scripts]
 escale = "escale_flet.app:run"
