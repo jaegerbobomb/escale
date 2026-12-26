@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.107.0] - 2026-12-26
+
+### Changed
+
+- The account's form is "Sync account" and says what is synced: trips on any server,
+  tickets and passes on Nextcloud too. Connected to a CalDAV server, it says "Only your
+  trips are synced. Your tickets, passes and shared files stay on this device: syncing
+  them needs Nextcloud." (S095b)
+
 ## [0.106.0] - 2026-12-26
 
 ### Added
@@ -1317,7 +1326,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.106.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.107.0...HEAD
+[0.107.0]: https://github.com/jaegerbobomb/escale/compare/v0.106.0...v0.107.0
 [0.106.0]: https://github.com/jaegerbobomb/escale/compare/v0.105.0...v0.106.0
 [0.105.0]: https://github.com/jaegerbobomb/escale/compare/v0.104.0...v0.105.0
 [0.104.0]: https://github.com/jaegerbobomb/escale/compare/v0.103.3...v0.104.0

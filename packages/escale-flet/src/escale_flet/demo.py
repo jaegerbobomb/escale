@@ -642,6 +642,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/pass": None,
     "/preferences-refused": None,
     "/preferences-connected": None,
+    "/preferences-caldav": None,
     "/preferences-sync-failed": None,
     "/preferences-phone": None,
     "/preferences-home": None,
@@ -1233,14 +1234,19 @@ async def run(page: ft.Page) -> None:
     ) or (route in CONNECTION_ROUTES and route != "/connections-off"):
         # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
+    caldav_server = FakeNextcloud(["Personal", "Work"], nextcloud=True, has_files=False)
     account = Account(
         settings,
         MemoryPasswords(lasting=True),
-        lambda url, login, password: server,
+        lambda url, login, password: (
+            FakeNextcloud(nextcloud=False) if route == "/preferences-caldav" else server
+        ),
+        caldav_for=lambda url, login, password: caldav_server,  # S095a
     )
     connected = (
         "/preferences-refused",
         "/preferences-connected",
+        "/preferences-caldav",
         "/preferences-sync-failed",
         "/preferences-phone",
         "/preferences-home",
@@ -1537,7 +1543,7 @@ async def run(page: ft.Page) -> None:
         text = changed_elsewhere(["The Hoxton, Holborn"])
         page.show_dialog(toast(text, page.width, duration=60_000))
     elif route.startswith("/preferences"):
-        if route == "/preferences-connected":
+        if route in ("/preferences-connected", "/preferences-caldav"):
             shell.last_sync = SyncOutcome(shell.clock() - timedelta(minutes=3))
         elif route == "/preferences-sync-failed":
             reason = "ZoneInfoNotFoundError: 'No time zone found with key Europe/Paris'"
