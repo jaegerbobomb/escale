@@ -162,6 +162,12 @@ def event_href(calendar: str, uid: str) -> str:
     return f"{calendar.rstrip('/')}/{quote(uid, safe='')}.ics"
 
 
+def has_files(server: object) -> bool:
+    """Whether the server keeps files (S095a): a Nextcloud does, a CalDAV server does not;
+    without, ticket files, passes and the inbox stay on the device."""
+    return getattr(server, "has_files", True) is not False
+
+
 def endpoints(url: str, login: str) -> tuple[str, str]:
     """The DAV root and the user's files root, from what the user typed as the server."""
     base = url.strip().rstrip("/")
@@ -176,7 +182,7 @@ async def connect(server: NextcloudServer) -> Connection:
     """Check the account, list its calendars, make sure the ``Escale`` folder exists."""
     try:
         calendars = await server.calendars()
-        if not await server.folder_exists(FOLDER):
+        if has_files(server) and not await server.folder_exists(FOLDER):  # S095a
             await server.create_folder(FOLDER)
     except NextcloudError as e:
         return Connection((), e.problem)

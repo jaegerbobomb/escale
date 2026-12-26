@@ -3,7 +3,7 @@ id: S096
 title: "Read a ticket through your Nextcloud"
 epic: import
 depends_on: [S009a, S008b]
-status: proposed
+status: todo
 estimate: M
 bdd: true
 updated: "2026-12-26"
@@ -52,3 +52,4 @@ updated: "2026-12-26"
   light build; the server side already exists in that app. The end-to-end path (upload,
   event created, pulled by Escale) is untested: to check with that app in the CI's
   Nextcloud before coding.
+- 2026-12-26 (todo): validated by the maintainer ("Oui").

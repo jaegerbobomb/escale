@@ -47,6 +47,9 @@ _PROPFIND = b"""<?xml version="1.0" encoding="utf-8"?>
 class NextcloudDav:
     """One account on one server: ``url`` as the user typed it, a login, an app password."""
 
+    has_files = True
+    """A Nextcloud keeps the ticket files, passes and inbox too (S009, S055b, S025c)."""
+
     def __init__(self, url: str, login: str, password: str) -> None:
         self._dav, self._files = endpoints(url, login)
         self._login, self._password = login, password
@@ -328,3 +331,34 @@ class NextcloudDav:
 
     def _folder(self, name: str) -> str:
         return f"{self._files}{name}/"
+
+
+class CalDav(NextcloudDav):
+    """A CalDAV server that is not a Nextcloud (S095a): its calendars, and no files.
+
+    Its DAV root is the address as typed, else ``/.well-known/caldav`` (RFC 6764)."""
+
+    has_files = False
+
+    def __init__(self, url: str, login: str, password: str) -> None:
+        base = url.strip().rstrip("/")
+        if "://" not in base:
+            base = "https://" + base
+        self._roots = [base + "/", urljoin(base + "/", "/.well-known/caldav")]
+        self._dav, self._files = self._roots[0], ""
+        self._login, self._password = login, password
+        self._client = DAVClient(
+            url=self._dav, username=login, password=password, timeout=TIMEOUT_S
+        )
+
+    async def calendars(self) -> list[Calendar]:
+        try:
+            return await super().calendars()
+        except NotNextcloud:
+            if self._dav == self._roots[-1]:
+                raise
+            self._dav = self._roots[-1]  # the well-known address
+            self._client = DAVClient(
+                url=self._dav, username=self._login, password=self._password, timeout=TIMEOUT_S
+            )
+            return await super().calendars()

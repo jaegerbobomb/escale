@@ -34,9 +34,15 @@ def _key(url: str, login: str) -> str:
 
 class Account:
     def __init__(
-        self, settings: SettingsFile, passwords: PasswordStore, server_for: ServerFor
+        self,
+        settings: SettingsFile,
+        passwords: PasswordStore,
+        server_for: ServerFor,
+        caldav_for: ServerFor | None = None,
     ) -> None:
         self._settings, self._passwords, self._server_for = settings, passwords, server_for
+        self._caldav_for = caldav_for
+        """A CalDAV server's adapter, tried when no Nextcloud answers (S095a)."""
         self.saved = AccountSettings()
         self.calendars: tuple[Calendar, ...] = ()
         self.problem: Problem | None = None
@@ -75,11 +81,18 @@ class Account:
         password = await self._passwords.get(_key(saved.url, saved.login))
         if password is not None:
             self.saved, self.remembered = saved, True
-            self._server = self._server_for(saved.url, saved.login, password)
+            build = self._caldav_for if saved.kind == "caldav" and self._caldav_for else None
+            self._server = (build or self._server_for)(saved.url, saved.login, password)
 
     async def connect(self, url: str, login: str, password: str) -> bool:
         server = self._server_for(url.strip(), login.strip(), password)
         found = await connect(server)
+        kind = "nextcloud"
+        if found.problem is Problem.NOT_NEXTCLOUD and self._caldav_for is not None:
+            other = self._caldav_for(url.strip(), login.strip(), password)  # S095a
+            tried = await connect(other)
+            if tried.problem is None or tried.problem is not Problem.NOT_NEXTCLOUD:
+                server, found, kind = other, tried, "caldav"
         self.problem = found.problem
         if found.problem is not None:
             return False
@@ -89,7 +102,7 @@ class Account:
         kept = (
             before.calendar if same and before.calendar in {c.url for c in found.calendars} else ""
         )
-        self.saved = AccountSettings(url.strip(), login.strip(), kept)
+        self.saved = AccountSettings(url.strip(), login.strip(), kept, kind)
         self._settings.save_account(self.saved)
         self.remembered = await self._passwords.set(
             _key(self.saved.url, self.saved.login), password
@@ -106,7 +119,9 @@ class Account:
             self.problem = e.problem
 
     async def choose(self, calendar: Calendar) -> None:
-        self.saved = AccountSettings(self.saved.url, self.saved.login, calendar.url)
+        self.saved = AccountSettings(
+            self.saved.url, self.saved.login, calendar.url, self.saved.kind
+        )
         self._settings.save_account(self.saved)
 
     async def create_trips(self) -> None:

@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from escale_core.nextcloud import FOLDER as ROOT
-from escale_core.nextcloud import ChangeRefused, NextcloudServer
+from escale_core.nextcloud import ChangeRefused, NextcloudServer, has_files
 from escale_core.passes import Pass, PassBook, pass_from_jsonld
 
 FOLDER = f"{ROOT}/programs"
@@ -64,6 +64,8 @@ class PassSync:
         """Bring the device and the server in step; how many cards were sent, received
         or removed. A network error stops the run (the caller reports it); a write
         the server refuses leaves that card for the next run."""
+        if not has_files(server):  # S095a: the cards stay on the device
+            return 0
         book = self._book
         local = {c.id: c for c in book.all()}
         remote = await self._remote(server)

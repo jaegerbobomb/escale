@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.106.0] - 2026-12-26
+
+### Added
+
+- Escale connects to a CalDAV server that is not a Nextcloud (Radicale, Baïkal…),
+  found at the address typed or at `/.well-known/caldav`: trips go to its calendar;
+  ticket files, passes and the inbox stay on the device (S095a).
+
 ## [0.105.0] - 2026-12-26
 
 ### Added
@@ -1309,7 +1317,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.105.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.106.0...HEAD
+[0.106.0]: https://github.com/jaegerbobomb/escale/compare/v0.105.0...v0.106.0
 [0.105.0]: https://github.com/jaegerbobomb/escale/compare/v0.104.0...v0.105.0
 [0.104.0]: https://github.com/jaegerbobomb/escale/compare/v0.103.3...v0.104.0
 [0.103.3]: https://github.com/jaegerbobomb/escale/compare/v0.103.2...v0.103.3

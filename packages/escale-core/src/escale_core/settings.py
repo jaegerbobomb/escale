@@ -43,6 +43,8 @@ class AccountSettings:
     login: str = ""
     calendar: str = ""
     """The chosen calendar's URL; empty until the user picks one."""
+    kind: str = "nextcloud"
+    """``nextcloud``, or ``caldav`` for a CalDAV server without files (S095a)."""
 
 
 class SettingsFile:
