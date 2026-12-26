@@ -7,7 +7,7 @@ status: done
 released_in: 0.69.0
 bdd: true
 adr: [5]
-updated: "2026-12-02"
+updated: "2026-12-26"
 ---
 
 ## User story
@@ -66,3 +66,8 @@ updated: "2026-12-02"
 - 2026-12-24 (S090): a booking at a time Transitous does not have is now also looked for
   by its number on its day; found at another time, it is a wrong booked time, offered to
   correct. "Not known at that time" in the scenario means a number not on that day.
+- 2026-12-26 (fix, red → green `test_a_number_only_in_the_trip_id_is_found`): some feeds
+  give no trip number, only the line's name (TER BreizhGo: "Nantes - Le Croisic"); the
+  number is then read in the trip's id (runs of 4 to 6 digits past its date). A TER
+  found on its day was "not covered" three days later, once Transitous served it from
+  that feed (reported by the maintainer).

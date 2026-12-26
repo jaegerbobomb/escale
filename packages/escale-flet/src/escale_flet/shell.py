@@ -194,6 +194,8 @@ PASSES_EVERY = timedelta(minutes=15)
 POLL_AHEAD = timedelta(hours=3)
 """A train is asked about every ``app.LIVE_EVERY_S`` from this long before it leaves."""
 LIVE_AFTER = timedelta(minutes=30)
+PAST_ITS_DATE = "Over: Transitous is no longer asked"
+"""A train or bus whose date is past, with nothing kept of it (S093)."""
 """A train is still asked about this long after it was due to arrive (S038)."""
 NOT_TRACKED = {
     "flight": "Not tracked: flights are not followed yet",
@@ -902,7 +904,7 @@ class Shell:
         self._see(reservation)
         self._apply()
         self._update()
-        asked = segment_ref(reservation) in self._live
+        asked = segment_ref(reservation) in self._live or self._past_its_date(reservation)
         if self._live_on() and trackable(reservation) and not asked and self._page is not None:
             self._page.run_task(self._ask_live, reservation)  # S085: once, for its stops
 
@@ -2376,6 +2378,8 @@ class Shell:
         if not self._live_on():
             return NOT_TRACKED["off"]
         found = self._live.get(segment_ref(r))
+        if found is None and self._past_its_date(r):
+            return PAST_ITS_DATE
         if found is None:
             return "Not asked yet: Refresh to ask Transitous"
         if found.tracked:
@@ -2516,6 +2520,18 @@ class Shell:
                 self.options.save_real_times(
                     {ref: kept(live) for ref, live in kept_now.items() if kept(live)}
                 )
+
+    def _past_its_date(self, r: ExtractedReservation) -> bool:
+        """Whether the day it arrived on is over (asked by the maintainer): Transitous is
+        no longer asked about it. A train known by its day only (S089) is still asked
+        once, for its times."""
+        if day_only(r) is not None:
+            return False
+        ends = r.arrival.time if r.arrival and r.arrival.time else None
+        ends = ends or (r.departure.time if r.departure else None)
+        if ends is None:
+            return False
+        return self.clock().astimezone(ends.tzinfo).date() > ends.date()
 
     def _over(self, r: ExtractedReservation) -> str | None:
         """What became of a train or bus that is over (S093), from what was kept."""
