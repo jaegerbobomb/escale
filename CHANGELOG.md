@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.108.0] - 2026-12-26
+
+### Added
+
+- A ticket the phone cannot read can be read by your Nextcloud, with its app
+  "Automated kitinerary parsing": "Read with my Nextcloud" in the sheet that keeps the
+  file, and "Read" in the Inbox; the booking comes back in the usual import sheet. The
+  preferences link to the help to set the app up (S096).
+
 ## [0.107.0] - 2026-12-26
 
 ### Changed
@@ -1326,7 +1335,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.107.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.108.0...HEAD
+[0.108.0]: https://github.com/jaegerbobomb/escale/compare/v0.107.0...v0.108.0
 [0.107.0]: https://github.com/jaegerbobomb/escale/compare/v0.106.0...v0.107.0
 [0.106.0]: https://github.com/jaegerbobomb/escale/compare/v0.105.0...v0.106.0
 [0.105.0]: https://github.com/jaegerbobomb/escale/compare/v0.104.0...v0.105.0

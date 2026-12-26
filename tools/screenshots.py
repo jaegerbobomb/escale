@@ -93,6 +93,9 @@ VIEWS: dict[str, str] = {
     "inbox-remove": "/inbox-remove",
     "inbox-phone": "/inbox-phone",
     "inbox-kept": "/inbox-kept",
+    # A file the phone cannot read, its Nextcloud asked to read it (S096).
+    "inbox-read": "/inbox-read",
+    "read-nothing": "/read-nothing",
     # The hotel's detail: address, room, contact, "Manage booking" (S017a).
     "stay-detail": "/stay-detail",
     # The hotel's editor (S017b).

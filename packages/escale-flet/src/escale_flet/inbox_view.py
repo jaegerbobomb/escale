@@ -81,6 +81,7 @@ def _row(
     phone: bool,
     on_import: Callable[[str], Any] | None,
     on_remove: Callable[[str], Any],
+    label: str = "Import",
 ) -> ft.Control:
     """A file; its bin asks in place, as removing a card does (S055a)."""
     name = item.name
@@ -89,7 +90,7 @@ def _row(
     actions: list[ft.Control] = []
     if on_import is not None:
         actions.append(
-            ft.TextButton("Import", on_click=lambda _: on_import(name), data={"inbox_import": name})
+            ft.TextButton(label, on_click=lambda _: on_import(name), data={"inbox_import": name})
         )
     actions.append(
         ft.IconButton(
@@ -142,12 +143,13 @@ def inbox_sheet(
     on_remove: Callable[[str], Any],
     on_close: Callable[[Any], Any],
 ) -> ft.BottomSheet:
-    """The Inbox's files; ``on_import``: on Linux only."""
+    """The Inbox's files; ``on_import``: on Linux, or on a phone whose Nextcloud reads
+    them (S096, labelled "Read")."""
     rows: list[ft.Control] = []
     for item in items:
         if rows:
             rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
-        rows.append(_row(item, phone, on_import, on_remove))
+        rows.append(_row(item, phone, on_import, on_remove, "Read" if phone else "Import"))
     listed = ft.Container(
         ft.Column(rows, spacing=0, tight=True),
         bgcolor=ft.Colors.SURFACE_CONTAINER,
@@ -165,11 +167,18 @@ def inbox_sheet(
     return _sheet("Inbox", [note, listed], [ft.TextButton("Close", on_click=on_close)])
 
 
+READ_WITH_NEXTCLOUD = "Read with my Nextcloud"
+
+
 def kept_sheet(
-    connected: bool, on_close: Callable[[Any], Any], why: str | None = None
+    connected: bool,
+    on_close: Callable[[Any], Any],
+    why: str | None = None,
+    on_read: Callable[[Any], Any] | None = None,
 ) -> ft.BottomSheet:
     """A file the phone cannot read, kept in the Inbox (S025c); ``why`` replaces the
-    first sentence (a barcode the phone cannot read, S026b)."""
+    first sentence (a barcode the phone cannot read, S026b); ``on_read``: the Nextcloud
+    can read it now (S096)."""
     where = (
         "It waits in the Inbox, on the My trips page, and goes to Escale/inbox on your "
         "Nextcloud: Escale on your computer imports it from there."
@@ -177,8 +186,23 @@ def kept_sheet(
         else "It waits in the Inbox, on the My trips page. Connect your Nextcloud so that "
         "Escale on your computer can import it."
     )
+    said = f"{why or 'Escale reads tickets on Linux.'} {where}"
+    if on_read is None:
+        return _sheet(
+            "Import on your computer", [ft.Text(said)], [ft.FilledButton("OK", on_click=on_close)]
+        )
     return _sheet(
-        "Import on your computer",
-        [ft.Text(f"{why or 'Escale reads tickets on Linux.'} {where}")],
-        [ft.FilledButton("OK", on_click=on_close)],
+        "Read this ticket",
+        [
+            ft.Text(
+                (f"{why} " if why else "")
+                + "Escale cannot read tickets on a phone, but your Nextcloud can, once its "
+                "kitinerary app is set up. Otherwise the file waits in the Inbox, on the My "
+                "trips page, for Escale on your computer."
+            )
+        ],
+        [
+            ft.TextButton("Later", on_click=on_close),
+            ft.FilledButton(READ_WITH_NEXTCLOUD, on_click=on_read, data={"read": True}),
+        ],
     )
