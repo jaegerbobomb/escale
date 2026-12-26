@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from escale_core.extraction import Document, ExtractedReservation
-from escale_core.nextcloud import FOLDER, NextcloudError, NextcloudServer
+from escale_core.nextcloud import FOLDER, NextcloudError, NextcloudServer, has_files
 from escale_core.pkpass import MIME_TYPE, pass_named, pass_path, wallet_of
 
 if TYPE_CHECKING:
@@ -93,7 +93,10 @@ async def upload(server: NextcloudServer, document: Document, content: bytes) ->
 
     ``meta.json`` goes last, so that a folder with one holds the whole document. A pass
     is written over the one there: it is only sent again when a newer version came.
+    A server without files (CalDAV, S095a) keeps none: the document stays here.
     """
+    if not has_files(server):
+        return False
     named = pass_named(document.id)
     if named is not None:
         await server.replace_file(f"{FOLDER}/{pass_path(*named)}", content, MIME_TYPE)
@@ -109,7 +112,9 @@ async def upload(server: NextcloudServer, document: Document, content: bytes) ->
 
 async def download(server: NextcloudServer, document_id: str) -> tuple[Document, bytes] | None:
     """The document and its content; ``None`` when the server does not have it whole, or
-    when the content is not the one its id names."""
+    when the content is not the one its id names, or has no files (S095a)."""
+    if not has_files(server):
+        return None
     named = pass_named(document_id)
     if named is not None:
         found_pass = await server.get_file(f"{FOLDER}/{pass_path(*named)}")

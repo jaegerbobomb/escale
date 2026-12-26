@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.105.0-informational)
+![Version](https://img.shields.io/badge/version-0.106.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.105.0)
+## 🚆 What it does today (0.106.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -89,7 +89,8 @@ Escale is an independent project, not affiliated with KDE.
   format, changes come back from other devices, a conflict keeps the server's version,
   ticket files follow in your `Escale` folder (old ones trimmed past a size limit), and
   optional reminders before each booking. The preferences say when the last sync
-  ended, or why it failed.
+  ended, or why it failed. Another CalDAV server (Radicale, Baïkal…) works too, for the
+  calendar only.
 - **On Android** — the APK of each version on the
   [Releases page](https://github.com/jaegerbobomb/escale/releases/latest) (see
   [Install the Android test build](docs/how-to/install-the-android-test-build.md)):
@@ -129,7 +130,7 @@ flowchart LR
 |---|---|---|
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
 | `timeline` | the current trip, tickets, editors for every kind of booking | 22 / 22 |
-| `sync` | your devices in step through Nextcloud, the Android build | 13 / 15 |
+| `sync` | your devices in step through Nextcloud, the Android build | 14 / 16 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 24 / 27 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
@@ -138,7 +139,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 12 / 15 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.105.0 (split stories count through their parts). Each
+Counted from the stories at 0.106.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -341,8 +342,10 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S092](stories/S092-platform-from-transitous.md) | Keep the platform Transitous gives | live | done |
 | [S093](stories/S093-keep-a-trips-real-times.md) | Keep a train's real times | live | done |
 | [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | todo |
-| [S095](stories/S095-sync-with-any-caldav-calendar.md) | Sync with any CalDAV calendar | sync | proposed |
-| [S096](stories/S096-read-a-ticket-through-nextcloud.md) | Read a ticket through your Nextcloud | import | proposed |
+| [S095](stories/S095-sync-with-any-caldav-calendar.md) | Sync with any CalDAV calendar | sync | split |
+| [S095a](stories/S095a-connect-to-a-caldav-server.md) | Connect to a CalDAV server | sync | done |
+| [S095b](stories/S095b-say-what-stays-on-the-device.md) | Say what stays on the device | sync | todo |
+| [S096](stories/S096-read-a-ticket-through-nextcloud.md) | Read a ticket through your Nextcloud | import | todo |
 
 </details>
 

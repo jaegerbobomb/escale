@@ -110,6 +110,32 @@ jobs:
       - name: Pytest (Nextcloud adapter)
         run: uv run pytest packages/escale-core/tests/test_nextcloud_dav.py
 
+  caldav:
+    # The CalDAV adapter against a real server that is not a Nextcloud (S095a): a
+    # throwaway Radicale with no authentication, on the runner itself.
+    runs-on: ubuntu-24.04
+    env:
+      ESCALE_REQUIRE_CALDAV: "1"
+      ESCALE_CALDAV_URL: http://127.0.0.1:5232
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install the workspace
+        run: uv sync --all-packages --locked
+      - name: Start Radicale
+        run: |
+          uvx radicale --storage-filesystem-folder="$RUNNER_TEMP/radicale" --auth-type=none \
+            --server-hosts=127.0.0.1:5232 &
+          for i in $(seq 1 30); do
+            curl -s -o /dev/null http://127.0.0.1:5232/ && exit 0
+            sleep 1
+          done
+          exit 1
+      - name: Pytest (CalDAV adapter)
+        run: uv run pytest packages/escale-core/tests/test_caldav_server.py
+
   screenshots:
     runs-on: ubuntu-latest
     steps:

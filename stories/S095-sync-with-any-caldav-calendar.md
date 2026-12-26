@@ -3,8 +3,7 @@ id: S095
 title: "Sync with any CalDAV calendar"
 epic: sync
 depends_on: [S006a, S007]
-status: proposed
-estimate: M
+status: split
 bdd: true
 updated: "2026-12-26"
 ---
@@ -48,3 +47,5 @@ updated: "2026-12-26"
 - 2026-12-26 (proposed): asked by the maintainer before 1.0 ("proposer un calendrier
   caldav standard si on n'a pas nextcloud"). Tested against a Radicale container in CI
   as the `nextcloud` job tests Nextcloud.
+- 2026-12-26 (split): validated, then split by the maintainer's go into S095a (the
+  connection, no files) and S095b (what the screens say).

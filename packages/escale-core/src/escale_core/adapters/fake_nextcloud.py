@@ -31,10 +31,13 @@ class FakeNextcloud:
         password_ok: bool = True,
         reachable: bool = True,
         nextcloud: bool = True,
+        has_files: bool = True,
     ) -> None:
         self.calendars_named = list(calendars or [])
         self.folders = set(folders or ())
         self.password_ok, self.reachable, self.nextcloud = password_ok, reachable, nextcloud
+        self.has_files = has_files
+        """``False``: a CalDAV server (S095a); asking it for files fails the test."""
         self.events: dict[str, dict[str, tuple[bytes, str]]] = {}
         """Calendar URL -> event name (its uid) -> (ICS, ETag)."""
         self._version = 0
@@ -79,18 +82,22 @@ class FakeNextcloud:
         return self._calendar(name)
 
     async def folder_exists(self, name: str) -> bool:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         return name in self.folders
 
     async def create_folder(self, name: str) -> None:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         self.folders.add(name)
 
     async def file_exists(self, path: str) -> bool:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         return path in self.files
 
     async def put_file(self, path: str, content: bytes, content_type: str) -> bool:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         self._refuse(path)
         if path in self.files:
@@ -103,10 +110,12 @@ class FakeNextcloud:
         return True
 
     async def get_file(self, path: str) -> bytes | None:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         return self.files.get(path)
 
     async def list_files(self, folder: str) -> list[str]:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         prefix = folder.rstrip("/") + "/"
         return sorted(
@@ -116,6 +125,7 @@ class FakeNextcloud:
         )
 
     async def replace_file(self, path: str, content: bytes, content_type: str) -> None:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         self._refuse(path)
         parts = path.split("/")
@@ -124,6 +134,7 @@ class FakeNextcloud:
         self.written.append(path)
 
     async def delete_file(self, path: str) -> None:
+        assert self.has_files, "a CalDAV server has no files (S095a)"
         self._check()
         self._refuse(path)
         self.files.pop(path, None)

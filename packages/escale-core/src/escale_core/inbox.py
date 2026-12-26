@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from escale_core.nextcloud import FOLDER as ROOT
-from escale_core.nextcloud import ChangeRefused, NextcloudServer
+from escale_core.nextcloud import ChangeRefused, NextcloudServer, has_files
 
 FOLDER = f"{ROOT}/inbox"
 _STATE = "inbox.json"
@@ -121,7 +121,7 @@ class Inbox:
         copy = self._copy(name)
         if copy is not None:
             return copy
-        if server is None:
+        if server is None or not has_files(server):  # S095a: a CalDAV server keeps none
             return None
         content = await server.get_file(f"{FOLDER}/{name}")
         if content is None:
@@ -134,6 +134,8 @@ class Inbox:
         """Bring the inbox and the server's folder in step; how many files were sent,
         received, or went. A network error stops the run (the caller reports it); a
         write the server refuses waits for the next run."""
+        if not has_files(server):  # S095a: the inbox stays on the device
+            return 0
         listed = {n for n in await server.list_files(FOLDER) if _plain(n)}
         changes = 0
         for name, state in sorted(self._state.items()):

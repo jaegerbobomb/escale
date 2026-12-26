@@ -16,7 +16,7 @@ import flet as ft
 from escale_core.account import Account
 from escale_core.adapters.freedesktop_notifier import FreedesktopNotifier
 from escale_core.adapters.kitinerary_cli import KitineraryCli
-from escale_core.adapters.nextcloud_dav import NextcloudDav
+from escale_core.adapters.nextcloud_dav import CalDav, NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.adapters.transitous_board import TransitousBoard
 from escale_core.adapters.transitous_planner import TransitousPlanner
@@ -186,7 +186,7 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     data_dir, config_dir = storage_dirs(page)
     store = SqliteReservationStore(data_dir)
     settings = SettingsFile(config_dir / "settings.json")
-    account = Account(settings, passwords_for(page), NextcloudDav)
+    account = Account(settings, passwords_for(page), NextcloudDav, caldav_for=CalDav)  # S095a
     await restore_account(page, account)
     passes = PassBook(data_dir)
     inbox = Inbox(data_dir / "inbox")  # S025c

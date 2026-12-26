@@ -82,3 +82,11 @@ report.
 
 Connecting again to the same account (each start, on a device without a keyring) keeps
 the calendar chosen before and syncs at once.
+
+## A CalDAV server that is not a Nextcloud
+
+Escale also connects to another CalDAV server (Radicale, Baïkal, a provider's calendar):
+type its address, your login and your password as for a Nextcloud. When no Nextcloud
+answers there, Escale looks for a CalDAV service at that address, then at
+`/.well-known/caldav`. Your trips go to the calendar you pick; ticket files, passes and
+the inbox stay on this device, because they need a Nextcloud's files.
