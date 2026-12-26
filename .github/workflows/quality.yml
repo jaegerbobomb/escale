@@ -110,6 +110,55 @@ jobs:
       - name: Pytest (Nextcloud adapter)
         run: uv run pytest packages/escale-core/tests/test_nextcloud_dav.py
 
+  nextcloud-reader:
+    # A ticket read by a real Nextcloud (S096): the app "Automated kitinerary parsing",
+    # from its GitHub release, with a flow on Escale/Reader set through the OCS API.
+    runs-on: ubuntu-24.04
+    services:
+      nextcloud:
+        image: nextcloud:32-apache
+        ports: ["8080:80"]
+        env:
+          SQLITE_DATABASE: nextcloud
+          NEXTCLOUD_ADMIN_USER: admin
+          NEXTCLOUD_ADMIN_PASSWORD: escale-test-pw
+          NEXTCLOUD_TRUSTED_DOMAINS: localhost 127.0.0.1
+    env:
+      ESCALE_REQUIRE_READER: "1"
+      ESCALE_READER_URL: http://127.0.0.1:8080
+      ESCALE_READER_PASSWORD: escale-test-pw
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install the workspace
+        run: uv sync --all-packages --locked
+      - name: Wait for Nextcloud
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs http://127.0.0.1:8080/status.php | grep -q '"installed":true' && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Install the kitinerary app and its flow
+        run: |
+          curl -fsL -o wk.tar.gz \
+            https://github.com/MCMic/workflow_kitinerary/releases/download/v1.9.1/workflow_kitinerary.tar.gz
+          nc=$(docker ps -q --filter ancestor=nextcloud:32-apache)
+          docker cp wk.tar.gz "$nc":/tmp/wk.tar.gz
+          docker exec "$nc" sh -c 'cd /var/www/html/custom_apps && tar -xzf /tmp/wk.tar.gz && chown -R www-data: workflow_kitinerary'
+          docker exec -u www-data "$nc" php occ app:enable workflow_kitinerary
+          # the running server only knows the app's classes after a restart
+          docker restart "$nc"
+          for i in $(seq 1 30); do
+            curl -fs http://127.0.0.1:8080/status.php | grep -q '"installed":true' && break
+            sleep 2
+          done
+          python3 tools/reader_flow.py http://127.0.0.1:8080 admin escale-test-pw
+      - name: Pytest (Nextcloud reader)
+        run: uv run pytest packages/escale-core/tests/test_nextcloud_reader_server.py
+
   caldav:
     # The CalDAV adapter against a real server that is not a Nextcloud (S095a): a
     # throwaway Radicale with no authentication, on the runner itself.

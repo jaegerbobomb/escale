@@ -36,13 +36,15 @@ from escale_core.editing import coordinates as editing_coordinates
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
-from escale_core.importer import Importer, compare, counterpart, reservation_from_jsonld
+from escale_core.importer import Importer, compare, counterpart, extract, reservation_from_jsonld
 from escale_core.inbox import Inbox
 from escale_core.itinerary_file import export as export_itinerary
 from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
 from escale_core.maps import departure_place, directions, map_links, place_of
 from escale_core.misleading import always, for_trip, shown, warnings_of
+from escale_core.nextcloud import NextcloudServer, has_files
+from escale_core.nextcloud_reader import NextcloudReader
 from escale_core.notifications import Notice, Notifier, live_news, pass_news
 from escale_core.osm import (
     Candidate,
@@ -268,6 +270,13 @@ Writer = Callable[[ExtractedReservation, Any], ExtractedReservation]
 
 _FIRST_DATES = ("check_in_date", "departure_date", "start_date", "pickup_date")
 """The date a new booking's editor starts on, by kind (S067)."""
+
+READ_NOTHING = (
+    "Your Nextcloud found no booking in {name}. Its kitinerary app may not be set up: "
+    "see Preferences › Nextcloud. The file stays in the Inbox, so you can add the "  # noqa: RUF001
+    "booking by hand."
+)
+"""Said when the Nextcloud found no booking in a file (S096)."""
 
 PHONE_READS = (".itinerary", ".pkpass")
 """What a phone reads without the extractor (S028, S055c, S025b)."""
@@ -525,6 +534,7 @@ class Shell:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
         self.importer = importer
         self.account = account
+        self.reader = NextcloudReader(self._reading_server)  # S096
         self.sync = sync
         """Sends local changes to the calendar (S008a); run after each of them."""
         self.documents = documents
@@ -1421,6 +1431,7 @@ class Shell:
             None if self._phone() else self._pick_folder,
             lambda: {WEATHER: self.weather_note} if self.weather_note else {},
             self.plan_reminders if self.reminders is not None and self._phone() else None,
+            self.launch,
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:
@@ -2240,9 +2251,14 @@ class Shell:
         if self.inbox is None:
             self._show_sheet(phone_sheet(self._close_sheet))
             return
-        self.inbox.add(path)
+        name = self.inbox.add(path).name
         connected = self.account is not None and self.account.target() is not None
-        self._show_sheet(kept_sheet(connected, self._close_sheet, why))
+
+        async def read(_: Any) -> None:
+            await self.read_with_nextcloud(name)
+
+        on_read = read if self._reading_server() is not None else None
+        self._show_sheet(kept_sheet(connected, self._close_sheet, why, on_read))
         self._apply()
         self._update()
         await self._synced()
@@ -2259,7 +2275,9 @@ class Shell:
             inbox_sheet(
                 self.inbox.items(),
                 phone,
-                None if phone else self.import_from_inbox,
+                self.read_with_nextcloud
+                if phone and self._reading_server() is not None
+                else (None if phone else self.import_from_inbox),
                 self.remove_from_inbox,
                 self._close_sheet,
             )
@@ -2278,6 +2296,28 @@ class Shell:
             return
         inbox = self.inbox
         await self.open_file(path, lambda: inbox.remove(name))
+
+    def _reading_server(self) -> NextcloudServer | None:
+        """The server that reads tickets for the phone: a Nextcloud with files (S096)."""
+        target = self.account.target() if self.account is not None else None
+        return target[0] if target is not None and has_files(target[0]) else None
+
+    async def read_with_nextcloud(self, name: str) -> None:
+        """A file of the Inbox read by the Nextcloud, in the usual confirmation (S096);
+        once its booking is saved, it leaves the Inbox. Nothing read: it stays there,
+        for a booking added by hand."""
+        if self.inbox is None or self._page is None:
+            return
+        path = await self.inbox.fetch(name, self._reading_server())
+        self._close_sheet(None)
+        if path is None:
+            return
+        self._page.show_dialog(toast(f"Asking your Nextcloud to read {name}…", self.width))
+        result = await extract(path, self.reader)
+        if result.nothing_recognised:
+            result = replace(result, error=READ_NOTHING.format(name=name))
+        inbox = self.inbox
+        await self.open_file(path, lambda: inbox.remove(name), result)
 
     async def remove_from_inbox(self, name: str) -> None:
         if self.inbox is None:
@@ -3194,13 +3234,20 @@ class Shell:
             return
         await self.open_file(path)
 
-    async def open_file(self, path: Path, on_imported: Callable[[], None] | None = None) -> None:
+    async def open_file(
+        self,
+        path: Path,
+        on_imported: Callable[[], None] | None = None,
+        result: ExtractionResult | None = None,
+    ) -> None:
         """The import confirmation for ``path``: a chosen file, or one opened with
-        Escale (S025a); ``on_imported``: called once it is saved (S025c)."""
+        Escale (S025a); ``on_imported``: called once it is saved (S025c); ``result``:
+        what was read already (by the Nextcloud, S096)."""
         page = self._page
         if page is None:
             return
-        result = await self.importer.preview(path)
+        if result is None:
+            result = await self.importer.preview(path)
 
         async def confirm(_: Any) -> None:
             done = await self.importer.confirm(result)

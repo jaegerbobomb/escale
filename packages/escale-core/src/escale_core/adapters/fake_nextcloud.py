@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 from escale_core.nextcloud import (
     Calendar,
@@ -32,12 +34,16 @@ class FakeNextcloud:
         reachable: bool = True,
         nextcloud: bool = True,
         has_files: bool = True,
+        reads: Callable[[bytes], list[dict[str, Any]]] | None = None,
     ) -> None:
         self.calendars_named = list(calendars or [])
         self.folders = set(folders or ())
         self.password_ok, self.reachable, self.nextcloud = password_ok, reachable, nextcloud
         self.has_files = has_files
         """``False``: a CalDAV server (S095a); asking it for files fails the test."""
+        self.reads = reads
+        """The app "Automated kitinerary parsing" with its flow on the reader folder
+        (S096): what it reads in a file put there, written to the first calendar."""
         self.events: dict[str, dict[str, tuple[bytes, str]]] = {}
         """Calendar URL -> event name (its uid) -> (ICS, ETag)."""
         self._version = 0
@@ -107,7 +113,24 @@ class FakeNextcloud:
         self.files[path] = content
         self.written.append(path)
         self.uploads += 1
+        if self.reads is not None and path.startswith("Escale/Reader/") and self.calendars_named:
+            self._read(path.rsplit("/", 1)[-1], content)
         return True
+
+    def _read(self, name: str, content: bytes) -> None:
+        """As that app does: an event per reservation, named after the file."""
+        from escale_core.ical_mapping import new_entry, to_ics
+        from escale_core.importer import reservation_from_jsonld
+
+        assert self.reads is not None
+        calendar = self.calendar_url(self.calendars_named[0])
+        for n, element in enumerate(self.reads(content)):
+            found = reservation_from_jsonld(element, ())
+            if found is not None:
+                uid = f"KIT-{self._version}-{n}"
+                ics = to_ics([new_entry([found], uid=uid)])
+                self.events.setdefault(calendar, {})[name + uid] = (ics, self._etag())
+                self._log.append((self._version, calendar, name + uid))
 
     async def get_file(self, path: str) -> bytes | None:
         assert self.has_files, "a CalDAV server has no files (S095a)"

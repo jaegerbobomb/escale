@@ -27,7 +27,7 @@ from escale_core.barcodes import Found
 from escale_core.connections import Journey, Query, Ride, Stop
 from escale_core.departures import BoardQuery, Departure, guarded_pair
 from escale_core.documents import Documents
-from escale_core.extraction import Document
+from escale_core.extraction import Document, ExtractionResult
 from escale_core.importer import Imported, Importer, reservation_from_jsonld
 from escale_core.inbox import FOLDER as INBOX
 from escale_core.inbox import Inbox, InboxItem
@@ -46,11 +46,19 @@ from escale_core.transitous import Live
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import WatchedFolder
 from escale_core.weather import MetNorway
-from escale_flet.import_sheet import imported_text, phone_sheet
+from escale_flet.import_sheet import confirmation_sheet, imported_text, phone_sheet
 from escale_flet.inbox_view import inbox_sheet, kept_sheet
 from escale_flet.preferences import SyncOutcome
 from escale_flet.scan_view import CameraRefused, scan_sheet, viewfinder
-from escale_flet.shell import NOT_ON_DEVICE, WELCOMED, Shell, Tab, changed_elsewhere, toast
+from escale_flet.shell import (
+    NOT_ON_DEVICE,
+    READ_NOTHING,
+    WELCOMED,
+    Shell,
+    Tab,
+    changed_elsewhere,
+    toast,
+)
 from escale_flet.testing import button, tagged, walk
 
 SAMPLE: dict[str, Any] = {
@@ -657,6 +665,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/inbox-remove": None,
     "/inbox-phone": None,
     "/inbox-kept": None,
+    "/inbox-read": None,
+    "/read-nothing": None,
 }
 """Demo route -> what the extractor returns (``None``: no import sheet).
 
@@ -1416,6 +1426,15 @@ async def run(page: ft.Page) -> None:
         shell._show_sheet(inbox_sheet(shared, True, None, lambda _: None, shell._close_sheet))
     elif route == "/inbox-kept":  # S025c: a shared PDF, kept for Linux
         shell._show_sheet(kept_sheet(True, shell._close_sheet))
+    elif route == "/inbox-read":  # S096: the Nextcloud can read it now
+        shell._show_sheet(kept_sheet(True, shell._close_sheet, None, lambda _: None))
+    elif route == "/read-nothing":  # S096: the Nextcloud read nothing in it
+        nothing = ExtractionResult(
+            document=Document("d", "Eurostar-booking.pdf", "application/pdf"),
+            error=READ_NOTHING.format(name="Eurostar-booking.pdf"),
+        )
+        sheet = confirmation_sheet(nothing, lambda _: None, shell._close_sheet, lambda _: None)
+        shell._show_sheet(sheet)
     elif route == "/ticket" and shell.trip is not None:
         await shell.show_ticket(shell.trip.reservations[0])
     elif route == "/trip-jump":

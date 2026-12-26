@@ -47,6 +47,11 @@ STAYS_HERE = (
     "device: syncing them needs Nextcloud."
 )
 """Said under a CalDAV account (S095b)."""
+READER_ROW = "Read tickets with your Nextcloud…"
+READER_HELP = (
+    "https://github.com/jaegerbobomb/escale/blob/main/docs/how-to/read-tickets-with-nextcloud.md"
+)
+"""How to set up the Nextcloud app that reads tickets for a phone (S096)."""
 
 
 def sources_group(sources: NetworkSources, notes: Mapping[str, str] | None = None) -> ft.Control:
@@ -150,8 +155,11 @@ class Preferences:
         pick_folder: Callable[[], Awaitable[str | None]] | None = None,
         source_notes: Callable[[], Mapping[str, str]] | None = None,
         on_departure_reminders: Callable[[], Awaitable[object]] | None = None,
+        launch: Callable[[str], Awaitable[None]] | None = None,
     ) -> None:
         self.account = account
+        self.launch = launch
+        """Opens a web page: the help to read tickets with Nextcloud (S096)."""
         self.on_departure_reminders = on_departure_reminders
         """On a phone only (S041d): run when its switch changes, to plan them again."""
         self.source_notes = source_notes
@@ -494,11 +502,16 @@ class Preferences:
         if caldav:  # S095b: what a CalDAV server does not keep
             notes.append(STAYS_HERE)
         note = " ".join(notes) or None
-        account = _group(
-            "CalDAV calendar" if caldav else "Nextcloud",
-            facts([who, _row("Disconnect", self._act(a.disconnect), ft.Colors.ERROR)]),
-            note,
-        )
+        rows: list[ft.Control] = [who]
+        if not caldav and self.launch is not None:  # S096
+            launch = self.launch
+
+            async def help_page(_: Any) -> None:
+                await launch(READER_HELP)
+
+            rows.append(_row(READER_ROW, help_page))
+        rows.append(_row("Disconnect", self._act(a.disconnect), ft.Colors.ERROR))
+        account = _group("CalDAV calendar" if caldav else "Nextcloud", facts(rows), note)
         choices: list[ft.Control] = [
             ft.Container(
                 ft.Radio(value=c.url, label=c.name),
