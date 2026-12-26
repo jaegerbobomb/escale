@@ -173,10 +173,10 @@ def trips_bar(
     """The filter (All / Trips / Outings) and the search entry."""
     toggle = ft.SegmentedButton(
         segments=[ft.Segment(value=value, label=ft.Text(label)) for value, label in FILTERS],
-        selected=[kind],
+        selected={kind},
         allow_empty_selection=False,
         show_selected_icon=False,
-        on_change=lambda e: on_kind(e.control.selected[0]),
+        on_change=lambda e: on_kind(next(iter(e.control.selected))),  # a set since Flet 1.2
         data={"trip_filter": True},
     )
     search.width = None if narrow else 230

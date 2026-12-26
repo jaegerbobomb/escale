@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.103.3] - 2026-12-26
+
+### Changed
+
+- Built with Flet 1.2 (Flutter 3.50): the Linux desktop client needs glibc 2.31 or later
+  (Ubuntu 20.04, Debian 11); the APK is built with JDK 21. A step toward F-Droid, whose
+  build recipe Flet 1.2 documents.
+
 ## [0.103.2] - 2026-12-26
 
 ### Changed
@@ -1285,7 +1293,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.103.2...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.103.3...HEAD
+[0.103.3]: https://github.com/jaegerbobomb/escale/compare/v0.103.2...v0.103.3
 [0.103.2]: https://github.com/jaegerbobomb/escale/compare/v0.103.1...v0.103.2
 [0.103.1]: https://github.com/jaegerbobomb/escale/compare/v0.103.0...v0.103.1
 [0.103.0]: https://github.com/jaegerbobomb/escale/compare/v0.102.1...v0.103.0

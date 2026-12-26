@@ -639,7 +639,7 @@ class Shell:
                 ft.Segment(value=spec.tab.value, label=ft.Text(spec.label), icon=ft.Icon(spec.icon))
                 for spec in TABS
             ],
-            selected=[self.selected.value],
+            selected={self.selected.value},
             allow_empty_selection=False,
             allow_multiple_selection=False,
             show_selected_icon=False,
@@ -3258,7 +3258,7 @@ class Shell:
         index = [spec.tab for spec in TABS].index(self.selected)
         self._add_menu.items = self._add_items()  # S074: the menu follows the page
         self.add_menu_compact.items = self._add_items()
-        self.switcher.selected = [self.selected.value]
+        self.switcher.selected = {self.selected.value}
         self.bottom_bar.selected_index = index
         if self.ticket is not None:
             self.body.content = ft.Container(
@@ -3521,8 +3521,8 @@ class Shell:
         self.resize(e.width)
 
     def _on_switcher_change(self, e: ft.Event[ft.SegmentedButton]) -> None:
-        if e.control.selected:
-            self.select(Tab(e.control.selected[0]))
+        if e.control.selected:  # a set since Flet 1.2
+            self.select(Tab(next(iter(e.control.selected))))
 
     def _on_bottom_bar_change(self, e: ft.Event[ft.NavigationBar]) -> None:
         self.select(TABS[e.control.selected_index or 0].tab)

@@ -29,7 +29,7 @@
   (same data, calendar events and document layout). Start with
   `docs/explanation/vision.md`, then the project spec `SPEC.md`, then
   `docs/explanation/roadmap.md` for the order of work.
-- **Stack**: Python ≥ 3.12, Flet ≥ 1.1, asyncio. Two packages:
+- **Stack**: Python ≥ 3.12, Flet ≥ 1.2, asyncio. Two packages:
   `packages/escale-core` (no Flet import, ever — a test enforces it) and
   `packages/escale-flet` (the UI). See ADR-0002.
 - **Tooling**: `uv` (workspace), `ruff` (lint + format), `mypy` (strict on the core),

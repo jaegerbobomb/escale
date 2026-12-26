@@ -52,6 +52,12 @@ res_dir = "res"
 
 [tool.flet.android.compile_options]
 isCoreLibraryDesugaringEnabled = "true"
+# receive_sharing_intent 1.9.0 (the share target, S025b) compiles against Android 37 and
+# AGP 9 (Flet 1.2) refuses an app compiled against less; Flet 1.2's template compiles
+# with Flutter's default (36) and has no setting for it. Its compile options sit inside
+# `android { }`, so this line sets the app's compileSdk (Kotlin finds `compileSdk` on
+# the enclosing `android` block). Drop it once Flutter's default is 37 or more.
+compileSdk = "37"
 
 [tool.flet.android.permission]
 # The camera plugin may declare RECORD_AUDIO for videos; Escale records none.

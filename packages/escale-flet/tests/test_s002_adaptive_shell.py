@@ -31,7 +31,7 @@ def header_tabs(page: FakePage) -> list[str]:
 def header_selected(page: FakePage) -> str | None:
     title = page.appbar.title if page.appbar else None
     if isinstance(title, ft.SegmentedButton) and title.selected:
-        return title.selected[0]
+        return str(next(iter(title.selected)))
     return None
 
 
