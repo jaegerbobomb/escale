@@ -30,7 +30,7 @@ jobs:
       - name: Capture the views the page shows
         run: >-
           uv run python tools/screenshots.py
-          --views trip trips import-found stay-detail preferences-connected
+          --views trip my-trips import-found stay-detail preferences-connected trip-delayed
       - name: Assemble the site
         run: python3 tools/build_site.py --out build/site
       - uses: actions/configure-pages@v6

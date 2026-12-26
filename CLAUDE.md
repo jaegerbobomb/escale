@@ -54,6 +54,10 @@
   light and dark, from the PR's head, and show them before asking for validation. No
   screenshots, no validation request. Capture with `uv run python tools/screenshots.py`
   (see `docs/how-to/capture-screenshots.md`); add any new view to its `VIEWS`.
+- **Website in step**: a story that adds or changes what a user can do updates the
+  README's "What it does today" list in the same commit; the GitHub Pages site is built
+  from it, the version and the epics (`tools/build_site.py`, checked by
+  `tests/test_build_site.py`, deployed by `pages.yml` on every push to `main`).
 - **Never** put a chat or session link in a commit, PR or issue.
 - **Commits are the maintainer's** — author, committer and sign-off
   `dwwm93 <74361568+dwwm93@users.noreply.github.com>`, signed with the maintainer's SSH

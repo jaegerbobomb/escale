@@ -118,3 +118,19 @@ KDE Itinerary. Done before the rich screens because it carries the most risk.
   secrets, never in the repository) (S058)
 - [ ] First-run screen to connect the Nextcloud account (S059)
 - [ ] iOS (v2): build on macOS, Apple developer account, pkpass handed to Apple Wallet (S060)
+
+## Version 1.0
+
+Escale leaves the 0.x series when a traveller can install it from a store they trust, in
+their language, for a whole group, and keep their trips through updates. Agreed with the
+maintainer on 2026-12-26; each line is a story or an investigation still to write or to
+finish:
+
+- [ ] **On F-Droid**: built from source with Flet ≥ 1.2's F-Droid recipe (Python runtime
+  compiled from source); an investigation first, after the move to Flet 1.2.
+- [ ] **Signed release APK** from a version tag (S058b; needs the maintainer's key in
+  the repository's secrets).
+- [ ] **In French as well as English**, dates included, translations on Weblate (S094,
+  proposed).
+- [ ] **Several travellers on one booking** (S005, deferred until now).
+- [ ] The Flatpak (S057) stays a 1.x goal unless the maintainer says otherwise.
