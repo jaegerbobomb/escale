@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import logging
 import os
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -179,11 +180,30 @@ async def restore_account(page: ft.Page, account: Account) -> None:
     await account.restore()
 
 
+def _codes(locales: Sequence[ft.Locale]) -> list[str]:
+    return [
+        f"{lo.language_code}_{lo.country_code}" if lo.country_code else lo.language_code
+        for lo in locales
+    ]
+
+
+async def system_language(page: ft.Page, env: Mapping[str, str] = os.environ) -> str | None:
+    """The first of the system's languages Escale speaks (S094c): Flet's device locales,
+    else the environment's (``LANGUAGE``, ``LC_ALL``, ``LC_MESSAGES``, ``LANG``)."""
+    with contextlib.suppress(Exception):  # an old client, a web page without the call
+        info = await page.get_device_info()
+        if info is not None and info.locales:
+            return i18n.pick(_codes(info.locales))
+    found = [env.get(name, "") for name in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG")]
+    return i18n.pick(code for value in found for code in value.split(":") if code)
+
+
 async def main(page: ft.Page, opened: Path | None = None) -> None:
     """The app; ``opened`` is a file given on the command line ("Open with", S025a)."""
     if os.environ.get("ESCALE_LOCALES"):  # a catalogue folder of one's own (S094b)
         i18n.LOCALES = Path(os.environ["ESCALE_LOCALES"])
-    i18n.use(os.environ.get("ESCALE_LANGUAGE"))  # a language forced; S094c reads the system's
+    forced = os.environ.get("ESCALE_LANGUAGE")  # a language forced (screenshots, tests)
+    i18n.use(forced if forced is not None else await system_language(page))  # S094c
     if demo.enabled():
         await demo.run(page)
         return
@@ -230,6 +250,13 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         barcodes=reader(),  # S026a: zxing-cpp on Linux; S026b: zbar on a phone
     )
     shell.mount(page)
+    if forced is None:
+
+        def language_changed(e: ft.LocaleChangeEvent) -> None:
+            i18n.use(i18n.pick(_codes(e.locales)))
+            shell.retranslate()
+
+        page.on_locale_change = language_changed
     await shell.refresh()
     page.run_task(keep_in_sync, shell)
     page.run_task(keep_watching, shell)

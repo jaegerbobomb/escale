@@ -182,6 +182,8 @@ def trips_bar(
         selected={kind},
         allow_empty_selection=False,
         show_selected_icon=False,
+        style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=12)),  # longer labels
+        width=None if narrow else 330,
         on_change=lambda e: on_kind(next(iter(e.control.selected))),  # a set since Flet 1.2
         data={"trip_filter": True},
     )

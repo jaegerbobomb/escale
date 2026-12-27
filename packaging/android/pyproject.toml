@@ -92,3 +92,18 @@ actions = [
 # key would be missing ("Failed to unwrap key", flutter_secure_storage's README). The
 # trips are in Nextcloud anyway.
 allowBackup = false
+
+# Babel's CLDR data for the languages Escale ships only (S094c, ADR-0017): its
+# locale-data is 32 MB for every language; root, English (en, en_001, en_GB) and French
+# are under 1 MB. Globs relative to site-packages (serious_python's cleanup). A new
+# catalogue language must stay out of them: tests/test_catalogue.py checks it.
+[tool.flet.android.cleanup]
+package_files = [
+    "babel/locale-data/[a-dg-qs-z]*",
+    "babel/locale-data/e[a-mo-z]*",
+    "babel/locale-data/en_[1-9A-FH-Z]*",
+    "babel/locale-data/f[a-qs-z]*",
+    "babel/locale-data/fr_*",
+    "babel/locale-data/r[a-np-z]*",
+    "babel/locale-data/ro[._]*",
+]

@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.109.3-informational)
+![Version](https://img.shields.io/badge/version-0.110.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.109.3)
+## 🚆 What it does today (0.110.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -119,6 +119,8 @@ Escale is an independent project, not affiliated with KDE.
   the plugs and the driving side; the weather forecast for each place (opt-in, MET
   Norway); a warning when an airport's name misleads.
 - **Share a flight** — a Flightradar24 link so whoever picks you up can follow it live.
+- **In English or French** — Escale follows your system's language, its dates written
+  as that language writes them ("mer. 8 juil.").
 
 ## 🗺️ Where it is going
 
@@ -141,7 +143,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 14 / 18 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.109.3 (split stories count through their parts). Each
+Counted from the stories at 0.110.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -347,7 +349,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | split |
 | [S094a](stories/S094a-dates-through-babel.md) | Dates written by one module | comfort | done |
 | [S094b](stories/S094b-strings-through-a-catalogue.md) | Every text through the catalogue | comfort | done |
-| [S094c](stories/S094c-escale-in-french.md) | Escale in French | comfort | todo |
+| [S094c](stories/S094c-escale-in-french.md) | Escale in French | comfort | done |
 | [S094d](stories/S094d-translations-on-weblate.md) | Translations on Weblate | comfort | todo |
 | [S095](stories/S095-sync-with-any-caldav-calendar.md) | Sync with any CalDAV calendar | sync | split |
 | [S095a](stories/S095a-connect-to-a-caldav-server.md) | Connect to a CalDAV server | sync | done |
