@@ -140,7 +140,7 @@ flowchart LR
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 20 / 26 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 14 / 18 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 15 / 19 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
 Counted from the stories at 0.110.0 (split stories count through their parts). Each
@@ -355,6 +355,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S095a](stories/S095a-connect-to-a-caldav-server.md) | Connect to a CalDAV server | sync | done |
 | [S095b](stories/S095b-say-what-stays-on-the-device.md) | Say what stays on the device | sync | done |
 | [S096](stories/S096-read-a-ticket-through-nextcloud.md) | Read a ticket through your Nextcloud | import | done |
+| [S097](stories/S097-pick-a-country-by-its-name.md) | Pick a country by its name | comfort | proposed |
 
 </details>
 
