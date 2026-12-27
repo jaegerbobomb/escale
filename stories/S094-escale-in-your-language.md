@@ -6,7 +6,7 @@ depends_on: []
 status: todo
 estimate: L
 bdd: true
-updated: "2026-12-26"
+updated: "2026-12-27"
 ---
 
 ## User story
@@ -59,3 +59,7 @@ updated: "2026-12-26"
   maintainer's Weblate account).
 - 2026-12-26 (todo): validated by the maintainer ("Oui très bien"). Its investigation
   comes first; the split follows its outcome.
+- 2026-12-27: investigation #173 settled in ADR-0017 (proposed: gettext, Babel, the
+  system's language from Flet's `DeviceInfo.locales`). Split proposed into S094a (dates
+  through one module), S094b (every text through the catalogue), S094c (French), S094d
+  (Weblate); this story moves to `split` once they are validated.
