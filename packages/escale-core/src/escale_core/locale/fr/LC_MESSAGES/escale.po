@@ -1,0 +1,2258 @@
+# French translations for Escale.
+# Copyright (C) 2026 Escale's contributors
+# This file is distributed under the same license as the Escale project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Escale VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/jaegerbobomb/escale/issues\n"
+"POT-Creation-Date: 2026-12-27 00:00+0000\n"
+"PO-Revision-Date: 2026-12-27 00:00+0000\n"
+"Last-Translator: Escale's contributors\n"
+"Language: fr\n"
+"Language-Team: French\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 "
+"? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "Reading a PDF needs pdftoppm (the poppler-utils package)."
+msgstr "Lire un PDF nécessite pdftoppm (le paquet poppler-utils)."
+
+#, python-brace-format
+msgid "{name} could not be read as a PDF."
+msgstr "{name} n'a pas pu être lu comme un PDF."
+
+#, python-brace-format
+msgid "{name} is not a picture Escale can read."
+msgstr "{name} n'est pas une image qu'Escale sait lire."
+
+msgid "A PDF's barcode is read by Escale on Linux."
+msgstr "Le code-barres d'un PDF est lu par Escale sous Linux."
+
+#, python-brace-format
+msgid "{rest} min"
+msgstr "{rest} min"
+
+#, python-brace-format
+msgid "Local time: {amount} ahead"
+msgstr "Heure locale : {amount} de plus"
+
+#, python-brace-format
+msgid "Local time: {amount} behind"
+msgstr "Heure locale : {amount} de moins"
+
+#, python-brace-format
+msgid "{town} time: {amount} ahead"
+msgstr "Heure de {town} : {amount} de plus"
+
+#, python-brace-format
+msgid "{town} time: {amount} behind"
+msgstr "Heure de {town} : {amount} de moins"
+
+#, python-brace-format
+msgid "Clocks go forward {amount} · {day}"
+msgstr "On avance l'heure de {amount} · {day}"
+
+#, python-brace-format
+msgid "Clocks go back {amount} · {day}"
+msgstr "On recule l'heure de {amount} · {day}"
+
+#, python-brace-format
+msgid "Entering {country}"
+msgstr "Entrée en {country}"
+
+#, python-brace-format
+msgid "{some} and {last}"
+msgstr "{some} et {last}"
+
+#, python-brace-format
+msgid "Currency: {currency}"
+msgstr "Monnaie : {currency}"
+
+#, python-brace-format
+msgid "Plugs: type {types}"
+msgid_plural "Plugs: types {types}"
+msgstr[0] "Prises : type {types}"
+msgstr[1] "Prises : types {types}"
+msgstr[2] "Prises : types {types}"
+
+#, python-brace-format
+msgid "{unfit} needs an adapter"
+msgid_plural "{unfit} need an adapter"
+msgstr[0] "{unfit} demande un adaptateur"
+msgstr[1] "{unfit} demandent un adaptateur"
+msgstr[2] "{unfit} demandent un adaptateur"
+
+msgid "Traffic drives on the left"
+msgstr "On roule à gauche"
+
+msgid "Traffic drives on the right"
+msgstr "On roule à droite"
+
+#, python-brace-format
+msgid "Unknown airport code: {code}."
+msgstr "Code d'aéroport inconnu : {code}."
+
+msgid "The departure time is required."
+msgstr "L'heure de départ est obligatoire."
+
+msgid "The departure is not a valid date and time."
+msgstr "Le départ n'est pas une date et une heure valides."
+
+msgid "The boarding time is not valid (HH:MM)."
+msgstr "L'heure d'embarquement n'est pas valide (HH:MM)."
+
+msgid "Boarding must be before the departure."
+msgstr "L'embarquement doit précéder le départ."
+
+msgid "The arrival is not a valid date and time."
+msgstr "L'arrivée n'est pas une date et une heure valides."
+
+msgid "The arrival must be after the departure."
+msgstr "L'arrivée doit suivre le départ."
+
+msgid "The flight number is not valid (e.g. AF 718)."
+msgstr "Le numéro de vol n'est pas valide (par ex. AF 718)."
+
+#, python-brace-format
+msgid "Cannot read {name}: {reason}"
+msgstr "Impossible de lire {name} : {reason}"
+
+msgid "The ticket extractor (kitinerary-extractor) is not installed."
+msgstr "L'extracteur de billets (kitinerary-extractor) n'est pas installé."
+
+#, python-brace-format
+msgid "The ticket could not be read: {reason}"
+msgstr "Le billet n'a pas pu être lu : {reason}"
+
+#, python-brace-format
+msgid "{n} pass"
+msgid_plural "{n} passes"
+msgstr[0] "{n} carte"
+msgstr[1] "{n} cartes"
+msgstr[2] "{n} cartes"
+
+#, python-brace-format
+msgid "{n} program membership"
+msgid_plural "{n} program memberships"
+msgstr[0] "{n} carte de fidélité"
+msgstr[1] "{n} cartes de fidélité"
+msgstr[2] "{n} cartes de fidélité"
+
+#, python-brace-format
+msgid "{n} health certificate"
+msgid_plural "{n} health certificates"
+msgstr[0] "{n} certificat sanitaire"
+msgstr[1] "{n} certificats sanitaires"
+msgstr[2] "{n} certificats sanitaires"
+
+#, python-brace-format
+msgid "{name} is not a KDE Itinerary export."
+msgstr "{name} n'est pas un export de KDE Itinerary."
+
+msgid "settings"
+msgstr "les réglages"
+
+#, python-brace-format
+msgid "{place} is about {km} km from {city} as the crow flies. Plan the way there."
+msgstr "{place} est à environ {km} km de {city} à vol d'oiseau. Prévoyez le trajet."
+
+#, python-brace-format
+msgid "{place}: about {km} km from {city}"
+msgstr "{place} : à environ {km} km de {city}"
+
+msgid "The server refused the login or the app password."
+msgstr "Le serveur a refusé l'identifiant ou le mot de passe d'application."
+
+msgid "The server cannot be reached."
+msgstr "Le serveur est injoignable."
+
+msgid "No Nextcloud or CalDAV calendar found at this address."
+msgstr "Aucun agenda Nextcloud ou CalDAV à cette adresse."
+
+msgid "The event was changed on the server meanwhile."
+msgstr "L'événement a été modifié sur le serveur entre-temps."
+
+msgid "The server asks to try again later."
+msgstr "Le serveur demande de réessayer plus tard."
+
+msgid "The server refused a change."
+msgstr "Le serveur a refusé une modification."
+
+#, python-brace-format
+msgid "your Nextcloud could not be asked: {reason}"
+msgstr "votre Nextcloud n'a pas pu être interrogé : {reason}"
+
+msgid "Cancelled by the operator"
+msgstr "Supprimé par l'exploitant"
+
+#, python-brace-format
+msgid "Platform now {platform}"
+msgstr "Voie désormais {platform}"
+
+#, python-brace-format
+msgid "Leaves from platform {platform}"
+msgstr "Part de la voie {platform}"
+
+#, python-brace-format
+msgid "{late} min late: leaves at {time}"
+msgstr "{late} min de retard : part à {time}"
+
+#, python-brace-format
+msgid "{label} now {value}"
+msgstr "{label} désormais {value}"
+
+msgid "Hotel"
+msgstr "Hôtel"
+
+msgid "Guest house"
+msgstr "Chambre d'hôtes"
+
+msgid "Hostel"
+msgstr "Auberge de jeunesse"
+
+msgid "Motel"
+msgstr "Motel"
+
+msgid "Apartment"
+msgstr "Appartement"
+
+msgid "Chalet"
+msgstr "Chalet"
+
+msgid "Camp site"
+msgstr "Camping"
+
+msgid "Place"
+msgstr "Lieu"
+
+msgid "Gate"
+msgstr "Porte"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Seat"
+msgstr "Siège"
+
+msgid "Boarding"
+msgstr "Embarquement"
+
+msgid "Departure"
+msgstr "Départ"
+
+msgid "the issuer refused the pass's token"
+msgstr "l'émetteur a refusé le jeton de la carte"
+
+msgid "no network at the last refresh"
+msgstr "pas de réseau à la dernière actualisation"
+
+msgid "the issuer sent another pass"
+msgstr "l'émetteur a envoyé une autre carte"
+
+msgid "Escale could not read the newer pass"
+msgstr "Escale n'a pas pu lire la nouvelle version de la carte"
+
+#, python-brace-format
+msgid "the issuer answered {status}"
+msgstr "l'émetteur a répondu {status}"
+
+msgid "Your flight"
+msgstr "Votre vol"
+
+msgid "Your train"
+msgstr "Votre train"
+
+msgid "Your bus"
+msgstr "Votre bus"
+
+msgid "Your ferry"
+msgstr "Votre ferry"
+
+#, python-brace-format
+msgid "{place} terminal {terminal}"
+msgstr "{place} terminal {terminal}"
+
+#, python-brace-format
+msgid "{place}, platform {platform}"
+msgstr "{place}, voie {platform}"
+
+#, python-brace-format
+msgid "From {place}"
+msgstr "Depuis {place}"
+
+#, python-brace-format
+msgid "{what} leaves at {time}"
+msgstr "{what} part à {time}"
+
+#, python-brace-format
+msgid "{what}: boarding at {time}"
+msgstr "{what} : embarquement à {time}"
+
+msgid "Boarding starts"
+msgstr "L'embarquement commence"
+
+#, python-brace-format
+msgid "Gate {gate}"
+msgstr "Porte {gate}"
+
+msgid "Places from OpenStreetMap"
+msgstr "Lieux d'OpenStreetMap"
+
+msgid ""
+"Completes a stay's address and contact, and finds places to stay nearby. Sends the "
+"hotel's name and town, or the place searched, to Nominatim "
+"(nominatim.openstreetmap.org) and Overpass (overpass-api.de)."
+msgstr ""
+"Complète l'adresse et le contact d'un séjour, et trouve des hébergements à proximité."
+" Envoie le nom et la ville de l'hôtel, ou le lieu cherché, à Nominatim "
+"(nominatim.openstreetmap.org) et Overpass (overpass-api.de)."
+
+msgid "Weather from MET Norway"
+msgstr "Météo de MET Norway"
+
+msgid ""
+"Shows the forecast of your trips' places for the next days. Sends the places' "
+"coordinates to MET Norway (api.met.no). Data from MET Norway, CC BY 4.0 "
+"(creativecommons.org/licenses/by/4.0), summarised by Escale per day."
+msgstr ""
+"Affiche les prévisions des lieux de vos voyages pour les prochains jours. Envoie "
+"leurs coordonnées à MET Norway (api.met.no). Données de MET Norway, CC BY 4.0 "
+"(creativecommons.org/licenses/by/4.0), résumées par jour par Escale."
+
+msgid "Live trains from Transitous"
+msgstr "Trains en direct de Transitous"
+
+msgid ""
+"Shows delays, platforms and cancellations of your trains and buses. Sends their "
+"stations' coordinates or names and their times to Transitous (api.transitous.org). "
+"Data from Transitous's sources (transitous.org/sources), © OpenStreetMap "
+"contributors."
+msgstr ""
+"Affiche les retards, les voies et les suppressions de vos trains et bus. Envoie les "
+"coordonnées ou les noms de leurs gares et leurs horaires à Transitous "
+"(api.transitous.org). Données des sources de Transitous (transitous.org/sources), © "
+"les contributeurs d'OpenStreetMap."
+
+msgid "Google Maps links"
+msgstr "Liens Google Maps"
+
+msgid ""
+"Reads a place shared from Google Maps as a stay. Sends each shared short link "
+"(maps.app.goo.gl) to Google once, without following its redirect: no cookie, no page "
+"read."
+msgstr ""
+"Lit un lieu partagé depuis Google Maps comme un séjour. Envoie chaque lien court "
+"partagé (maps.app.goo.gl) une fois à Google, sans suivre sa redirection : aucun "
+"cookie, aucune page lue."
+
+msgid "Pass updates"
+msgstr "Mises à jour des cartes"
+
+msgid ""
+"Fetches the newer versions of your boarding passes, for a new gate, seat or time. "
+"Sends each updatable pass's type, serial and token to the web service of its issuer, "
+"named in the pass, which learns that the pass is still in use."
+msgstr ""
+"Récupère les nouvelles versions de vos cartes d'embarquement, pour une nouvelle "
+"porte, un nouveau siège ou un nouvel horaire. Envoie le type, le numéro de série et "
+"le jeton de chaque carte au service web de son émetteur, indiqué dans la carte, qui "
+"apprend ainsi qu'elle est toujours utilisée."
+
+msgid "The name is required."
+msgstr "Le nom est obligatoire."
+
+msgid "The check-in is required."
+msgstr "L'arrivée est obligatoire."
+
+msgid "The check-in is not a valid date and time."
+msgstr "L'arrivée n'est pas une date et une heure valides."
+
+msgid "The check-out is required."
+msgstr "Le départ est obligatoire."
+
+msgid "The check-out is not a valid date and time."
+msgstr "Le départ n'est pas une date et une heure valides."
+
+msgid "The check-out must be after the check-in."
+msgstr "Le départ doit suivre l'arrivée."
+
+msgid "The coordinates are not valid."
+msgstr "Les coordonnées ne sont pas valides."
+
+#, python-brace-format
+msgid "{n} change, the first: {first}"
+msgid_plural "{n} changes, the first: {first}"
+msgstr[0] "{n} modification, la première : {first}"
+msgstr[1] "{n} modifications, la première : {first}"
+msgstr[2] "{n} modifications, la première : {first}"
+
+#, python-brace-format
+msgid "Coach {coach}, seat {seat}"
+msgstr "Voiture {coach}, siège {seat}"
+
+#, python-brace-format
+msgid "Seat {seat}"
+msgstr "Siège {seat}"
+
+msgid "Your event"
+msgstr "Votre événement"
+
+msgid "The departure station is required."
+msgstr "La gare de départ est obligatoire."
+
+msgid "The arrival station is required."
+msgstr "La gare d'arrivée est obligatoire."
+
+msgid "The departure stop is required."
+msgstr "L'arrêt de départ est obligatoire."
+
+msgid "The arrival stop is required."
+msgstr "L'arrêt d'arrivée est obligatoire."
+
+msgid "The departure terminal is required."
+msgstr "Le terminal de départ est obligatoire."
+
+msgid "The arrival terminal is required."
+msgstr "Le terminal d'arrivée est obligatoire."
+
+msgid "The departure coordinates are not valid."
+msgstr "Les coordonnées du départ ne sont pas valides."
+
+msgid "The arrival coordinates are not valid."
+msgstr "Les coordonnées de l'arrivée ne sont pas valides."
+
+msgid "Outing"
+msgstr "Sortie"
+
+msgid "Trip"
+msgstr "Voyage"
+
+msgid "Upcoming"
+msgstr "À venir"
+
+msgid "The start is required."
+msgstr "Le début est obligatoire."
+
+msgid "The start is not a valid date and time."
+msgstr "Le début n'est pas une date et une heure valides."
+
+msgid "The end is not a valid date and time."
+msgstr "La fin n'est pas une date et une heure valides."
+
+msgid "The end must be after the start."
+msgstr "La fin doit suivre le début."
+
+msgid "The entrance is not a valid date and time."
+msgstr "L'ouverture des portes n'est pas une date et une heure valides."
+
+msgid "The venue's coordinates are not valid."
+msgstr "Les coordonnées du lieu ne sont pas valides."
+
+msgid "The party size is not a number."
+msgstr "Le nombre de personnes n'est pas un nombre."
+
+msgid "A privacy-first travel companion, compatible with KDE Itinerary."
+msgstr "Un compagnon de voyage respectueux de la vie privée, compatible avec KDE Itinerary."
+
+msgid ""
+"Airports, airlines and countries: Wikidata (CC0). Airport time zones: © OpenStreetMap"
+" contributors (ODbL)."
+msgstr ""
+"Aéroports, compagnies et pays : Wikidata (CC0). Fuseaux horaires des aéroports : © "
+"les contributeurs d'OpenStreetMap (ODbL)."
+
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Version {version}"
+
+msgid "Version unknown"
+msgstr "Version inconnue"
+
+msgid "About"
+msgstr "À propos"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Project on GitHub"
+msgstr "Le projet sur GitHub"
+
+msgid "Report an issue"
+msgstr "Signaler un problème"
+
+#, python-brace-format
+msgid "Free software under the {licence} licence."
+msgstr "Logiciel libre sous licence {licence}."
+
+msgid "QR code"
+msgstr "Code QR"
+
+msgid "Aztec code"
+msgstr "Code Aztec"
+
+msgid "PDF417 code"
+msgstr "Code PDF417"
+
+msgid "Code 128"
+msgstr "Code 128"
+
+msgid "Data Matrix code"
+msgstr "Code Data Matrix"
+
+#, python-brace-format
+msgid "Binary content, {n} bytes"
+msgstr "Contenu binaire, {n} octets"
+
+#, python-brace-format
+msgid "{n} barcode found"
+msgid_plural "{n} barcodes found"
+msgstr[0] "{n} code-barres trouvé"
+msgstr[1] "{n} codes-barres trouvés"
+msgstr[2] "{n} codes-barres trouvés"
+
+msgid "Choose the ticket's code."
+msgstr "Choisissez le code du billet."
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Other connections"
+msgstr "Autres correspondances"
+
+msgid "Live trains are off in Preferences: nothing was asked."
+msgstr "Les trains en direct sont désactivés dans les Préférences : rien n'a été demandé."
+
+msgid "Transitous was asked too often: try again in a minute."
+msgstr "Transitous a été interrogé trop souvent : réessayez dans une minute."
+
+msgid "Transitous did not answer: check the network and try again."
+msgstr "Transitous n'a pas répondu : vérifiez le réseau et réessayez."
+
+msgid "Only trains and buses can be looked up."
+msgstr "Seuls les trains et les bus peuvent être recherchés."
+
+#, python-brace-format
+msgid "No other connection found from {after}."
+msgstr "Aucune autre correspondance trouvée à partir de {after}."
+
+msgid "Direct"
+msgstr "Direct"
+
+#, python-brace-format
+msgid "{n} change"
+msgid_plural "{n} changes"
+msgstr[0] "{n} correspondance"
+msgstr[1] "{n} correspondances"
+msgstr[2] "{n} correspondances"
+
+msgid "Journeys from Transitous"
+msgstr "Trajets de Transitous"
+
+msgid "Asking Transitous…"
+msgstr "Interrogation de Transitous…"
+
+msgid "Use This Connection"
+msgstr "Prendre cette correspondance"
+
+msgid "Departures"
+msgstr "Départs"
+
+#, python-brace-format
+msgid "No departure found from {after}."
+msgstr "Aucun départ trouvé à partir de {after}."
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+#, python-brace-format
+msgid "Platform {platform}"
+msgstr "Voie {platform}"
+
+msgid "Departures from Transitous"
+msgstr "Départs de Transitous"
+
+#, python-brace-format
+msgid "{name} · from {astimezone}"
+msgstr "{name} · à partir de {astimezone}"
+
+msgid "When"
+msgstr "Quand"
+
+msgid "Travellers"
+msgstr "Voyageurs"
+
+msgid "Booking reference"
+msgstr "Référence de réservation"
+
+msgid "Status"
+msgstr "État"
+
+msgid "Pick-up"
+msgstr "Prise en charge"
+
+msgid "Drop-off"
+msgstr "Restitution"
+
+msgid "Vehicle"
+msgstr "Véhicule"
+
+msgid "Company"
+msgstr "Société"
+
+msgid "Scan barcode"
+msgstr "Scanner un code-barres"
+
+msgid "Add barcode…"
+msgstr "Ajouter un code-barres…"
+
+msgid "Booking document"
+msgstr "Document de réservation"
+
+msgid "Share flight"
+msgstr "Partager le vol"
+
+msgid "Find in OpenStreetMap…"
+msgstr "Chercher dans OpenStreetMap…"
+
+msgid "Get There"
+msgstr "S'y rendre"
+
+msgid "Open in a map app"
+msgstr "Ouvrir dans une app de cartes"
+
+msgid "Show Ticket"
+msgstr "Afficher le billet"
+
+msgid "YYYY-MM-DD"
+msgstr "AAAA-MM-JJ"
+
+msgid "HH:MM"
+msgstr "HH:MM"
+
+msgid "IATA code, e.g. CDG"
+msgstr "Code IATA, par ex. CDG"
+
+msgid "Unknown airport code"
+msgstr "Code d'aéroport inconnu"
+
+msgid "Several travellers? Separate their names with commas."
+msgstr "Plusieurs voyageurs ? Séparez leurs noms par des virgules."
+
+msgid "Choose a date"
+msgstr "Choisir une date"
+
+msgid "Choose a time"
+msgstr "Choisir une heure"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Flight number"
+msgstr "Numéro de vol"
+
+msgid "Flight"
+msgstr "Vol"
+
+msgid "Airport"
+msgstr "Aéroport"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Time"
+msgstr "Heure"
+
+msgid "Boarding time"
+msgstr "Heure d'embarquement"
+
+msgid "Arrival"
+msgstr "Arrivée"
+
+msgid "Booking"
+msgstr "Réservation"
+
+msgid "Edit Flight"
+msgstr "Modifier le vol"
+
+msgid "Train"
+msgstr "Train"
+
+msgid "Bus"
+msgstr "Bus"
+
+msgid "Boat"
+msgstr "Bateau"
+
+msgid "Stay"
+msgstr "Séjour"
+
+msgid "Event"
+msgstr "Événement"
+
+msgid "Restaurant"
+msgstr "Restaurant"
+
+msgid "Car rental"
+msgstr "Location de voiture"
+
+msgid "Taxi"
+msgstr "Taxi"
+
+msgid "New outing"
+msgstr "Nouvelle sortie"
+
+msgid "New trip"
+msgstr "Nouveau voyage"
+
+msgid "Nothing new"
+msgstr "Rien de nouveau"
+
+msgid "Gets its ticket"
+msgstr "Reçoit son billet"
+
+msgid "Updated"
+msgstr "Mise à jour"
+
+#, python-brace-format
+msgid "{n} booking added"
+msgid_plural "{n} bookings added"
+msgstr[0] "{n} réservation ajoutée"
+msgstr[1] "{n} réservations ajoutées"
+msgstr[2] "{n} réservations ajoutées"
+
+#, python-brace-format
+msgid "{n} updated"
+msgid_plural "{n} updated"
+msgstr[0] "{n} mise à jour"
+msgstr[1] "{n} mises à jour"
+msgstr[2] "{n} mises à jour"
+
+#, python-brace-format
+msgid "{n} booking updated"
+msgid_plural "{n} bookings updated"
+msgstr[0] "{n} réservation mise à jour"
+msgstr[1] "{n} réservations mises à jour"
+msgstr[2] "{n} réservations mises à jour"
+
+msgid "Nothing new: already in Escale"
+msgstr "Rien de nouveau : déjà dans Escale"
+
+#, python-brace-format
+msgid "{n} duplicate removed"
+msgid_plural "{n} duplicates removed"
+msgstr[0] "{n} doublon retiré"
+msgstr[1] "{n} doublons retirés"
+msgstr[2] "{n} doublons retirés"
+
+#, python-brace-format
+msgid "{parts}."
+msgstr "{parts}."
+
+msgid "Nothing new: already in Escale."
+msgstr "Rien de nouveau : déjà dans Escale."
+
+msgid "Add to"
+msgstr "Ajouter à"
+
+msgid "In Escale"
+msgstr "Dans Escale"
+
+msgid "Add a booking"
+msgstr "Ajouter une réservation"
+
+msgid "the file"
+msgstr "le fichier"
+
+msgid "Cannot read the file"
+msgstr "Impossible de lire le fichier"
+
+msgid "Nothing recognised"
+msgstr "Rien de reconnu"
+
+#, python-brace-format
+msgid "Escale found no reservation in {name}."
+msgstr "Escale n'a trouvé aucune réservation dans {name}."
+
+msgid "Check before adding: nothing is saved automatically."
+msgstr "Vérifiez avant d'ajouter : rien n'est enregistré automatiquement."
+
+#, python-brace-format
+msgid "With {n} document."
+msgid_plural "With {n} documents."
+msgstr[0] "Avec {n} document."
+msgstr[1] "Avec {n} documents."
+msgstr[2] "Avec {n} documents."
+
+#, python-brace-format
+msgid "Not imported: {join}."
+msgstr "Non importé : {join}."
+
+#, python-brace-format
+msgid "Reservation found"
+msgid_plural "{n} reservations found"
+msgstr[0] "Réservation trouvée"
+msgstr[1] "{n} réservations trouvées"
+msgstr[2] "{n} réservations trouvées"
+
+#, python-brace-format
+msgid "Card found"
+msgid_plural "{n} cards found"
+msgstr[0] "Carte trouvée"
+msgstr[1] "{n} cartes trouvées"
+msgstr[2] "{n} cartes trouvées"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Update"
+msgstr "Mettre à jour"
+
+msgid "Add to outing"
+msgstr "Ajouter à la sortie"
+
+msgid "Add to trip"
+msgstr "Ajouter au voyage"
+
+msgid "Pass"
+msgstr "Carte"
+
+msgid "Member"
+msgstr "Membre"
+
+msgid "Number"
+msgstr "Numéro"
+
+msgid "Valid until"
+msgstr "Valable jusqu'au"
+
+msgid "Passes & programs"
+msgstr "Cartes et abonnements"
+
+msgid "Import on your computer"
+msgstr "Importer sur votre ordinateur"
+
+msgid ""
+"Escale reads tickets on Linux. Import the file there: the reservation reaches this "
+"device through the sync. A KDE Itinerary export (.itinerary) can be imported here."
+msgstr ""
+"Escale lit les billets sous Linux. Importez-y le fichier : la réservation arrive sur "
+"cet appareil par la synchronisation. Un export de KDE Itinerary (.itinerary) peut "
+"être importé ici."
+
+msgid "Waiting for import on Linux"
+msgstr "En attente d'import sous Linux"
+
+msgid "Shared to Escale on a phone, to import"
+msgstr "Partagé vers Escale sur un téléphone, à importer"
+
+#, python-brace-format
+msgid "Inbox · {n}"
+msgstr "Boîte de réception · {n}"
+
+msgid "On your Nextcloud"
+msgstr "Sur votre Nextcloud"
+
+#, python-brace-format
+msgid "{waiting} · not on your Nextcloud yet"
+msgstr "{waiting} · pas encore sur votre Nextcloud"
+
+msgid "Remove from this device and your Nextcloud?"
+msgstr "Retirer de cet appareil et de votre Nextcloud ?"
+
+msgid "Remove from the Inbox and your Nextcloud"
+msgstr "Retirer de la boîte de réception et de votre Nextcloud"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Read"
+msgstr "Lire"
+
+msgid "Import"
+msgstr "Importer"
+
+msgid ""
+"Escale reads tickets on Linux. These files wait here, and in Escale/inbox on your "
+"Nextcloud, until Escale on your computer imports them."
+msgstr ""
+"Escale lit les billets sous Linux. Ces fichiers attendent ici, et dans Escale/inbox "
+"sur votre Nextcloud, qu'Escale sur votre ordinateur les importe."
+
+msgid ""
+"Files shared to Escale on a phone. An imported file leaves the Inbox; one Escale "
+"cannot read stays here and in Escale/inbox on your Nextcloud."
+msgstr ""
+"Fichiers partagés vers Escale sur un téléphone. Un fichier importé quitte la boîte de"
+" réception ; un fichier qu'Escale ne sait pas lire reste ici et dans Escale/inbox sur"
+" votre Nextcloud."
+
+msgid "Inbox"
+msgstr "Boîte de réception"
+
+msgid "Read with my Nextcloud"
+msgstr "Lire avec mon Nextcloud"
+
+msgid ""
+"It waits in the Inbox, on the My trips page, and goes to Escale/inbox on your "
+"Nextcloud: Escale on your computer imports it from there."
+msgstr ""
+"Il attend dans la boîte de réception, sur la page Mes voyages, et part dans "
+"Escale/inbox sur votre Nextcloud : Escale sur votre ordinateur l'importe de là."
+
+msgid ""
+"It waits in the Inbox, on the My trips page. Connect your Nextcloud so that Escale on"
+" your computer can import it."
+msgstr ""
+"Il attend dans la boîte de réception, sur la page Mes voyages. Connectez votre "
+"Nextcloud pour qu'Escale sur votre ordinateur puisse l'importer."
+
+msgid "Escale reads tickets on Linux."
+msgstr "Escale lit les billets sous Linux."
+
+msgid "Read this ticket"
+msgstr "Lire ce billet"
+
+msgid ""
+"Escale cannot read tickets on a phone, but your Nextcloud can, once its kitinerary "
+"app is set up. Otherwise the file waits in the Inbox, on the My trips page, for "
+"Escale on your computer."
+msgstr ""
+"Escale ne sait pas lire les billets sur un téléphone, mais votre Nextcloud le peut, "
+"une fois son app kitinerary configurée. Sinon le fichier attend dans la boîte de "
+"réception, sur la page Mes voyages, pour Escale sur votre ordinateur."
+
+msgid "Later"
+msgstr "Plus tard"
+
+msgid "Ferry"
+msgstr "Ferry"
+
+msgid "Add Manually"
+msgstr "Ajouter à la main"
+
+msgid "New Outing"
+msgstr "Nouvelle sortie"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Day"
+msgstr "Jour"
+
+msgid "Create"
+msgstr "Créer"
+
+#, python-brace-format
+msgid "The day is written {date}."
+msgstr "Le jour s'écrit {date}."
+
+msgid "New Trip"
+msgstr "Nouveau voyage"
+
+msgid "First day"
+msgstr "Premier jour"
+
+msgid "Last day"
+msgstr "Dernier jour"
+
+#, python-brace-format
+msgid "The days are written {date}."
+msgstr "Les jours s'écrivent {date}."
+
+msgid "The last day comes after the first."
+msgstr "Le dernier jour vient après le premier."
+
+msgid "No passes yet"
+msgstr "Aucune carte pour l'instant"
+
+msgid "Import a rail card or a wallet pass (PDF, .pkpass) to keep it here, with its barcode."
+msgstr ""
+"Importez une carte de réduction ou une carte Wallet (PDF, .pkpass) pour la garder "
+"ici, avec son code-barres."
+
+#, python-brace-format
+msgid "Expired on {day}"
+msgstr "Expirée le {day}"
+
+#, python-brace-format
+msgid "Valid until {day}"
+msgstr "Valable jusqu'au {day}"
+
+msgid "Card barcode"
+msgstr "Code-barres de la carte"
+
+msgid "Escale cannot draw this card's code yet."
+msgstr "Escale ne sait pas encore dessiner le code de cette carte."
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Remove this card…"
+msgstr "Retirer cette carte…"
+
+msgid "Remove this card from this device?"
+msgstr "Retirer cette carte de cet appareil ?"
+
+#, python-brace-format
+msgid "Nothing found in OpenStreetMap for {looked_for}."
+msgstr "Rien trouvé dans OpenStreetMap pour {looked_for}."
+
+msgid "Stays Nearby"
+msgstr "Hébergements à proximité"
+
+msgid "OpenStreetMap could not be reached."
+msgstr "OpenStreetMap est injoignable."
+
+#, python-brace-format
+msgid "{value} km"
+msgstr "{value} km"
+
+msgid "Near"
+msgstr "Près de"
+
+msgid "A town, a station, an address"
+msgstr "Une ville, une gare, une adresse"
+
+msgid "Searching…"
+msgstr "Recherche…"
+
+msgid "Search"
+msgstr "Rechercher"
+
+#, python-brace-format
+msgid "No place to stay found within {km}."
+msgstr "Aucun hébergement trouvé dans un rayon de {km}."
+
+#, python-brace-format
+msgid "Search wider ({wider})"
+msgstr "Chercher plus loin ({wider})"
+
+msgid "Enter by hand"
+msgstr "Saisir à la main"
+
+msgid "Server address"
+msgstr "Adresse du serveur"
+
+msgid "Login"
+msgstr "Identifiant"
+
+msgid "App password"
+msgstr "Mot de passe d'application"
+
+msgid ""
+"Your trips are saved to a calendar on your server, so you find them on all your "
+"devices. With Nextcloud, your tickets and passes are saved too. On Nextcloud, use an "
+"app password (Settings › Security)."
+msgstr ""
+"Vos voyages sont enregistrés dans un agenda sur votre serveur, pour les retrouver sur"
+" tous vos appareils. Avec Nextcloud, vos billets et vos cartes le sont aussi. Sur "
+"Nextcloud, utilisez un mot de passe d'application (Paramètres › Sécurité)."
+
+msgid ""
+"Only your trips are synced. Your tickets, passes and shared files stay on this "
+"device: syncing them needs Nextcloud."
+msgstr ""
+"Seuls vos voyages sont synchronisés. Vos billets, vos cartes et les fichiers partagés"
+" restent sur cet appareil : les synchroniser demande Nextcloud."
+
+msgid "Read tickets with your Nextcloud…"
+msgstr "Lire les billets avec votre Nextcloud…"
+
+msgid "Each one is off until you turn it on; Escale sends nothing to a service that is off."
+msgstr ""
+"Chacun est désactivé tant que vous ne l'activez pas ; Escale n'envoie rien à un "
+"service désactivé."
+
+msgid "Online services"
+msgstr "Services en ligne"
+
+msgid "Not synced yet"
+msgstr "Pas encore synchronisé"
+
+#, python-brace-format
+msgid "on {day_label}"
+msgstr "le {day_label}"
+
+#, python-brace-format
+msgid "{day} at {at}"
+msgstr "{day} à {at}"
+
+#, python-brace-format
+msgid "Last synced {when}"
+msgstr "Dernière synchronisation {when}"
+
+#, python-brace-format
+msgid "Sync failed {when}: {problem}"
+msgstr "Échec de la synchronisation {when} : {problem}"
+
+msgid "Preferences"
+msgstr "Préférences"
+
+msgid "Folder"
+msgstr "Dossier"
+
+msgid "Choose…"
+msgstr "Choisir…"
+
+msgid "Offer tickets saved in a folder"
+msgstr "Proposer les billets enregistrés dans un dossier"
+
+msgid ""
+"A ticket, pass or e-mail saved there is offered for import; nothing is imported "
+"without you."
+msgstr ""
+"Un billet, une carte ou un courriel enregistré là est proposé à l'import ; rien n'est"
+" importé sans vous."
+
+msgid "Watched folder"
+msgstr "Dossier surveillé"
+
+msgid "Home country"
+msgstr "Pays de résidence"
+
+msgid "Not set"
+msgstr "Non défini"
+
+msgid ""
+"The first border of a trip that starts abroad, and the plugs your chargers need, are "
+"told from here."
+msgstr ""
+"La première frontière d'un voyage qui commence à l'étranger, et les prises dont vos "
+"chargeurs ont besoin, sont indiquées à partir d'ici."
+
+msgid "Home"
+msgstr "Domicile"
+
+msgid "Reminders in the calendar"
+msgstr "Rappels dans l'agenda"
+
+msgid "30 minutes before a departure, an hour before an event or a table."
+msgstr "30 minutes avant un départ, une heure avant un événement ou une table."
+
+msgid ""
+"Your calendar reminds you on every device, without Escale running. Changing this "
+"writes every trip to the calendar again at the next sync."
+msgstr ""
+"Votre agenda vous le rappelle sur tous vos appareils, sans qu'Escale tourne. Modifier"
+" ce réglage réécrit tous les voyages dans l'agenda à la prochaine synchronisation."
+
+msgid "Departure reminders on this phone"
+msgstr "Rappels de départ sur ce téléphone"
+
+msgid "A notification before each train, bus, ferry or flight, even with Escale closed."
+msgstr "Une notification avant chaque train, bus, ferry ou vol, même Escale fermé."
+
+msgid "The ticket in a notification during a trip"
+msgstr "Le billet dans une notification pendant un voyage"
+
+msgid ""
+"From shortly before a train, a flight or an event until it ends; a tap opens the "
+"ticket."
+msgstr ""
+"Peu avant un train, un vol ou un événement et jusqu'à sa fin ; un appui ouvre le "
+"billet."
+
+msgid "Reminders"
+msgstr "Rappels"
+
+msgid "Connecting…"
+msgstr "Connexion…"
+
+msgid "Connect"
+msgstr "Se connecter"
+
+msgid "Sync account"
+msgstr "Compte de synchronisation"
+
+#, python-brace-format
+msgid "Connected as {login}"
+msgstr "Connecté en tant que {login}"
+
+msgid ""
+"No system keyring: Escale will forget the app password when it quits, and it will be "
+"asked again."
+msgstr ""
+"Pas de trousseau système : Escale oubliera le mot de passe d'application en quittant,"
+" et il sera redemandé."
+
+msgid "Disconnect"
+msgstr "Se déconnecter"
+
+msgid "CalDAV calendar"
+msgstr "Agenda CalDAV"
+
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+msgid "Loading the calendars…"
+msgstr "Chargement des agendas…"
+
+msgid "Create a Trips calendar"
+msgstr "Créer un agenda Voyages"
+
+msgid "Calendar"
+msgstr "Agenda"
+
+msgid "Escale keeps your trips in this calendar."
+msgstr "Escale garde vos voyages dans cet agenda."
+
+msgid "Trip name"
+msgstr "Nom du voyage"
+
+msgid "Empty: named after its town."
+msgstr "Vide : nommé d'après sa ville."
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Rename Trip"
+msgstr "Renommer le voyage"
+
+msgid ""
+"On a phone Escale reads QR codes and Code 128; Aztec and PDF417 codes are read by "
+"Escale on Linux."
+msgstr ""
+"Sur un téléphone, Escale lit les codes QR et Code 128 ; les codes Aztec et PDF417 "
+"sont lus par Escale sous Linux."
+
+msgid "Fill the frame with the ticket's code, then take the picture."
+msgstr "Cadrez le code du billet, puis prenez la photo."
+
+msgid "Take picture"
+msgstr "Prendre la photo"
+
+msgid "Camera needed"
+msgstr "Appareil photo nécessaire"
+
+msgid ""
+"Escale needs the camera to scan a barcode. Allow it in the phone's settings, or pick "
+"a picture of the ticket instead."
+msgstr ""
+"Escale a besoin de l'appareil photo pour scanner un code-barres. Autorisez-le dans "
+"les réglages du téléphone, ou choisissez plutôt une photo du billet."
+
+msgid "Pick a picture…"
+msgstr "Choisir une photo…"
+
+msgid "No camera"
+msgstr "Pas d'appareil photo"
+
+msgid "A Google Maps link, a CoMaps place, or a name and an address"
+msgstr "Un lien Google Maps, un lieu CoMaps, ou un nom et une adresse"
+
+msgid "Escale recognised no place in what was pasted."
+msgstr "Escale n'a reconnu aucun lieu dans ce qui a été collé."
+
+msgid ""
+"This is a Google Maps short link: the place is only in the page it leads to. Turn on "
+"“Google Maps links” in Preferences to let Escale ask Google once, or share the "
+"place's name and address as text instead."
+msgstr ""
+"C'est un lien court Google Maps : le lieu n'est que dans la page vers laquelle il "
+"mène. Activez « Liens Google Maps » dans les Préférences pour laisser Escale "
+"interroger Google une fois, ou partagez plutôt le nom et l'adresse du lieu sous forme"
+" de texte."
+
+msgid "Google could not be reached to read the link. Try again with network."
+msgstr "Google est injoignable pour lire le lien. Réessayez avec du réseau."
+
+msgid "Shared place or link"
+msgstr "Lieu ou lien partagé"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Paste"
+msgstr "Coller"
+
+msgid "No place recognised"
+msgstr "Aucun lieu reconnu"
+
+msgid "Unnamed place"
+msgstr "Lieu sans nom"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Coordinates"
+msgstr "Coordonnées"
+
+msgid "Check before adding: the dates are yours to set."
+msgstr "Vérifiez avant d'ajouter : les dates sont à vous de les fixer."
+
+msgid "Add as a stay"
+msgstr "Ajouter comme séjour"
+
+msgid "Place found"
+msgstr "Lieu trouvé"
+
+msgid "Use for a booking…"
+msgstr "Utiliser pour une réservation…"
+
+msgid "The booking gets the place's coordinates, and its name and address where it has none."
+msgstr ""
+"La réservation reçoit les coordonnées du lieu, et son nom et son adresse là où elle "
+"n'en a pas."
+
+msgid "Use for a booking"
+msgstr "Utiliser pour une réservation"
+
+msgid "Over: Transitous is no longer asked"
+msgstr "Terminé : Transitous n'est plus interrogé"
+
+msgid "Not tracked: flights are not followed yet"
+msgstr "Non suivi : les vols ne sont pas encore suivis"
+
+msgid "Not tracked: live trains are off in Preferences"
+msgstr "Non suivi : les trains en direct sont désactivés dans les Préférences"
+
+msgid "Not tracked: Transitous does not know this train"
+msgstr "Non suivi : Transitous ne connaît pas ce train"
+
+msgid "Not tracked: no network at the last refresh"
+msgstr "Non suivi : pas de réseau à la dernière actualisation"
+
+msgid "Not tracked: no departure time"
+msgstr "Non suivi : pas d'heure de départ"
+
+msgid "Live trains are off in Preferences: Transitous gives the stops"
+msgstr ""
+"Les trains en direct sont désactivés dans les Préférences : Transitous donne les "
+"arrêts"
+
+msgid "Transitous does not know this train"
+msgstr "Transitous ne connaît pas ce train"
+
+msgid "No network: the stops come from Transitous"
+msgstr "Pas de réseau : les arrêts viennent de Transitous"
+
+msgid "No stop between departure and arrival"
+msgstr "Aucun arrêt entre le départ et l'arrivée"
+
+msgid "No departure time: Transitous cannot find the train"
+msgstr "Pas d'heure de départ : Transitous ne trouve pas le train"
+
+msgid "Current"
+msgstr "En cours"
+
+msgid "No current trip"
+msgstr "Aucun voyage en cours"
+
+msgid "Import a ticket to start one."
+msgstr "Importez un billet pour en commencer un."
+
+msgid "My trips"
+msgstr "Mes voyages"
+
+msgid "No trips yet"
+msgstr "Aucun voyage pour l'instant"
+
+msgid "Your past and upcoming trips will be listed here."
+msgstr "Vos voyages passés et à venir s'afficheront ici."
+
+msgid "Statistics"
+msgstr "Statistiques"
+
+msgid "No statistics yet"
+msgstr "Aucune statistique pour l'instant"
+
+msgid "Distances, countries and nights away, once you have travelled."
+msgstr "Distances, pays et nuits passées ailleurs, une fois que vous aurez voyagé."
+
+#, python-brace-format
+msgid ""
+"Your Nextcloud found no booking in {name}. Its kitinerary app may not be set up: see "
+"Preferences › Nextcloud. The file stays in the Inbox, so you can add the booking by "
+"hand."
+msgstr ""
+"Votre Nextcloud n'a trouvé aucune réservation dans {name}. Son app kitinerary n'est "
+"peut-être pas configurée : voyez Préférences › Nextcloud. Le fichier reste dans la "
+"boîte de réception pour que vous ajoutiez la réservation à la main."
+
+msgid "Import a file…"
+msgstr "Importer un fichier…"
+
+msgid "Scan or paste…"
+msgstr "Scanner ou coller…"
+
+msgid "Add a booking…"
+msgstr "Ajouter une réservation…"
+
+msgid "New trip…"
+msgstr "Nouveau voyage…"
+
+msgid "New outing…"
+msgstr "Nouvelle sortie…"
+
+#, python-brace-format
+msgid "{title} was changed on another device; that version is kept."
+msgstr "{title} a été modifié sur un autre appareil ; cette version est conservée."
+
+#, python-brace-format
+msgid "{n} reservation was changed on another device; that version is kept."
+msgid_plural "{n} reservations were changed on another device; those versions are kept."
+msgstr[0] "{n} réservation a été modifiée sur un autre appareil ; cette version est conservée."
+msgstr[1] ""
+"{n} réservations ont été modifiées sur un autre appareil ; ces versions sont "
+"conservées."
+msgstr[2] ""
+"{n} réservations ont été modifiées sur un autre appareil ; ces versions sont "
+"conservées."
+
+msgid "This document is not on this device yet. It downloads when the server can be reached."
+msgstr ""
+"Ce document n'est pas encore sur cet appareil. Il se télécharge quand le serveur est "
+"joignable."
+
+msgid "Add…"
+msgstr "Ajouter…"
+
+msgid "Import a file"
+msgstr "Importer un fichier"
+
+#, python-brace-format
+msgid "The timetable says {times}"
+msgstr "Les horaires indiquent {times}"
+
+msgid "Use These Times"
+msgstr "Utiliser ces horaires"
+
+msgid "Not Now"
+msgstr "Pas maintenant"
+
+msgid "Times updated."
+msgstr "Horaires mis à jour."
+
+#, python-brace-format
+msgid "Timetable: {leaves}"
+msgstr "Horaires : {leaves}"
+
+#, python-brace-format
+msgid "Timetable: arrives {arrives}"
+msgstr "Horaires : arrivée {arrives}"
+
+#, python-brace-format
+msgid "Attached: {name}"
+msgstr "Joint : {name}"
+
+#, python-brace-format
+msgid "Added to another trip: {name}."
+msgstr "Ajouté à un autre voyage : {name}."
+
+msgid "Watched Folder"
+msgstr "Dossier surveillé"
+
+#, python-brace-format
+msgid "New ticket in {name}: {name2}"
+msgstr "Nouveau billet dans {name} : {name2}"
+
+msgid "Rename this trip…"
+msgstr "Renommer ce voyage…"
+
+msgid "Export this trip…"
+msgstr "Exporter ce voyage…"
+
+msgid "Show on a map…"
+msgstr "Afficher sur une carte…"
+
+msgid "Export all trips…"
+msgstr "Exporter tous les voyages…"
+
+msgid "About Escale"
+msgstr "À propos d'Escale"
+
+msgid "Main Menu"
+msgstr "Menu principal"
+
+msgid "Merge with previous trip"
+msgstr "Fusionner avec le voyage précédent"
+
+msgid "Merge with next trip"
+msgstr "Fusionner avec le voyage suivant"
+
+msgid "Split trip…"
+msgstr "Scinder le voyage…"
+
+msgid "Delete this trip…"
+msgstr "Supprimer ce voyage…"
+
+#, python-brace-format
+msgid "Planned {chosen_name} on {when}."
+msgstr "{chosen_name} prévu le {when}."
+
+#, python-brace-format
+msgid "{day} to {day2}"
+msgstr "{day} au {day2}"
+
+#, python-brace-format
+msgid "Planned {chosen_name}, {when}."
+msgstr "{chosen_name} prévu, {when}."
+
+#, python-brace-format
+msgid "Deleted {name}."
+msgstr "{name} supprimé."
+
+#, python-brace-format
+msgid "Delete {name}?"
+msgstr "Supprimer {name} ?"
+
+#, python-brace-format
+msgid "Its booking is deleted here and, at the next sync, from your calendar."
+msgid_plural "Its {n} bookings are deleted here and, at the next sync, from your calendar."
+msgstr[0] "Sa réservation est supprimée ici et, à la prochaine synchronisation, de votre agenda."
+msgstr[1] ""
+"Ses {n} réservations sont supprimées ici et, à la prochaine synchronisation, de votre"
+" agenda."
+msgstr[2] ""
+"Ses {n} réservations sont supprimées ici et, à la prochaine synchronisation, de votre"
+" agenda."
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Trips merged."
+msgstr "Voyages fusionnés."
+
+msgid "Trip split."
+msgstr "Voyage scindé."
+
+msgid "Move to Another Trip…"
+msgstr "Déplacer vers un autre voyage…"
+
+msgid "Find Another Connection…"
+msgstr "Trouver une autre correspondance…"
+
+msgid "Add Document…"
+msgstr "Ajouter un document…"
+
+msgid "Delete Booking…"
+msgstr "Supprimer la réservation…"
+
+msgid "Booking Menu"
+msgstr "Menu de la réservation"
+
+msgid "Connection added to the trip."
+msgstr "Correspondance ajoutée au voyage."
+
+#, python-brace-format
+msgid "Deleted {title}."
+msgstr "{title} supprimé."
+
+msgid "this traveller"
+msgstr "ce voyageur"
+
+#, python-brace-format
+msgid "Delete {title}?"
+msgstr "Supprimer {title} ?"
+
+msgid "It is deleted here and, at the next sync, from your calendar."
+msgstr "Elle est supprimée ici et, à la prochaine synchronisation, de votre agenda."
+
+#, python-brace-format
+msgid "Only {name}"
+msgstr "Seulement {name}"
+
+msgid "Everyone"
+msgstr "Tout le monde"
+
+#, python-brace-format
+msgid "Moved to {name}."
+msgstr "Déplacé vers {name}."
+
+msgid "No place of this trip has coordinates."
+msgstr "Aucun lieu de ce voyage n'a de coordonnées."
+
+msgid "Map saved: open it with your maps app."
+msgstr "Carte enregistrée : ouvrez-la avec votre app de cartes."
+
+#, python-brace-format
+msgid "Exported {n} trip."
+msgid_plural "Exported {n} trips."
+msgstr[0] "{n} voyage exporté."
+msgstr[1] "{n} voyages exportés."
+msgstr[2] "{n} voyages exportés."
+
+msgid "Export trips"
+msgstr "Exporter les voyages"
+
+msgid "Jump to"
+msgstr "Aller à"
+
+msgid "Jump to…"
+msgstr "Aller à…"
+
+msgid "This booking is no longer in Escale."
+msgstr "Cette réservation n'est plus dans Escale."
+
+#, python-brace-format
+msgid "today at {now}"
+msgstr "aujourd'hui à {now}"
+
+msgid ""
+"Nothing to forecast: no booking with coordinates in the next nine days among the "
+"trips on screen."
+msgstr ""
+"Rien à prévoir : aucune réservation avec des coordonnées dans les neuf prochains "
+"jours parmi les voyages affichés."
+
+#, python-brace-format
+msgid "Weather failed {when}: {e}"
+msgstr "Échec de la météo {when} : {e}"
+
+#, python-brace-format
+msgid "Updated {when}: {n} forecast."
+msgid_plural "Updated {when}: {n} forecasts."
+msgstr[0] "Mis à jour {when} : {n} prévision."
+msgstr[1] "Mis à jour {when} : {n} prévisions."
+msgstr[2] "Mis à jour {when} : {n} prévisions."
+
+#, python-brace-format
+msgid "{name} is no longer on your Nextcloud"
+msgstr "{name} n'est plus sur votre Nextcloud"
+
+#, python-brace-format
+msgid "Asking your Nextcloud to read {name}…"
+msgstr "Votre Nextcloud lit {name}…"
+
+#, python-brace-format
+msgid "Place added to {headline}"
+msgstr "Lieu ajouté à {headline}"
+
+#, python-brace-format
+msgid "Pass not updated: {problem}"
+msgstr "Carte non mise à jour : {problem}"
+
+msgid "Not asked yet: Refresh to ask Transitous"
+msgstr "Pas encore demandé : actualisez pour interroger Transitous"
+
+msgid "Nothing to refresh: live trains are off in Preferences"
+msgstr "Rien à actualiser : les trains en direct sont désactivés dans les Préférences"
+
+msgid "Nothing to refresh: no train or bus in this trip is followed live"
+msgstr "Rien à actualiser : aucun train ni bus de ce voyage n'est suivi en direct"
+
+msgid "Refresh live data"
+msgstr "Actualiser les données en direct"
+
+msgid "Arrived on time"
+msgstr "Arrivé à l'heure"
+
+#, python-brace-format
+msgid "{minutes} min late"
+msgstr "{minutes} min de retard"
+
+#, python-brace-format
+msgid "{value} min early"
+msgstr "{value} min d'avance"
+
+#, python-brace-format
+msgid "Arrived {at} · {late}"
+msgstr "Arrivé à {at} · {late}"
+
+#, python-brace-format
+msgid "Follow flight {headline}: {link}"
+msgstr "Suivre le vol {headline} : {link}"
+
+msgid "Could not open the document"
+msgstr "Impossible d'ouvrir le document"
+
+#, python-brace-format
+msgid "“{name}” in {city}"
+msgstr "« {name} » à {city}"
+
+msgid "Barcode added."
+msgstr "Code-barres ajouté."
+
+#, python-brace-format
+msgid "No barcode found in {name}."
+msgstr "Aucun code-barres trouvé dans {name}."
+
+msgid "No barcode found."
+msgstr "Aucun code-barres trouvé."
+
+#, python-brace-format
+msgid "No barcode found. {phone_codes}"
+msgstr "Aucun code-barres trouvé. {phone_codes}"
+
+msgid "Scan"
+msgstr "Scanner"
+
+msgid "Picture…"
+msgstr "Photo…"
+
+msgid "No barcode"
+msgstr "Pas de code-barres"
+
+#, python-brace-format
+msgid "Barcode: {value}"
+msgstr "Code-barres : {value}"
+
+msgid "Barcode"
+msgstr "Code-barres"
+
+msgid "Type the number, the date and the departure station first"
+msgstr "Saisissez d'abord le numéro, la date et la gare de départ"
+
+#, python-brace-format
+msgid "No {number} from {station} that day in Transitous"
+msgstr "Pas de {number} au départ de {station} ce jour-là dans Transitous"
+
+msgid "Look Up"
+msgstr "Rechercher"
+
+msgid "Where do you get off?"
+msgstr "Où descendez-vous ?"
+
+msgid "Type the place's name first"
+msgstr "Saisissez d'abord le nom du lieu"
+
+#, python-brace-format
+msgid "“{name}” in {town}"
+msgstr "« {name} » à {town}"
+
+msgid "Follow my flight"
+msgstr "Suivez mon vol"
+
+msgid "Could not share the link"
+msgstr "Impossible de partager le lien"
+
+msgid "Link copied"
+msgstr "Lien copié"
+
+msgid "Add a document"
+msgstr "Ajouter un document"
+
+#, python-brace-format
+msgid "Cannot read {name}: {value}"
+msgstr "Impossible de lire {name} : {value}"
+
+msgid "Already added."
+msgstr "Déjà ajouté."
+
+#, python-brace-format
+msgid "Added {name}."
+msgstr "{name} ajouté."
+
+msgid "Ticket"
+msgstr "Billet"
+
+msgid "Back to My trips"
+msgstr "Retour à Mes voyages"
+
+#, python-brace-format
+msgid "Back to {trip}"
+msgstr "Retour à {trip}"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Show the current ticket"
+msgstr "Afficher le billet en cours"
+
+#, python-brace-format
+msgid "{name} (seat {seat})"
+msgstr "{name} (siège {seat})"
+
+msgid "Whose ticket?"
+msgstr "Quel billet ?"
+
+msgid "Flights"
+msgstr "Vols"
+
+msgid "Trains"
+msgstr "Trains"
+
+msgid "Buses"
+msgstr "Bus"
+
+msgid "Ferries"
+msgstr "Ferries"
+
+msgid "Car rentals"
+msgstr "Locations de voiture"
+
+#, python-brace-format
+msgid ""
+"CO₂ is an estimate per passenger: the distance as the crow flies times an average per"
+" mode (g/km: flight {flight}, train {train}, bus {bus}, ferry {boat}, car {car}), the"
+" figures KDE Itinerary uses."
+msgstr ""
+"Le CO₂ est une estimation par passager : la distance à vol d'oiseau multipliée par "
+"une moyenne par mode (g/km : avion {flight}, train {train}, bus {bus}, ferry {boat}, "
+"voiture {car}), les valeurs qu'utilise KDE Itinerary."
+
+#, python-brace-format
+msgid "{number} kg"
+msgstr "{number} kg"
+
+#, python-brace-format
+msgid "{n} journey"
+msgid_plural "{n} journeys"
+msgstr[0] "{n} trajet"
+msgstr[1] "{n} trajets"
+msgstr[2] "{n} trajets"
+
+#, python-brace-format
+msgid "{journeys} · {number} km"
+msgstr "{journeys} · {number} km"
+
+#, python-brace-format
+msgid "{weight} CO₂"
+msgstr "{weight} de CO₂"
+
+msgid "All years"
+msgstr "Toutes les années"
+
+msgid "with a journey"
+msgstr "avec un trajet"
+
+msgid "Trips"
+msgstr "Voyages"
+
+msgid "Distance"
+msgstr "Distance"
+
+#, python-brace-format
+msgid "{number} km"
+msgstr "{number} km"
+
+msgid "as the crow flies"
+msgstr "à vol d'oiseau"
+
+msgid "CO₂"
+msgstr "CO₂"
+
+msgid "estimate"
+msgstr "estimation"
+
+msgid "Nights"
+msgstr "Nuits"
+
+msgid "in a stay"
+msgstr "dans un séjour"
+
+msgid "Countries"
+msgstr "Pays"
+
+msgid "BY MODE"
+msgstr "PAR MODE"
+
+#, python-brace-format
+msgid "{n} journey without coordinates: counted, with no distance."
+msgid_plural "{n} journeys without coordinates: counted, with no distance."
+msgstr[0] "{n} trajet sans coordonnées : compté, sans distance."
+msgstr[1] "{n} trajets sans coordonnées : comptés, sans distance."
+msgstr[2] "{n} trajets sans coordonnées : comptés, sans distance."
+
+msgid "Street"
+msgstr "Rue"
+
+msgid "Postal code"
+msgstr "Code postal"
+
+msgid "City"
+msgstr "Ville"
+
+msgid "Region"
+msgstr "Région"
+
+msgid "Country"
+msgstr "Pays"
+
+msgid "Latitude"
+msgstr "Latitude"
+
+msgid "Longitude"
+msgstr "Longitude"
+
+msgid "Check-in date"
+msgstr "Date d'arrivée"
+
+msgid "Check-in time"
+msgstr "Heure d'arrivée"
+
+msgid "Check-out date"
+msgstr "Date de départ"
+
+msgid "Check-out time"
+msgstr "Heure de départ"
+
+msgid "Room"
+msgstr "Chambre"
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Telephone"
+msgstr "Téléphone"
+
+msgid "E-mail"
+msgstr "Courriel"
+
+msgid "Website"
+msgstr "Site web"
+
+msgid "Ada Lovelace, Alan Turing"
+msgstr "Ada Lovelace, Alan Turing"
+
+msgid "Edit Stay"
+msgstr "Modifier le séjour"
+
+msgid "Check-in"
+msgstr "Arrivée"
+
+msgid "Check-out"
+msgstr "Départ"
+
+msgid "night"
+msgid_plural "nights"
+msgstr[0] "nuit"
+msgstr[1] "nuits"
+msgstr[2] "nuits"
+
+#, python-brace-format
+msgid "Manage booking on {site}"
+msgstr "Gérer la réservation sur {site}"
+
+msgid "Complete from OpenStreetMap"
+msgstr "Compléter depuis OpenStreetMap"
+
+#, python-brace-format
+msgid "Coach {coach}"
+msgstr "Voiture {coach}"
+
+#, python-brace-format
+msgid "Seat {number}"
+msgstr "Siège {number}"
+
+msgid "Ticket barcode"
+msgstr "Code-barres du billet"
+
+msgid "Shown from the copy on this device: no network needed."
+msgstr "Affiché depuis la copie sur cet appareil : pas besoin de réseau."
+
+msgid "Escale cannot draw this ticket's code yet."
+msgstr "Escale ne sait pas encore dessiner le code de ce billet."
+
+msgid "This booking has no barcode."
+msgstr "Cette réservation n'a pas de code-barres."
+
+msgid "Open the original document"
+msgstr "Ouvrir le document d'origine"
+
+msgid "Rental Car Pick-up"
+msgstr "Prise en charge de la voiture"
+
+msgid "Rental Car Drop-off"
+msgstr "Restitution de la voiture"
+
+#, python-brace-format
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#, python-brace-format
+msgid "leaves in {wait}"
+msgstr "part dans {wait}"
+
+#, python-brace-format
+msgid "drop-off in {wait}"
+msgstr "restitution dans {wait}"
+
+#, python-brace-format
+msgid "check-out in {wait}"
+msgstr "départ dans {wait}"
+
+#, python-brace-format
+msgid "check-in in {wait}"
+msgstr "arrivée dans {wait}"
+
+#, python-brace-format
+msgid "starts in {wait}"
+msgstr "commence dans {wait}"
+
+#, python-brace-format
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} jour"
+msgstr[1] "{n} jours"
+msgstr[2] "{n} jours"
+
+#, python-brace-format
+msgid "Platform {moved}"
+msgstr "Voie {moved}"
+
+#, python-brace-format
+msgid "Platform {value}"
+msgstr "Voie {value}"
+
+msgid "Planned"
+msgstr "Prévu"
+
+#, python-brace-format
+msgid "{n} traveller"
+msgid_plural "{n} travellers"
+msgstr[0] "{n} voyageur"
+msgstr[1] "{n} voyageurs"
+msgstr[2] "{n} voyageurs"
+
+#, python-brace-format
+msgid "Coach {coach} · Seat {number}"
+msgstr "Voiture {coach} · Siège {number}"
+
+#, python-brace-format
+msgid "Class {seat_class}"
+msgstr "Classe {seat_class}"
+
+#, python-brace-format
+msgid "{n} night"
+msgid_plural "{n} nights"
+msgstr[0] "{n} nuit"
+msgstr[1] "{n} nuits"
+msgstr[2] "{n} nuits"
+
+msgid "Confirmed"
+msgstr "Confirmé"
+
+#, python-brace-format
+msgid "{day} to {day2} · planned"
+msgstr "{day} au {day2} · prévu"
+
+#, python-brace-format
+msgid "{day} · planned, all day"
+msgstr "{day} · prévu, toute la journée"
+
+#, python-brace-format
+msgid "Drop-off: {day} · {dropoff}"
+msgstr "Restitution : {day} · {dropoff}"
+
+msgid "Replaced"
+msgstr "Remplacé"
+
+msgid "Find another connection…"
+msgstr "Trouver une autre correspondance…"
+
+msgid "Forecast from MET Norway"
+msgstr "Prévisions de MET Norway"
+
+msgid "Cancelled by the operator (Transitous)"
+msgstr "Supprimé par l'exploitant (Transitous)"
+
+msgid "CANCELLED"
+msgstr "SUPPRIMÉ"
+
+msgid "NEXT · "
+msgstr "SUIVANT · "
+
+msgid "now"
+msgstr "maintenant"
+
+#, python-brace-format
+msgid "Connection of {duration} at {name}"
+msgstr "Correspondance de {duration} à {name}"
+
+msgid "Platform"
+msgstr "Voie"
+
+msgid "Stop name"
+msgstr "Nom de l'arrêt"
+
+msgid "Station name"
+msgstr "Nom de la gare"
+
+msgid "Terminal name"
+msgstr "Nom du terminal"
+
+msgid "Departure stop address"
+msgstr "Adresse de l'arrêt de départ"
+
+msgid "Arrival stop address"
+msgstr "Adresse de l'arrêt d'arrivée"
+
+msgid "Departure station address"
+msgstr "Adresse de la gare de départ"
+
+msgid "Arrival station address"
+msgstr "Adresse de la gare d'arrivée"
+
+msgid "Departure terminal address"
+msgstr "Adresse du terminal de départ"
+
+msgid "Arrival terminal address"
+msgstr "Adresse du terminal d'arrivée"
+
+msgid "Edit Bus"
+msgstr "Modifier le bus"
+
+msgid "Bus number"
+msgstr "Numéro de bus"
+
+msgid "Edit Train"
+msgstr "Modifier le train"
+
+msgid "Train number"
+msgstr "Numéro de train"
+
+msgid "Coach"
+msgstr "Voiture"
+
+msgid "Class"
+msgstr "Classe"
+
+msgid "Edit Ferry"
+msgstr "Modifier le ferry"
+
+msgid "Live"
+msgstr "En direct"
+
+msgid "Pass updates: newer versions come from the issuer"
+msgstr "Mises à jour de la carte : les nouvelles versions viennent de l'émetteur"
+
+#, python-brace-format
+msgid "Terminal {terminal}"
+msgstr "Terminal {terminal}"
+
+msgid "Cancelled, replaced by another connection"
+msgstr "Supprimé, remplacé par une autre correspondance"
+
+msgid "Planned: no ticket yet"
+msgstr "Prévu : pas encore de billet"
+
+msgid "Stops"
+msgstr "Arrêts"
+
+msgid "Ignore for This Trip"
+msgstr "Ignorer pour ce voyage"
+
+msgid "Ignore Always"
+msgstr "Toujours ignorer"
+
+#, python-brace-format
+msgid "Updated by {issuer}"
+msgstr "Mis à jour par {issuer}"
+
+msgid "Updated by the issuer"
+msgstr "Mis à jour par l'émetteur"
+
+#, python-brace-format
+msgid "{long_day} · time not known"
+msgstr "{long_day} · heure inconnue"
+
+msgid "Live data"
+msgstr "Données en direct"
+
+msgid "Move to Another Trip"
+msgstr "Déplacer vers un autre voyage"
+
+msgid "The new trip starts with the booking you choose."
+msgstr "Le nouveau voyage commence par la réservation que vous choisissez."
+
+msgid "Split Trip"
+msgstr "Scinder le voyage"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "Outings"
+msgstr "Sorties"
+
+#, python-brace-format
+msgid "{date_range} · from {hour}:{minute}"
+msgstr "{date_range} · à partir de {hour}:{minute}"
+
+#, python-brace-format
+msgid "{n} place"
+msgid_plural "{n} places"
+msgstr[0] "{n} lieu"
+msgstr[1] "{n} lieux"
+msgstr[2] "{n} lieux"
+
+#, python-brace-format
+msgid "{n} segment"
+msgid_plural "{n} segments"
+msgstr[0] "{n} étape"
+msgstr[1] "{n} étapes"
+msgstr[2] "{n} étapes"
+
+msgid "Search…"
+msgstr "Rechercher…"
+
+msgid "No trip matches."
+msgstr "Aucun voyage ne correspond."
+
+msgid "Without a date"
+msgstr "Sans date"
+
+msgid "Bookings Escale cannot put on a day: give them a date or delete them."
+msgstr ""
+"Réservations qu'Escale ne peut placer sur aucun jour : donnez-leur une date ou "
+"supprimez-les."
+
+msgid "Open a booking to give it a date, or to delete it."
+msgstr "Ouvrez une réservation pour lui donner une date, ou pour la supprimer."
+
+msgid "Entrance date"
+msgstr "Date d'ouverture des portes"
+
+msgid "Entrance time"
+msgstr "Heure d'ouverture des portes"
+
+msgid "Start date"
+msgstr "Date de début"
+
+msgid "Start time"
+msgstr "Heure de début"
+
+msgid "End date"
+msgstr "Date de fin"
+
+msgid "End time"
+msgstr "Heure de fin"
+
+msgid "Edit Event"
+msgstr "Modifier l'événement"
+
+msgid "Entrance"
+msgstr "Ouverture des portes"
+
+msgid "Start"
+msgstr "Début"
+
+msgid "End"
+msgstr "Fin"
+
+msgid "Venue"
+msgstr "Lieu"
+
+msgid "Venue address"
+msgstr "Adresse du lieu"
+
+msgid "Edit Restaurant"
+msgstr "Modifier le restaurant"
+
+msgid "Reservation"
+msgstr "Réservation"
+
+msgid "Party size"
+msgstr "Nombre de personnes"
+
+msgid "Welcome to Escale"
+msgstr "Bienvenue dans Escale"
+
+msgid ""
+"Your tickets and bookings, in one timeline. Sync them with your Nextcloud, or keep "
+"them on this device: nothing leaves it unless you choose."
+msgstr ""
+"Vos billets et réservations, sur une seule frise. Synchronisez-les avec votre "
+"Nextcloud, ou gardez-les sur cet appareil : rien n'en sort sans votre accord."
+
+msgid "Connect Nextcloud…"
+msgstr "Connecter Nextcloud…"
+
+msgid "Use Without Sync"
+msgstr "Utiliser sans synchronisation"
+

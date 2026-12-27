@@ -19,6 +19,7 @@ what Escale showed before; English and French read the same either way.
 from __future__ import annotations
 
 import gettext
+from collections.abc import Iterable
 from datetime import date, datetime
 from pathlib import Path
 
@@ -46,6 +47,23 @@ def use(language: str | None) -> None:
         LANGUAGE = language
     except (UnknownLocaleError, ValueError):
         LANGUAGE = "en_GB"
+
+
+def languages() -> list[str]:
+    """The languages Escale has a catalogue for, English first (it needs none)."""
+    found = sorted(p.parent.parent.name for p in LOCALES.glob("*/LC_MESSAGES/escale.mo"))
+    return ["en", *found]
+
+
+def pick(preferred: Iterable[str]) -> str | None:
+    """The first of the system's ``preferred`` languages (``fr_FR``, ``fr-BE``, ``de``…)
+    that Escale speaks; ``None`` (English) when none (S094c)."""
+    have = set(languages())
+    for code in preferred:
+        language = code.replace("-", "_").split("_")[0].lower()
+        if language in have:
+            return None if language == "en" else language
+    return None
 
 
 def tr(message: str) -> str:

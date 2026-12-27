@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.110.0] - 2026-12-27
+
+### Added
+
+- Escale in French: it follows the system's language (Linux and Android), dates written
+  as French writes them; a first full translation, to be reviewed on Weblate. Any
+  other language stays English (S094c).
+
+### Changed
+
+- The header's view switcher and My trips' filter are a little wider, for longer
+  labels; the Android build keeps only the shipped languages' date data (under 1 MB of
+  32 MB).
+
 ## [0.109.3] - 2026-12-27
 
 ### Changed
@@ -1372,7 +1386,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.109.3...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.110.0...HEAD
+[0.110.0]: https://github.com/jaegerbobomb/escale/compare/v0.109.3...v0.110.0
 [0.109.3]: https://github.com/jaegerbobomb/escale/compare/v0.109.2...v0.109.3
 [0.109.2]: https://github.com/jaegerbobomb/escale/compare/v0.109.1...v0.109.2
 [0.109.1]: https://github.com/jaegerbobomb/escale/compare/v0.109.0...v0.109.1

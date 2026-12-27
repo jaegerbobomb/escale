@@ -697,6 +697,8 @@ class Shell:
             allow_empty_selection=False,
             allow_multiple_selection=False,
             show_selected_icon=False,
+            # room for longer labels than English's ("Mes voyages", "Statistiques", S094c)
+            style=ft.ButtonStyle(padding=ft.Padding.symmetric(horizontal=10)),
             on_change=self._on_switcher_change,
         )
         self.bottom_bar = ft.NavigationBar(
@@ -3615,6 +3617,8 @@ class Shell:
         wide = self.layout == Layout.WIDE
         in_detail = shown is not None and self.detail is not None
         if wide:
+            # wide enough for longer labels than English's (S094c); the bar has room
+            self.switcher.width = min(520, (self.width or 1000) - 460)
             self.appbar.title = self.switcher
             add: ft.Control = self.add_button
             navigation_bar = None
@@ -3822,6 +3826,15 @@ class Shell:
 
     async def _on_import(self, _: Any) -> None:
         await self.start_import()
+
+    def retranslate(self) -> None:
+        """The system's language changed (S094c): the tabs' labels, then the page."""
+        for segment, spec in zip(self.switcher.segments, TABS, strict=True):
+            segment.label = ft.Text(tr(spec.label))
+        for destination, spec in zip(self.bottom_bar.destinations, TABS, strict=True):
+            destination.label = tr(spec.label)
+        self._apply()
+        self._update()
 
     def _on_resize(self, e: ft.PageResizeEvent) -> None:
         self.resize(e.width)
