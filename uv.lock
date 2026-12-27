@@ -118,6 +118,15 @@ wheels = [
 ]
 
 [[package]]
+name = "babel"
+version = "2.19.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/44/744169ce3677a541439bc9506ef08bd85674e9d6e3895ebe5a87ff65fb7a/babel-2.19.0.tar.gz", hash = "sha256:fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27", size = 10695455, upload-time = "2026-11-24T20:14:32.427Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/3b/ddf4b07be846bfa361683729b5948c9c61a87fbdf09e69540d8e586bb7c5/babel-2.19.0-py3-none-any.whl", hash = "sha256:6d49734aed1d595b2c065d012174df8c83964692f26fc461702281634dd7555b", size = 10983582, upload-time = "2026-11-24T20:14:30.163Z" },
+]
+
+[[package]]
 name = "caldav"
 version = "3.7.0"
 source = { registry = "https://pypi.org/simple" }
@@ -428,9 +437,10 @@ wheels = [
 
 [[package]]
 name = "escale-core"
-version = "0.109.0"
+version = "0.109.1"
 source = { editable = "packages/escale-core" }
 dependencies = [
+    { name = "babel" },
     { name = "caldav" },
     { name = "icalendar" },
     { name = "jeepney", marker = "sys_platform == 'linux'" },
@@ -446,6 +456,7 @@ barcodes = [
 
 [package.metadata]
 requires-dist = [
+    { name = "babel", specifier = ">=2.17" },
     { name = "caldav", specifier = ">=3.7,<4" },
     { name = "icalendar", specifier = ">=6.1" },
     { name = "jeepney", marker = "sys_platform == 'linux'", specifier = ">=0.9" },
@@ -458,7 +469,7 @@ provides-extras = ["barcodes"]
 
 [[package]]
 name = "escale-flet"
-version = "0.109.0"
+version = "0.109.1"
 source = { editable = "packages/escale-flet" }
 dependencies = [
     { name = "aztec-code-generator" },
@@ -498,7 +509,7 @@ provides-extras = ["desktop", "web"]
 
 [[package]]
 name = "escale-workspace"
-version = "0.109.0"
+version = "0.109.1"
 source = { virtual = "." }
 
 [package.dev-dependencies]

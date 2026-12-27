@@ -11,6 +11,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.countries import country_name
 from escale_core.extraction import ExtractedReservation
 from escale_core.osm import Candidate
@@ -143,7 +144,7 @@ KINDS = {
 
 def _when(r: ExtractedReservation) -> str:
     found = span(r)
-    return f"{found[0]:%a %-d %b · %H:%M}" if found is not None else ""
+    return f"{i18n.day(found[0])} · {found[0]:%H:%M}" if found is not None else ""
 
 
 def bookings_sheet(

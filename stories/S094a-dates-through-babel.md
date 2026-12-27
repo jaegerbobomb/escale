@@ -3,8 +3,7 @@ id: S094a
 title: "Dates written by one module"
 epic: comfort
 depends_on: []
-status: todo
-estimate: S
+status: done
 bdd: false
 adr: [17]
 updated: "2026-12-27"
@@ -37,3 +36,12 @@ updated: "2026-12-27"
 
 - 2026-12-27 (proposed): first step of S094's split, after investigation #173 (ADR-0017).
 - 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").
+- 2026-12-27 (done): `escale_core.i18n` (`day`, `long_day`, `day_month`,
+  `day_long_month`, `full_date`, `date_range`) on Babel's `format_skeleton`. A date with
+  its year and a range are put together there rather than taken whole from CLDR, whose
+  British forms differ slightly ("Wed, 8 Jul 2026", "8 – 10 Jul 2026"); English and
+  French read the same either way. Times stay `%H:%M` (24-hour in English and French):
+  through the module when a language needs otherwise. Checked: the existing tests still
+  pass unchanged, and 36 captures (trip, import sheet, stay, connections, passes, a pass;
+  three widths, light and dark) are identical to the pixel before and after. Babel adds
+  about 11 MB to the APK until S094c keeps only the shipped languages' data.

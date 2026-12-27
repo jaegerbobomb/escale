@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.extraction import ExtractedReservation, Stop
 from escale_core.outings import PENDING
 from escale_core.pass_changes import PassChange
@@ -356,10 +357,12 @@ def transport_body(
     if changed is not None:
         body.append(pass_change_chips(changed))
         by = f"Updated by {changed.issuer}" if changed.issuer else "Updated by the issuer"
-        booking.append(fact(ft.Icons.UPDATE, by, f"{changed.at.astimezone():%a %-d %b · %H:%M}"))
+        at = changed.at.astimezone()
+        booking.append(fact(ft.Icons.UPDATE, by, f"{i18n.day(at)} · {at:%H:%M}"))
     day = day_only(r)
     if day is not None:  # known only by its day (S080)
-        booking.append(fact(ft.Icons.EVENT_OUTLINED, "Day", f"{day:%a %-d %b %Y} · time not known"))
+        known = f"{i18n.long_day(day)} · time not known"
+        booking.append(fact(ft.Icons.EVENT_OUTLINED, "Day", known))
     if tracking is not None:
         icon = ft.Icons.SENSORS if tracking in (LIVE, PASS_FOLLOWED) else ft.Icons.SENSORS_OFF
         booking.append(fact(icon, "Live data", tracking))

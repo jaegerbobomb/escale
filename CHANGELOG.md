@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.109.1] - 2026-12-27
+
+### Changed
+
+- Every date Escale shows is written by one module, `escale_core.i18n`, with Babel's
+  CLDR data (BSD-3-Clause), ready for other languages; what the screens show does not
+  change (S094a, ADR-0017).
+
 ## [0.109.0] - 2026-12-27
 
 ### Added
@@ -1343,7 +1351,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.109.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.109.1...HEAD
+[0.109.1]: https://github.com/jaegerbobomb/escale/compare/v0.109.0...v0.109.1
 [0.109.0]: https://github.com/jaegerbobomb/escale/compare/v0.108.0...v0.109.0
 [0.108.0]: https://github.com/jaegerbobomb/escale/compare/v0.107.0...v0.108.0
 [0.107.0]: https://github.com/jaegerbobomb/escale/compare/v0.106.0...v0.107.0

@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import flet as ft
 
-from escale_core import flight_edit, stays, transit_edit, venue_edit
+from escale_core import flight_edit, i18n, stays, transit_edit, venue_edit
 from escale_core.account import Account
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.attach import attach
@@ -1663,7 +1663,7 @@ class Shell:
             self._apply()
             self._update()
             if self._page is not None:
-                when = f"{chosen_day:%a} {chosen_day.day} {chosen_day:%b}"
+                when = i18n.day(chosen_day)
                 self._page.show_dialog(toast(f"Planned {chosen_name} on {when}.", self.width))
             await self._synced()
 
@@ -1689,7 +1689,7 @@ class Shell:
             self._apply()
             self._update()
             if self._page is not None:
-                when = f"{begins:%a} {begins.day} {begins:%b} to {ends:%a} {ends.day} {ends:%b}"
+                when = f"{i18n.day(begins)} to {i18n.day(ends)}"
                 self._page.show_dialog(toast(f"Planned {chosen_name}, {when}.", self.width))
             await self._synced()
 

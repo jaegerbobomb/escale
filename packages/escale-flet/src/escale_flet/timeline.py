@@ -13,6 +13,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.batches import batch_of, firsts
 from escale_core.clocks import ClockChange, clock_changes
 from escale_core.countries import BorderCrossing, Country, border_crossings
@@ -31,8 +32,6 @@ from escale_core.weather import DayWeather
 from escale_flet.import_sheet import headline, travellers
 from escale_flet.theme import ON_OUTING_BAND, OUTING, OUTING_BAND
 
-_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 _TRANSPORT = {"TrainReservation", "FlightReservation", "BusReservation", "BoatReservation"}
 _PLANNED = {"TrainReservation", "BusReservation"}
 """What a journey planner can replace (S042a)."""
@@ -88,11 +87,7 @@ def _m(value: object) -> Mapping[str, Any]:
 
 def date_range(start: datetime, end: datetime) -> str:
     """``8–10 Jul 2026``, ``30 Jun – 2 Jul 2026``, ``8 Jul 2026``."""
-    if start.date() == end.date():
-        return f"{start.day} {_MONTHS[start.month - 1]} {start.year}"
-    if (start.month, start.year) == (end.month, end.year):
-        return f"{start.day}–{end.day} {_MONTHS[end.month - 1]} {end.year}"
-    return f"{start.day} {_MONTHS[start.month - 1]} – {end.day} {_MONTHS[end.month - 1]} {end.year}"
+    return i18n.date_range(start, end)
 
 
 def duration(delta: timedelta) -> str:
@@ -112,7 +107,7 @@ def wait_text(delta: timedelta) -> str:
 
 
 def _day(moment: datetime) -> str:
-    return f"{_DAYS[moment.weekday()]} {moment.day} {_MONTHS[moment.month - 1]}"
+    return i18n.day(moment)
 
 
 def day_label(moment: datetime) -> str:

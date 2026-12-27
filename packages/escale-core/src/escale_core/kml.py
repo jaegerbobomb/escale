@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
+from escale_core import i18n
 from escale_core.clocks import places
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import coordinates
@@ -45,7 +46,7 @@ def _place_name(place: Mapping[str, Any]) -> str:
 
 
 def _when(moment: datetime) -> str:
-    return f"{moment:%a} {moment.day} {moment:%b} {moment:%H:%M}"
+    return f"{i18n.day(moment)} {moment:%H:%M}"
 
 
 def trip_kml(trip: Trip) -> bytes | None:

@@ -12,6 +12,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.connections import Alternatives, Journey, Query
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
@@ -28,12 +29,10 @@ SAID = {
 }
 """What the sheet says instead of journeys, by ``Alternatives.reason``."""
 NONE_FOUND = "No other connection found from {after}."
-_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def _day(moment: datetime) -> str:
-    return f"{_DAYS[moment.weekday()]} {moment.day} {_MONTHS[moment.month - 1]}"
+    return i18n.day(moment)
 
 
 def _dim(text: str) -> ft.Text:

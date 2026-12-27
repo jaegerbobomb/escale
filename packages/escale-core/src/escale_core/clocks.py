@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from escale_core import i18n
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime
 
@@ -190,7 +191,7 @@ def _dst_text(zone: ZoneInfo, at: datetime) -> str:
     # the local time the clocks show when they change: 03:00 in autumn, 02:00 in spring
     just_before = (at.astimezone(UTC) - timedelta(minutes=1)).astimezone(zone)
     when = just_before.replace(tzinfo=None) + timedelta(minutes=1)
-    day = f"{when:%a} {when.day} {when:%b}, {when:%H:%M}"
+    day = f"{i18n.day(when)}, {when:%H:%M}"
     return f"Clocks go {way} {_amount(after - before)} · {day}"
 
 
