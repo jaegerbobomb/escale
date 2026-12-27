@@ -13,6 +13,7 @@ from pathlib import Path
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.account import Account
 from escale_core.adapters.freedesktop_notifier import FreedesktopNotifier
 from escale_core.adapters.kitinerary_cli import KitineraryCli
@@ -180,6 +181,9 @@ async def restore_account(page: ft.Page, account: Account) -> None:
 
 async def main(page: ft.Page, opened: Path | None = None) -> None:
     """The app; ``opened`` is a file given on the command line ("Open with", S025a)."""
+    if os.environ.get("ESCALE_LOCALES"):  # a catalogue folder of one's own (S094b)
+        i18n.LOCALES = Path(os.environ["ESCALE_LOCALES"])
+    i18n.use(os.environ.get("ESCALE_LANGUAGE"))  # a language forced; S094c reads the system's
     if demo.enabled():
         await demo.run(page)
         return

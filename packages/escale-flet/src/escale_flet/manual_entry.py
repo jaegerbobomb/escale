@@ -13,20 +13,21 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import N_, tr
 from escale_flet.editor import WIDTH
 from escale_flet.theme import clear_of_system_bars
 
 KINDS: tuple[tuple[str, str, ft.IconData, bool], ...] = (
-    ("stay", "Stay", ft.Icons.HOTEL_OUTLINED, True),
-    ("flight", "Flight", ft.Icons.FLIGHT_OUTLINED, True),  # S029b
-    ("train", "Train", ft.Icons.TRAIN_OUTLINED, True),  # S012
-    ("bus", "Bus", ft.Icons.DIRECTIONS_BUS_OUTLINED, True),  # S030
-    ("ferry", "Ferry", ft.Icons.DIRECTIONS_BOAT_OUTLINED, True),  # S030
-    ("event", "Event", ft.Icons.LOCAL_ACTIVITY_OUTLINED, True),  # S031a
-    ("restaurant", "Restaurant", ft.Icons.RESTAURANT_OUTLINED, True),  # S031a
+    ("stay", N_("Stay"), ft.Icons.HOTEL_OUTLINED, True),
+    ("flight", N_("Flight"), ft.Icons.FLIGHT_OUTLINED, True),  # S029b
+    ("train", N_("Train"), ft.Icons.TRAIN_OUTLINED, True),  # S012
+    ("bus", N_("Bus"), ft.Icons.DIRECTIONS_BUS_OUTLINED, True),  # S030
+    ("ferry", N_("Ferry"), ft.Icons.DIRECTIONS_BOAT_OUTLINED, True),  # S030
+    ("event", N_("Event"), ft.Icons.LOCAL_ACTIVITY_OUTLINED, True),  # S031a
+    ("restaurant", N_("Restaurant"), ft.Icons.RESTAURANT_OUTLINED, True),  # S031a
 )
 """Key, label, icon, and whether its editor exists."""
-TITLE = "Add Manually"
+TITLE = N_("Add Manually")
 
 
 def _row(key: str, label: str, icon: ft.IconData, enabled: bool, on_pick: Any) -> ft.Control:
@@ -51,7 +52,7 @@ def kind_chooser(
     for key, label, icon, enabled in KINDS:
         if rows:
             rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
-        rows.append(_row(key, label, icon, enabled, on_pick))
+        rows.append(_row(key, tr(label), icon, enabled, on_pick))
     boxed = ft.Container(
         ft.Column(rows, spacing=0, tight=True),
         bgcolor=ft.Colors.SURFACE_CONTAINER,
@@ -60,9 +61,9 @@ def kind_chooser(
     )
     header = ft.Row(
         [
-            ft.TextButton("Cancel", on_click=on_cancel),
+            ft.TextButton(tr("Cancel"), on_click=on_cancel),
             ft.Text(
-                TITLE,
+                tr(TITLE),
                 size=17,
                 weight=ft.FontWeight.W_700,
                 expand=True,

@@ -8,20 +8,21 @@ from typing import Any
 import flet as ft
 
 from escale_core.barcodes import Found
+from escale_core.i18n import N_, ngettext, tr
 from escale_flet.import_sheet import _sheet
 
 KIND = {
-    "qr": "QR code",
-    "aztec": "Aztec code",
-    "pdf417": "PDF417 code",
-    "code128": "Code 128",
-    "datamatrix": "Data Matrix code",
+    "qr": N_("QR code"),
+    "aztec": N_("Aztec code"),
+    "pdf417": N_("PDF417 code"),
+    "code128": N_("Code 128"),
+    "datamatrix": N_("Data Matrix code"),
 }
 
 
 def _content(found: Found) -> str:
     if found.text is None:
-        return f"Binary content, {len(found.data)} bytes"
+        return tr("Binary content, {n} bytes").format(n=len(found.data))
     return found.text if len(found.text) <= 48 else found.text[:47] + "…"
 
 
@@ -41,7 +42,7 @@ def barcodes_sheet(
     rows: list[ft.Control] = [
         ft.ListTile(
             leading=ft.Icon(ft.Icons.QR_CODE_2),
-            title=ft.Text(KIND[f.kind]),
+            title=ft.Text(tr(KIND[f.kind])),
             subtitle=ft.Text(_content(f), max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
             on_click=picked(f),
             data={"barcode": i},
@@ -49,9 +50,9 @@ def barcodes_sheet(
         for i, f in enumerate(found)
     ]
     return _sheet(
-        f"{len(found)} barcodes found",
+        ngettext("{n} barcode found", "{n} barcodes found", len(found)).format(n=len(found)),
         [
-            ft.Text("Choose the ticket's code.", color=ft.Colors.ON_SURFACE_VARIANT),
+            ft.Text(tr("Choose the ticket's code."), color=ft.Colors.ON_SURFACE_VARIANT),
             ft.Container(
                 ft.Column(rows, spacing=0, tight=True),
                 bgcolor=ft.Colors.SURFACE_CONTAINER,
@@ -59,5 +60,5 @@ def barcodes_sheet(
                 border_radius=12,
             ),
         ],
-        [ft.TextButton("Cancel", on_click=on_cancel)],
+        [ft.TextButton(tr("Cancel"), on_click=on_cancel)],
     )

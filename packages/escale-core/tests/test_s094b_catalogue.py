@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 from collections.abc import Iterator
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -55,5 +56,6 @@ def test_an_unknown_language_falls_back_to_english() -> None:
     i18n.use("zz")
     try:
         assert i18n.tr("Your train") == "Your train"
+        assert i18n.day(datetime(2026, 7, 8)) == "Wed 8 Jul", "dates too"
     finally:
         i18n.use(None)

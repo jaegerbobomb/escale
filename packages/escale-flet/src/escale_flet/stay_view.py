@@ -17,6 +17,7 @@ import flet as ft
 
 from escale_core import i18n
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import ngettext, tr
 from escale_core.stays import address, cancelled, contact, manage_link
 from escale_core.trips import span
 from escale_flet.import_sheet import travellers
@@ -96,7 +97,7 @@ def _identity(r: ExtractedReservation, titled: bool = True) -> ft.Control:
                     *(
                         [
                             ft.Text(
-                                name if isinstance(name, str) else "Stay",
+                                name if isinstance(name, str) else tr("Stay"),
                                 size=22,
                                 weight=ft.FontWeight.W_700,
                             )
@@ -149,9 +150,9 @@ def _strip(start: datetime, end: datetime) -> ft.Control:
     return card(
         ft.Row(
             [
-                _moment("Check-in", start),
+                _moment(tr("Check-in"), start),
                 separator,
-                _moment("Check-out", end),
+                _moment(tr("Check-out"), end),
                 separator,
                 ft.Container(
                     ft.Column(
@@ -163,7 +164,7 @@ def _strip(start: datetime, end: datetime) -> ft.Control:
                                 color=ft.Colors.PRIMARY,
                             ),
                             ft.Text(
-                                "night" if nights == 1 else "nights",
+                                ngettext("night", "nights", nights),
                                 size=11.5,
                                 weight=ft.FontWeight.W_700,
                                 color=ft.Colors.PRIMARY,
@@ -237,28 +238,28 @@ def stay_body(
     booking: list[ft.Control] = []
     if r.reference:
         booking.append(
-            fact(ft.Icons.CONFIRMATION_NUMBER_OUTLINED, "Booking reference", r.reference)
+            fact(ft.Icons.CONFIRMATION_NUMBER_OUTLINED, tr("Booking reference"), r.reference)
         )
     room = r.raw.get("lodgingUnitDescription")
     if isinstance(room, str) and room.strip():
-        booking.append(fact(ft.Icons.BED_OUTLINED, "Room", room.strip()))
+        booking.append(fact(ft.Icons.BED_OUTLINED, tr("Room"), room.strip()))
     names = travellers(r)
     if names:
-        booking.append(fact(ft.Icons.PERSON_OUTLINE, "Travellers", ", ".join(names)))
+        booking.append(fact(ft.Icons.PERSON_OUTLINE, tr("Travellers"), ", ".join(names)))
     if cancelled(r):
-        booking.append(fact(ft.Icons.EVENT_BUSY_OUTLINED, "Status", "Cancelled"))
+        booking.append(fact(ft.Icons.EVENT_BUSY_OUTLINED, tr("Status"), tr("Cancelled")))
     if booking:
         body.append(facts(booking))
     c = contact(r)
     links = [
         (
             ft.Icons.CALL_OUTLINED,
-            "Telephone",
+            tr("Telephone"),
             c.telephone,
             f"tel:{re.sub(r'[^0-9+]', '', c.telephone or '')}",
         ),
-        (ft.Icons.MAIL_OUTLINE, "E-mail", c.email, f"mailto:{c.email}"),
-        (ft.Icons.LANGUAGE, "Website", c.website, c.website or ""),
+        (ft.Icons.MAIL_OUTLINE, tr("E-mail"), c.email, f"mailto:{c.email}"),
+        (ft.Icons.LANGUAGE, tr("Website"), c.website, c.website or ""),
     ]
     reach = [
         fact(icon, label, value, opens(open_url, link) if open_url else None)
@@ -270,15 +271,22 @@ def stay_body(
     manage = manage_link(r)
     if open_url is not None and manage is not None:
         body.append(
-            ft.Row([primary(f"Manage booking on {manage.site}", opens(open_url, manage.url))])
+            ft.Row(
+                [
+                    primary(
+                        tr("Manage booking on {site}").format(site=manage.site),
+                        opens(open_url, manage.url),
+                    )
+                ]
+            )
         )
     rows: list[tuple[ft.IconData, str, Action]] = []
     if on_complete is not None:  # S023a
-        rows.append((ft.Icons.TRAVEL_EXPLORE, "Complete from OpenStreetMap", on_complete))
+        rows.append((ft.Icons.TRAVEL_EXPLORE, tr("Complete from OpenStreetMap"), on_complete))
     if on_map is not None:
-        rows.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
+        rows.append((ft.Icons.MAP_OUTLINED, tr("Open in a map app"), on_map))
     if on_document is not None:
-        rows.append((ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document))
+        rows.append((ft.Icons.DESCRIPTION_OUTLINED, tr("Booking document"), on_document))
     rows += [(ft.Icons.ATTACH_FILE, name, opener) for name, opener in documents]  # S088
     if rows:
         body.append(action_rows(rows))

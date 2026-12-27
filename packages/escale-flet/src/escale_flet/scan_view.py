@@ -15,13 +15,14 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import N_, tr
 from escale_flet.import_sheet import _sheet
 
 PREVIEW_HEIGHT = 320
 """The preview's height when the window's is not known."""
-PHONE_CODES = (
-    "On a phone Escale reads QR codes and Code 128; Aztec and PDF417 codes are read by "
-    "Escale on Linux."
+PHONE_CODES = N_(
+    "On a phone Escale reads QR codes and Code 128; Aztec and PDF417 codes are "
+    "read by Escale on Linux."
 )
 
 
@@ -48,10 +49,10 @@ def scan_sheet(
     """The camera's preview and "Take picture"; the sheet may grow past half the
     window's height, the preview taking about half of it."""
     sheet = _sheet(
-        "Scan barcode",
+        tr("Scan barcode"),
         [
             ft.Text(
-                "Fill the frame with the ticket's code, then take the picture.",
+                tr("Fill the frame with the ticket's code, then take the picture."),
                 color=ft.Colors.ON_SURFACE_VARIANT,
             ),
             ft.Container(
@@ -64,9 +65,12 @@ def scan_sheet(
             ),
         ],
         [
-            ft.TextButton("Cancel", on_click=on_cancel),
+            ft.TextButton(tr("Cancel"), on_click=on_cancel),
             ft.FilledButton(
-                "Take picture", icon=ft.Icons.PHOTO_CAMERA, on_click=on_take, data={"take": True}
+                tr("Take picture"),
+                icon=ft.Icons.PHOTO_CAMERA,
+                on_click=on_take,
+                data={"take": True},
             ),
         ],
     )
@@ -85,16 +89,18 @@ def refused_sheet(
 ) -> ft.BottomSheet:
     """The camera was refused: say why it is needed, and offer a picture instead."""
     return _sheet(
-        "Camera needed",
+        tr("Camera needed"),
         [
             ft.Text(
-                "Escale needs the camera to scan a barcode. Allow it in the phone's "
-                "settings, or pick a picture of the ticket instead."
+                tr(
+                    "Escale needs the camera to scan a barcode. Allow it in the phone's settings, "
+                    "or pick a picture of the ticket instead."
+                )
             )
         ],
         [
-            ft.TextButton("Close", on_click=on_close),
-            ft.FilledButton("Pick a picture…", on_click=on_pick, data={"pick_picture": True}),
+            ft.TextButton(tr("Close"), on_click=on_close),
+            ft.FilledButton(tr("Pick a picture…"), on_click=on_pick, data={"pick_picture": True}),
         ],
     )
 
@@ -139,7 +145,7 @@ async def take_with_camera(page: ft.Page) -> bytes | None:
                 cameras[0] if cameras else None,
             )
             if back is None:
-                raise CameraRefused("No camera")
+                raise CameraRefused(tr("No camera"))
             await camera.initialize(back, fc.ResolutionPreset.HIGH, enable_audio=False)
         except RuntimeError as error:
             raise CameraRefused(str(error)) from error

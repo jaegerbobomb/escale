@@ -36,6 +36,7 @@ from escale_core.editing import coordinates as editing_coordinates
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
+from escale_core.i18n import N_, ngettext, tr
 from escale_core.importer import Importer, compare, counterpart, extract, reservation_from_jsonld
 from escale_core.inbox import Inbox
 from escale_core.itinerary_file import export as export_itinerary
@@ -43,7 +44,7 @@ from escale_core.kml import MIME_TYPE as KML_TYPE
 from escale_core.kml import trip_kml
 from escale_core.maps import departure_place, directions, map_links, place_of
 from escale_core.misleading import always, for_trip, shown, warnings_of
-from escale_core.nextcloud import NextcloudServer, has_files
+from escale_core.nextcloud import NextcloudServer, Problem, has_files
 from escale_core.nextcloud_reader import NextcloudReader
 from escale_core.notifications import Notice, Notifier, live_news, pass_news
 from escale_core.osm import (
@@ -198,24 +199,24 @@ PASSES_EVERY = timedelta(minutes=15)
 POLL_AHEAD = timedelta(hours=3)
 """A train is asked about every ``app.LIVE_EVERY_S`` from this long before it leaves."""
 LIVE_AFTER = timedelta(minutes=30)
-PAST_ITS_DATE = "Over: Transitous is no longer asked"
+PAST_ITS_DATE = N_("Over: Transitous is no longer asked")
 """A train or bus whose date is past, with nothing kept of it (S093)."""
 """A train is still asked about this long after it was due to arrive (S038)."""
 NOT_TRACKED = {
-    "flight": "Not tracked: flights are not followed yet",
-    "off": "Not tracked: live trains are off in Preferences",
-    "not covered": "Not tracked: Transitous does not know this train",
-    "offline": "Not tracked: no network at the last refresh",
-    "no time": "Not tracked: no departure time",
+    "flight": N_("Not tracked: flights are not followed yet"),
+    "off": N_("Not tracked: live trains are off in Preferences"),
+    "not covered": N_("Not tracked: Transitous does not know this train"),
+    "offline": N_("Not tracked: no network at the last refresh"),
+    "no time": N_("Not tracked: no departure time"),
 }
 """Why a segment is not followed live, by ``Live.reason`` (S038, ADR-0005)."""
 STOPS_SAID = {
-    "off": "Live trains are off in Preferences: Transitous gives the stops",
-    "asking": "Asking Transitous…",
-    "not covered": "Transitous does not know this train",
-    "offline": "No network: the stops come from Transitous",
-    "none": "No stop between departure and arrival",
-    "no time": "No departure time: Transitous cannot find the train",
+    "off": N_("Live trains are off in Preferences: Transitous gives the stops"),
+    "asking": N_("Asking Transitous…"),
+    "not covered": N_("Transitous does not know this train"),
+    "offline": N_("No network: the stops come from Transitous"),
+    "none": N_("No stop between departure and arrival"),
+    "no time": N_("No departure time: Transitous cannot find the train"),
 }
 """What a train's or bus's **Stops** says when it lists none (S085)."""
 
@@ -241,27 +242,27 @@ class TabSpec:
 TABS: tuple[TabSpec, ...] = (
     TabSpec(
         Tab.CURRENT,
-        "Current",
+        N_("Current"),
         ft.Icons.LUGGAGE_OUTLINED,
         ft.Icons.LUGGAGE,
-        "No current trip",
-        "Import a ticket to start one.",
+        N_("No current trip"),
+        N_("Import a ticket to start one."),
     ),
     TabSpec(
         Tab.TRIPS,
-        "My trips",
+        N_("My trips"),
         ft.Icons.MAP_OUTLINED,
         ft.Icons.MAP,
-        "No trips yet",
-        "Your past and upcoming trips will be listed here.",
+        N_("No trips yet"),
+        N_("Your past and upcoming trips will be listed here."),
     ),
     TabSpec(
         Tab.STATISTICS,
-        "Statistics",
+        N_("Statistics"),
         ft.Icons.INSIGHTS_OUTLINED,
         ft.Icons.INSIGHTS,
-        "No statistics yet",
-        "Distances, countries and nights away, once you have travelled.",
+        N_("No statistics yet"),
+        N_("Distances, countries and nights away, once you have travelled."),
     ),
 )
 
@@ -271,22 +272,22 @@ Writer = Callable[[ExtractedReservation, Any], ExtractedReservation]
 _FIRST_DATES = ("check_in_date", "departure_date", "start_date", "pickup_date")
 """The date a new booking's editor starts on, by kind (S067)."""
 
-READ_NOTHING = (
-    "Your Nextcloud found no booking in {name}. Its kitinerary app may not be set up: "
-    "see Preferences › Nextcloud. The file stays in the Inbox, so you can add the "  # noqa: RUF001
-    "booking by hand."
+READ_NOTHING = N_(
+    "Your Nextcloud found no booking in {name}. Its kitinerary app may not be "
+    "set up: see Preferences › Nextcloud. The file stays in the Inbox, so you "  # noqa: RUF001
+    "can add the booking by hand."
 )
 """Said when the Nextcloud found no booking in a file (S096)."""
 
 PHONE_READS = (".itinerary", ".pkpass")
 """What a phone reads without the extractor (S028, S055c, S025b)."""
 
-IMPORT_ENTRY = "Import a file…"
-SHARED_ENTRY = "Scan or paste…"
+IMPORT_ENTRY = N_("Import a file…")
+SHARED_ENTRY = N_("Scan or paste…")
 """Paste a shared place (S019); scanning a barcode comes with S026."""
-MANUAL_ENTRY = "Add a booking…"
-TRIP_ENTRY = "New trip…"
-OUTING_ENTRY = "New outing…"
+MANUAL_ENTRY = N_("Add a booking…")
+TRIP_ENTRY = N_("New trip…")
+OUTING_ENTRY = N_("New outing…")
 AddContext = Literal["trip", "current", "browse"]
 ADD_MENUS: dict[AddContext, tuple[str, ...]] = {
     "trip": (IMPORT_ENTRY, SHARED_ENTRY, MANUAL_ENTRY),
@@ -323,11 +324,17 @@ def toast(text: str, window: float | None = None, duration: int = 4000) -> ft.Sn
 def changed_elsewhere(titles: Sequence[str]) -> str:
     """The toast after a run where the server's version won over a local change (S008c)."""
     if len(titles) == 1:
-        return f"{titles[0]} was changed on another device; that version is kept."
-    return f"{len(titles)} reservations were changed on another device; those versions are kept."
+        return tr("{title} was changed on another device; that version is kept.").format(
+            title=titles[0]
+        )
+    return ngettext(
+        "{n} reservation was changed on another device; that version is kept.",
+        "{n} reservations were changed on another device; those versions are kept.",
+        len(titles),
+    ).format(n=len(titles))
 
 
-OSM_UNREACHABLE = "OpenStreetMap could not be reached."
+OSM_UNREACHABLE = N_("OpenStreetMap could not be reached.")
 """The toast when Nominatim does not answer (S023a)."""
 
 
@@ -343,7 +350,7 @@ class Places(Protocol):
         ...
 
 
-NOT_ON_DEVICE = (
+NOT_ON_DEVICE = N_(
     "This document is not on this device yet. It downloads when the server can be reached."
 )
 """The toast when a document cannot be downloaded now (S009b)."""
@@ -396,8 +403,8 @@ def _empty_view(spec: TabSpec) -> ft.Control:
     return ft.Column(
         [
             ft.Icon(spec.icon, size=72, opacity=0.4),
-            ft.Text(spec.empty_title, theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
-            ft.Text(spec.empty_text, opacity=0.7, text_align=ft.TextAlign.CENTER),
+            ft.Text(tr(spec.empty_title), theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
+            ft.Text(tr(spec.empty_text), opacity=0.7, text_align=ft.TextAlign.CENTER),
         ],
         alignment=ft.MainAxisAlignment.CENTER,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -409,7 +416,7 @@ def _empty_view(spec: TabSpec) -> ft.Control:
 def _add_menu_items(
     entries: Sequence[str], actions: Mapping[str, Callable[[Any], Any]]
 ) -> list[ft.PopupMenuItem]:
-    return [ft.PopupMenuItem(content=menu_label(e), on_click=actions[e]) for e in entries]
+    return [ft.PopupMenuItem(content=menu_label(tr(e)), on_click=actions[e]) for e in entries]
 
 
 def _not_now(r: ExtractedReservation) -> str:
@@ -417,7 +424,7 @@ def _not_now(r: ExtractedReservation) -> str:
     return f"timetable:{identity(r)}"
 
 
-LOOK_UP_OFF = "Live trains are off in Preferences: nothing was asked."
+LOOK_UP_OFF = N_("Live trains are off in Preferences: nothing was asked.")
 """What "Look Up" says while the source is off (S091)."""
 
 
@@ -456,7 +463,7 @@ def _arrival_offer(call: Any, lat: float | None, lon: float | None) -> Offer:
     at = _local(call.at.scheduled, call.zone)
     when = [f"{at:%H:%M}"] if at else []
     if call.at.platform:
-        when.append(f"Platform {call.at.platform}")
+        when.append(tr("Platform {platform}").format(platform=call.at.platform))
     return Offer(call.name, " · ".join(when), _arrival_fields(call, lat, lon))
 
 
@@ -681,7 +688,9 @@ class Shell:
 
         self.switcher = ft.SegmentedButton(
             segments=[
-                ft.Segment(value=spec.tab.value, label=ft.Text(spec.label), icon=ft.Icon(spec.icon))
+                ft.Segment(
+                    value=spec.tab.value, label=ft.Text(tr(spec.label)), icon=ft.Icon(spec.icon)
+                )
                 for spec in TABS
             ],
             selected={self.selected.value},
@@ -693,7 +702,7 @@ class Shell:
         self.bottom_bar = ft.NavigationBar(
             destinations=[
                 ft.NavigationBarDestination(
-                    icon=spec.icon, selected_icon=spec.selected_icon, label=spec.label
+                    icon=spec.icon, selected_icon=spec.selected_icon, label=tr(spec.label)
                 )
                 for spec in TABS
             ],
@@ -704,16 +713,16 @@ class Shell:
         # the main action (import) and its menu, a thin separator between.
         self._add_menu = ft.PopupMenuButton(
             icon=ft.Icons.ARROW_DROP_DOWN,
-            tooltip="Add…",
+            tooltip=tr("Add…"),
             items=self._add_items(),
             data={"add_menu": True},
         )
         self.add_button = ft.Row(
             [
                 ft.TextButton(
-                    "Add",
+                    tr("Add"),
                     icon=ft.Icons.ADD,
-                    tooltip="Import a file",
+                    tooltip=tr("Import a file"),
                     on_click=self._on_import,
                     style=ft.ButtonStyle(color=ft.Colors.ON_SURFACE),
                 ),
@@ -727,7 +736,7 @@ class Shell:
         )
         self.add_menu_compact = ft.PopupMenuButton(
             icon=ft.Icons.ADD,
-            tooltip="Add…",
+            tooltip=tr("Add…"),
             items=self._add_items(),
             data={"add_menu": True},
         )
@@ -884,8 +893,9 @@ class Shell:
         ]
         times = self._timetable(r)
         if times is not None:  # S090: the booking's times are not the timetable's
-            text = "The timetable says " + " → ".join(f"{t:%H:%M}" for t in times if t)
-            labels = ("Use These Times", "Not Now")
+            said = " → ".join(f"{t:%H:%M}" for t in times if t)
+            text = tr("The timetable says {times}").format(times=said)
+            labels = (tr("Use These Times"), tr("Not Now"))
             found.append(
                 Warned(
                     text, self._use_timetable(r), self._ignore({_not_now(r)}), labels, "timetable"
@@ -912,7 +922,7 @@ class Shell:
                 self._live[segment_ref(new)] = found
                 await self._fill_times([(r, new)])
                 if self._page is not None:
-                    self._page.show_dialog(toast("Times updated.", self.width))
+                    self._page.show_dialog(toast(tr("Times updated."), self.width))
 
         return use
 
@@ -926,9 +936,11 @@ class Shell:
                 leaves, arrives = times
                 booked = r.departure.time if r.departure else None
                 if leaves is not None and booked is not None and leaves != booked:
-                    found.append(f"Timetable: {leaves:%H:%M}")
+                    found.append(tr("Timetable: {leaves}").format(leaves=f"{leaves:%H:%M}"))
                 elif arrives is not None:
-                    found.append(f"Timetable: arrives {arrives:%H:%M}")
+                    found.append(
+                        tr("Timetable: arrives {arrives}").format(arrives=f"{arrives:%H:%M}")
+                    )
             return " · ".join(found) or None
 
         return of
@@ -1001,13 +1013,13 @@ class Shell:
         if not trackable(r):
             return None
         if not self._live_on():
-            return STOPS_SAID["off"]
+            return tr(STOPS_SAID["off"])
         found = self._live.get(segment_ref(r))
         if found is None:
-            return STOPS_SAID["asking"]
+            return tr(STOPS_SAID["asking"])
         if not found.tracked:
-            return STOPS_SAID.get(found.reason or "", STOPS_SAID["not covered"])
-        return found.stops or STOPS_SAID["none"]
+            return tr(STOPS_SAID.get(found.reason or "", STOPS_SAID["not covered"]))
+        return found.stops or tr(STOPS_SAID["none"])
 
     @staticmethod
     def _editor_for(r: ExtractedReservation) -> tuple[EditorKind[Any], Writer] | None:
@@ -1143,7 +1155,7 @@ class Shell:
         found = self.attachment
         if self.adding is None or found is None or found.document is None:
             return None
-        return f"Attached: {found.document.name}"
+        return tr("Attached: {name}").format(name=found.document.name)
 
     def _on_manual_kind(self, key: str) -> None:
         self._close_chooser(None)
@@ -1246,7 +1258,9 @@ class Shell:
             and not any(r in trip.reservations for r in origin.reservations)
         )
         if elsewhere and trip is not None and self._page is not None:  # S067
-            self._page.show_dialog(toast(f"Added to another trip: {trip.name}.", self.width))
+            self._page.show_dialog(
+                toast(tr("Added to another trip: {name}.").format(name=trip.name), self.width)
+            )
         if trip is not None:
             if trip is self.trip:
                 self.selected, self.browsed = Tab.CURRENT, None
@@ -1327,7 +1341,7 @@ class Shell:
                 self._synced_at(SyncOutcome(self.clock(), f"{type(e).__name__}: {e}"))
                 return
             problem = getattr(report, "problem", None)
-            said: str | None = getattr(problem, "value", None)
+            said: str | None = problem.text() if isinstance(problem, Problem) else None
             detail = getattr(report, "detail", None)
             if said and detail:
                 said = f"{said} ({detail})"  # which request, which item, which status
@@ -1399,7 +1413,7 @@ class Shell:
         return page is not None and page.platform in PHONES and not page.web
 
     async def _pick_folder(self) -> str | None:
-        return await ft.FilePicker().get_directory_path(dialog_title="Watched Folder")
+        return await ft.FilePicker().get_directory_path(dialog_title=tr("Watched Folder"))
 
     async def watch_folder(self) -> None:
         """One look at the watched folder: a toast for each new ticket, whose action
@@ -1411,9 +1425,11 @@ class Shell:
             self._watch = FolderWatch(self.options)
         for path in self._watch.scan():
             notice = toast(
-                f"New ticket in {path.parent.name}: {path.name}", page.width, duration=15_000
+                tr("New ticket in {name}: {name2}").format(name=path.parent.name, name2=path.name),
+                page.width,
+                duration=15_000,
             )
-            notice.action = "Import"
+            notice.action = tr("Import")
 
             async def open_it(_: Any = None, path: Path = path) -> None:
                 await self.open_file(path)
@@ -1480,32 +1496,45 @@ class Shell:
         items: list[ft.PopupMenuItem] = []
         if self._shown() is not None and not self._undated_shown():
             items.append(
-                ft.PopupMenuItem(content=menu_label("Rename this trip…"), on_click=self._on_rename)
+                ft.PopupMenuItem(
+                    content=menu_label(tr("Rename this trip…")), on_click=self._on_rename
+                )
             )
             items += self._merge_split_items()
             items.append(
                 ft.PopupMenuItem(
-                    content=menu_label("Export this trip…"), on_click=self._export_trip
+                    content=menu_label(tr("Export this trip…")), on_click=self._export_trip
                 )
             )
             items.append(
-                ft.PopupMenuItem(content=menu_label("Show on a map…"), on_click=self._show_on_map)
+                ft.PopupMenuItem(
+                    content=menu_label(tr("Show on a map…")), on_click=self._show_on_map
+                )
             )
         if self.trips:
             items.append(
-                ft.PopupMenuItem(content=menu_label("Export all trips…"), on_click=self._export_all)
+                ft.PopupMenuItem(
+                    content=menu_label(tr("Export all trips…")), on_click=self._export_all
+                )
             )
         if self.importer.passes is not None:
             items.append(
-                ft.PopupMenuItem(content=menu_label("Passes & programs"), on_click=self._on_passes)
+                ft.PopupMenuItem(
+                    content=menu_label(tr("Passes & programs")), on_click=self._on_passes
+                )
             )
         items.append(
-            ft.PopupMenuItem(content=menu_label("Preferences"), on_click=self._on_preferences)
+            ft.PopupMenuItem(content=menu_label(tr("Preferences")), on_click=self._on_preferences)
         )
-        items.append(ft.PopupMenuItem(content=menu_label("About Escale"), on_click=self._on_about))
+        items.append(
+            ft.PopupMenuItem(content=menu_label(tr("About Escale")), on_click=self._on_about)
+        )
         return [
             ft.PopupMenuButton(
-                icon=ft.Icons.MENU, tooltip="Main Menu", items=items, data={"primary_menu": True}
+                icon=ft.Icons.MENU,
+                tooltip=tr("Main Menu"),
+                items=items,
+                data={"primary_menu": True},
             )
         ]
 
@@ -1626,23 +1655,23 @@ class Shell:
         if before is not None:
             items.append(
                 ft.PopupMenuItem(
-                    content=menu_label("Merge with previous trip"),
+                    content=menu_label(tr("Merge with previous trip")),
                     on_click=lambda _: self.merge(before),
                 )
             )
         if after is not None:
             items.append(
                 ft.PopupMenuItem(
-                    content=menu_label("Merge with next trip"),
+                    content=menu_label(tr("Merge with next trip")),
                     on_click=lambda _: self.merge(after),
                 )
             )
         if shown is not None and len(shown.reservations) > 1:
             items.append(
-                ft.PopupMenuItem(content=menu_label("Split trip…"), on_click=self._on_split)
+                ft.PopupMenuItem(content=menu_label(tr("Split trip…")), on_click=self._on_split)
             )
         items.append(
-            ft.PopupMenuItem(content=menu_label("Delete this trip…"), on_click=self._on_delete)
+            ft.PopupMenuItem(content=menu_label(tr("Delete this trip…")), on_click=self._on_delete)
         )
         return items
 
@@ -1664,7 +1693,14 @@ class Shell:
             self._update()
             if self._page is not None:
                 when = i18n.day(chosen_day)
-                self._page.show_dialog(toast(f"Planned {chosen_name} on {when}.", self.width))
+                self._page.show_dialog(
+                    toast(
+                        tr("Planned {chosen_name} on {when}.").format(
+                            chosen_name=chosen_name, when=when
+                        ),
+                        self.width,
+                    )
+                )
             await self._synced()
 
         self._planning = outing_dialog(
@@ -1689,8 +1725,15 @@ class Shell:
             self._apply()
             self._update()
             if self._page is not None:
-                when = f"{i18n.day(begins)} to {i18n.day(ends)}"
-                self._page.show_dialog(toast(f"Planned {chosen_name}, {when}.", self.width))
+                when = tr("{day} to {day2}").format(day=i18n.day(begins), day2=i18n.day(ends))
+                self._page.show_dialog(
+                    toast(
+                        tr("Planned {chosen_name}, {when}.").format(
+                            chosen_name=chosen_name, when=when
+                        ),
+                        self.width,
+                    )
+                )
             await self._synced()
 
         self._trip_planning = trip_dialog(
@@ -1719,7 +1762,6 @@ class Shell:
         if trip is None or self._page is None:
             return
         count = len(trip.reservations)
-        bookings = "Its booking is" if count == 1 else f"Its {count} bookings are"
 
         async def delete(_: Any) -> None:
             if self._page is not None:
@@ -1730,20 +1772,29 @@ class Shell:
             self._apply()
             self._update()
             if self._page is not None:
-                self._page.show_dialog(toast(f"Deleted {trip.name}.", self.width))
+                self._page.show_dialog(
+                    toast(tr("Deleted {name}.").format(name=trip.name), self.width)
+                )
             await self._synced()
 
         self._page.show_dialog(
             ft.AlertDialog(
                 modal=True,
-                title=ft.Text(f"Delete {trip.name}?", size=17, weight=ft.FontWeight.W_700),
+                title=ft.Text(
+                    tr("Delete {name}?").format(name=trip.name), size=17, weight=ft.FontWeight.W_700
+                ),
                 content=ft.Text(
-                    f"{bookings} deleted here and, at the next sync, from your calendar."
+                    ngettext(
+                        "Its booking is deleted here and, at the next sync, from your calendar.",
+                        "Its {n} bookings are deleted here and, at the next sync, from your "
+                        "calendar.",
+                        count,
+                    ).format(n=count)
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=self._pop_dialog),
+                    ft.TextButton(tr("Cancel"), on_click=self._pop_dialog),
                     ft.TextButton(
-                        "Delete",
+                        tr("Delete"),
                         on_click=delete,
                         style=ft.ButtonStyle(color=ft.Colors.ERROR),
                     ),
@@ -1762,7 +1813,7 @@ class Shell:
         await merge_trips(self.store, first, second)
         await self._regrouped(first.reservations[0])
         if self._page is not None:
-            self._page.show_dialog(toast("Trips merged.", self.width))
+            self._page.show_dialog(toast(tr("Trips merged."), self.width))
 
     def _on_split(self, _: Any) -> None:
         trip = self._shown()
@@ -1774,7 +1825,7 @@ class Shell:
             await split_trip(self.store, trip, before)
             await self._regrouped(trip.reservations[0])
             if self._page is not None:
-                self._page.show_dialog(toast("Trip split.", self.width))
+                self._page.show_dialog(toast(tr("Trip split."), self.width))
 
         self._splitting = split_dialog(trip, split, self._close_split, sheet=self._sheet())
         self._page.show_dialog(self._splitting)
@@ -1795,7 +1846,7 @@ class Shell:
         if [t for t in self.trips if t != shown] and not self._undated_shown():
             items.append(
                 ft.PopupMenuItem(
-                    content=menu_label("Move to Another Trip…"), on_click=self._on_move
+                    content=menu_label(tr("Move to Another Trip…")), on_click=self._on_move
                 )
             )
         if (
@@ -1806,25 +1857,25 @@ class Shell:
         ):
             items.append(  # S042a
                 ft.PopupMenuItem(
-                    content=menu_label("Find Another Connection…"),
+                    content=menu_label(tr("Find Another Connection…")),
                     on_click=self._on_find_connections,
                 )
             )
         if self.detail is not None:
             items.append(  # S088
                 ft.PopupMenuItem(
-                    content=menu_label("Add Document…"), on_click=self._on_add_document
+                    content=menu_label(tr("Add Document…")), on_click=self._on_add_document
                 )
             )
         items.append(  # S036e
             ft.PopupMenuItem(
-                content=menu_label("Delete Booking…"), on_click=self._on_delete_booking
+                content=menu_label(tr("Delete Booking…")), on_click=self._on_delete_booking
             )
         )
         return [
             ft.PopupMenuButton(
                 icon=ft.Icons.MORE_VERT,
-                tooltip="Booking Menu",
+                tooltip=tr("Booking Menu"),
                 items=items,
                 data={"booking_menu": True},
             )
@@ -1910,7 +1961,7 @@ class Shell:
             self.highlight = segment_ref(added[0])
         await self._regrouped(added[0] if added else old)
         if self._page is not None:
-            self._page.show_dialog(toast("Connection added to the trip.", self.width))
+            self._page.show_dialog(toast(tr("Connection added to the trip."), self.width))
 
     def _on_delete_booking(self, _: Any) -> None:
         """Delete the booking shown, after a confirmation (S036e)."""
@@ -1945,25 +1996,31 @@ class Shell:
                 self._update()
                 await self._synced()
             if self._page is not None:
-                self._page.show_dialog(toast(f"Deleted {title}.", self.width))
+                self._page.show_dialog(
+                    toast(tr("Deleted {title}.").format(title=title), self.width)
+                )
 
-        name = ", ".join(travellers(booking)) or "this traveller"
+        name = ", ".join(travellers(booking)) or tr("this traveller")
         self._page.show_dialog(
             ft.AlertDialog(
                 modal=True,
-                title=ft.Text(f"Delete {title}?", size=17, weight=ft.FontWeight.W_700),
-                content=ft.Text("It is deleted here and, at the next sync, from your calendar."),
+                title=ft.Text(
+                    tr("Delete {title}?").format(title=title), size=17, weight=ft.FontWeight.W_700
+                ),
+                content=ft.Text(
+                    tr("It is deleted here and, at the next sync, from your calendar.")
+                ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=self._pop_dialog),
+                    ft.TextButton(tr("Cancel"), on_click=self._pop_dialog),
                     *(
                         [
                             ft.TextButton(
-                                f"Only {name}",
+                                tr("Only {name}").format(name=name),
                                 on_click=deleting((booking,)),
                                 data={"delete_only": name},
                             ),
                             ft.TextButton(
-                                "Everyone",
+                                tr("Everyone"),
                                 on_click=deleting(batch),
                                 style=ft.ButtonStyle(color=ft.Colors.ERROR),
                                 data={"delete_everyone": True},
@@ -1972,7 +2029,7 @@ class Shell:
                         if len(batch) > 1  # S005b: this traveller, or everyone
                         else [
                             ft.TextButton(
-                                "Delete",
+                                tr("Delete"),
                                 on_click=deleting((booking,)),
                                 style=ft.ButtonStyle(color=ft.Colors.ERROR),
                             )
@@ -1995,7 +2052,9 @@ class Shell:
             self.detail = None
             await self._regrouped(next((r for r in shown.reservations if r != booking), booking))
             if self._page is not None:
-                self._page.show_dialog(toast(f"Moved to {target.name}.", self.width))
+                self._page.show_dialog(
+                    toast(tr("Moved to {name}.").format(name=target.name), self.width)
+                )
 
         others = [t for t in self.trips if t != shown]
         self._moving = move_dialog(others, move, self._close_move, sheet=self._sheet())
@@ -2031,7 +2090,7 @@ class Shell:
             return
         content = trip_kml(trip)
         if content is None:
-            page.show_dialog(toast("No place of this trip has coordinates.", self.width))
+            page.show_dialog(toast(tr("No place of this trip has coordinates."), self.width))
             return
         name = f"{trip.name} {trip.start:%Y-%m-%d}.kml"
         if self._phone():
@@ -2040,7 +2099,7 @@ class Shell:
             path.write_bytes(content)
             await self.share_file(path, KML_TYPE)
         elif await self.save_file(name, content):
-            page.show_dialog(toast("Map saved: open it with your maps app.", self.width))
+            page.show_dialog(toast(tr("Map saved: open it with your maps app."), self.width))
 
     async def _export_all(self, _: Any) -> None:
         await self.export(self.trips, f"Escale {self.clock():%Y-%m-%d}.itinerary")
@@ -2050,13 +2109,14 @@ class Shell:
         reservations = [r for t in trips for r in t.reservations]
         content = await export_itinerary(self.store, reservations)
         if await self.save_file(name, content) and self._page is not None:
-            count = "1 trip" if len(trips) == 1 else f"{len(trips)} trips"
-            self._page.show_dialog(toast(f"Exported {count}.", self.width))
+            n = len(trips)
+            said = ngettext("Exported {n} trip.", "Exported {n} trips.", n).format(n=n)
+            self._page.show_dialog(toast(said, self.width))
 
     async def _save_file(self, name: str, content: bytes) -> bool:
         """The system's save dialog; it writes the bytes on Linux, Android and the web."""
         saved = await ft.FilePicker().save_file(
-            dialog_title="Export trips", file_name=name, src_bytes=content
+            dialog_title=tr("Export trips"), file_name=name, src_bytes=content
         )
         return bool(saved) or (self._page is not None and self._page.web)
 
@@ -2095,7 +2155,7 @@ class Shell:
                     ft.Container(
                         ft.Column(
                             [
-                                ft.Text("Jump to", size=13, color=ft.Colors.ON_SURFACE_VARIANT),
+                                ft.Text(tr("Jump to"), size=13, color=ft.Colors.ON_SURFACE_VARIANT),
                                 *jump_entries(trip, jump_from_sheet),
                             ],
                             tight=True,
@@ -2116,13 +2176,13 @@ class Shell:
         if self._compact():
             return ft.IconButton(
                 ft.Icons.FORMAT_LIST_BULLETED,
-                tooltip="Jump to…",
+                tooltip=tr("Jump to…"),
                 on_click=self._open_jump_sheet,
                 data={"jump_sheet": True},
             )
         return ft.PopupMenuButton(
             icon=ft.Icons.FORMAT_LIST_BULLETED,
-            tooltip="Jump to…",
+            tooltip=tr("Jump to…"),
             items=[
                 ft.PopupMenuItem(
                     content=menu_label(text),
@@ -2163,7 +2223,9 @@ class Shell:
         found = next((r for t in self.trips for r in t.reservations if segment_ref(r) == key), None)
         if found is None:
             if self._page is not None:
-                self._page.show_dialog(toast("This booking is no longer in Escale.", self.width))
+                self._page.show_dialog(
+                    toast(tr("This booking is no longer in Escale."), self.width)
+                )
         elif has_ticket(found):
             await self.show_ticket(found)
         else:
@@ -2203,28 +2265,30 @@ class Shell:
         if self.weather is None or self.sources is None or not self.sources.enabled(WEATHER):
             return
         now = self.clock()
-        when = f"today at {now:%H:%M}"
+        when = tr("today at {now}").format(now=f"{now:%H:%M}")
         trips = {id(t): t for t in (self.trip, self.browsed) if t is not None}.values()
         found: dict[str, DayWeather] = {}
         asked = [p for t in trips for p in weather_places(t.reservations, now)]
         if not asked:
-            self.weather_note = (
-                "Nothing to forecast: no booking with coordinates in the next nine days "
-                "among the trips on screen."
+            self.weather_note = tr(
+                "Nothing to forecast: no booking with coordinates in the next nine days among "
+                "the trips on screen."
             )
         for trip in trips:
             try:
                 pairs = await trip_weather(trip.reservations, self.weather, now)
             except Exception as e:
                 log.exception("weather failed")
-                self.weather_note = f"Weather failed {when}: {e}"
+                self.weather_note = tr("Weather failed {when}: {e}").format(when=when, e=e)
                 break
             found.update((segment_ref(r), w) for r, w in pairs)
         else:
             if asked:
-                count = len(found)
-                plural = "" if count == 1 else "s"
-                self.weather_note = f"Updated {when}: {count} forecast{plural}."
+                n = len(found)
+                note = ngettext(
+                    "Updated {when}: {n} forecast.", "Updated {when}: {n} forecasts.", n
+                )
+                self.weather_note = note.format(when=when, n=n)
         if found != self._weather:
             self._weather = found
             self._apply()
@@ -2297,7 +2361,9 @@ class Shell:
         path = await self.inbox.fetch(name, target[0] if target is not None else None)
         self._close_sheet(None)
         if path is None:
-            self._page.show_dialog(toast(f"{name} is no longer on your Nextcloud", self.width))
+            self._page.show_dialog(
+                toast(tr("{name} is no longer on your Nextcloud").format(name=name), self.width)
+            )
             return
         inbox = self.inbox
         await self.open_file(path, lambda: inbox.remove(name))
@@ -2317,10 +2383,12 @@ class Shell:
         self._close_sheet(None)
         if path is None:
             return
-        self._page.show_dialog(toast(f"Asking your Nextcloud to read {name}…", self.width))
+        self._page.show_dialog(
+            toast(tr("Asking your Nextcloud to read {name}…").format(name=name), self.width)
+        )
         result = await extract(path, self.reader)
         if result.nothing_recognised:
-            result = replace(result, error=READ_NOTHING.format(name=name))
+            result = replace(result, error=tr(READ_NOTHING).format(name=name))
         inbox = self.inbox
         await self.open_file(path, lambda: inbox.remove(name), result)
 
@@ -2369,7 +2437,7 @@ class Shell:
                 or self.sources is None
                 or not self.sources.enabled(GOOGLE_LINKS)
             ):
-                why = LINKS_OFF
+                why = tr(LINKS_OFF)
             else:
                 try:
                     found = await self.google_links.resolve(short)
@@ -2419,7 +2487,11 @@ class Shell:
             new = placed(r, found)
             await self._replaced(r, new)
             if self._page is not None:
-                self._page.show_dialog(toast(f"Place added to {headline(new)}", self.width))
+                self._page.show_dialog(
+                    toast(
+                        tr("Place added to {headline}").format(headline=headline(new)), self.width
+                    )
+                )
 
         self._show_sheet(bookings_sheet(bookings, pick, self._close_sheet))
 
@@ -2480,24 +2552,28 @@ class Shell:
         pass_id = updates.updatable(r) if updates is not None else None
         if updates is not None and pass_id is not None:
             problem = updates.problems.get(pass_id)
-            return f"Pass not updated: {problem}" if problem else PASS_FOLLOWED
+            return (
+                tr("Pass not updated: {problem}").format(problem=tr(problem))
+                if problem
+                else tr(PASS_FOLLOWED)
+            )
         if r.type == "FlightReservation":
-            return NOT_TRACKED["flight"]
+            return tr(NOT_TRACKED["flight"])
         if not trackable(r):
             return None
         over = self._over(r)  # S093: what was kept, live trains on or off
         if over is not None:
             return over
         if not self._live_on():
-            return NOT_TRACKED["off"]
+            return tr(NOT_TRACKED["off"])
         found = self._live.get(segment_ref(r))
         if found is None and self._past_its_date(r):
-            return PAST_ITS_DATE
+            return tr(PAST_ITS_DATE)
         if found is None:
-            return "Not asked yet: Refresh to ask Transitous"
+            return tr("Not asked yet: Refresh to ask Transitous")
         if found.tracked:
-            return LIVE
-        return NOT_TRACKED.get(found.reason or "", NOT_TRACKED["not covered"])
+            return tr(LIVE)
+        return tr(NOT_TRACKED.get(found.reason or "", NOT_TRACKED["not covered"]))
 
     def _refresh_action(self) -> list[ft.Control]:
         """ "Refresh", in the header bar of a trip; disabled with its reason (S038)."""
@@ -2506,15 +2582,15 @@ class Shell:
         if self._passes_on() and self._updatable(self._shown()):
             why: str | None = None
         elif not self._live_on():
-            why = "Nothing to refresh: live trains are off in Preferences"
+            why = tr("Nothing to refresh: live trains are off in Preferences")
         elif not self._followed():
-            why = "Nothing to refresh: no train or bus in this trip is followed live"
+            why = tr("Nothing to refresh: no train or bus in this trip is followed live")
         else:
             why = None
         return [
             ft.IconButton(
                 ft.Icons.REFRESH,
-                tooltip=why or "Refresh live data",
+                tooltip=why or tr("Refresh live data"),
                 disabled=why is not None,
                 on_click=self._on_refresh_live,
                 data={"refresh": True},
@@ -2674,15 +2750,19 @@ class Shell:
         if ends is None or ends > self.clock():
             return None
         if found.cancelled:
-            return "Cancelled by the operator"
+            return tr("Cancelled by the operator")
         if end is None or end.expected is None or end.delay is None:
             return None
         minutes = round(end.delay.total_seconds() / 60)
         if minutes == 0:
-            return "Arrived on time"
+            return tr("Arrived on time")
         at = end.expected.astimezone(booked.tzinfo) if booked else end.expected
-        late = f"{minutes} min late" if minutes > 0 else f"{-minutes} min early"
-        return f"Arrived {at:%H:%M} · {late}"
+        late = (
+            tr("{minutes} min late").format(minutes=minutes)
+            if minutes > 0
+            else tr("{value} min early").format(value=-minutes)
+        )
+        return tr("Arrived {at} · {late}").format(at=f"{at:%H:%M}", late=late)
 
     async def load_live(self) -> None:
         """The live data of the trip on screen's trains and buses (S038); nothing is
@@ -2760,7 +2840,7 @@ class Shell:
         """The bookings without a date, as the pushed page their list is (S080): a trip
         only to the detail, the booking menu and the back button."""
         epoch = datetime.fromtimestamp(0).astimezone()
-        return Trip("trip", UNDATED, epoch, epoch, self.undated)
+        return Trip("trip", tr(UNDATED), epoch, epoch, self.undated)
 
     # --- "My trips" (S035) ---
 
@@ -2861,7 +2941,7 @@ class Shell:
                         break
             if path is None:
                 if self._page is not None:
-                    self._page.show_dialog(toast(NOT_ON_DEVICE, self.width))
+                    self._page.show_dialog(toast(tr(NOT_ON_DEVICE), self.width))
                 return
             if self._phone():  # Android refuses a file:// link handed to another app
                 await self.share_file(path, mime_type_of(path))
@@ -2877,7 +2957,9 @@ class Shell:
         link = follow_link(reservation)
         if link is None:
             return None
-        text = f"Follow flight {headline(reservation)}: {link}"
+        text = tr("Follow flight {headline}: {link}").format(
+            headline=headline(reservation), link=link
+        )
 
         async def share_it(_: Any) -> None:
             message = await self.share(text)
@@ -2897,7 +2979,7 @@ class Shell:
             )
         except Exception:
             log.exception("sharing a document failed")
-            self._page.show_dialog(toast("Could not open the document", self.width))
+            self._page.show_dialog(toast(tr("Could not open the document"), self.width))
 
     async def _launch_url(self, url: str) -> None:
         """A link handed to the system: browser, dialler, mail app (S017a)."""
@@ -2930,7 +3012,7 @@ class Shell:
                 found = await places.search(f.name, f.city)
             except OSError:
                 if self._page is not None:
-                    self._page.show_dialog(toast(OSM_UNREACHABLE, self.width))
+                    self._page.show_dialog(toast(tr(OSM_UNREACHABLE), self.width))
                 return
             if self._page is None:
                 return
@@ -2939,7 +3021,11 @@ class Shell:
                 self._close_candidates()
                 await self._replaced(r, completed(r, c))
 
-            self._candidates = (found, f"“{f.name}” in {f.city}", pick)
+            self._candidates = (
+                found,
+                tr("“{name}” in {city}").format(name=f.name, city=f.city),
+                pick,
+            )
             self._show_candidates()
 
         return look_up
@@ -2978,7 +3064,7 @@ class Shell:
         async def keep(f: Found) -> None:
             await self._replaced(r, with_token(r, token(f)))
             if self._page is not None:
-                self._page.show_dialog(toast("Barcode added.", self.width))
+                self._page.show_dialog(toast(tr("Barcode added."), self.width))
 
         return keep
 
@@ -2999,9 +3085,9 @@ class Shell:
             self._page.show_dialog(toast(str(error), self.width))
             return
         if not found and not reader.complete:  # an Aztec or PDF417 code, maybe
-            await self.keep_for_linux(path, PHONE_CODES)
+            await self.keep_for_linux(path, tr(PHONE_CODES))
             return
-        await self._found(found, keep, f"No barcode found in {path.name}.")
+        await self._found(found, keep, tr("No barcode found in {name}.").format(name=path.name))
 
     async def _barcode_from_camera(self, keep: Callable[[Found], Awaitable[None]]) -> None:
         reader = self.barcodes
@@ -3025,7 +3111,11 @@ class Shell:
             except UnreadableFile as error:
                 self._page.show_dialog(toast(str(error), self.width))
                 return
-        missing = "No barcode found." if reader.complete else f"No barcode found. {PHONE_CODES}"
+        missing = (
+            tr("No barcode found.")
+            if reader.complete
+            else tr("No barcode found. {phone_codes}").format(phone_codes=tr(PHONE_CODES))
+        )
         await self._found(found, keep, missing)
 
     async def _found(
@@ -3069,16 +3159,20 @@ class Shell:
 
         buttons: list[ft.Control] = []
         if self._phone() and self.barcodes is not None:
-            buttons.append(ft.TextButton("Scan", on_click=scan, data={"scan_barcode": True}))
-        buttons.append(ft.TextButton("Picture…", on_click=add, data={"barcode_picture": True}))
+            buttons.append(ft.TextButton(tr("Scan"), on_click=scan, data={"scan_barcode": True}))
+        buttons.append(ft.TextButton(tr("Picture…"), on_click=add, data={"barcode_picture": True}))
         icon = ft.Icon(ft.Icons.QR_CODE_2, size=16, color=ft.Colors.ON_SURFACE_VARIANT)
         return [ft.Row([icon, label, *buttons], spacing=6, data={"ticket_row": True})]
 
     def _token_label(self) -> str:
         if self.adding_token is None:
-            return "No barcode"
+            return tr("No barcode")
         code = parse_token(self.adding_token)
-        return f"Barcode: {KIND[code.kind]}" if code is not None else "Barcode"
+        return (
+            tr("Barcode: {value}").format(value=tr(KIND[code.kind]))
+            if code is not None
+            else tr("Barcode")
+        )
 
     def _find_place(self, r: ExtractedReservation) -> Callable[[Any], Awaitable[None]] | None:
         """Look an event's venue or a table's restaurant up in OpenStreetMap; ``None``
@@ -3108,10 +3202,10 @@ class Shell:
             number, day = typed.number.strip(), typed.departure_date.strip()
             station = typed.departure_name.strip()
             if not (number and day and station):
-                self._say("Type the number, the date and the departure station first")
+                self._say(tr("Type the number, the date and the departure station first"))
                 return None
             if not self._live_on():
-                self._say(LOOK_UP_OFF)
+                self._say(tr(LOOK_UP_OFF))
                 return None
             point = editing_coordinates(typed.departure_latitude, typed.departure_longitude)
             place: dict[str, Any] = {"name": station}
@@ -3122,15 +3216,18 @@ class Shell:
                     number, date.fromisoformat(day), place, bus=r.type == "BusReservation"
                 )
             except (OSError, ValueError, PermissionError):
-                self._say("Transitous did not answer: check the network and try again.")
+                self._say(tr("Transitous did not answer: check the network and try again."))
                 return None
             if found is None:
-                self._say(f"No {number} from {station} that day in Transitous")
+                said = tr("No {number} from {station} that day in Transitous")
+                self._say(said.format(number=number, station=station))
                 return None
             fill(_empty_filled(typed, _departure_fields(found.departure)))
             return [_arrival_offer(call, lat, lon) for call, lat, lon in found.later]
 
-        return Finder("number", look_up, ft.Icons.MANAGE_SEARCH, "Look Up", "Where do you get off?")
+        return Finder(
+            "number", look_up, ft.Icons.MANAGE_SEARCH, tr("Look Up"), tr("Where do you get off?")
+        )
 
     def _say(self, text: str) -> None:
         if self._page is not None:
@@ -3148,7 +3245,7 @@ class Shell:
             name = getattr(typed, field[r.type]).strip()
             if not name:
                 if self._page is not None:
-                    self._page.show_dialog(toast("Type the place's name first", self.width))
+                    self._page.show_dialog(toast(tr("Type the place's name first"), self.width))
                 return
 
             async def pick(c: Candidate) -> None:
@@ -3170,11 +3267,15 @@ class Shell:
             found = await places.find(name, town)
         except (OSError, SourceOff):
             if self._page is not None:
-                self._page.show_dialog(toast(OSM_UNREACHABLE, self.width))
+                self._page.show_dialog(toast(tr(OSM_UNREACHABLE), self.width))
             return
         if self._page is None:
             return
-        self._candidates = (found, f"“{name}” in {town}" if town else f"“{name}”", pick)
+        self._candidates = (
+            found,
+            tr("“{name}” in {town}").format(name=name, town=town) if town else f"“{name}”",
+            pick,
+        )
         self._show_candidates()
 
     def _show_candidates(self) -> None:
@@ -3233,12 +3334,12 @@ class Shell:
             return None
         try:
             if shares_with_sheet(page.platform):
-                await ft.Share().share_text(text, subject="Follow my flight")
+                await ft.Share().share_text(text, subject=tr("Follow my flight"))
                 return None
             await ft.Clipboard().set(text)
         except Exception:
-            return "Could not share the link"
-        return "Link copied"
+            return tr("Could not share the link")
+        return tr("Link copied")
 
     async def start_import(self) -> None:
         """Choose a file, show what it holds, save it only if the user confirms (S004)."""
@@ -3315,7 +3416,9 @@ class Shell:
         """The system file chooser, any file (S088); copied in a browser or a phone."""
         page = self._page
         copied = page is not None and (page.web or page.platform in PHONES)
-        files = await ft.FilePicker().pick_files(dialog_title="Add a document", with_data=copied)
+        files = await ft.FilePicker().pick_files(
+            dialog_title=tr("Add a document"), with_data=copied
+        )
         if not files:
             return None
         picked = files[0]
@@ -3351,7 +3454,9 @@ class Shell:
             added = await attach(self.store, r, path)
         except OSError as error:
             if self._page is not None:
-                said = f"Cannot read {path.name}: {error.strerror or error}"
+                said = tr("Cannot read {name}: {value}").format(
+                    name=path.name, value=error.strerror or error
+                )
                 self._page.show_dialog(toast(said, self.width))
             return
         self._regroup(await self._grouped())
@@ -3362,7 +3467,9 @@ class Shell:
         self._apply()
         self._update()
         if self._page is not None:
-            said = "Already added." if added is r else f"Added {path.name}."
+            said = (
+                tr("Already added.") if added is r else tr("Added {name}.").format(name=path.name)
+            )
             self._page.show_dialog(toast(said, self.width))
         await self._synced()
 
@@ -3374,7 +3481,7 @@ class Shell:
         # Android's picker filters by MIME type, and ".itinerary" has none it knows:
         # on a phone every file is offered, and the extension is checked after
         files = await ft.FilePicker().pick_files(
-            dialog_title="Import a file",
+            dialog_title=tr("Import a file"),
             allowed_extensions=None if phone else IMPORT_EXTENSIONS,
             with_data=web or phone,
         )
@@ -3405,9 +3512,9 @@ class Shell:
             )
             self.body.alignment = ft.Alignment.TOP_CENTER
             self.appbar.leading = ft.IconButton(
-                ft.Icons.ARROW_BACK, tooltip="Back", on_click=self._on_close_ticket
+                ft.Icons.ARROW_BACK, tooltip=tr("Back"), on_click=self._on_close_ticket
             )
-            self.appbar.title = ft.Text("Ticket")
+            self.appbar.title = ft.Text(tr("Ticket"))
             self.appbar.actions = []
             if self._page is not None:
                 self._page.navigation_bar = None
@@ -3512,7 +3619,7 @@ class Shell:
             add: ft.Control = self.add_button
             navigation_bar = None
         else:
-            self.appbar.title = ft.Text(_spec(self.selected).label)
+            self.appbar.title = ft.Text(tr(_spec(self.selected).label))
             add = self.add_menu_compact
             navigation_bar = None if hide_tabs else self.bottom_bar
         # Main actions at the start of the header bar, the rest at the end (ADR-0008).
@@ -3536,11 +3643,11 @@ class Shell:
     def _trip_header_bar(self, trip: Trip, wide: bool, add: ft.Control) -> None:
         """A trip opened from "My trips": back to the list in place of the tabs (ADR-0007),
         then "Add" with the trip's menu (S074)."""
-        tooltip = "Back to My trips"
+        tooltip = tr("Back to My trips")
         icon = ft.Icons.ARROW_BACK_IOS_NEW
         back = (
             ft.TextButton(
-                "My trips",
+                tr("My trips"),
                 icon=icon,
                 tooltip=tooltip,
                 on_click=self._on_close_trip,
@@ -3562,7 +3669,7 @@ class Shell:
 
     def _detail_header_bar(self, trip: str, detail: ExtractedReservation, wide: bool) -> None:
         """Back at the start, Edit at the end; Add is hidden (S061, ADR-0008)."""
-        tooltip = f"Back to {trip}"
+        tooltip = tr("Back to {trip}").format(trip=trip)
         icon = ft.Icons.ARROW_BACK_IOS_NEW
         self.appbar.leading = (
             ft.TextButton(
@@ -3586,7 +3693,7 @@ class Shell:
             [
                 ft.IconButton(
                     ft.Icons.EDIT_OUTLINED,
-                    tooltip="Edit",
+                    tooltip=tr("Edit"),
                     on_click=self._on_edit,
                     data={"edit": True},
                 )
@@ -3613,12 +3720,12 @@ class Shell:
         """The header bar's shortcut to the current ticket, on every tab."""
         if self.current_ticket() is None:
             return []
-        tooltip = "Show the current ticket"
+        tooltip = tr("Show the current ticket")
         icon = ft.Icons.CONFIRMATION_NUMBER_OUTLINED
         if wide:
             return [
                 ft.TextButton(
-                    "Ticket",
+                    tr("Ticket"),
                     icon=icon,
                     tooltip=tooltip,
                     on_click=self._on_current_ticket,
@@ -3647,7 +3754,11 @@ class Shell:
         people = []
         for b, seat in zip(batch, seats, strict=True):
             for name in travellers(b):
-                shown = f"{name} (seat {seat})" if differ and seat else name
+                shown = (
+                    tr("{name} (seat {seat})").format(name=name, seat=seat)
+                    if differ and seat
+                    else name
+                )
                 people.append({"@type": "Person", "name": shown})
         return replace(r, raw={**r.raw, "underName": people})
 
@@ -3683,9 +3794,9 @@ class Shell:
             )
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Whose ticket?"),
+                title=ft.Text(tr("Whose ticket?")),
                 content=ft.Column(rows, tight=True, spacing=0),
-                actions=[ft.TextButton("Cancel", on_click=lambda _: page.pop_dialog())],
+                actions=[ft.TextButton(tr("Cancel"), on_click=lambda _: page.pop_dialog())],
                 data={"whose_ticket": True},
             )
         )

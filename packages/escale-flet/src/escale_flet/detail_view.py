@@ -16,6 +16,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.importer import parse_datetime
 from escale_core.pass_changes import PassChange
 from escale_core.stays import cancelled
@@ -62,13 +63,13 @@ def _rows(r: ExtractedReservation) -> list[Row]:
     timing = span(r)
     if timing is not None:
         start, _ = timing
-        rows.append(("When", format_when(start), None))
+        rows.append((tr("When"), format_when(start), None))
     place = _m(target.get("location")) or target
     postal = _m(place.get("address"))
     where = [place.get("name"), postal.get("streetAddress"), postal.get("addressLocality")]
     text = ", ".join(str(w) for w in dict.fromkeys(where) if isinstance(w, str) and w)
     if text:
-        rows.append(("Place", text, None))
+        rows.append((tr("Place"), text, None))
     return [*rows, *_booking(r)]
 
 
@@ -76,19 +77,19 @@ def _booking(r: ExtractedReservation) -> list[Row]:
     rows: list[Row] = []
     names = travellers(r)
     if names:
-        rows.append(("Travellers", ", ".join(names), None))
+        rows.append((tr("Travellers"), ", ".join(names), None))
     if r.reference:
-        rows.append(("Booking reference", r.reference, None))
+        rows.append((tr("Booking reference"), r.reference, None))
     if cancelled(r):
-        rows.append(("Status", "Cancelled", None))
+        rows.append((tr("Status"), tr("Cancelled"), None))
     return rows
 
 
 def _rental(r: ExtractedReservation, car: Mapping[str, Any]) -> list[Row]:
     rows: list[Row] = []
     for label, time_key, place_key in (
-        ("Pick-up", "pickupTime", "pickupLocation"),
-        ("Drop-off", "dropoffTime", "dropoffLocation"),
+        (tr("Pick-up"), "pickupTime", "pickupLocation"),
+        (tr("Drop-off"), "dropoffTime", "dropoffLocation"),
     ):
         moment = parse_datetime(r.raw.get(time_key))
         place = _m(r.raw.get(place_key))
@@ -101,10 +102,10 @@ def _rental(r: ExtractedReservation, car: Mapping[str, Any]) -> list[Row]:
     model = [car.get(k) for k in ("name", "model")]
     vehicle = " ".join(dict.fromkeys(m for m in model if isinstance(m, str) and m))
     if vehicle:
-        rows.append(("Vehicle", vehicle, None))
+        rows.append((tr("Vehicle"), vehicle, None))
     company = _m(car.get("rentalCompany")).get("name")
     if isinstance(company, str) and company:
-        rows.append(("Company", company, None))
+        rows.append((tr("Company"), company, None))
     return rows
 
 
@@ -147,22 +148,22 @@ def detail_view(
         )
     secondary: list[tuple[ft.IconData, str, Action]] = []
     if on_scan is not None:  # S026b
-        secondary.append((ft.Icons.QR_CODE_SCANNER, "Scan barcode", on_scan))
+        secondary.append((ft.Icons.QR_CODE_SCANNER, tr("Scan barcode"), on_scan))
     if on_barcode is not None:  # S026a
-        secondary.append((ft.Icons.QR_CODE_2, "Add barcode…", on_barcode))
+        secondary.append((ft.Icons.QR_CODE_2, tr("Add barcode…"), on_barcode))
     if on_ticket is None and on_document is not None:
-        secondary.append((ft.Icons.DESCRIPTION_OUTLINED, "Booking document", on_document))
+        secondary.append((ft.Icons.DESCRIPTION_OUTLINED, tr("Booking document"), on_document))
     secondary += [(ft.Icons.ATTACH_FILE, name, opener) for name, opener in documents]  # S088
     if on_share is not None:
-        secondary.append((ft.Icons.SHARE_OUTLINED, "Share flight", on_share))
+        secondary.append((ft.Icons.SHARE_OUTLINED, tr("Share flight"), on_share))
     if on_find is not None:  # S075a
-        secondary.append((ft.Icons.TRAVEL_EXPLORE, "Find in OpenStreetMap…", on_find))
+        secondary.append((ft.Icons.TRAVEL_EXPLORE, tr("Find in OpenStreetMap…"), on_find))
     if on_get_there is not None:  # S043a
-        secondary.append((ft.Icons.DIRECTIONS_OUTLINED, "Get There", on_get_there))
+        secondary.append((ft.Icons.DIRECTIONS_OUTLINED, tr("Get There"), on_get_there))
     if on_departures is not None:  # S086
-        secondary.append((ft.Icons.DEPARTURE_BOARD_OUTLINED, "Departures", on_departures))
+        secondary.append((ft.Icons.DEPARTURE_BOARD_OUTLINED, tr("Departures"), on_departures))
     if on_map is not None:
-        secondary.append((ft.Icons.MAP_OUTLINED, "Open in a map app", on_map))
+        secondary.append((ft.Icons.MAP_OUTLINED, tr("Open in a map app"), on_map))
     if r.departure is not None or r.arrival is not None:
         return ft.Column(
             transport_body(
@@ -185,7 +186,7 @@ def detail_view(
     return ft.Column(
         [
             *([ft.Text(headline(r), size=26, weight=ft.FontWeight.W_700)] if titled else []),
-            *([ft.Row([primary("Show Ticket", on_ticket)])] if on_ticket else []),
+            *([ft.Row([primary(tr("Show Ticket"), on_ticket)])] if on_ticket else []),
             ft.Container(
                 ft.Column(listed, spacing=0, tight=True),
                 bgcolor=ft.Colors.SURFACE_CONTAINER,

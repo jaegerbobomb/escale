@@ -42,8 +42,8 @@ FLIGHT: dict[str, Any] = {
 def pass_content(serial: str = SERIAL) -> bytes:
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
-        z.writestr(
-            "pass.json",
+        z.writestr(  # a fixed date: the same pass, the same bytes
+            zipfile.ZipInfo("pass.json", (2027, 1, 1, 0, 0, 0)),
             json.dumps({"formatVersion": 1, "passTypeIdentifier": KIND, "serialNumber": serial}),
         )
     return out.getvalue()

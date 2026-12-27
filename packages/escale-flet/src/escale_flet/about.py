@@ -14,6 +14,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import N_, tr
 from escale_flet.preferences import WIDTH
 from escale_flet.stay_view import facts
 from escale_flet.theme import clear_of_system_bars
@@ -21,10 +22,10 @@ from escale_flet.theme import clear_of_system_bars
 PROJECT = "https://github.com/jaegerbobomb/escale"
 ISSUES = PROJECT + "/issues"
 LICENCE = "GPL-3.0-or-later"
-SUMMARY = "A privacy-first travel companion, compatible with KDE Itinerary."
-DATA_CREDITS = (
-    "Airports, airlines and countries: Wikidata (CC0). "
-    "Airport time zones: \u00a9 OpenStreetMap contributors (ODbL)."
+SUMMARY = N_("A privacy-first travel companion, compatible with KDE Itinerary.")
+DATA_CREDITS = N_(
+    "Airports, airlines and countries: Wikidata (CC0). Airport time zones: © "
+    "OpenStreetMap contributors (ODbL)."
 )
 """The tables shipped with the app and what their licences ask (S029b)."""
 
@@ -32,9 +33,9 @@ DATA_CREDITS = (
 def version_text() -> str:
     """``Version 0.42.0``, with ``(commit, build N)`` on a test APK."""
     try:
-        text = f"Version {version('escale-flet')}"
+        text = tr("Version {version}").format(version=version("escale-flet"))
     except PackageNotFoundError:
-        text = "Version unknown"
+        text = tr("Version unknown")
     build = os.environ.get("ESCALE_BUILD", "").strip()
     return f"{text} ({build})" if build else text
 
@@ -64,13 +65,15 @@ def about_dialog(
         [
             ft.Container(width=40),
             ft.Text(
-                "About",
+                tr("About"),
                 size=17,
                 weight=ft.FontWeight.W_700,
                 expand=True,
                 text_align=ft.TextAlign.CENTER,
             ),
-            ft.IconButton(ft.Icons.CLOSE, tooltip="Close", on_click=on_close, data={"close": True}),
+            ft.IconButton(
+                ft.Icons.CLOSE, tooltip=tr("Close"), on_click=on_close, data={"close": True}
+            ),
         ]
     )
     body = ft.Column(
@@ -78,22 +81,22 @@ def about_dialog(
             ft.Image(src="icon.png", width=96, height=96),
             ft.Text("Escale", size=22, weight=ft.FontWeight.W_700),
             ft.Text(version_text(), size=14, color=ft.Colors.ON_SURFACE_VARIANT, selectable=True),
-            ft.Text(SUMMARY, size=14, text_align=ft.TextAlign.CENTER),
+            ft.Text(tr(SUMMARY), size=14, text_align=ft.TextAlign.CENTER),
             ft.Container(height=4),
             facts(
                 [
-                    _link("Project on GitHub", PROJECT, on_link),
-                    _link("Report an issue", ISSUES, on_link),
+                    _link(tr("Project on GitHub"), PROJECT, on_link),
+                    _link(tr("Report an issue"), ISSUES, on_link),
                 ]
             ),
             ft.Text(
-                f"Free software under the {LICENCE} licence.",
+                tr("Free software under the {licence} licence.").format(licence=LICENCE),
                 size=12.5,
                 color=ft.Colors.ON_SURFACE_VARIANT,
                 text_align=ft.TextAlign.CENTER,
             ),
             ft.Text(
-                DATA_CREDITS,
+                tr(DATA_CREDITS),
                 size=12.5,
                 color=ft.Colors.ON_SURFACE_VARIANT,
                 text_align=ft.TextAlign.CENTER,

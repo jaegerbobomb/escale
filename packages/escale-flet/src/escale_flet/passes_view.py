@@ -10,13 +10,16 @@ from typing import Any
 import flet as ft
 
 from escale_core import i18n
+from escale_core.i18n import N_, tr
 from escale_core.passes import Pass, PassBook
 from escale_flet.theme import clear_of_system_bars
 from escale_flet.ticket_view import barcode_box
 
 WIDTH = 480
-EMPTY_TITLE = "No passes yet"
-EMPTY_TEXT = "Import a rail card or a wallet pass (PDF, .pkpass) to keep it here, with its barcode."
+EMPTY_TITLE = N_("No passes yet")
+EMPTY_TEXT = N_(
+    "Import a rail card or a wallet pass (PDF, .pkpass) to keep it here, with its barcode."
+)
 
 
 def day(moment: datetime) -> str:
@@ -28,7 +31,11 @@ def validity(card: Pass, now: datetime) -> str | None:
     until = card.valid_until
     if until is None:
         return None
-    return f"Expired on {day(until)}" if card.expired(now) else f"Valid until {day(until)}"
+    return (
+        tr("Expired on {day}").format(day=day(until))
+        if card.expired(now)
+        else tr("Valid until {day}").format(day=day(until))
+    )
 
 
 def facts(card: Pass, now: datetime) -> list[str]:
@@ -65,14 +72,14 @@ def pass_view(card: Pass, now: datetime) -> list[ft.Control]:
         ft.Text(card.name, theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
     ]
     lines += [ft.Text(f, opacity=0.7) for f in facts(card, now) if f != card.number]
-    box = barcode_box(card.barcode, "Card barcode") if card.barcode else None
+    box = barcode_box(card.barcode, tr("Card barcode")) if card.barcode else None
     if box is not None:
         lines.append(box)
     if card.number:
         style = ft.TextThemeStyle.TITLE_MEDIUM if box else ft.TextThemeStyle.HEADLINE_MEDIUM
         lines.append(ft.Text(card.number, theme_style=style, selectable=True))
     if box is None and card.barcode:
-        lines.append(ft.Text("Escale cannot draw this card's code yet.", opacity=0.7))
+        lines.append(ft.Text(tr("Escale cannot draw this card's code yet."), opacity=0.7))
     return lines
 
 
@@ -90,7 +97,7 @@ class PassesPage:
         self.removing = False
         self.body = ft.Column(spacing=12, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
         self.back = ft.IconButton(
-            ft.Icons.ARROW_BACK, tooltip="Back", on_click=self._on_back, data={"back": True}
+            ft.Icons.ARROW_BACK, tooltip=tr("Back"), on_click=self._on_back, data={"back": True}
         )
 
     def open(self, card: Pass | None) -> None:
@@ -122,8 +129,8 @@ class PassesPage:
         if self.shown is None:
             cards = self.book.all(now)
             self.body.controls = [pass_row(c, now, self._on_open) for c in cards] or [
-                ft.Text(EMPTY_TITLE, theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
-                ft.Text(EMPTY_TEXT, color=ft.Colors.ON_SURFACE_VARIANT),
+                ft.Text(tr(EMPTY_TITLE), theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
+                ft.Text(tr(EMPTY_TEXT), color=ft.Colors.ON_SURFACE_VARIANT),
             ]
         else:
             self.body.controls = [*pass_view(self.shown, now), self._remove_row()]
@@ -136,7 +143,7 @@ class PassesPage:
             return ft.Row(
                 [
                     ft.TextButton(
-                        "Remove this card…",
+                        tr("Remove this card…"),
                         on_click=self._on_remove,
                         style=ft.ButtonStyle(color=ft.Colors.ERROR),
                     )
@@ -145,12 +152,12 @@ class PassesPage:
             )
         return ft.Column(
             [
-                ft.Text("Remove this card from this device?", text_align=ft.TextAlign.CENTER),
+                ft.Text(tr("Remove this card from this device?"), text_align=ft.TextAlign.CENTER),
                 ft.Row(
                     [
-                        ft.TextButton("Cancel", on_click=self._on_keep),
+                        ft.TextButton(tr("Cancel"), on_click=self._on_keep),
                         ft.FilledButton(
-                            "Remove",
+                            tr("Remove"),
                             on_click=self._on_confirm_remove,
                             style=ft.ButtonStyle(bgcolor=ft.Colors.ERROR, color=ft.Colors.ON_ERROR),
                         ),
@@ -169,14 +176,17 @@ class PassesPage:
             [
                 ft.Container(self.back, width=40),
                 ft.Text(
-                    "Passes & programs",
+                    tr("Passes & programs"),
                     size=17,
                     weight=ft.FontWeight.W_700,
                     expand=True,
                     text_align=ft.TextAlign.CENTER,
                 ),
                 ft.IconButton(
-                    ft.Icons.CLOSE, tooltip="Close", on_click=self.on_close, data={"close": True}
+                    ft.Icons.CLOSE,
+                    tooltip=tr("Close"),
+                    on_click=self.on_close,
+                    data={"close": True},
                 ),
             ]
         )

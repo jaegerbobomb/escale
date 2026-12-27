@@ -9,6 +9,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import tr
 from escale_flet.theme import clear_of_system_bars
 
 
@@ -20,10 +21,10 @@ def rename_dialog(
 ) -> tuple[ft.AlertDialog | ft.BottomSheet, ft.TextField]:
     """The window, and its entry (read again when the window crosses 450 px)."""
     field = ft.TextField(
-        label="Trip name",
+        label=tr("Trip name"),
         value=name,
         autofocus=True,
-        helper="Empty: named after its town.",
+        helper=tr("Empty: named after its town."),
         data={"field": "trip_name"},
     )
 
@@ -31,9 +32,9 @@ def rename_dialog(
         await on_rename(field.value or "")
 
     field.on_submit = rename
-    cancel = ft.TextButton("Cancel", on_click=on_cancel)
-    save = ft.FilledButton("Rename", on_click=rename)
-    title = ft.Text("Rename Trip", size=17, weight=ft.FontWeight.W_700)
+    cancel = ft.TextButton(tr("Cancel"), on_click=on_cancel)
+    save = ft.FilledButton(tr("Rename"), on_click=rename)
+    title = ft.Text(tr("Rename Trip"), size=17, weight=ft.FontWeight.W_700)
     data = {"rename_trip": True}
     if sheet:
         return ft.BottomSheet(

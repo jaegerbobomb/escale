@@ -7,33 +7,34 @@ from typing import Any
 
 from escale_core.extraction import ExtractedReservation
 from escale_core.flight_edit import FlightFields, fields_of, problems
+from escale_core.i18n import tr
 from escale_flet.editor import AIRPORT, DATE, TIME, EditorKind
 
 
 def flight_kind(r: ExtractedReservation) -> EditorKind[FlightFields]:
     """The flight editor; the same for every flight (``r`` kept for the signature)."""
     groups: Any = (
-        ("Flight", (("flight_number", "Flight number", "AF 718"),)),
+        (tr("Flight"), (("flight_number", tr("Flight number"), "AF 718"),)),
         (
-            "Departure",
+            tr("Departure"),
             (
-                ("departure_airport", "Airport", AIRPORT),
-                ("departure_date", "Date", DATE),
-                ("departure_time", "Time", TIME),
-                ("boarding_time", "Boarding time", TIME),
-                ("departure_terminal", "Terminal", ""),
-                ("departure_gate", "Gate", ""),
+                ("departure_airport", tr("Airport"), tr(AIRPORT)),
+                ("departure_date", tr("Date"), tr(DATE)),
+                ("departure_time", tr("Time"), tr(TIME)),
+                ("boarding_time", tr("Boarding time"), tr(TIME)),
+                ("departure_terminal", tr("Terminal"), ""),
+                ("departure_gate", tr("Gate"), ""),
             ),
         ),
         (
-            "Arrival",
+            tr("Arrival"),
             (
-                ("arrival_airport", "Airport", AIRPORT),
-                ("arrival_date", "Date", DATE),
-                ("arrival_time", "Time", TIME),
-                ("arrival_terminal", "Terminal", ""),
+                ("arrival_airport", tr("Airport"), tr(AIRPORT)),
+                ("arrival_date", tr("Date"), tr(DATE)),
+                ("arrival_time", tr("Time"), tr(TIME)),
+                ("arrival_terminal", tr("Terminal"), ""),
             ),
         ),
-        ("Booking", (("seat", "Seat", ""), ("reference", "Booking reference", ""))),
+        (tr("Booking"), (("seat", tr("Seat"), ""), ("reference", tr("Booking reference"), ""))),
     )
-    return EditorKind("Edit Flight", groups, fields_of, problems)
+    return EditorKind(tr("Edit Flight"), groups, fields_of, problems)

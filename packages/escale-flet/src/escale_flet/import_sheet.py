@@ -14,6 +14,7 @@ import flet as ft
 
 from escale_core import i18n
 from escale_core.extraction import ExtractedReservation, ExtractionResult
+from escale_core.i18n import N_, ngettext, tr
 from escale_core.importer import Change, Imported
 from escale_core.passes import Pass
 from escale_core.trips import Destination
@@ -24,15 +25,15 @@ Action = Callable[[ft.Event[Any] | None], Awaitable[None] | None]
 MAX_WIDTH = 640
 
 _KIND = {
-    "TrainReservation": "Train",
-    "BusReservation": "Bus",
-    "FlightReservation": "Flight",
-    "BoatReservation": "Boat",
-    "LodgingReservation": "Stay",
-    "EventReservation": "Event",
-    "FoodEstablishmentReservation": "Restaurant",
-    "RentalCarReservation": "Car rental",
-    "TaxiReservation": "Taxi",
+    "TrainReservation": N_("Train"),
+    "BusReservation": N_("Bus"),
+    "FlightReservation": N_("Flight"),
+    "BoatReservation": N_("Boat"),
+    "LodgingReservation": N_("Stay"),
+    "EventReservation": N_("Event"),
+    "FoodEstablishmentReservation": N_("Restaurant"),
+    "RentalCarReservation": N_("Car rental"),
+    "TaxiReservation": N_("Taxi"),
 }
 
 
@@ -57,7 +58,7 @@ def headline(reservation: ExtractedReservation) -> str:
         name = trip.get("name")
         if isinstance(name, str):
             return name
-    return _KIND.get(reservation.type, reservation.type.removesuffix("Reservation"))
+    return tr(_KIND.get(reservation.type, reservation.type.removesuffix("Reservation")))
 
 
 def route(reservation: ExtractedReservation) -> str | None:
@@ -85,37 +86,38 @@ def _row(label: str, value: str) -> ft.Control:
 def _destination(where: Destination | None) -> str:
     if where is not None and where.name is not None:
         return where.name
-    return "New outing" if where is not None and where.kind == "outing" else "New trip"
+    return tr("New outing") if where is not None and where.kind == "outing" else tr("New trip")
 
 
 _KNOWN: dict[Change, str] = {
-    "same": "Nothing new",
-    "ticket": "Gets its ticket",
-    "updated": "Updated",
+    "same": N_("Nothing new"),
+    "ticket": N_("Gets its ticket"),
+    "updated": N_("Updated"),
 }
 """What a file does to a booking Escale already has (S079)."""
 
 
 def imported_text(done: Imported) -> str | None:
     """The toast once an import is confirmed (S079); ``None`` when no booking came."""
-    removed = (
-        f", {done.removed} duplicate{'s' if done.removed > 1 else ''} removed"
-        if done.removed
-        else ""
-    )
-    if done.added and done.updated:
-        return f"{_bookings(done.added)} added, {done.updated} updated{removed}."
+    said: list[str] = []
     if done.added:
-        return f"{_bookings(done.added)} added{removed}."
+        said.append(ngettext("{n} booking added", "{n} bookings added", done.added))
     if done.updated:
-        return f"{_bookings(done.updated)} updated{removed}."
+        said.append(
+            ngettext("{n} updated", "{n} updated", done.updated)
+            if done.added
+            else ngettext("{n} booking updated", "{n} bookings updated", done.updated)
+        )
+    if done.removed and not said:
+        said.append(tr("Nothing new: already in Escale"))
     if done.removed:
-        return f"Nothing new: already in Escale{removed}."
-    return "Nothing new: already in Escale." if done.same else None
-
-
-def _bookings(n: int) -> str:
-    return f"{n} booking{'s' if n > 1 else ''}"
+        said.append(ngettext("{n} duplicate removed", "{n} duplicates removed", done.removed))
+    counts = [n for n in (done.added, done.updated) if n] or ([0] if done.removed else [])
+    counts += [done.removed] if done.removed else []
+    if said:
+        parts = [text.format(n=n) for text, n in zip(said, counts, strict=True)]
+        return tr("{parts}.").format(parts=", ".join(parts))
+    return tr("Nothing new: already in Escale.") if done.same else None
 
 
 def _card(
@@ -132,13 +134,13 @@ def _card(
     lines.append(ft.Divider(height=8))
     when = reservation.departure.time if reservation.departure else None
     if when is not None:
-        lines.append(_row("Date", format_when(when)))
+        lines.append(_row(tr("Date"), format_when(when)))
     names = travellers(reservation)
     if names:
-        lines.append(_row("Travellers", ", ".join(names)))
-    lines.append(_row("Add to", _destination(trip)))
+        lines.append(_row(tr("Travellers"), ", ".join(names)))
+    lines.append(_row(tr("Add to"), _destination(trip)))
     if change in _KNOWN:
-        lines.append(_row("In Escale", _KNOWN[change]))
+        lines.append(_row(tr("In Escale"), tr(_KNOWN[change])))
     # a card that stands out from the sheet in dark as in light (Adwaita's .card)
     return ft.Container(
         ft.Column(lines, spacing=6),
@@ -208,8 +210,8 @@ def _sheet(title: str, body: list[ft.Control], actions: list[ft.Control]) -> ft.
 
 def _manual_entry_button(on_manual: Action | None) -> ft.Control:
     if on_manual is None:
-        return ft.FilledButton("Add a booking", disabled=True)
-    return ft.FilledButton("Add a booking", on_click=on_manual)  # S018
+        return ft.FilledButton(tr("Add a booking"), disabled=True)
+    return ft.FilledButton(tr("Add a booking"), on_click=on_manual)  # S018
 
 
 def confirmation_sheet(
@@ -223,32 +225,32 @@ def confirmation_sheet(
     """What the import found, to confirm or cancel; or why nothing can be added.
     ``trips``: for each reservation, the trip or outing it joins, or a new one;
     ``changes``: what confirming does to each (S079)."""
-    name = result.document.name if result.document else "the file"
-    cancel = ft.TextButton("Cancel", on_click=on_cancel)
+    name = result.document.name if result.document else tr("the file")
+    cancel = ft.TextButton(tr("Cancel"), on_click=on_cancel)
     if result.error is not None:
         return _sheet(
-            "Cannot read the file",
+            tr("Cannot read the file"),
             [ft.Text(result.error)],
             [cancel, _manual_entry_button(on_manual)],
         )
     if result.nothing_recognised:
         return _sheet(
-            "Nothing recognised",
-            [ft.Text(f"Escale found no reservation in {name}.")],
+            tr("Nothing recognised"),
+            [ft.Text(tr("Escale found no reservation in {name}.").format(name=name))],
             [cancel, _manual_entry_button(on_manual)],
         )
     count = len(result.reservations)
     cards = len(result.passes)
-    notes = ["Check before adding: nothing is saved automatically."]
+    notes = [tr("Check before adding: nothing is saved automatically.")]
     if result.documents:  # a KDE Itinerary export (S028)
         n = len(result.documents)
-        notes.append(f"With {n} document{'s' if n > 1 else ''}.")
+        notes.append(ngettext("With {n} document.", "With {n} documents.", n).format(n=n))
     if result.not_imported:
-        notes.append(f"Not imported: {', '.join(result.not_imported)}.")
+        notes.append(tr("Not imported: {join}.").format(join=", ".join(result.not_imported)))
     if count:
-        title = "Reservation found" if count == 1 else f"{count} reservations found"
+        title = ngettext("Reservation found", "{n} reservations found", count).format(n=count)
     else:  # only rail cards (S055a)
-        title = "Card found" if cards == 1 else f"{cards} cards found"
+        title = ngettext("Card found", "{n} cards found", cards).format(n=cards)
     return _sheet(
         title,
         [
@@ -271,11 +273,11 @@ def _add_label(count: int, trips: Sequence[Destination], changes: Sequence[Chang
     """The main action: "Add to outing" when every booking goes to an outing (#136);
     "Update" when nothing is new but something changes (S079)."""
     if not count:
-        return "Add"
+        return tr("Add")
     if len(changes) == count and "new" not in changes and set(changes) != {"same"}:
-        return "Update"
+        return tr("Update")
     outings = len(trips) == count and all(t.kind == "outing" for t in trips)
-    return "Add to outing" if outings else "Add to trip"
+    return tr("Add to outing") if outings else tr("Add to trip")
 
 
 def _pass_card(card: Pass) -> ft.Control:
@@ -286,15 +288,15 @@ def _pass_card(card: Pass) -> ft.Control:
     ]
     said = card.raw.get("description") if card.wallet is not None else None
     if isinstance(said, str) and said.strip():  # a wallet pass (S055c)
-        lines.append(_row("Pass", said.strip()))
+        lines.append(_row(tr("Pass"), said.strip()))
     if card.member:
-        lines.append(_row("Member", card.member))
+        lines.append(_row(tr("Member"), card.member))
     if card.number:
-        lines.append(_row("Number", card.number))
+        lines.append(_row(tr("Number"), card.number))
     if card.valid_until is not None:
         until = card.valid_until
-        lines.append(_row("Valid until", i18n.full_date(until)))
-    lines.append(_row("Add to", "Passes & programs"))
+        lines.append(_row(tr("Valid until"), i18n.full_date(until)))
+    lines.append(_row(tr("Add to"), tr("Passes & programs")))
     return ft.Container(
         ft.Column(lines, spacing=6),
         padding=16,
@@ -308,12 +310,14 @@ def _pass_card(card: Pass) -> ft.Control:
 def phone_sheet(on_close: Action) -> ft.BottomSheet:
     """Import on Android or iOS: extraction runs on Linux only (ADR-0003)."""
     return _sheet(
-        "Import on your computer",
+        tr("Import on your computer"),
         [
             ft.Text(
-                "Escale reads tickets on Linux. Import the file there: the reservation "
-                "reaches this device through the sync. A KDE Itinerary export "
-                "(.itinerary) can be imported here."
+                tr(
+                    "Escale reads tickets on Linux. Import the file there: the reservation reaches "
+                    "this device through the sync. A KDE Itinerary export (.itinerary) can be "
+                    "imported here."
+                )
             )
         ],
         [ft.FilledButton("OK", on_click=on_close)],

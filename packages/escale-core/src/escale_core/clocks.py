@@ -147,7 +147,7 @@ def _amount(delta: timedelta) -> str:
     hours, rest = divmod(minutes, 60)
     if hours and rest:
         return f"{hours} h {rest:02d}"
-    return f"{hours} h" if hours else f"{rest} min"
+    return f"{hours} h" if hours else tr("{rest} min").format(rest=rest)
 
 
 def _zone_change(r: ExtractedReservation) -> ClockChange | None:

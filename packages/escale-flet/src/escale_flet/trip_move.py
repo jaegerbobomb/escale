@@ -7,6 +7,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import tr
 from escale_core.trips import Trip
 from escale_flet.theme import clear_of_system_bars
 from escale_flet.timeline import date_range
@@ -39,9 +40,9 @@ def move_dialog(
         )
         for i, trip in enumerate(trips)
     ]
-    title = ft.Text("Move to Another Trip", size=17, weight=ft.FontWeight.W_700)
+    title = ft.Text(tr("Move to Another Trip"), size=17, weight=ft.FontWeight.W_700)
     listing = ft.Column(entries, spacing=2, tight=True, scroll=ft.ScrollMode.AUTO)
-    cancel = ft.TextButton("Cancel", on_click=on_cancel)
+    cancel = ft.TextButton(tr("Cancel"), on_click=on_cancel)
     data = {"move_booking": True}
     if sheet:
         return ft.BottomSheet(

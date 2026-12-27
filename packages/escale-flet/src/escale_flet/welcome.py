@@ -8,16 +8,17 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import N_, tr
 from escale_core.settings import NetworkSources
 from escale_flet.preferences import sources_group
 
-TITLE = "Welcome to Escale"
-TEXT = (
-    "Your tickets and bookings, in one timeline. Sync them with your Nextcloud, or keep "
-    "them on this device: nothing leaves it unless you choose."
+TITLE = N_("Welcome to Escale")
+TEXT = N_(
+    "Your tickets and bookings, in one timeline. Sync them with your Nextcloud, "
+    "or keep them on this device: nothing leaves it unless you choose."
 )
-CONNECT = "Connect Nextcloud…"
-SKIP = "Use Without Sync"
+CONNECT = N_("Connect Nextcloud…")
+SKIP = N_("Use Without Sync")
 
 
 def welcome_page(
@@ -29,11 +30,11 @@ def welcome_page(
     pill = ft.RoundedRectangleBorder(radius=20)
     parts: list[ft.Control] = [
         ft.Icon(ft.Icons.LUGGAGE_OUTLINED, size=72, opacity=0.5),
-        ft.Text(TITLE, theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
-        ft.Text(TEXT, opacity=0.7, text_align=ft.TextAlign.CENTER),
+        ft.Text(tr(TITLE), theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
+        ft.Text(tr(TEXT), opacity=0.7, text_align=ft.TextAlign.CENTER),
         ft.Container(height=8),
-        ft.FilledButton(CONNECT, on_click=on_connect, style=ft.ButtonStyle(shape=pill)),
-        ft.TextButton(SKIP, on_click=on_skip, style=ft.ButtonStyle(shape=pill)),
+        ft.FilledButton(tr(CONNECT), on_click=on_connect, style=ft.ButtonStyle(shape=pill)),
+        ft.TextButton(tr(SKIP), on_click=on_skip, style=ft.ButtonStyle(shape=pill)),
     ]
     if sources is not None:
         parts += [ft.Container(height=16), sources_group(sources)]

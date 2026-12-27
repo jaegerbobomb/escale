@@ -22,6 +22,7 @@ import gettext
 from datetime import date, datetime
 from pathlib import Path
 
+from babel import Locale, UnknownLocaleError
 from babel.dates import format_skeleton
 
 LANGUAGE = "en_GB"
@@ -40,12 +41,17 @@ def use(language: str | None) -> None:
         _catalogue, LANGUAGE = gettext.NullTranslations(), "en_GB"
         return
     _catalogue = gettext.translation(DOMAIN, LOCALES, [language], fallback=True)
-    LANGUAGE = language
+    try:  # dates in that language when CLDR knows it, else as in English
+        Locale.parse(language)
+        LANGUAGE = language
+    except (UnknownLocaleError, ValueError):
+        LANGUAGE = "en_GB"
 
 
 def tr(message: str) -> str:
-    """``message`` in the user's language."""
-    return _catalogue.gettext(message)
+    """``message`` in the user's language; an empty one stays empty (gettext would give
+    the catalogue's header)."""
+    return _catalogue.gettext(message) if message else message
 
 
 def ngettext(singular: str, plural: str, n: int) -> str:

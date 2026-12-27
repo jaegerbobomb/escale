@@ -12,9 +12,10 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, tr
 from escale_flet.timeline import _ICONS, CARD_RADIUS, MAX_WIDTH, _title
 
-TITLE = "Without a date"
+TITLE = N_("Without a date")
 
 
 def undated_card(count: int, on_open: Callable[[Any], Any]) -> ft.Control:
@@ -32,9 +33,12 @@ def undated_card(count: int, on_open: Callable[[Any], Any]) -> ft.Control:
                 ),
                 ft.Column(
                     [
-                        ft.Text(f"{TITLE} · {count}", size=16, weight=ft.FontWeight.W_700),
+                        ft.Text(f"{tr(TITLE)} · {count}", size=16, weight=ft.FontWeight.W_700),
                         ft.Text(
-                            "Bookings Escale cannot put on a day: give them a date or delete them.",
+                            tr(
+                                "Bookings Escale cannot put on a day: "
+                                "give them a date or delete them."
+                            ),
                             size=12.5,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
@@ -84,7 +88,7 @@ def undated_page(
         ft.Column(
             [
                 ft.Text(
-                    "Open a booking to give it a date, or to delete it.",
+                    tr("Open a booking to give it a date, or to delete it."),
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),
                 ft.Container(

@@ -3,6 +3,7 @@
     python tools/catalogue.py extract   # writes escale_core/locale/escale.pot
     python tools/catalogue.py compile   # writes each <lang>/LC_MESSAGES/escale.mo
     python tools/catalogue.py check     # fails when either is out of date
+    python tools/catalogue.py pseudo DIR  # a "xx" catalogue in DIR: every text in [ ]
 
 The template lists every text of both packages marked with ``tr``, ``ngettext``,
 ``pgettext`` or ``N_``; it carries no date, so that it only changes with the texts.
@@ -60,6 +61,26 @@ def compiled(po: Path) -> bytes:
     return out.getvalue()
 
 
+def pseudo(folder: Path) -> Path:
+    """A catalogue for the language "xx" that wraps every text in [ ], to see what is
+    left untranslated (``ESCALE_LOCALES=DIR ESCALE_LANGUAGE=xx``)."""
+    source = read_po(io.BytesIO(template()))
+    out = Catalog(locale="de")  # two plural forms, as English
+    for message in source:
+        if not message.id:
+            continue
+        if isinstance(message.id, tuple):
+            out.add(message.id, tuple(f"[{m}]" for m in message.id), context=message.context)
+        else:
+            out.add(message.id, f"[{message.id}]", context=message.context)
+    target = folder / "xx" / "LC_MESSAGES"
+    target.mkdir(parents=True, exist_ok=True)
+    data = io.BytesIO()
+    write_mo(data, out)
+    (target / "escale.mo").write_bytes(data.getvalue())
+    return folder
+
+
 def main(command: str) -> int:
     stale = []
     pot = template()
@@ -80,4 +101,7 @@ def main(command: str) -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "pseudo":
+        print(pseudo(Path(sys.argv[2])))
+        sys.exit(0)
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "check"))

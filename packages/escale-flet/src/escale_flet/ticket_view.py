@@ -9,6 +9,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.tickets import Barcode, ticket_of
 from escale_flet.barcode import png
 from escale_flet.import_sheet import format_when, headline, route, travellers
@@ -24,8 +25,8 @@ def _seat(r: ExtractedReservation) -> str | None:
         return None
     coach, number = seat.get("seatSection"), seat.get("seatNumber")
     parts = [
-        f"Coach {coach}" if isinstance(coach, str) else None,
-        f"Seat {number}" if isinstance(number, str) else None,
+        tr("Coach {coach}").format(coach=coach) if isinstance(coach, str) else None,
+        tr("Seat {number}").format(number=number) if isinstance(number, str) else None,
     ]
     return " · ".join(p for p in parts if p) or None
 
@@ -62,24 +63,26 @@ def ticket_view(r: ExtractedReservation, open_document: Action | None) -> ft.Con
     names = travellers(r)
     if names:
         lines.append(ft.Text(", ".join(names), opacity=0.7))
-    box = barcode_box(ticket.barcode, "Ticket barcode") if ticket.barcode else None
+    box = barcode_box(ticket.barcode, tr("Ticket barcode")) if ticket.barcode else None
     if box is not None:
         lines.append(box)
         if ticket.number:
             lines.append(
                 ft.Text(ticket.number, theme_style=ft.TextThemeStyle.TITLE_MEDIUM, selectable=True)
             )
-        lines.append(ft.Text("Shown from the copy on this device: no network needed.", opacity=0.7))
+        lines.append(
+            ft.Text(tr("Shown from the copy on this device: no network needed."), opacity=0.7)
+        )
     else:
         reason = (
-            "Escale cannot draw this ticket's code yet."
+            tr("Escale cannot draw this ticket's code yet.")
             if ticket.barcode
-            else "This booking has no barcode."
+            else tr("This booking has no barcode.")
         )
         lines += [
             ft.Text(reason),
             ft.FilledButton(
-                "Open the original document",
+                tr("Open the original document"),
                 icon=ft.Icons.DESCRIPTION_OUTLINED,
                 on_click=open_document,
                 disabled=open_document is None,

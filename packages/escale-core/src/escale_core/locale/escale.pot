@@ -36,6 +36,11 @@ msgstr ""
 
 #: packages/escale-core/src/escale_core/clocks.py
 #, python-brace-format
+msgid "{rest} min"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/clocks.py
+#, python-brace-format
 msgid "Local time: {amount} ahead"
 msgstr ""
 
@@ -222,6 +227,7 @@ msgid "your Nextcloud could not be asked: {reason}"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/notifications.py
+#: packages/escale-flet/src/escale_flet/shell.py
 msgid "Cancelled by the operator"
 msgstr ""
 
@@ -246,6 +252,7 @@ msgid "{label} now {value}"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/osm.py
+#: packages/escale-flet/src/escale_flet/stay_editor.py
 msgid "Hotel"
 msgstr ""
 
@@ -274,18 +281,23 @@ msgid "Camp site"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/osm.py
+#: packages/escale-flet/src/escale_flet/detail_view.py
 msgid "Place"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/pass_changes.py
+#: packages/escale-flet/src/escale_flet/flight_editor.py
 msgid "Gate"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/pass_changes.py
+#: packages/escale-flet/src/escale_flet/flight_editor.py
 msgid "Terminal"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/pass_changes.py
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
 msgid "Seat"
 msgstr ""
 
@@ -294,6 +306,8 @@ msgid "Boarding"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/pass_changes.py
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
 msgid "Departure"
 msgstr ""
 
@@ -361,12 +375,13 @@ msgid "{what}: boarding at {time}"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/reminders.py
-#, python-brace-format
-msgid "Gate {gate}"
+msgid "Boarding starts"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/reminders.py
-msgid "Boarding starts"
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "Gate {gate}"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/sources.py
@@ -509,10 +524,13 @@ msgid "The arrival coordinates are not valid."
 msgstr ""
 
 #: packages/escale-core/src/escale_core/trips.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+#: packages/escale-flet/src/escale_flet/trips_view.py
 msgid "Outing"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/trips.py
+#: packages/escale-flet/src/escale_flet/trips_view.py
 msgid "Trip"
 msgstr ""
 
@@ -546,5 +564,2340 @@ msgstr ""
 
 #: packages/escale-core/src/escale_core/venue_edit.py
 msgid "The party size is not a number."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+msgid "A privacy-first travel companion, compatible with KDE Itinerary."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+msgid ""
+"Airports, airlines and countries: Wikidata (CC0). Airport time zones: © OpenStreetMap"
+" contributors (ODbL)."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+msgid "Version unknown"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+msgid "About"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+#: packages/escale-flet/src/escale_flet/connections_view.py
+#: packages/escale-flet/src/escale_flet/departures_view.py
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+#: packages/escale-flet/src/escale_flet/passes_view.py
+#: packages/escale-flet/src/escale_flet/preferences.py
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid "Close"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+msgid "Project on GitHub"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+msgid "Report an issue"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/about.py
+#, python-brace-format
+msgid "Free software under the {licence} licence."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+msgid "QR code"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+msgid "Aztec code"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+msgid "PDF417 code"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+msgid "Code 128"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+msgid "Data Matrix code"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+#, python-brace-format
+msgid "Binary content, {n} bytes"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+#, python-brace-format
+msgid "{n} barcode found"
+msgid_plural "{n} barcodes found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+msgid "Choose the ticket's code."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/barcode_view.py
+#: packages/escale-flet/src/escale_flet/editor.py
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+#: packages/escale-flet/src/escale_flet/passes_view.py
+#: packages/escale-flet/src/escale_flet/place_search.py
+#: packages/escale-flet/src/escale_flet/rename_trip.py
+#: packages/escale-flet/src/escale_flet/scan_view.py
+#: packages/escale-flet/src/escale_flet/shared_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+#: packages/escale-flet/src/escale_flet/trip_move.py
+#: packages/escale-flet/src/escale_flet/trip_split.py
+msgid "Cancel"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+msgid "Other connections"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Live trains are off in Preferences: nothing was asked."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+msgid "Transitous was asked too often: try again in a minute."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Transitous did not answer: check the network and try again."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+msgid "Only trains and buses can be looked up."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+#, python-brace-format
+msgid "No other connection found from {after}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+msgid "Direct"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+#, python-brace-format
+msgid "{n} change"
+msgid_plural "{n} changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+msgid "Journeys from Transitous"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Asking Transitous…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/connections_view.py
+msgid "Use This Connection"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/departures_view.py
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Departures"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/departures_view.py
+#, python-brace-format
+msgid "No departure found from {after}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/departures_view.py
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Cancelled"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/departures_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "Platform {platform}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/departures_view.py
+msgid "Departures from Transitous"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/departures_view.py
+#, python-brace-format
+msgid "{name} · from {astimezone}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "When"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Travellers"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Booking reference"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Status"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Pick-up"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Drop-off"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Vehicle"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Company"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid "Scan barcode"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Add barcode…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+msgid "Booking document"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Share flight"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "Find in OpenStreetMap…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+msgid "Get There"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+msgid "Open in a map app"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Show Ticket"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "YYYY-MM-DD"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "HH:MM"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "IATA code, e.g. CDG"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "Unknown airport code"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "Several travellers? Separate their names with commas."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "Choose a date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "Choose a time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
+msgid "Save"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+msgid "Flight number"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Flight"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+msgid "Airport"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+msgid "Boarding time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Arrival"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Booking"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/flight_editor.py
+msgid "Edit Flight"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Train"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Bus"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Boat"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/shared_view.py
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+msgid "Stay"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/shared_view.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Event"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/shared_view.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Restaurant"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Car rental"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Taxi"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "New outing"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "New trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Nothing new"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Gets its ticket"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Updated"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "{n} booking added"
+msgid_plural "{n} bookings added"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "{n} updated"
+msgid_plural "{n} updated"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "{n} booking updated"
+msgid_plural "{n} bookings updated"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Nothing new: already in Escale"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "{n} duplicate removed"
+msgid_plural "{n} duplicates removed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "{parts}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Nothing new: already in Escale."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Add to"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "In Escale"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Add a booking"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "the file"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Cannot read the file"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Nothing recognised"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "Escale found no reservation in {name}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Check before adding: nothing is saved automatically."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "With {n} document."
+msgid_plural "With {n} documents."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "Not imported: {join}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "Reservation found"
+msgid_plural "{n} reservations found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#, python-brace-format
+msgid "Card found"
+msgid_plural "{n} cards found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Add"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Update"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Add to outing"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Add to trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Pass"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Member"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Number"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid "Valid until"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/passes_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Passes & programs"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Import on your computer"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+msgid ""
+"Escale reads tickets on Linux. Import the file there: the reservation reaches this "
+"device through the sync. A KDE Itinerary export (.itinerary) can be imported here."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Waiting for import on Linux"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Shared to Escale on a phone, to import"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+#, python-brace-format
+msgid "Inbox · {n}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "On your Nextcloud"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+#, python-brace-format
+msgid "{waiting} · not on your Nextcloud yet"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Remove from this device and your Nextcloud?"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Remove from the Inbox and your Nextcloud"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+#: packages/escale-flet/src/escale_flet/passes_view.py
+msgid "Remove"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Read"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Import"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid ""
+"Escale reads tickets on Linux. These files wait here, and in Escale/inbox on your "
+"Nextcloud, until Escale on your computer imports them."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid ""
+"Files shared to Escale on a phone. An imported file leaves the Inbox; one Escale "
+"cannot read stays here and in Escale/inbox on your Nextcloud."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Inbox"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Read with my Nextcloud"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid ""
+"It waits in the Inbox, on the My trips page, and goes to Escale/inbox on your "
+"Nextcloud: Escale on your computer imports it from there."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid ""
+"It waits in the Inbox, on the My trips page. Connect your Nextcloud so that Escale on"
+" your computer can import it."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Escale reads tickets on Linux."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Read this ticket"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid ""
+"Escale cannot read tickets on a phone, but your Nextcloud can, once its kitinerary "
+"app is set up. Otherwise the file waits in the Inbox, on the My trips page, for "
+"Escale on your computer."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/inbox_view.py
+msgid "Later"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+msgid "Ferry"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+msgid "Add Manually"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+msgid "New Outing"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Name"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Day"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+msgid "Create"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+#, python-brace-format
+msgid "The day is written {date}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+msgid "New Trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+msgid "First day"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+msgid "Last day"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+#, python-brace-format
+msgid "The days are written {date}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_dialog.py
+msgid "The last day comes after the first."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+msgid "No passes yet"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+msgid "Import a rail card or a wallet pass (PDF, .pkpass) to keep it here, with its barcode."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+#, python-brace-format
+msgid "Expired on {day}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+#, python-brace-format
+msgid "Valid until {day}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+msgid "Card barcode"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+msgid "Escale cannot draw this card's code yet."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Back"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+msgid "Remove this card…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/passes_view.py
+msgid "Remove this card from this device?"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+#, python-brace-format
+msgid "Nothing found in OpenStreetMap for {looked_for}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+msgid "Stays Nearby"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "OpenStreetMap could not be reached."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+#, python-brace-format
+msgid "{value} km"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+msgid "Near"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+msgid "A town, a station, an address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+msgid "Searching…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+msgid "Search"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+#, python-brace-format
+msgid "No place to stay found within {km}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+#, python-brace-format
+msgid "Search wider ({wider})"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/place_search.py
+msgid "Enter by hand"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Server address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Login"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "App password"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid ""
+"Your trips are saved to a calendar on your server, so you find them on all your "
+"devices. With Nextcloud, your tickets and passes are saved too. On Nextcloud, use an "
+"app password (Settings › Security)."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid ""
+"Only your trips are synced. Your tickets, passes and shared files stay on this "
+"device: syncing them needs Nextcloud."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Read tickets with your Nextcloud…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Each one is off until you turn it on; Escale sends nothing to a service that is off."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Online services"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Not synced yet"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+#, python-brace-format
+msgid "on {day_label}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+#, python-brace-format
+msgid "{day} at {at}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+#, python-brace-format
+msgid "Last synced {when}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+#, python-brace-format
+msgid "Sync failed {when}: {problem}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Preferences"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Folder"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Choose…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Offer tickets saved in a folder"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid ""
+"A ticket, pass or e-mail saved there is offered for import; nothing is imported "
+"without you."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Watched folder"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Home country"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Not set"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid ""
+"The first border of a trip that starts abroad, and the plugs your chargers need, are "
+"told from here."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Home"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Reminders in the calendar"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "30 minutes before a departure, an hour before an event or a table."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid ""
+"Your calendar reminds you on every device, without Escale running. Changing this "
+"writes every trip to the calendar again at the next sync."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Departure reminders on this phone"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "A notification before each train, bus, ferry or flight, even with Escale closed."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "The ticket in a notification during a trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid ""
+"From shortly before a train, a flight or an event until it ends; a tap opens the "
+"ticket."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Reminders"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Connecting…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Connect"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Sync account"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+#, python-brace-format
+msgid "Connected as {login}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid ""
+"No system keyring: Escale will forget the app password when it quits, and it will be "
+"asked again."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Disconnect"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "CalDAV calendar"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Nextcloud"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Loading the calendars…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Create a Trips calendar"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Calendar"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Escale keeps your trips in this calendar."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/rename_trip.py
+msgid "Trip name"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/rename_trip.py
+msgid "Empty: named after its town."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/rename_trip.py
+msgid "Rename"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/rename_trip.py
+msgid "Rename Trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid ""
+"On a phone Escale reads QR codes and Code 128; Aztec and PDF417 codes are read by "
+"Escale on Linux."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid "Fill the frame with the ticket's code, then take the picture."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid "Take picture"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid "Camera needed"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid ""
+"Escale needs the camera to scan a barcode. Allow it in the phone's settings, or pick "
+"a picture of the ticket instead."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid "Pick a picture…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/scan_view.py
+msgid "No camera"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "A Google Maps link, a CoMaps place, or a name and an address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Escale recognised no place in what was pasted."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid ""
+"This is a Google Maps short link: the place is only in the page it leads to. Turn on "
+"“Google Maps links” in Preferences to let Escale ask Google once, or share the "
+"place's name and address as text instead."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Google could not be reached to read the link. Try again with network."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Shared place or link"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Continue"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Paste"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "No place recognised"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Unnamed place"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Coordinates"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Check before adding: the dates are yours to set."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Add as a stay"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Place found"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Use for a booking…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "The booking gets the place's coordinates, and its name and address where it has none."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shared_view.py
+msgid "Use for a booking"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Over: Transitous is no longer asked"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Not tracked: flights are not followed yet"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Not tracked: live trains are off in Preferences"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Not tracked: Transitous does not know this train"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Not tracked: no network at the last refresh"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Not tracked: no departure time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Live trains are off in Preferences: Transitous gives the stops"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Transitous does not know this train"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No network: the stops come from Transitous"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No stop between departure and arrival"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No departure time: Transitous cannot find the train"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Current"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No current trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Import a ticket to start one."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "My trips"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No trips yet"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Your past and upcoming trips will be listed here."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Statistics"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No statistics yet"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Distances, countries and nights away, once you have travelled."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid ""
+"Your Nextcloud found no booking in {name}. Its kitinerary app may not be set up: see "
+"Preferences › Nextcloud. The file stays in the Inbox, so you can add the booking by "
+"hand."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Import a file…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Scan or paste…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Add a booking…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "New trip…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "New outing…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "{title} was changed on another device; that version is kept."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "{n} reservation was changed on another device; that version is kept."
+msgid_plural "{n} reservations were changed on another device; those versions are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "This document is not on this device yet. It downloads when the server can be reached."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Add…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Import a file"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "The timetable says {times}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Use These Times"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Not Now"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Times updated."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Timetable: {leaves}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Timetable: arrives {arrives}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Attached: {name}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Added to another trip: {name}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Watched Folder"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "New ticket in {name}: {name2}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Rename this trip…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Export this trip…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Show on a map…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Export all trips…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "About Escale"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Main Menu"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Merge with previous trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Merge with next trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Split trip…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Delete this trip…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Planned {chosen_name} on {when}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "{day} to {day2}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Planned {chosen_name}, {when}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Deleted {name}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Delete {name}?"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Its booking is deleted here and, at the next sync, from your calendar."
+msgid_plural "Its {n} bookings are deleted here and, at the next sync, from your calendar."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Delete"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Trips merged."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Trip split."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Move to Another Trip…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Find Another Connection…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Add Document…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Delete Booking…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Booking Menu"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Connection added to the trip."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Deleted {title}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "this traveller"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Delete {title}?"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "It is deleted here and, at the next sync, from your calendar."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Only {name}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Everyone"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Moved to {name}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No place of this trip has coordinates."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Map saved: open it with your maps app."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Exported {n} trip."
+msgid_plural "Exported {n} trips."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Export trips"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Jump to"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Jump to…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "This booking is no longer in Escale."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "today at {now}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid ""
+"Nothing to forecast: no booking with coordinates in the next nine days among the "
+"trips on screen."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Weather failed {when}: {e}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Updated {when}: {n} forecast."
+msgid_plural "Updated {when}: {n} forecasts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "{name} is no longer on your Nextcloud"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Asking your Nextcloud to read {name}…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Place added to {headline}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Pass not updated: {problem}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Not asked yet: Refresh to ask Transitous"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Nothing to refresh: live trains are off in Preferences"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Nothing to refresh: no train or bus in this trip is followed live"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Refresh live data"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Arrived on time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "{minutes} min late"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "{value} min early"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Arrived {at} · {late}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Follow flight {headline}: {link}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Could not open the document"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "“{name}” in {city}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Barcode added."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "No barcode found in {name}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No barcode found."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "No barcode found. {phone_codes}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Scan"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Picture…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "No barcode"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Barcode: {value}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Barcode"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Type the number, the date and the departure station first"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "No {number} from {station} that day in Transitous"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Look Up"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Where do you get off?"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Type the place's name first"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "“{name}” in {town}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Follow my flight"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Could not share the link"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Link copied"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Add a document"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Cannot read {name}: {value}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Already added."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Added {name}."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Ticket"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Back to My trips"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "Back to {trip}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Edit"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Show the current ticket"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+#, python-brace-format
+msgid "{name} (seat {seat})"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/shell.py
+msgid "Whose ticket?"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Flights"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Trains"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Buses"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Ferries"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Car rentals"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#, python-brace-format
+msgid ""
+"CO₂ is an estimate per passenger: the distance as the crow flies times an average per"
+" mode (g/km: flight {flight}, train {train}, bus {bus}, ferry {boat}, car {car}), the"
+" figures KDE Itinerary uses."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#, python-brace-format
+msgid "{number} kg"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#, python-brace-format
+msgid "{n} journey"
+msgid_plural "{n} journeys"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#, python-brace-format
+msgid "{journeys} · {number} km"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#, python-brace-format
+msgid "{weight} CO₂"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "All years"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "with a journey"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#: packages/escale-flet/src/escale_flet/trips_view.py
+msgid "Trips"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Distance"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#, python-brace-format
+msgid "{number} km"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "as the crow flies"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "CO₂"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "estimate"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Nights"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "in a stay"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "Countries"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+msgid "BY MODE"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/statistics_view.py
+#, python-brace-format
+msgid "{n} journey without coordinates: counted, with no distance."
+msgid_plural "{n} journeys without coordinates: counted, with no distance."
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Street"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Postal code"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "City"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Region"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Country"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Latitude"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Longitude"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+msgid "Check-in date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+msgid "Check-in time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+msgid "Check-out date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+msgid "Check-out time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+msgid "Room"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Contact"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Telephone"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "E-mail"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Website"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+msgid "Ada Lovelace, Alan Turing"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_editor.py
+msgid "Edit Stay"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Check-in"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Check-out"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_view.py
+msgid "night"
+msgid_plural "nights"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/stay_view.py
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "Manage booking on {site}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/stay_view.py
+msgid "Complete from OpenStreetMap"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "Coach {coach}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "Seat {number}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+msgid "Ticket barcode"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+msgid "Shown from the copy on this device: no network needed."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+msgid "Escale cannot draw this ticket's code yet."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+msgid "This booking has no barcode."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+msgid "Open the original document"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Rental Car Pick-up"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Rental Car Drop-off"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "{minutes} min"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "leaves in {wait}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "drop-off in {wait}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "check-out in {wait}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "check-in in {wait}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "starts in {wait}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "Platform {moved}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "Platform {value}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#: packages/escale-flet/src/escale_flet/trips_view.py
+msgid "Planned"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "{n} traveller"
+msgid_plural "{n} travellers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "Coach {coach} · Seat {number}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "Class {seat_class}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "{n} night"
+msgid_plural "{n} nights"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Confirmed"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "{day} to {day2} · planned"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "{day} · planned, all day"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "Drop-off: {day} · {dropoff}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Replaced"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Find another connection…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Forecast from MET Norway"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "Cancelled by the operator (Transitous)"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "CANCELLED"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "NEXT · "
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+msgid "now"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/timeline.py
+#, python-brace-format
+msgid "Connection of {duration} at {name}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Platform"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Stop name"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Station name"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Terminal name"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Departure stop address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Arrival stop address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Departure station address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Arrival station address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Departure terminal address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Arrival terminal address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Edit Bus"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Bus number"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Edit Train"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Train number"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Coach"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Class"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+msgid "Edit Ferry"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Live"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Pass updates: newer versions come from the issuer"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "Terminal {terminal}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Cancelled, replaced by another connection"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Planned: no ticket yet"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Stops"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Ignore for This Trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Ignore Always"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "Updated by {issuer}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Updated by the issuer"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+#, python-brace-format
+msgid "{long_day} · time not known"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Live data"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trip_move.py
+msgid "Move to Another Trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trip_split.py
+msgid "The new trip starts with the booking you choose."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trip_split.py
+msgid "Split Trip"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trips_view.py
+msgid "All"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trips_view.py
+msgid "Outings"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trips_view.py
+#, python-brace-format
+msgid "{date_range} · from {hour}:{minute}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trips_view.py
+#, python-brace-format
+msgid "{n} place"
+msgid_plural "{n} places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/trips_view.py
+#, python-brace-format
+msgid "{n} segment"
+msgid_plural "{n} segments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-flet/src/escale_flet/trips_view.py
+msgid "Search…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/trips_view.py
+msgid "No trip matches."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/undated_view.py
+msgid "Without a date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/undated_view.py
+msgid "Bookings Escale cannot put on a day: give them a date or delete them."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/undated_view.py
+msgid "Open a booking to give it a date, or to delete it."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Entrance date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Entrance time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Start date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Start time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "End date"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "End time"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Edit Event"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Entrance"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Start"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "End"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Venue"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Venue address"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Edit Restaurant"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Reservation"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/venue_editor.py
+msgid "Party size"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/welcome.py
+msgid "Welcome to Escale"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/welcome.py
+msgid ""
+"Your tickets and bookings, in one timeline. Sync them with your Nextcloud, or keep "
+"them on this device: nothing leaves it unless you choose."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/welcome.py
+msgid "Connect Nextcloud…"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/welcome.py
+msgid "Use Without Sync"
 msgstr ""
 

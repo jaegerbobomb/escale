@@ -52,8 +52,8 @@ def boarding_pass(
     }
     path = folder / name
     folder.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w") as z:
-        z.writestr("pass.json", json.dumps(content))
+    with zipfile.ZipFile(path, "w") as z:  # a fixed date: the same pass, the same bytes
+        z.writestr(zipfile.ZipInfo("pass.json", (2027, 1, 1, 0, 0, 0)), json.dumps(content))
     return path
 
 

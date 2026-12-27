@@ -15,20 +15,21 @@ import flet as ft
 from escale_core import i18n
 from escale_core.connections import Alternatives, Journey, Query
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, ngettext, tr
 from escale_core.importer import parse_datetime
 from escale_flet.import_sheet import _sheet
 from escale_flet.testing import walk
 from escale_flet.timeline import duration
 
-TITLE = "Other connections"
+TITLE = N_("Other connections")
 SAID = {
-    "off": "Live trains are off in Preferences: nothing was asked.",
-    "busy": "Transitous was asked too often: try again in a minute.",
-    "offline": "Transitous did not answer: check the network and try again.",
-    "not a train": "Only trains and buses can be looked up.",
+    "off": N_("Live trains are off in Preferences: nothing was asked."),
+    "busy": N_("Transitous was asked too often: try again in a minute."),
+    "offline": N_("Transitous did not answer: check the network and try again."),
+    "not a train": N_("Only trains and buses can be looked up."),
 }
 """What the sheet says instead of journeys, by ``Alternatives.reason``."""
-NONE_FOUND = "No other connection found from {after}."
+NONE_FOUND = N_("No other connection found from {after}.")
 
 
 def _day(moment: datetime) -> str:
@@ -52,7 +53,7 @@ def zones(r: ExtractedReservation) -> tuple[tzinfo | None, tzinfo | None]:
 
 def changes_text(journey: Journey) -> str:
     n = journey.changes
-    return "Direct" if n == 0 else f"{n} change" + ("s" if n > 1 else "")
+    return tr("Direct") if n == 0 else ngettext("{n} change", "{n} changes", n).format(n=n)
 
 
 def pickable(journey: Journey) -> bool:
@@ -122,10 +123,12 @@ def journeys_body(
     """The journeys in a boxed list, or why there are none; with ``on_pick``, one can
     be picked (S042b)."""
     if found.reason is not None:
-        return [ft.Text(SAID[found.reason], data={"connections_said": found.reason})]
+        return [ft.Text(tr(SAID[found.reason]), data={"connections_said": found.reason})]
     if not found.journeys:
         after = query.after.astimezone(leaves_in) if query is not None else today
-        return [ft.Text(NONE_FOUND.format(after=f"{after:%H:%M}"), data={"connections_said": None})]
+        return [
+            ft.Text(tr(NONE_FOUND).format(after=f"{after:%H:%M}"), data={"connections_said": None})
+        ]
     rows: list[ft.Control] = []
     for i, journey in enumerate(found.journeys):
         if i:
@@ -138,21 +141,21 @@ def journeys_body(
             border_radius=12,
             clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         ),
-        _dim("Journeys from Transitous"),
+        _dim(tr("Journeys from Transitous")),
     ]
 
 
 def asking() -> list[ft.Control]:
     return [
         ft.Row(
-            [ft.ProgressRing(width=18, height=18, stroke_width=2), _dim("Asking Transitous…")],
+            [ft.ProgressRing(width=18, height=18, stroke_width=2), _dim(tr("Asking Transitous…"))],
             spacing=12,
             data={"asking": True},
         )
     ]
 
 
-USE = "Use This Connection"
+USE = N_("Use This Connection")
 
 
 def connections_sheet(
@@ -165,12 +168,12 @@ def connections_sheet(
     where = [_dim(f"{query.origin.name} → {query.destination.name}")] if query is not None else []
     holder = ft.Column(asking(), spacing=8, tight=True, data={"connections": True})
     use = (
-        ft.FilledButton(USE, on_click=on_use, disabled=True, data={"use_connection": True})
+        ft.FilledButton(tr(USE), on_click=on_use, disabled=True, data={"use_connection": True})
         if on_use is not None
         else None
     )
-    actions: list[ft.Control] = [ft.TextButton("Close", on_click=on_close)]
-    sheet = _sheet(TITLE, [*where, holder], actions + ([use] if use is not None else []))
+    actions: list[ft.Control] = [ft.TextButton(tr("Close"), on_click=on_close)]
+    sheet = _sheet(tr(TITLE), [*where, holder], actions + ([use] if use is not None else []))
     # as tall as what it says, up to the whole window: a list of journeys may take more
     # than half of it, a sentence much less
     sheet.scrollable = True
