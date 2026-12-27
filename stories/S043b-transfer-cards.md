@@ -43,3 +43,4 @@ adr: [14]
 - Proposed 2026-11-25 (as S043) to bring Escale close to KDE Itinerary on Android.
 - 2026-12-27: the home place moved to S043c (proposed), so that this story is the
   transfer cards only; to validate with S043c.
+- 2026-12-27: the narrower scope validated with S043c by the maintainer.
