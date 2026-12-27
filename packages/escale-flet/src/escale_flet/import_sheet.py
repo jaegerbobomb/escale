@@ -12,6 +12,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.importer import Change, Imported
 from escale_core.passes import Pass
@@ -33,14 +34,11 @@ _KIND = {
     "RentalCarReservation": "Car rental",
     "TaxiReservation": "Taxi",
 }
-_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def format_when(moment: datetime) -> str:
     """``Sun 14 Mar 2027 · 08:04``, in the time zone of the place (as printed on tickets)."""
-    day = _DAYS[moment.weekday()]
-    return f"{day} {moment.day} {_MONTHS[moment.month - 1]} {moment.year} · {moment:%H:%M}"
+    return f"{i18n.long_day(moment)} · {moment:%H:%M}"
 
 
 def headline(reservation: ExtractedReservation) -> str:
@@ -295,7 +293,7 @@ def _pass_card(card: Pass) -> ft.Control:
         lines.append(_row("Number", card.number))
     if card.valid_until is not None:
         until = card.valid_until
-        lines.append(_row("Valid until", f"{until.day} {_MONTHS[until.month - 1]} {until.year}"))
+        lines.append(_row("Valid until", i18n.full_date(until)))
     lines.append(_row("Add to", "Passes & programs"))
     return ft.Container(
         ft.Column(lines, spacing=6),

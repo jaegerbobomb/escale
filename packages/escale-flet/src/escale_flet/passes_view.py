@@ -9,8 +9,8 @@ from typing import Any
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.passes import Pass, PassBook
-from escale_flet.import_sheet import _MONTHS
 from escale_flet.theme import clear_of_system_bars
 from escale_flet.ticket_view import barcode_box
 
@@ -21,7 +21,7 @@ EMPTY_TEXT = "Import a rail card or a wallet pass (PDF, .pkpass) to keep it here
 
 def day(moment: datetime) -> str:
     """``14 Mar 2027``."""
-    return f"{moment.day} {_MONTHS[moment.month - 1]} {moment.year}"
+    return i18n.full_date(moment)
 
 
 def validity(card: Pass, now: datetime) -> str | None:

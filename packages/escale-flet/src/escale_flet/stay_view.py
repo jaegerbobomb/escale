@@ -15,6 +15,7 @@ from typing import Any
 
 import flet as ft
 
+from escale_core import i18n
 from escale_core.extraction import ExtractedReservation
 from escale_core.stays import address, cancelled, contact, manage_link
 from escale_core.trips import span
@@ -24,11 +25,6 @@ Action = Callable[[Any], Any]
 Opener = Callable[[str], Awaitable[None]]
 """Hands a link (``https:``, ``tel:``, ``mailto:``) to the system."""
 
-_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-_MONTHS = (
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-)  # fmt: skip
 TINT = ft.Colors.with_opacity(0.14, ft.Colors.PRIMARY)
 _RADIUS = 14
 
@@ -125,7 +121,7 @@ def _identity(r: ExtractedReservation, titled: bool = True) -> ft.Control:
 
 
 def _moment(label: str, moment: datetime) -> ft.Control:
-    day = f"{_DAYS[moment.weekday()]} {moment.day} {_MONTHS[moment.month - 1]}"
+    day = i18n.day_long_month(moment)
     return ft.Container(
         ft.Column(
             [

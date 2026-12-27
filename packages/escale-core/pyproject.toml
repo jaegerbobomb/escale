@@ -1,6 +1,6 @@
 [project]
 name = "escale-core"
-version = "0.109.0"
+version = "0.109.1"
 description = "Escale core: domain, services and adapters. Never imports a UI toolkit."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
@@ -16,6 +16,8 @@ dependencies = [
     # Desktop notifications on Linux (S041a), over the session D-Bus; MIT, pure Python,
     # already there through keyring.
     "jeepney>=0.9; sys_platform == 'linux'",
+    # Dates in the user's language (S094a, ADR-0017); BSD-3-Clause, pure Python, CLDR data.
+    "babel>=2.17",
 ]
 
 [project.optional-dependencies]
