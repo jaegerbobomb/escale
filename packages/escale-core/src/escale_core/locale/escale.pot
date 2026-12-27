@@ -420,9 +420,9 @@ msgstr ""
 #: packages/escale-core/src/escale_core/sources.py
 msgid ""
 "Shows delays, platforms and cancellations of your trains and buses. Sends their "
-"stations' coordinates or names and their times to Transitous (api.transitous.org). "
-"Data from Transitous's sources (transitous.org/sources), © OpenStreetMap "
-"contributors."
+"stations' coordinates or names and their times to Transitous (api.transitous.org), "
+"and the address you search for as your home place. Data from Transitous's sources "
+"(transitous.org/sources), © OpenStreetMap contributors."
 msgstr ""
 
 #: packages/escale-core/src/escale_core/sources.py
@@ -1169,6 +1169,7 @@ msgstr ""
 
 #: packages/escale-flet/src/escale_flet/inbox_view.py
 #: packages/escale-flet/src/escale_flet/passes_view.py
+#: packages/escale-flet/src/escale_flet/preferences.py
 msgid "Remove"
 msgstr ""
 
@@ -1356,6 +1357,7 @@ msgid "Searching…"
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/place_search.py
+#: packages/escale-flet/src/escale_flet/preferences.py
 msgid "Search"
 msgstr ""
 
@@ -1477,6 +1479,29 @@ msgstr ""
 
 #: packages/escale-flet/src/escale_flet/preferences.py
 msgid "Home"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Home place"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+#, python-brace-format
+msgid ""
+"Found with Transitous: turn on “{source}” under Online services to search for an "
+"address."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "An address, e.g. 10 rue de Rivoli, Paris"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "No address found."
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/preferences.py
+msgid "Transitous does not answer; try again later."
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/preferences.py

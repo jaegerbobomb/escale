@@ -113,6 +113,9 @@ VIEWS: dict[str, str] = {
     "preferences-phone": "/preferences-phone",
     # The home country, under the account (S087).
     "preferences-home": "/preferences-home",
+    # The home place (S043c): addresses found, then the one picked.
+    "preferences-home-found": "/preferences-home-found",
+    "preferences-home-set": "/preferences-home-set",
     # About Escale: version, licence, links (S070).
     "about": "/about",
     # The toast after a change made here gave way to one made elsewhere (S008c).
@@ -240,6 +243,8 @@ SCROLLS: dict[str, int] = {
     "preferences-phone": 1650,
     # S087: the home country, under the account.
     "preferences-home": 1150,
+    "preferences-home-found": 1150,  # S043c
+    "preferences-home-set": 1150,
 }
 """View name -> pixels to scroll down with the mouse wheel, under 450 px."""
 

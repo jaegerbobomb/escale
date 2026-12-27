@@ -3,8 +3,7 @@ id: S043c
 title: "A home place"
 epic: live
 depends_on: [S039]
-status: todo
-estimate: S
+status: done
 bdd: true
 adr: [14]
 updated: "2026-12-27"
@@ -30,10 +29,8 @@ updated: "2026-12-27"
 ### Scenario: Set a home place
 
 * **Given** "Live trains from Transitous" on
-* **When** the user types "10 rue de Rivoli, Paris" under Home place and picks the first
-  answer
-* **Then** Preferences show that address as the home place, and it is kept after a
-  restart
+* **When** the user types "10 rue de Rivoli, Paris" under Home place and picks the first answer
+* **Then** Preferences show that address as the home place, and it is kept after a restart
 
 ### Scenario: The source is off
 
@@ -47,3 +44,13 @@ updated: "2026-12-27"
   the transfer cards) and would have gone well past ~300 lines of code; S043b then uses
   this home place. To validate with S043b's narrower scope.
 - 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").
+- 2026-12-27 (done): the search is a port (`home_place.AddressFinder`), as journey
+  planning is (ADR-0014), with `GatedFinder` asking nothing while the source is off and
+  `adapters.transitous_addresses` asking MOTIS's `geocode` (`type=ADDRESS`, checked on
+  api.transitous.org on 2026-12-27: "10 rue de Rivoli, Paris" answers ten addresses,
+  the first being 107 Rue de Rivoli, so the user picks rather than Escale). An answer
+  reads as its name and its town, the area MOTIS marks `default`; at most six. Searched
+  on Return or the search button, not as letters are typed: one request per search.
+  The Transitous source's description now says the home address is sent when searched.
+  A home place already set still shows, with Remove, while the source is off. Kept as
+  `home_place` in `settings.json`.

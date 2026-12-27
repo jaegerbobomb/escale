@@ -28,6 +28,7 @@ from escale_core.connections import Journey, Query, Ride, Stop
 from escale_core.departures import BoardQuery, Departure, guarded_pair
 from escale_core.documents import Documents
 from escale_core.extraction import Document, ExtractionResult
+from escale_core.home_place import GatedFinder, HomePlace
 from escale_core.importer import Imported, Importer, reservation_from_jsonld
 from escale_core.inbox import FOLDER as INBOX
 from escale_core.inbox import Inbox, InboxItem
@@ -655,6 +656,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/preferences-sync-failed": None,
     "/preferences-phone": None,
     "/preferences-home": None,
+    "/preferences-home-found": None,
+    "/preferences-home-set": None,
     "/about": None,
     "/changed-elsewhere": None,
     "/document-not-here": None,
@@ -918,6 +921,17 @@ class DemoBoard:
                 cancelled,
             )
             for line, direction, at, late, platform, cancelled in rows
+        ]
+
+
+class DemoAddresses:
+    """Addresses for "10 rue de Rivoli, Paris" without asking Transitous (S043c)."""
+
+    async def find(self, text: str) -> list[HomePlace]:
+        return [
+            HomePlace("10 Rue de Rivoli, Paris", 48.8556, 2.3602),
+            HomePlace("107 Rue de Rivoli, Paris", 48.8632, 2.3330),
+            HomePlace("10 Rue de Rivoli, Lyon", 45.7640, 4.8357),
         ]
 
 
@@ -1244,6 +1258,7 @@ async def run(page: ft.Page) -> None:
         "/timetable-offer",
         "/trip-timetable",
         "/look-up",
+        "/preferences-home-found",  # S043c
     ) or (route in CONNECTION_ROUTES and route != "/connections-off"):
         # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
@@ -1263,6 +1278,8 @@ async def run(page: ft.Page) -> None:
         "/preferences-sync-failed",
         "/preferences-phone",
         "/preferences-home",
+        "/preferences-home-found",
+        "/preferences-home-set",
     )
     if route in (*connected, "/document-not-here"):
         await account.connect("cloud.example.org", "jane", "demo-app-password")
@@ -1323,7 +1340,10 @@ async def run(page: ft.Page) -> None:
         barcodes=DemoBarcodes(route) if route in (*BARCODE_ROUTES, *SCAN_ROUTES) else None,
         planner=planner,
         departures=departures,
+        addresses=GatedFinder(DemoAddresses(), lambda: sources.enabled(TRANSIT_LIVE)),
     )
+    if route == "/preferences-home-set":  # S043c
+        settings.save_home_place(HomePlace("10 Rue de Rivoli, Paris", 48.8556, 2.3602))
     shell.mount(page)
     await shell.refresh()
     if route == "/add-manually":
@@ -1590,8 +1610,14 @@ async def run(page: ft.Page) -> None:
             await _scroll_dialog_down(page)
         if route == "/preferences-phone":
             await _scroll_dialog_down(page, to="reminders")
-        if route == "/preferences-home":  # S087
+        if route.startswith("/preferences-home"):  # S087, S043c
             await _scroll_dialog_down(page, to="home")
+            if route == "/preferences-home-found":
+                field = tagged(getattr(page, "_dialogs", None), "home_place_field")
+                field.value = "10 rue de Rivoli, Paris"
+                field.update()  # as typed: on the screen before the search
+                await field.on_submit(None)
+                await _scroll_dialog_down(page, to="home")
     elif route.startswith("/flight-") and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[0])
         if route.startswith("/flight-editor"):

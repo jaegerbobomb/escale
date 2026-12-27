@@ -36,6 +36,7 @@ from escale_core.editing import coordinates as editing_coordinates
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
+from escale_core.home_place import AddressFinder
 from escale_core.i18n import N_, ngettext, tr
 from escale_core.importer import Importer, compare, counterpart, extract, reservation_from_jsonld
 from escale_core.inbox import Inbox
@@ -536,6 +537,7 @@ class Shell:
         departures: DepartureBoard | None = None,
         notifier: Notifier | None = None,
         reminders: ReminderPlanner | None = None,
+        addresses: AddressFinder | None = None,
     ) -> None:
         if importer is None:
             importer = Importer(KitineraryCli(), store or InMemoryReservationStore())
@@ -657,6 +659,8 @@ class Shell:
         self.pass_changes = pass_changes
         """What newer passes moved, until the booking's detail is opened (S045b)."""
         self.planner = planner
+        self.addresses = addresses
+        """Finds the home place by its address (S043c), in Preferences."""
         self.departures = departures
         """The next departures from a station (S086), within the planner's budget."""
         """Other connections for a train or a bus (S042a, ADR-0014), already gated by
@@ -1455,6 +1459,7 @@ class Shell:
             lambda: {WEATHER: self.weather_note} if self.weather_note else {},
             self.plan_reminders if self.reminders is not None and self._phone() else None,
             self.launch,
+            self.addresses,
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:

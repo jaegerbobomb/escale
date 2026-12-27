@@ -20,11 +20,13 @@ from escale_core.adapters.freedesktop_notifier import FreedesktopNotifier
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.adapters.nextcloud_dav import CalDav, NextcloudDav
 from escale_core.adapters.system_keyring import SystemKeyring
+from escale_core.adapters.transitous_addresses import TransitousAddresses
 from escale_core.adapters.transitous_board import TransitousBoard
 from escale_core.adapters.transitous_planner import TransitousPlanner
 from escale_core.barcodes import reader
 from escale_core.departures import guarded_pair
 from escale_core.documents import Documents
+from escale_core.home_place import GatedFinder
 from escale_core.importer import Importer
 from escale_core.inbox import Inbox
 from escale_core.notifications import Notifier
@@ -242,6 +244,8 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
         reminders=reminders_for(notifier),  # S041d
         planner=planner,
         departures=departures,
+        # S043c: the home place, found with Transitous while its source is on
+        addresses=GatedFinder(TransitousAddresses(), lambda: sources.enabled(TRANSIT_LIVE)),
         google_links=GoogleLinks(allowed=lambda: sources.enabled(GOOGLE_LINKS)),
         options=settings,
         pass_updates=PassUpdates(store, importer, lambda: sources.enabled(PASS_UPDATES)),
