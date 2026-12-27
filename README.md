@@ -280,7 +280,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S043](stories/S043-local-transfers.md) | Local transfers between places | live | split |
 | [S043a](stories/S043a-get-there-in-another-app.md) | Get there in another app | live | done |
 | [S043b](stories/S043b-transfer-cards.md) | Transfer cards between places | live | todo |
-| [S043c](stories/S043c-a-home-place.md) | A home place | live | proposed |
+| [S043c](stories/S043c-a-home-place.md) | A home place | live | todo |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | todo |
 | [S045](stories/S045-pass-updates.md) | Update passes | live | split |
 | [S045a](stories/S045a-fetch-pass-updates.md) | Fetch newer versions of updatable passes | live | done |
@@ -344,11 +344,11 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S091](stories/S091-a-new-train-from-its-number.md) | A new train or bus from its number | import | done |
 | [S092](stories/S092-platform-from-transitous.md) | Keep the platform Transitous gives | live | done |
 | [S093](stories/S093-keep-a-trips-real-times.md) | Keep a train's real times | live | done |
-| [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | todo |
-| [S094a](stories/S094a-dates-through-babel.md) | Dates written by one module | comfort | proposed |
-| [S094b](stories/S094b-strings-through-a-catalogue.md) | Every text through the catalogue | comfort | proposed |
-| [S094c](stories/S094c-escale-in-french.md) | Escale in French | comfort | proposed |
-| [S094d](stories/S094d-translations-on-weblate.md) | Translations on Weblate | comfort | proposed |
+| [S094](stories/S094-escale-in-your-language.md) | Escale in your language | comfort | split |
+| [S094a](stories/S094a-dates-through-babel.md) | Dates written by one module | comfort | todo |
+| [S094b](stories/S094b-strings-through-a-catalogue.md) | Every text through the catalogue | comfort | todo |
+| [S094c](stories/S094c-escale-in-french.md) | Escale in French | comfort | todo |
+| [S094d](stories/S094d-translations-on-weblate.md) | Translations on Weblate | comfort | todo |
 | [S095](stories/S095-sync-with-any-caldav-calendar.md) | Sync with any CalDAV calendar | sync | split |
 | [S095a](stories/S095a-connect-to-a-caldav-server.md) | Connect to a CalDAV server | sync | done |
 | [S095b](stories/S095b-say-what-stays-on-the-device.md) | Say what stays on the device | sync | done |

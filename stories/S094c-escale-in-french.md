@@ -3,7 +3,7 @@ id: S094c
 title: "Escale in French"
 epic: comfort
 depends_on: [S094b]
-status: proposed
+status: todo
 estimate: M
 bdd: true
 adr: [17]
@@ -42,3 +42,4 @@ updated: "2026-12-27"
 
 - 2026-12-27 (proposed): third step of S094's split (ADR-0017). Screenshots in French at
   the three widths.
+- 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").

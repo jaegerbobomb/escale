@@ -1,6 +1,6 @@
 # ADR-0017 — Translations with gettext, dates with Babel
 
-- **Status**: proposed (2026-12-27)
+- **Status**: accepted (2026-12-27, validated by the maintainer)
 - **Date**: 2026-12-27
 - **Deciders**: project maintainer (investigation #173, before S094 is split)
 - **Related stories**: S094 (S094a–S094d); ADR-0002, ADR-0003

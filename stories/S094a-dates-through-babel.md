@@ -3,7 +3,7 @@ id: S094a
 title: "Dates written by one module"
 epic: comfort
 depends_on: []
-status: proposed
+status: todo
 estimate: S
 bdd: false
 adr: [17]
@@ -36,3 +36,4 @@ updated: "2026-12-27"
 ## Notes
 
 - 2026-12-27 (proposed): first step of S094's split, after investigation #173 (ADR-0017).
+- 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").

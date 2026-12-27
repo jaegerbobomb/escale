@@ -3,8 +3,7 @@ id: S094
 title: "Escale in your language"
 epic: comfort
 depends_on: []
-status: todo
-estimate: L
+status: split
 bdd: true
 updated: "2026-12-27"
 ---
@@ -63,3 +62,4 @@ updated: "2026-12-27"
   system's language from Flet's `DeviceInfo.locales`). Split proposed into S094a (dates
   through one module), S094b (every text through the catalogue), S094c (French), S094d
   (Weblate); this story moves to `split` once they are validated.
+- 2026-12-27 (split): S094a–S094d and ADR-0017 validated by the maintainer.

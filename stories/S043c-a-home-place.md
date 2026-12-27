@@ -3,7 +3,7 @@ id: S043c
 title: "A home place"
 epic: live
 depends_on: [S039]
-status: proposed
+status: todo
 estimate: S
 bdd: true
 adr: [14]
@@ -46,3 +46,4 @@ updated: "2026-12-27"
 - 2026-12-27 (proposed): taken out of S043b, which held two things (where home is, and
   the transfer cards) and would have gone well past ~300 lines of code; S043b then uses
   this home place. To validate with S043b's narrower scope.
+- 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").

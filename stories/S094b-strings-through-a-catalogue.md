@@ -3,7 +3,7 @@ id: S094b
 title: "Every text through the catalogue"
 epic: comfort
 depends_on: [S094a]
-status: proposed
+status: todo
 estimate: L
 bdd: false
 adr: [17]
@@ -37,3 +37,4 @@ updated: "2026-12-27"
 ## Notes
 
 - 2026-12-27 (proposed): second step of S094's split (ADR-0017).
+- 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").

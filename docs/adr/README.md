@@ -18,7 +18,7 @@
 | [0014](0014-journey-planning-behind-a-port.md) | Journey planning behind a port, with replaceable providers | accepted | 2026-12-08 |
 | [0015](0015-notifications-behind-a-port.md) | Notifications behind a port: the desktop's and Android's | proposed | 2026-12-09 |
 | [0016](0016-a-watcher-on-the-users-server.md) | A watcher on the user's own server, telling changes through ntfy | proposed | 2026-12-10 |
-| [0017](0017-translations-with-gettext-and-babel.md) | Translations with gettext, dates with Babel | proposed | 2026-12-27 |
+| [0017](0017-translations-with-gettext-and-babel.md) | Translations with gettext, dates with Babel | accepted | 2026-12-27 |
 
 These seven record the decisions taken while planning, before any code. New ADRs start
 as `proposed` (template: `.story-spec/modules/adr/templates/NNNN-title.md`).

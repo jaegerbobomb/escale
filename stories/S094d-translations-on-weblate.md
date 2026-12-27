@@ -3,7 +3,7 @@ id: S094d
 title: "Translations on Weblate"
 epic: comfort
 depends_on: [S094c]
-status: proposed
+status: todo
 estimate: S
 bdd: false
 adr: [17]
@@ -33,3 +33,4 @@ updated: "2026-12-27"
 
 - 2026-12-27 (proposed): last step of S094's split (ADR-0017); waits for the
   maintainer's account.
+- 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").
