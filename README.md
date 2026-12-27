@@ -355,7 +355,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S095a](stories/S095a-connect-to-a-caldav-server.md) | Connect to a CalDAV server | sync | done |
 | [S095b](stories/S095b-say-what-stays-on-the-device.md) | Say what stays on the device | sync | done |
 | [S096](stories/S096-read-a-ticket-through-nextcloud.md) | Read a ticket through your Nextcloud | import | done |
-| [S097](stories/S097-pick-a-country-by-its-name.md) | Pick a country by its name | comfort | proposed |
+| [S097](stories/S097-pick-a-country-by-its-name.md) | Pick a country by its name | comfort | todo |
 
 </details>
 

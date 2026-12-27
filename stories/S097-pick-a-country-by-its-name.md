@@ -3,7 +3,7 @@ id: S097
 title: "Pick a country by its name"
 epic: comfort
 depends_on: [S077, S094c]
-status: proposed
+status: todo
 estimate: S
 bdd: true
 updated: "2026-12-27"
@@ -25,6 +25,10 @@ updated: "2026-12-27"
   instead of the English names of `countries.csv`, wherever Escale shows a country: an
   address, a border card ("Entrée au Sénégal"), the home country list (sorted by its
   names in that language).
+- French prepositions before country names ("au Sénégal", "en France", "aux Pays-Bas")
+  from a small table of Escale's own, with the border card's wording per preposition;
+  a language without such a table reads "Entrée : Sénégal"-like ("Entering Senegal" in
+  English needs none).
 - The Android build keeps Babel's data for the shipped languages only (S094c): the
   territory names are in those files, nothing to add.
 
@@ -55,3 +59,5 @@ updated: "2026-12-27"
   names ("au Sénégal", "en France", "aux Pays-Bas") are not in CLDR: the border card
   would read "Entrée : Sénégal" unless a small table of French prepositions is added —
   to decide at validation.
+- 2026-12-27 (validated, todo): with the French prepositions table. Should CLDR, or
+  another maintained source, come to carry them, use it and drop ours.
