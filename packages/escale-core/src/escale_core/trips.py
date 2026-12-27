@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.importer import parse_datetime
 from escale_core.store import identity
 
@@ -156,7 +157,7 @@ def _event_name(reservation: ExtractedReservation) -> str | None:
 def _name(kind: TripKind, items: Sequence[_Timed]) -> str:
     if kind == "outing":
         names = [n for n in (_event_name(i.reservation) for i in items) if n]
-        return " + ".join(dict.fromkeys(names)) or "Outing"
+        return " + ".join(dict.fromkeys(names)) or tr("Outing")
     for item in items:
         if item.reservation.type == "LodgingReservation":
             town = _town(item.reservation.raw.get("reservationFor"))
@@ -166,7 +167,7 @@ def _name(kind: TripKind, items: Sequence[_Timed]) -> str:
         _, arrival = _ends(item.reservation)
         if arrival:
             return arrival
-    return _event_name(items[0].reservation) or "Trip"
+    return _event_name(items[0].reservation) or tr("Trip")
 
 
 def _trip(items: Sequence[_Timed]) -> Trip:
@@ -358,7 +359,7 @@ def browse(
     shown = [t for t in trips if (kind == "all" or t.kind == kind) and matches(t, query)]
     upcoming = sorted((t for t in shown if t.end >= now), key=lambda t: t.start)
     past = sorted((t for t in shown if t.end < now), key=lambda t: t.start, reverse=True)
-    sections: list[tuple[str, list[Trip]]] = [("Upcoming", upcoming)] if upcoming else []
+    sections: list[tuple[str, list[Trip]]] = [(tr("Upcoming"), upcoming)] if upcoming else []
     for trip in past:
         year = str(trip.start.year)
         if not sections or sections[-1][0] != year:

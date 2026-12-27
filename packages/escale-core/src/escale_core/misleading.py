@@ -15,6 +15,7 @@ from typing import Any
 
 from escale_core.airports import airport
 from escale_core.geo import coordinates, distance_m
+from escale_core.i18n import tr
 
 CITIES: dict[str, tuple[str, float, float]] = {
     "Paris": ("Paris", 48.8566, 2.3522),
@@ -40,14 +41,15 @@ class Misleading:
     km: int
 
     def text(self) -> str:
-        return (
-            f"{self.place} is about {self.km} km from {self.city} as the crow flies."
-            " Plan the way there."
-        )
+        return tr(
+            "{place} is about {km} km from {city} as the crow flies. Plan the way there."
+        ).format(place=self.place, km=self.km, city=self.city)
 
     def short(self) -> str:
         """On the timeline's card."""
-        return f"{self.key}: about {self.km} km from {self.city}"
+        return tr("{place}: about {km} km from {city}").format(
+            place=self.key, km=self.km, city=self.city
+        )
 
 
 def _m(value: object) -> Mapping[str, Any]:

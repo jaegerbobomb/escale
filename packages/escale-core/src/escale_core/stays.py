@@ -25,6 +25,7 @@ from escale_core.editing import (
     write_place,
 )
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.importer import parse_datetime, reservation_from_jsonld
 from escale_core.maps import place_address
 
@@ -176,17 +177,29 @@ def fields_of(r: ExtractedReservation) -> StayFields:
 def problems(f: StayFields, r: ExtractedReservation | None = None) -> list[str]:
     """Why the stay cannot be saved, as in KDE Itinerary; empty when it can."""
     raw = r.raw if r is not None else {}
-    found = [] if f.name.strip() else ["The name is required."]
+    found = [] if f.name.strip() else [tr("The name is required.")]
     ends = []
-    for label, day, time, key in (
-        ("check-in", f.check_in_date, f.check_in_time, "checkinTime"),
-        ("check-out", f.check_out_date, f.check_out_time, "checkoutTime"),
+    for required, invalid, day, time, key in (
+        (
+            tr("The check-in is required."),
+            tr("The check-in is not a valid date and time."),
+            f.check_in_date,
+            f.check_in_time,
+            "checkinTime",
+        ),
+        (
+            tr("The check-out is required."),
+            tr("The check-out is not a valid date and time."),
+            f.check_out_date,
+            f.check_out_time,
+            "checkoutTime",
+        ),
     ):
         when = local_moment(day, time, raw.get(key))
         if not day.strip() or not time.strip():
-            found.append(f"The {label} is required.")
+            found.append(required)
         elif when is None:
-            found.append(f"The {label} is not a valid date and time.")
+            found.append(invalid)
         ends.append(when)
     start, end = ends
     if start and end and (start.tzinfo is None) != (end.tzinfo is None):
@@ -195,9 +208,9 @@ def problems(f: StayFields, r: ExtractedReservation | None = None) -> list[str]:
             end.replace(tzinfo=end.tzinfo or start.tzinfo),
         )
     if start and end and end <= start:
-        found.append("The check-out must be after the check-in.")
+        found.append(tr("The check-out must be after the check-in."))
     if coordinates(f.latitude, f.longitude) is False:
-        found.append("The coordinates are not valid.")
+        found.append(tr("The coordinates are not valid."))
     return found
 
 

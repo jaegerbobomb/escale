@@ -33,6 +33,7 @@ from typing import Any
 
 from escale_core.documents import jsonld, split
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult
+from escale_core.i18n import ngettext, tr
 from escale_core.importer import reservation_from_jsonld
 from escale_core.passes import Pass, pass_from_jsonld
 from escale_core.pkpass import MIME_TYPE, pass_document_id, pass_named, pass_path
@@ -84,10 +85,19 @@ def _document(z: zipfile.ZipFile, doc_id: str, meta: Any) -> tuple[Document, byt
     return Document(doc_id, name, mime_type or "application/octet-stream"), z.read(info)
 
 
+_COUNTED = {
+    "pass": lambda n: ngettext("{n} pass", "{n} passes", n),
+    "program membership": lambda n: ngettext(
+        "{n} program membership", "{n} program memberships", n
+    ),
+    "health certificate": lambda n: ngettext(
+        "{n} health certificate", "{n} health certificates", n
+    ),
+}
+
+
 def _plural(n: int, word: str) -> str:
-    if n == 1:
-        return f"1 {word}"
-    return f"{n} {word}{'es' if word.endswith('s') else 's'}"
+    return _COUNTED[word](n).format(n=n)
 
 
 def read_itinerary(path: Path) -> ExtractionResult:
@@ -125,14 +135,16 @@ def read_itinerary(path: Path) -> ExtractionResult:
                         if pattern.match(name):
                             counts[word] += 1
     except (zipfile.BadZipFile, OSError):
-        return ExtractionResult(document=None, error=f"{path.name} is not a KDE Itinerary export.")
+        return ExtractionResult(
+            document=None, error=tr("{name} is not a KDE Itinerary export.").format(name=path.name)
+        )
     reservations, named = _with_passes(reservations, pass_files)
     for pass_id, (_, serial) in named:
         documents.append((Document(pass_id, f"{serial}.pkpass", MIME_TYPE), pass_files[pass_id]))
     counts["pass"] += len(pass_files) - len(named)
     left_out = [_plural(n, word) for word, n in counts.items() if n]
     if settings:
-        left_out.append("settings")
+        left_out.append(tr("settings"))
     return ExtractionResult(
         document=None,
         reservations=tuple(reservations),

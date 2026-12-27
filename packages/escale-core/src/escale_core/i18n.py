@@ -1,4 +1,10 @@
-"""Dates as the user's language writes them (S094a, ADR-0017).
+"""Texts and dates in the user's language (ADR-0017): S094a, S094b.
+
+Texts go through ``tr()`` (one string), ``ngettext()`` (a count) and ``pgettext()`` (a
+word whose meaning depends on its context), on gettext's catalogues in
+``escale_core/locale``; ``N_()`` marks a constant to translate where it is shown. The
+function is ``tr``, not gettext's usual ``_``: Escale's UI names its event arguments
+``_`` everywhere, which would hide it.
 
 Every date the user reads is written here, with Babel's CLDR data (BSD-3-Clause): the
 names of days and months, their order and abbreviations. British English for now; S094c
@@ -12,12 +18,49 @@ what Escale showed before; English and French read the same either way.
 
 from __future__ import annotations
 
+import gettext
 from datetime import date, datetime
+from pathlib import Path
 
 from babel.dates import format_skeleton
 
 LANGUAGE = "en_GB"
 """The language dates are written in, until S094c reads the system's."""
+DOMAIN = "escale"
+LOCALES = Path(__file__).parent / "locale"
+"""``<language>/LC_MESSAGES/escale.mo``, and the template ``escale.pot``."""
+_catalogue: gettext.NullTranslations = gettext.NullTranslations()
+
+
+def use(language: str | None) -> None:
+    """Write texts and dates in ``language`` from now on; English when ``None`` or when
+    there is no catalogue for it."""
+    global _catalogue, LANGUAGE
+    if language is None or language.split("_")[0] == "en":
+        _catalogue, LANGUAGE = gettext.NullTranslations(), "en_GB"
+        return
+    _catalogue = gettext.translation(DOMAIN, LOCALES, [language], fallback=True)
+    LANGUAGE = language
+
+
+def tr(message: str) -> str:
+    """``message`` in the user's language."""
+    return _catalogue.gettext(message)
+
+
+def ngettext(singular: str, plural: str, n: int) -> str:
+    """The form for ``n``: ``ngettext("{n} night", "{n} nights", n).format(n=n)``."""
+    return _catalogue.ngettext(singular, plural, n)
+
+
+def pgettext(context: str, message: str) -> str:
+    """``message`` in the user's language, ``context`` telling translators which sense."""
+    return _catalogue.pgettext(context, message)
+
+
+def N_(message: str) -> str:
+    """Marks ``message`` for the catalogue; it is translated where it is shown."""
+    return message
 
 
 def _skeleton(pattern: str, moment: date, language: str | None) -> str:

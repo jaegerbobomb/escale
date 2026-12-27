@@ -3,7 +3,7 @@ id: S094b
 title: "Every text through the catalogue"
 epic: comfort
 depends_on: [S094a]
-status: todo
+status: in_progress
 estimate: L
 bdd: false
 adr: [17]
@@ -38,3 +38,14 @@ updated: "2026-12-27"
 
 - 2026-12-27 (proposed): second step of S094's split (ADR-0017).
 - 2026-12-27 (todo): validated by the maintainer ("Je valide l'ADR et les stories").
+- 2026-12-27 (in progress, first pull request): the catalogue's tools and the core's
+  texts. `escale_core.i18n` gains `tr`, `ngettext`, `pgettext`, `N_` and `use(language)`
+  (gettext, English when there is no catalogue); `tools/catalogue.py` writes
+  `escale_core/locale/escale.pot` (no line numbers, no date: it changes with the texts
+  only) and the `.mo` files, and `tests/test_catalogue.py` fails when either is stale.
+  The core's texts built at call time go through `tr`/`ngettext` (reminders,
+  notifications, clocks, border facts, editors' checks, import errors, ticket notices,
+  trips' names, sync, OSM kinds); constants are marked `N_` and are translated where
+  shown, with the UI's texts in the second pull request (`Problem.text()` already).
+  Calendar events keep KDE Itinerary's English summaries: they are data, read by other
+  apps. Country names stay the table's English until S094c (Babel has them).

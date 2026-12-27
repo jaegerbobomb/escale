@@ -28,6 +28,7 @@ from escale_core.editing import (
     write_place,
 )
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.importer import parse_datetime, reservation_from_jsonld
 
 
@@ -167,29 +168,29 @@ def _moments(
 def problems(f: EventFields | RestaurantFields, r: ExtractedReservation) -> list[str]:
     """Why the booking cannot be saved, as in KDE Itinerary; empty when it can."""
     start, end = _moments(f, r)
-    found = [] if f.name.strip() else ["The name is required."]
+    found = [] if f.name.strip() else [tr("The name is required.")]
     if not f.start_date.strip() or not f.start_time.strip():
-        found.append("The start is required.")
+        found.append(tr("The start is required."))
     elif start is None:
-        found.append("The start is not a valid date and time.")
+        found.append(tr("The start is not a valid date and time."))
     if f.end_date.strip() or f.end_time.strip():
         if end is None:
-            found.append("The end is not a valid date and time.")
+            found.append(tr("The end is not a valid date and time."))
         elif start is not None and end <= start:
-            found.append("The end must be after the start.")
+            found.append(tr("The end must be after the start."))
     if isinstance(f, EventFields):
         if (f.door_date.strip() or f.door_time.strip()) and local_moment(
             f.door_date, f.door_time, None
         ) is None:
-            found.append("The entrance is not a valid date and time.")
+            found.append(tr("The entrance is not a valid date and time."))
         if coordinates(f.venue_latitude, f.venue_longitude) is False:
-            found.append("The venue's coordinates are not valid.")
+            found.append(tr("The venue's coordinates are not valid."))
     else:
         if coordinates(f.latitude, f.longitude) is False:
-            found.append("The coordinates are not valid.")
+            found.append(tr("The coordinates are not valid."))
         size = f.party_size.strip()
         if size and not (size.isdigit() and int(size) > 0):
-            found.append("The party size is not a number.")
+            found.append(tr("The party size is not a number."))
     return found
 
 

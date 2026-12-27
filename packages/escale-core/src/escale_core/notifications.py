@@ -21,6 +21,7 @@ from datetime import timedelta
 from typing import Any, Protocol
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.pass_changes import changes
 from escale_core.transitous import Live
 
@@ -57,7 +58,7 @@ def live_news(r: ExtractedReservation, before: Live | None, after: Live) -> tupl
     if not after.tracked:
         return ()
     if after.cancelled:
-        return () if before is not None and before.cancelled else ("Cancelled by the operator",)
+        return () if before is not None and before.cancelled else (tr("Cancelled by the operator"),)
     lines: list[str] = []
     leaves = after.departure
     if leaves is not None and leaves.platform:
@@ -67,18 +68,25 @@ def live_news(r: ExtractedReservation, before: Live | None, after: Live) -> tupl
             else _booked_platform(r)
         )
         if known is not None and known != leaves.platform:
-            lines.append(f"Platform now {leaves.platform}")
+            lines.append(tr("Platform now {platform}").format(platform=leaves.platform))
         elif known is None:  # S092: a platform where there was none
-            lines.append(f"Leaves from platform {leaves.platform}")
+            lines.append(tr("Leaves from platform {platform}").format(platform=leaves.platform))
     if leaves is not None and leaves.expected is not None:
         late = _minutes(leaves.delay)
         told = _minutes(before.departure.delay) if before and before.departure else 0
         step = _minutes(DELAY)
         if late >= step and abs(late - told) >= step:
-            lines.append(f"{late} min late: leaves at {leaves.expected:%H:%M}")
+            lines.append(
+                tr("{late} min late: leaves at {time}").format(
+                    late=late, time=f"{leaves.expected:%H:%M}"
+                )
+            )
     return tuple(lines)
 
 
 def pass_news(old: ExtractedReservation, new: ExtractedReservation) -> tuple[str, ...]:
     """``Gate now K40``: what a newer pass moved."""
-    return tuple(f"{c.label} now {c.new}" for c in changes(old.raw, new.raw))
+    return tuple(
+        tr("{label} now {value}").format(label=tr(c.label), value=c.new)
+        for c in changes(old.raw, new.raw)
+    )

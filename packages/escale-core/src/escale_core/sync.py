@@ -24,6 +24,7 @@ import icalendar
 from escale_core.account import Account
 from escale_core.documents import upload
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import ngettext
 from escale_core.ical_mapping import entries_in, new_entry, to_ics, user_alarms
 from escale_core.inbox import Inbox
 from escale_core.nextcloud import (
@@ -77,7 +78,13 @@ class _Run:
             problem = Problem.REFUSED_CHANGE
             first = self.refused[0]
             n = len(self.refused)
-            detail = first if n == 1 else f"{n} changes, the first: {first}"
+            detail = (
+                first
+                if n == 1
+                else ngettext(
+                    "{n} change, the first: {first}", "{n} changes, the first: {first}", n
+                ).format(n=n, first=first)
+            )
         return SyncReport(
             self.sent,
             self.received,

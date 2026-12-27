@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from escale_core.adapters.kitinerary_cli import ExtractorError, ExtractorNotFoundError
+from escale_core.i18n import tr
 from escale_core.ical_mapping import entries_in
 from escale_core.nextcloud import FOLDER, NextcloudError, NextcloudServer, has_files
 
@@ -58,7 +59,9 @@ class NextcloudReader:
                     break
             await server.delete_file(where)
         except NextcloudError as e:
-            raise ExtractorError(f"your Nextcloud could not be asked: {e}") from None
+            raise ExtractorError(
+                tr("your Nextcloud could not be asked: {reason}").format(reason=e)
+            ) from None
         return found
 
     @staticmethod

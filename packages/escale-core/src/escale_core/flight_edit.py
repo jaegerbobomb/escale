@@ -17,6 +17,7 @@ from typing import Any
 from escale_core.airports import airport
 from escale_core.editing import local_moment, put_text, with_moment
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.importer import parse_datetime, reservation_from_jsonld
 
 FLIGHT_NUMBER = re.compile(r"^\s*([A-Z0-9]{2}[A-Z]?)\s*(\d{1,5})\s*$")
@@ -155,22 +156,22 @@ def problems(f: FlightFields, r: ExtractedReservation | None = None) -> list[str
         code = getattr(f, field).strip().upper()
         # an airport the table lacks but the ticket gave stays as it was
         if code and code != getattr(before, field).upper() and airport(code) is None:
-            found.append(f"Unknown airport code: {code}.")
+            found.append(tr("Unknown airport code: {code}.").format(code=code))
     if not f.departure_date.strip() or not f.departure_time.strip():
-        found.append("The departure time is required.")
+        found.append(tr("The departure time is required."))
     elif leave is None:
-        found.append("The departure is not a valid date and time.")
+        found.append(tr("The departure is not a valid date and time."))
     if f.boarding_time.strip() and not _TIME.match(f.boarding_time):
-        found.append("The boarding time is not valid (HH:MM).")
+        found.append(tr("The boarding time is not valid (HH:MM)."))
     elif board is not None and leave is not None and board >= leave:
-        found.append("Boarding must be before the departure.")
+        found.append(tr("Boarding must be before the departure."))
     if f.arrival_date.strip() or f.arrival_time.strip():
         if reach is None:
-            found.append("The arrival is not a valid date and time.")
+            found.append(tr("The arrival is not a valid date and time."))
         elif leave is not None and reach <= leave:
-            found.append("The arrival must be after the departure.")
+            found.append(tr("The arrival must be after the departure."))
     if f.flight_number.strip() and not FLIGHT_NUMBER.match(f.flight_number.upper()):
-        found.append("The flight number is not valid (e.g. AF 718).")
+        found.append(tr("The flight number is not valid (e.g. AF 718)."))
     return found
 
 

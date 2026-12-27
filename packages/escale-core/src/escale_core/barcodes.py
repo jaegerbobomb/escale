@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.tickets import BarcodeKind
 
 _PREFIX: dict[BarcodeKind, str] = {
@@ -110,7 +111,7 @@ class ZxingReader:
 def _pages(pdf: Path, folder: Path) -> list[Path]:
     command = shutil.which("pdftoppm")
     if command is None:
-        raise UnreadableFile("Reading a PDF needs pdftoppm (the poppler-utils package).")
+        raise UnreadableFile(tr("Reading a PDF needs pdftoppm (the poppler-utils package)."))
     try:
         subprocess.run(
             [command, "-r", "200", "-png", str(pdf), str(folder / "page")],
@@ -119,7 +120,9 @@ def _pages(pdf: Path, folder: Path) -> list[Path]:
             timeout=60,
         )
     except (subprocess.SubprocessError, OSError) as error:
-        raise UnreadableFile(f"{pdf.name} could not be read as a PDF.") from error
+        raise UnreadableFile(
+            tr("{name} could not be read as a PDF.").format(name=pdf.name)
+        ) from error
     return sorted(folder.glob("page*.png"))
 
 
@@ -132,7 +135,9 @@ def _decode(path: Path) -> list[Found]:
             image.load()
             results: list[Any] = zxingcpp.read_barcodes(image)
     except (UnidentifiedImageError, OSError) as error:
-        raise UnreadableFile(f"{path.name} is not a picture Escale can read.") from error
+        raise UnreadableFile(
+            tr("{name} is not a picture Escale can read.").format(name=path.name)
+        ) from error
     found: list[Found] = []
     for result in results:
         kind = _KINDS.get(result.format.name)
@@ -170,7 +175,7 @@ class ZbarReader:
     def read(self, path: Path) -> list[Found]:
         """The QR and Code 128 codes in a picture; a PDF is for Escale on Linux."""
         if path.suffix.lower() == ".pdf":
-            raise UnreadableFile("A PDF's barcode is read by Escale on Linux.")
+            raise UnreadableFile(tr("A PDF's barcode is read by Escale on Linux."))
         from PIL import Image, UnidentifiedImageError
         from pyzbar.pyzbar import ZBarSymbol, decode
 
@@ -181,7 +186,9 @@ class ZbarReader:
                     image.convert("L"), symbols=[ZBarSymbol.QRCODE, ZBarSymbol.CODE128]
                 )
         except (UnidentifiedImageError, OSError) as error:
-            raise UnreadableFile(f"{path.name} is not a picture Escale can read.") from error
+            raise UnreadableFile(
+                tr("{name} is not a picture Escale can read.").format(name=path.name)
+            ) from error
         found: list[Found] = []
         for result in results:
             kind = _ZBAR.get(result.type)

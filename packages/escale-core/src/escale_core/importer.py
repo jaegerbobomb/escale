@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from escale_core.adapters.kitinerary_cli import ExtractorError, ExtractorNotFoundError
 from escale_core.extraction import Document, ExtractedReservation, ExtractionResult, Stop
+from escale_core.i18n import tr
 from escale_core.passes import PassBook, pass_from_jsonld
 from escale_core.pkpass import MIME_TYPE, pass_document_id, pass_named, wallet_of
 from escale_core.store import ReservationStore, identity
@@ -122,7 +123,10 @@ async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
     try:
         document = document_of(path)
     except OSError as e:
-        return ExtractionResult(document=None, error=f"cannot read {path.name}: {e.strerror}")
+        return ExtractionResult(
+            document=None,
+            error=tr("Cannot read {name}: {reason}").format(name=path.name, reason=e.strerror),
+        )
     try:
         elements = await extractor.extract(path)
     except ExtractorNotFoundError:
@@ -133,10 +137,13 @@ async def extract(path: Path, extractor: Extractor) -> ExtractionResult:
             if card is not None:
                 return ExtractionResult(document=document, source=path, passes=(card,))
         return ExtractionResult(
-            document=document, error="The ticket extractor (kitinerary-extractor) is not installed."
+            document=document,
+            error=tr("The ticket extractor (kitinerary-extractor) is not installed."),
         )
     except ExtractorError as e:
-        return ExtractionResult(document=document, error=f"The ticket could not be read: {e}")
+        return ExtractionResult(
+            document=document, error=tr("The ticket could not be read: {reason}").format(reason=e)
+        )
     named = pass_named(document.id)
     if named is not None:  # the booking names its pass, as KItinerary's does
         for element in elements:

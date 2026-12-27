@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Any, Protocol
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, tr
 from escale_core.importer import parse_datetime
 from escale_core.stays import cancelled
 
@@ -26,10 +27,10 @@ BEFORE = {
 }
 """How long before a departure its reminder comes."""
 _NAMES = {
-    "FlightReservation": "Your flight",
-    "TrainReservation": "Your train",
-    "BusReservation": "Your bus",
-    "BoatReservation": "Your ferry",
+    "FlightReservation": N_("Your flight"),
+    "TrainReservation": N_("Your train"),
+    "BusReservation": N_("Your bus"),
+    "BoatReservation": N_("Your ferry"),
 }
 
 
@@ -72,7 +73,7 @@ def name(r: ExtractedReservation) -> str:
         found = _text(trip.get("busNumber")) or _text(trip.get("busName"))
     else:
         found = _text(trip.get("name"))
-    return found or _NAMES.get(r.type, "Your journey")
+    return found or tr(_NAMES.get(r.type, N_("Your journey")))
 
 
 def _where(r: ExtractedReservation) -> str:
@@ -82,11 +83,19 @@ def _where(r: ExtractedReservation) -> str:
         code = _text(_m(trip.get("departureAirport")).get("iataCode"))
         terminal = _text(trip.get("departureTerminal"))
         place = place or code
-        place = f"{place} terminal {terminal}" if place and terminal else place
+        place = (
+            tr("{place} terminal {terminal}").format(place=place, terminal=terminal)
+            if place and terminal
+            else place
+        )
     else:
         platform = _text(trip.get("departurePlatform"))
-        place = f"{place}, platform {platform}" if place and platform else place
-    return f"From {place}" if place else ""
+        place = (
+            tr("{place}, platform {platform}").format(place=place, platform=platform)
+            if place and platform
+            else place
+        )
+    return tr("From {place}").format(place=place) if place else ""
 
 
 def reminders(
@@ -108,7 +117,7 @@ def reminders(
             continue
         what, opens = name(r), key(r) if key is not None else None
         if leaves - before > now:
-            said = f"{what} leaves at {leaves:%H:%M}"
+            said = tr("{what} leaves at {time}").format(what=what, time=f"{leaves:%H:%M}")
             found.append(Reminder(leaves - before, said, _where(r), opens))
         at = _m(r.raw.get("reservationFor")).get("boardingTime")
         boarding = parse_datetime(at) if isinstance(at, str) else None
@@ -117,8 +126,8 @@ def reminders(
             found.append(
                 Reminder(
                     boarding,
-                    f"{what}: boarding at {boarding:%H:%M}",
-                    f"Gate {gate}" if gate else "Boarding starts",
+                    tr("{what}: boarding at {time}").format(what=what, time=f"{boarding:%H:%M}"),
+                    tr("Gate {gate}").format(gate=gate) if gate else tr("Boarding starts"),
                     opens,
                 )
             )

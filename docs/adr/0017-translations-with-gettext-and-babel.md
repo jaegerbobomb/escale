@@ -81,3 +81,11 @@ We translate Escale with **gettext** and format dates with **Babel**:
   with the maintainer's account).
 - Hosted Weblate's gratis plan for libre projects: not checked; the maintainer decides in
   S094d.
+
+## Notes
+
+- 2026-12-27 (S094b): the translating function is `tr()`, not gettext's usual `_()`:
+  Escale's UI names its event arguments `_` everywhere (`def go(_: Any)`), which would
+  hide it inside those handlers. `ngettext`, `pgettext` and `N_` keep their names.
+- 2026-12-27 (S094b): CLDR (Babel 2.19) gives French three plural forms (one, many,
+  other); a French catalogue fills the three.

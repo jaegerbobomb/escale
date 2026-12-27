@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.reminders import AHEAD, BEFORE, name
 from escale_core.stays import cancelled
 from escale_core.trips import span
@@ -42,8 +43,8 @@ def _seat(r: ExtractedReservation) -> str:
     seat = _m(_m(r.raw.get("reservedTicket")).get("ticketedSeat"))
     coach, number = seat.get("seatSection"), seat.get("seatNumber")
     if isinstance(coach, str) and isinstance(number, str):
-        return f"Coach {coach}, seat {number}"
-    return f"Seat {number}" if isinstance(number, str) else ""
+        return tr("Coach {coach}, seat {seat}").format(coach=coach, seat=number)
+    return tr("Seat {seat}").format(seat=number) if isinstance(number, str) else ""
 
 
 def _title(r: ExtractedReservation) -> str:
@@ -51,7 +52,7 @@ def _title(r: ExtractedReservation) -> str:
         event = _m(r.raw.get("reservationFor")).get("name")
         if isinstance(event, str) and event.strip():
             return event.strip()
-        return "Your event"
+        return tr("Your event")
     return name(r)
 
 
@@ -78,6 +79,10 @@ def ticket_notices(
             ends = starts + (EVENT_LASTS if r.type == "EventReservation" else before)
         if ends <= now or starts > now + AHEAD:
             continue
-        body = _seat(r) or (f"From {r.departure.name}" if r.departure and r.departure.name else "")
+        body = _seat(r) or (
+            tr("From {place}").format(place=r.departure.name)
+            if r.departure and r.departure.name
+            else ""
+        )
         found.append(TicketNotice(key(r), max(starts - before, now), ends, _title(r), body))
     return sorted(found, key=lambda n: n.start)

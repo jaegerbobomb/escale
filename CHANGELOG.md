@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.109.2] - 2026-12-27
+
+### Changed
+
+- The core's texts (reminders, notifications, border facts, editors' checks, import
+  errors…) go through gettext's catalogue, `escale.pot`, ready to be translated; still in
+  English (S094b, first part).
+
 ## [0.109.1] - 2026-12-27
 
 ### Changed
@@ -1351,7 +1359,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.109.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.109.2...HEAD
+[0.109.2]: https://github.com/jaegerbobomb/escale/compare/v0.109.1...v0.109.2
 [0.109.1]: https://github.com/jaegerbobomb/escale/compare/v0.109.0...v0.109.1
 [0.109.0]: https://github.com/jaegerbobomb/escale/compare/v0.108.0...v0.109.0
 [0.108.0]: https://github.com/jaegerbobomb/escale/compare/v0.107.0...v0.108.0
