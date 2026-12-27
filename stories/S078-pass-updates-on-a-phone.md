@@ -3,8 +3,7 @@ id: S078
 title: "Pass updates on a phone"
 epic: live
 depends_on: [S045a, S045b, S009b]
-status: todo
-estimate: M
+status: done
 bdd: true
 updated: "2026-12-07"
 adr: [3]
@@ -72,3 +71,11 @@ adr: [3]
 - 2026-12-07: validated by the maintainer ("je valide S078"), who wants KItinerary
   built for Android eventually rather than relying on a Linux machine somewhere
   (investigation #134). S078 stays useful then: the fetch and the pass file are the same.
+- 2026-12-27 (done): a phone keeps the newer pass as sent (`PassUpdates.keeps`, set by
+  the shell to "on a phone") and tells what moved from the `pass.json` front fields
+  under the issuer's labels (`pass_changes.field_changes`); the stores' `renew_pass`
+  writes it over the kept copy and marks it unsent, so the next sync replaces it on the
+  Nextcloud (passes are written over the one there, S076a). The check asked above: a
+  Linux Escale does not re-read a pass replaced on the Nextcloud (documents are fetched
+  only when missing); with pass updates on, it asks the issuer itself (S045a), so it
+  gets the same version. Left as is; a story if the maintainer wants Linux to notice.

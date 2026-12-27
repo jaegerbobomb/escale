@@ -569,6 +569,21 @@ class SqliteReservationStore:
                 )
                 db.execute("UPDATE documents SET uploaded = 1 WHERE id = ?", (document.id,))
 
+    def _renew_pass(self, document_id: str, content: bytes) -> None:
+        named = pass_named(document_id)
+        if named is None:
+            return
+        with self._lock:
+            db = self._connect()
+            row = db.execute(
+                "SELECT name, mime_type FROM documents WHERE id = ?", (document_id,)
+            ).fetchone()
+            if row is None:
+                return
+            self._keep_file(Document(document_id, row[0], row[1]), content)
+            with db:
+                db.execute("UPDATE documents SET uploaded = 0 WHERE id = ?", (document_id,))
+
     def _forget_document(self, document_id: str) -> None:
         named = pass_named(document_id)
         with self._lock:
@@ -662,3 +677,6 @@ class SqliteReservationStore:
 
     async def forget_document(self, document_id: str) -> None:
         await asyncio.to_thread(self._forget_document, document_id)
+
+    async def renew_pass(self, document_id: str, content: bytes) -> None:
+        await asyncio.to_thread(self._renew_pass, document_id, content)

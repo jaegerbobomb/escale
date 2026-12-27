@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.109.0] - 2026-12-27
+
+### Added
+
+- Pass updates on a phone: a boarding pass its issuer updates is fetched again and kept
+  as sent, its moved fields shown under the airline's labels ("GATE K32 → K40") on the
+  card and in a notification, and the new pass sent to the Nextcloud (S078).
+
 ## [0.108.0] - 2026-12-26
 
 ### Added
@@ -1335,7 +1343,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.108.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.109.0...HEAD
+[0.109.0]: https://github.com/jaegerbobomb/escale/compare/v0.108.0...v0.109.0
 [0.108.0]: https://github.com/jaegerbobomb/escale/compare/v0.107.0...v0.108.0
 [0.107.0]: https://github.com/jaegerbobomb/escale/compare/v0.106.0...v0.107.0
 [0.106.0]: https://github.com/jaegerbobomb/escale/compare/v0.105.0...v0.106.0

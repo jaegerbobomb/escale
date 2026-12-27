@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from escale_core import http
+from escale_core.pass_changes import Changed, field_changes
 from escale_core.pkpass import pass_named, read_pass, updatable
 from escale_core.sources import PASS_UPDATES, SourceOff, user_agent
 
@@ -31,6 +32,8 @@ if TYPE_CHECKING:
     from escale_core.store import ReservationStore
 
 Fetch = Callable[[str, dict[str, str]], http.File]
+Kept = Callable[[str, "tuple[Changed, ...]", "str | None"], object]
+"""Told on a phone, once a newer pass is kept: its id, what moved, its issuer (S078)."""
 
 REFUSED = "the issuer refused the pass's token"
 OFFLINE = "no network at the last refresh"
@@ -66,11 +69,17 @@ class PassUpdates:
         importer: Importer,
         enabled: Callable[[], bool],
         fetch: Fetch = http.get_file,
+        keeps: Callable[[], bool] = lambda: False,
+        on_kept: Kept | None = None,
     ) -> None:
         self._store = store
         self._importer = importer
         self._enabled = enabled
         self._fetch = fetch
+        self.keeps = keeps
+        """On a phone (S078): a newer pass is kept as it is, not imported: with no
+        extractor, the phone cannot read its booking anew."""
+        self.on_kept = on_kept
         self.problems: dict[str, str] = {}
         """Why the last ask of a pass failed, by document id; gone once one works."""
 
@@ -115,12 +124,33 @@ class PassUpdates:
         if answer.status != 200:
             self.problems[document_id] = f"the issuer answered {answer.status}"
             return False
-        problem = await self._import(document_id, answer.content)
+        if self.keeps():
+            problem = await self._keep(document_id, answer.content)
+        else:
+            problem = await self._import(document_id, answer.content)
         if problem is not None:
             self.problems[document_id] = problem
             return False
         self.problems.pop(document_id, None)
         return True
+
+    async def _keep(self, document_id: str, content: bytes) -> str | None:
+        """The newer pass written over the kept one, and what its fields moved told
+        (S078); why not, if it is not."""
+        path = self._store.document_path(document_id)
+        new = read_pass(content)
+        if new is None:
+            return UNREADABLE
+        named = pass_named(document_id)
+        if named != (str(new.get("passTypeIdentifier")), str(new.get("serialNumber"))):
+            return OTHER_PASS
+        old = read_pass(path) if path is not None else None
+        await self._store.renew_pass(document_id, content)
+        if self.on_kept is not None:
+            issuer = new.get("organizationName")
+            moved = field_changes(old or {}, new)
+            self.on_kept(document_id, moved, issuer if isinstance(issuer, str) else None)
+        return None
 
     async def _import(self, document_id: str, content: bytes) -> str | None:
         """The newer pass, imported as S076a imports one; why not, if it is not."""
