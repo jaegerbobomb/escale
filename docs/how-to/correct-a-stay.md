@@ -7,7 +7,11 @@ When an import got something wrong, or the hotel changed your check-out time:
    swiping it down closes it without saving.
 2. Change what you need. Dates are written `2026-07-10`, times `12:00`, in the hotel's
    local time: Escale keeps the hotel's time zone. The calendar and clock buttons at the
-   end of the date and time fields open a picker instead.
+   end of the date and time fields open a picker instead. For the country, type the
+   first letters of its name in your language ("Sén") and pick it from the suggestions:
+   Escale keeps its code (`SN`), as KDE Itinerary does, and shows its name. A country
+   Escale does not know is kept as you typed it. The same goes for every editor's
+   country field (events, restaurants, rental cars, stations and stops).
 3. Click **Save**, or press Return in any field.
 
 **Save** stays greyed out while the stay cannot be saved; the reason is shown under the

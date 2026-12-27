@@ -100,6 +100,8 @@ VIEWS: dict[str, str] = {
     "stay-detail": "/stay-detail",
     # The hotel's editor (S017b).
     "stay-editor": "/stay-editor",
+    # Countries suggested as "Se" is typed in the stay's country (S097).
+    "stay-editor-country": "/stay-editor-country",
     # The preferences: empty, after a refused password, connected (S006b).
     "preferences": "/preferences",
     "preferences-refused": "/preferences-refused",

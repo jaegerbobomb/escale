@@ -3,8 +3,7 @@ id: S097
 title: "Pick a country by its name"
 epic: comfort
 depends_on: [S077, S094c]
-status: todo
-estimate: S
+status: done
 bdd: true
 updated: "2026-12-27"
 ---
@@ -61,3 +60,16 @@ updated: "2026-12-27"
   to decide at validation.
 - 2026-12-27 (validated, todo): with the French prepositions table. Should CLDR, or
   another maintained source, come to carry them, use it and drop ours.
+- 2026-12-27 (done): the country field stays a text field, with suggestion chips under
+  it as the Travellers field has (S073), rather than Flet's filtered dropdown, so that a
+  name Escale does not know can still be typed and kept. A name typed whole (in the
+  user's language or English, accents or not) is saved as its code too; so is an
+  English name an older booking kept, once its editor is saved. English keeps the
+  table's names (CLDR's British ones read "St Lucia", "Hong Kong SAR China"); other
+  languages take CLDR's, as they are ("R.A.S. chinoise de Hong Kong"). The home country
+  list is sorted accents aside, "Åland" among the A, in English too (S087's test
+  completed). S094c's French "Entrée en {country}" read "Entrée en Royaume-Uni": it
+  became "Entrée : {country}", for a country the table lacks.
+  Two letters not in capitals ("Se") are a name begun, not a code (Sweden's): the
+  screenshots showed "Se" turning into "Suède" when the editor was rebuilt for a phone's
+  width; a code is taken in capitals only ("SE"), as a booking keeps it.

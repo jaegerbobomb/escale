@@ -1,8 +1,8 @@
 # Crossing a border
 
 When a trip enters another country, the timeline shows a card where it happens, for
-example "Entering United Kingdom" after a train from Paris. The card lists only what is
-different from the country you left:
+example "Entering United Kingdom" after a train from Paris ("Entrée au Royaume-Uni" in
+French). The card lists only what is different from the country you left:
 
 - **the currency**, when it is another one, with an approximate rate from the one you
   left: "Currency: XOF · 1 EUR ≈ 656 XOF";

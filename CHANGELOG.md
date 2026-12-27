@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.111.0] - 2026-12-27
+
+### Added
+
+- Pick a country by its name: an editor's country field shows the country's name in
+  your language and suggests countries as you type ("Sén" → Sénégal); the booking keeps
+  its code (`SN`), as KDE Itinerary does (S097).
+
+### Changed
+
+- Countries are named in your language everywhere (addresses, border cards, the home
+  country list), and French border cards read "Entrée au Sénégal", "en France", "aux
+  Pays-Bas".
+
 ## [0.110.0] - 2026-12-27
 
 ### Added
@@ -1386,7 +1400,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.110.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.111.0...HEAD
+[0.111.0]: https://github.com/jaegerbobomb/escale/compare/v0.110.0...v0.111.0
 [0.110.0]: https://github.com/jaegerbobomb/escale/compare/v0.109.3...v0.110.0
 [0.109.3]: https://github.com/jaegerbobomb/escale/compare/v0.109.2...v0.109.3
 [0.109.2]: https://github.com/jaegerbobomb/escale/compare/v0.109.1...v0.109.2

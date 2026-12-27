@@ -61,9 +61,15 @@ msgstr "On avance l'heure de {amount} · {day}"
 msgid "Clocks go back {amount} · {day}"
 msgstr "On recule l'heure de {amount} · {day}"
 
+#. TRANSLATORS: {in_country} is the country after its preposition, "au Sénégal";
+#. only for a language with a table of them (data/<language>_country_prepositions.csv)
+#, python-brace-format
+msgid "Entering {in_country}"
+msgstr "Entrée {in_country}"
+
 #, python-brace-format
 msgid "Entering {country}"
-msgstr "Entrée en {country}"
+msgstr "Entrée : {country}"
 
 #, python-brace-format
 msgid "{some} and {last}"

@@ -17,7 +17,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.account import Account
-from escale_core.countries import countries, device_country
+from escale_core.countries import countries, country_name, device_country
 from escale_core.i18n import N_, tr
 from escale_core.settings import (
     DEPARTURE_REMINDERS,
@@ -339,7 +339,7 @@ class Preferences:
 
         menu = ft.Dropdown(
             value=value,
-            options=[ft.DropdownOption(key=c.code, text=c.name) for c in countries()],
+            options=[ft.DropdownOption(key=c.code, text=country_name(c.code)) for c in countries()],
             label=tr("Home country"),
             hint_text=tr("Not set"),
             enable_filter=True,

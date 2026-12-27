@@ -69,6 +69,13 @@ msgstr ""
 msgid "Clocks go back {amount} · {day}"
 msgstr ""
 
+#. TRANSLATORS: {in_country} is the country after its preposition, "au Sénégal";
+#. only for a language with a table of them (data/<language>_country_prepositions.csv)
+#: packages/escale-core/src/escale_core/countries.py
+#, python-brace-format
+msgid "Entering {in_country}"
+msgstr ""
+
 #: packages/escale-core/src/escale_core/countries.py
 #, python-brace-format
 msgid "Entering {country}"

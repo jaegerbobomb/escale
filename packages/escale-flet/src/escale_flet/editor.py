@@ -8,7 +8,9 @@ valid. Return saves, Esc cancels. Under 450 px it is a bottom sheet, closed by C
 by swiping it down, as libadwaita's AdwDialog in its automatic presentation mode.
 
 A date or time field (hint ``DATE`` or ``TIME``) ends with a button that opens a date or
-a 24-hour time picker; typing still works.
+a 24-hour time picker; typing still works. A country field shows the country's name in
+the user's language and suggests countries as it is typed; the booking keeps the ISO
+code (S097).
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from typing import Any, cast
 import flet as ft
 
 from escale_core.airports import airport
+from escale_core.countries import country_code, country_matches, country_name
 from escale_core.extraction import ExtractedReservation
 from escale_core.i18n import N_, tr
 from escale_core.travellers import complete, suggest
@@ -213,6 +216,75 @@ def _suggestions(
     return box
 
 
+def _is_country(name: str) -> bool:
+    """A country's field: ``country``, ``departure_country``, ``venue_country``…"""
+    return name.endswith("country")
+
+
+def _country_suggestions(field: ft.TextField, check: Callable[[Any], None]) -> ft.Control:
+    """The countries whose name starts with what is typed, as chips; a click puts the
+    name in the field (S097). Refreshed as the field changes."""
+    row = ft.Row(spacing=6, run_spacing=6, wrap=True)
+    box = ft.Container(row, padding=ft.Padding.only(left=16, right=16, bottom=10))
+
+    def refresh() -> None:
+        found = country_matches(field.value or "")
+        row.controls = [_suggestion(code, name) for code, name in found]
+        box.visible = bool(found)
+        with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
+            box.update()
+
+    def _suggestion(code: str, name: str) -> ft.Control:
+        def take(_: Any) -> None:
+            field.value = name
+            refresh()
+            check(None)
+            with contextlib.suppress(RuntimeError, AssertionError):
+                field.update()
+
+        return ft.Container(
+            ft.Text(name, size=13, weight=ft.FontWeight.W_600),
+            bgcolor=ft.Colors.with_opacity(0.08, ft.Colors.ON_SURFACE),
+            padding=ft.Padding.symmetric(horizontal=10, vertical=5),
+            border_radius=14,
+            on_click=take,
+            ink=True,
+            data={"country": code},
+        )
+
+    previous = field.on_change
+
+    def changed(e: Any) -> None:
+        if previous is not None:
+            cast(Any, previous)(e)
+        refresh()
+
+    field.on_change = changed
+    refresh()
+    return box
+
+
+def _begun(text: str) -> bool:
+    """Two letters not in capitals: a country's name begun ("Se"), not a code (Sweden's)."""
+    typed = text.strip()
+    return len(typed) == 2 and not typed.isupper()
+
+
+def _shown(name: str, value: str) -> str:
+    """A field's text: a country's code as its name (S097), anything else as it is."""
+    return country_name(value) if _is_country(name) and value and not _begun(value) else value
+
+
+def _kept(name: str, text: str) -> str:
+    """What a field keeps: a country's name, in the user's language or English, as its
+    code (S097), and a code in capitals; anything else, and a name Escale does not know,
+    as typed."""
+    if not _is_country(name) or not text.strip():
+        return text
+    typed = text.strip()
+    return typed if _begun(typed) else country_code(typed) or typed
+
+
 def _offers[F](
     title: str,
     current: Callable[[], F],
@@ -294,7 +366,7 @@ def action_editor[F](
     errors = ft.Column(spacing=2, tight=True)
 
     def current() -> F:
-        typed = {name: field.value or "" for name, field in inputs.items()}
+        typed = {name: _kept(name, field.value or "") for name, field in inputs.items()}
         return replace(kind.read(r), **typed)  # type: ignore[type-var]
 
     def check(_: Any = None) -> None:
@@ -315,7 +387,7 @@ def action_editor[F](
 
     def fill(found: F) -> None:
         for name, field in inputs.items():
-            field.value = getattr(found, name)
+            field.value = _shown(name, getattr(found, name))
             with contextlib.suppress(RuntimeError, AssertionError):  # not on a page
                 field.update()
         check()
@@ -329,12 +401,13 @@ def action_editor[F](
         for name, label, hint in group:
             field = ft.TextField(
                 label=tr(label),
-                value=getattr(values, name),
+                value=_shown(name, getattr(values, name)),
                 hint_text=tr(hint) if hint else None,
                 border=ft.NoInputBorder(),
                 on_change=check,
                 on_submit=do_save,
                 data={"field": name},
+                key=f"field-{name}",  # to scroll to it
             )
             suggestions: ft.Control | None = None
             if hint == AIRPORT:  # S029b
@@ -344,6 +417,8 @@ def action_editor[F](
             if name == "under_name":  # several travellers in one field, split at commas
                 field.helper = tr(TRAVELLERS_HELP)
                 suggestions = _suggestions(field, known_travellers, check)
+            if _is_country(name):  # S097
+                suggestions = _country_suggestions(field, check)
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):
                 field.suffix_icon = picker_button(name, hint, field, check, show)
