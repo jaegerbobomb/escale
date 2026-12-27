@@ -58,7 +58,7 @@ from escale_core.osm import (
     with_place,
 )
 from escale_core.outings import create_outing, create_trip
-from escale_core.pass_changes import PassChange, PassChanges
+from escale_core.pass_changes import Changed, PassChange, PassChanges
 from escale_core.pass_changes import key as pass_key
 from escale_core.pass_updates import PassUpdates
 from escale_core.reminders import ReminderPlanner
@@ -638,7 +638,12 @@ class Shell:
         }
         """The last live data of trains and buses, kept on the device (S093)."""
         self.pass_updates = pass_updates
-        """Newer versions of updatable passes (S045a); asked only while its source is on."""
+        """Newer versions of updatable passes (S045a); asked only while its source is on.
+        On a phone, a newer pass is kept as it is and its moved fields told (S078)."""
+        if pass_updates is not None:
+            pass_updates.keeps = self._phone
+            pass_updates.on_kept = self._kept_pass
+        self._kept_passes: list[tuple[str, tuple[Changed, ...], str | None]] = []
         self._passes_asked: datetime | None = None
         self.inbox = inbox
         """Files this phone cannot read, waiting for Escale on Linux (S025c)."""
@@ -2535,7 +2540,7 @@ class Shell:
     # --- pass updates (S045a) ---
 
     def _passes_on(self) -> bool:
-        return self.pass_updates is not None and self.pass_updates.on() and not self._phone()
+        return self.pass_updates is not None and self.pass_updates.on()
 
     def _updatable(self, trip: Trip | None) -> list[ExtractedReservation]:
         """The bookings of ``trip`` that are not over and whose pass can be updated."""
@@ -2588,11 +2593,28 @@ class Shell:
                 )
                 if self.detail is not None:
                     self._see(self.detail)  # the user is looking at it
+        await self._tell_kept_passes()
         if changed or problems != self.pass_updates.problems:
             self._apply()
             self._update()
         if changed:
             await self._synced()
+
+    def _kept_pass(self, document_id: str, moved: tuple[Changed, ...], issuer: str | None) -> None:
+        """A phone kept a newer pass (S078): told once the refresh is over."""
+        self._kept_passes.append((document_id, moved, issuer))
+
+    async def _tell_kept_passes(self) -> None:
+        """What the passes a phone kept moved, on their bookings and in a notification."""
+        kept, self._kept_passes = self._kept_passes, []
+        if not kept:
+            return
+        stored = await self.store.reservations()
+        for document_id, moved, issuer in kept:
+            for r in (r for r in stored if document_id in r.subject_of):
+                if self.pass_changes is not None:
+                    self.pass_changes.noted(r, moved, issuer)
+                await self._notify(r, tuple(c.text() for c in moved))
 
     def _renewed(
         self, old: ExtractedReservation, new: ExtractedReservation, source: Path | None

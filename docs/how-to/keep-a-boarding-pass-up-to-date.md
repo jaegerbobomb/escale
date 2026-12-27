@@ -8,7 +8,7 @@ update the booking.
 
 - The booking was imported from an Apple Wallet pass (`.pkpass`) whose issuer offers
   updates. Not every pass does; the booking's detail tells you (below).
-- Escale on Linux. On a phone, the updated booking arrives through your Nextcloud.
+- Escale on Linux or on a phone (see [On a phone](#on-a-phone) for what differs).
 
 ## Turn pass updates on
 
@@ -36,6 +36,14 @@ booking's detail shows the same, with "Updated by" the airline and the time of t
 update. Once you have opened the detail, the card no longer marks it.
 
 This also happens when you import a newer version of the pass yourself.
+
+## On a phone
+
+A phone has no extractor to read the booking anew, so it keeps the newer pass as the
+issuer sent it: the barcode you show is the latest. What moved is read from the pass's
+own fields, under the airline's labels ("GATE K32 → K40"), on the card and in a
+notification. The booking's times stay as they were until Escale on Linux reads the new
+pass. With a Nextcloud account, the new pass goes there at the next sync.
 
 ## Check that a pass is followed
 

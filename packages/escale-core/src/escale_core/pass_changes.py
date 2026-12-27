@@ -74,6 +74,47 @@ def changes(old: Mapping[str, Any], new: Mapping[str, Any]) -> tuple[Changed, ..
     return tuple(found)
 
 
+_STYLES = ("boardingPass", "eventTicket", "coupon", "storeCard", "generic")
+_GROUPS = ("headerFields", "primaryFields", "secondaryFields", "auxiliaryFields")
+
+
+def _fields(found: Mapping[str, Any]) -> dict[str, tuple[str, str]]:
+    """The front fields of a ``pass.json``: key -> (the issuer's label, value)."""
+    shown: dict[str, tuple[str, str]] = {}
+    for style in _STYLES:
+        body = found.get(style)
+        if not isinstance(body, Mapping):
+            continue
+        for group in _GROUPS:
+            listed = body.get(group)
+            for field in listed if isinstance(listed, list) else ():
+                if not isinstance(field, Mapping) or not isinstance(field.get("key"), str):
+                    continue
+                value = field.get("value")
+                if isinstance(value, bool) or value is None:
+                    continue
+                text = str(value).strip()
+                moment = parse_datetime(text) if "T" in text else None
+                text = f"{moment:%H:%M}" if moment is not None else text
+                label = field.get("label")
+                label = label.strip() if isinstance(label, str) and label.strip() else None
+                if text:
+                    shown[field["key"]] = (label or field["key"], text)
+    return shown
+
+
+def field_changes(old: Mapping[str, Any], new: Mapping[str, Any]) -> tuple[Changed, ...]:
+    """The front fields of a pass whose value moved from ``old`` to ``new`` (two
+    ``pass.json``), under the issuer's own labels: what a phone, which has no extractor
+    to read the booking anew, tells (S078)."""
+    before, after = _fields(old), _fields(new)
+    return tuple(
+        Changed(after[k][0], before[k][1], after[k][1])
+        for k in after
+        if k in before and before[k][1] != after[k][1]
+    )
+
+
 def key(r: ExtractedReservation) -> str:
     return r.reference or f"{r.type}|{r.departure.time if r.departure else ''}"
 
@@ -132,14 +173,33 @@ class PassChanges:
                 now = moved.get(c.label)
                 if now is not None:
                     moved[c.label] = Changed(c.label, c.old, now.new)
-                elif _value(new.raw, dict(FIELDS)[c.label], c.label) != c.old:
+                elif c.label in dict(FIELDS) and (
+                    _value(new.raw, dict(FIELDS)[c.label], c.label) != c.old
+                ):
                     moved[c.label] = c
-        kept = tuple(c for c in moved.values() if c.old != c.new)
         found = read_pass(source) if source is not None else None
         issuer = found.get("organizationName") if found is not None else None
+        self._keep(key(new), moved, issuer)
+
+    def noted(
+        self, r: ExtractedReservation, moved: tuple[Changed, ...], issuer: str | None
+    ) -> None:
+        """What a newer pass moved, read on a phone from its fields (S078); kept with
+        the first old value, as ``renewed`` does."""
+        if not moved:
+            return
+        found = {c.label: c for c in moved}
+        before = self._found.pop(key(r), None)
+        for c in before.changes if before is not None else ():
+            now = found.get(c.label)
+            found[c.label] = Changed(c.label, c.old, now.new) if now is not None else c
+        self._keep(key(r), found, issuer)
+
+    def _keep(self, name: str, moved: Mapping[str, Changed], issuer: object) -> None:
+        kept = tuple(c for c in moved.values() if c.old != c.new)
         if kept:
             issuer = issuer.strip() if isinstance(issuer, str) and issuer.strip() else None
-            self._found[key(new)] = PassChange(kept, issuer, self._clock())
+            self._found[name] = PassChange(kept, issuer, self._clock())
         self._write()
 
     def of(self, r: ExtractedReservation) -> PassChange | None:

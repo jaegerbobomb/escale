@@ -195,6 +195,11 @@ class ReservationStore(Protocol):
         the user imported from is left where it is."""
         ...
 
+    async def renew_pass(self, document_id: str, content: bytes) -> None:
+        """A newer version of a kept pass, written over this device's copy and sent to
+        the server again (S078)."""
+        ...
+
 
 @dataclass
 class _Row:
@@ -416,6 +421,13 @@ class InMemoryReservationStore:
         self._documents.setdefault(document.id, document)
         self._files[document.id] = target
         self._uploaded.add(document.id)
+
+    async def renew_pass(self, document_id: str, content: bytes) -> None:
+        path = self.document_path(document_id)
+        if path is None:
+            return
+        path.write_bytes(content)
+        self._uploaded.discard(document_id)
 
     async def forget_document(self, document_id: str) -> None:
         path = self._files.pop(document_id, None)
