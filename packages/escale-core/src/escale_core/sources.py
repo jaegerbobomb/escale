@@ -13,6 +13,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 
+from escale_core.i18n import N_
+
 OSM_PLACES = "osm_places"
 WEATHER = "weather"
 TRANSIT_LIVE = "transit_live"
@@ -39,43 +41,53 @@ class Source:
 SOURCES: tuple[Source, ...] = (
     Source(
         OSM_PLACES,
-        "Places from OpenStreetMap",
-        "Completes a stay's address and contact, and finds places to stay nearby. Sends "
-        "the hotel's name and town, or the place searched, to Nominatim "
-        "(nominatim.openstreetmap.org) and Overpass (overpass-api.de).",
+        N_("Places from OpenStreetMap"),
+        N_(
+            "Completes a stay's address and contact, and finds places to stay nearby. Sends "
+            "the hotel's name and town, or the place searched, to Nominatim "
+            "(nominatim.openstreetmap.org) and Overpass (overpass-api.de)."
+        ),
         ("nominatim.openstreetmap.org", "overpass-api.de"),
     ),
     Source(
         WEATHER,
-        "Weather from MET Norway",
-        "Shows the forecast of your trips' places for the next days. Sends the places' "
-        "coordinates to MET Norway (api.met.no). Data from MET Norway, CC BY 4.0 "
-        "(creativecommons.org/licenses/by/4.0), summarised by Escale per day.",
+        N_("Weather from MET Norway"),
+        N_(
+            "Shows the forecast of your trips' places for the next days. Sends the places' "
+            "coordinates to MET Norway (api.met.no). Data from MET Norway, CC BY 4.0 "
+            "(creativecommons.org/licenses/by/4.0), summarised by Escale per day."
+        ),
         ("api.met.no",),
     ),
     Source(
         TRANSIT_LIVE,
-        "Live trains from Transitous",
-        "Shows delays, platforms and cancellations of your trains and buses. Sends their "
-        "stations' coordinates or names and their times to Transitous "
-        "(api.transitous.org). Data from Transitous's sources (transitous.org/sources), "
-        "\u00a9 OpenStreetMap contributors.",
+        N_("Live trains from Transitous"),
+        N_(
+            "Shows delays, platforms and cancellations of your trains and buses. Sends their "
+            "stations' coordinates or names and their times to Transitous "
+            "(api.transitous.org). Data from Transitous's sources (transitous.org/sources), "
+            "\u00a9 OpenStreetMap contributors."
+        ),
         ("api.transitous.org",),
     ),
     Source(
         GOOGLE_LINKS,
-        "Google Maps links",
-        "Reads a place shared from Google Maps as a stay. Sends each shared short link "
-        "(maps.app.goo.gl) to Google once, without following its redirect: no cookie, no "
-        "page read.",
+        N_("Google Maps links"),
+        N_(
+            "Reads a place shared from Google Maps as a stay. Sends each shared short link "
+            "(maps.app.goo.gl) to Google once, without following its redirect: no cookie, no "
+            "page read."
+        ),
         ("maps.app.goo.gl",),
     ),
     Source(
         PASS_UPDATES,
-        "Pass updates",
-        "Fetches the newer versions of your boarding passes, for a new gate, seat or "
-        "time. Sends each updatable pass's type, serial and token to the web service of "
-        "its issuer, named in the pass, which learns that the pass is still in use.",
+        N_("Pass updates"),
+        N_(
+            "Fetches the newer versions of your boarding passes, for a new gate, seat or "
+            "time. Sends each updatable pass's type, serial and token to the web service of "
+            "its issuer, named in the pass, which learns that the pass is still in use."
+        ),
         (),
     ),
 )

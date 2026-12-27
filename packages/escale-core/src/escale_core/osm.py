@@ -23,6 +23,7 @@ from urllib.parse import urlencode
 from escale_core import http
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import distance_m
+from escale_core.i18n import N_, tr
 from escale_core.maps import has_coordinates, place_of
 from escale_core.sources import OSM_PLACES, SourceOff, user_agent
 from escale_core.stays import StayFields, edited, fields_of
@@ -37,13 +38,13 @@ from escale_core.venue_edit import edited as venue_edited
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 ATTRIBUTION = "© OpenStreetMap contributors"
 LODGINGS = {
-    "hotel": "Hotel",
-    "guest_house": "Guest house",
-    "hostel": "Hostel",
-    "motel": "Motel",
-    "apartment": "Apartment",
-    "chalet": "Chalet",
-    "camp_site": "Camp site",
+    "hotel": N_("Hotel"),
+    "guest_house": N_("Guest house"),
+    "hostel": N_("Hostel"),
+    "motel": N_("Motel"),
+    "apartment": N_("Apartment"),
+    "chalet": N_("Chalet"),
+    "camp_site": N_("Camp site"),
 }
 """OpenStreetMap's ``tourism=*`` values for a place to stay, and how Escale names them."""
 
@@ -92,13 +93,19 @@ def _kind(value: str) -> str:
     return value.replace("_", " ").strip().capitalize()
 
 
+def _lodging(value: object) -> str | None:
+    """How Escale names an OpenStreetMap place to stay, in the user's language."""
+    found = LODGINGS.get(_text(value))
+    return tr(found) if found is not None else None
+
+
 def _candidate(found: Mapping[str, Any], any_kind: bool = False) -> Candidate | None:
-    kind = LODGINGS.get(_text(found.get("type")))
+    kind = _lodging(found.get("type"))
     name = _text(found.get("name"))
     if not name:
         return None
     if any_kind:
-        kind = kind or _kind(_text(found.get("type"))) or "Place"
+        kind = kind or _kind(_text(found.get("type"))) or tr("Place")
     elif found.get("category") != "tourism" or kind is None:
         return None
     a, tags = _m(found.get("address")), _m(found.get("extratags"))
@@ -328,7 +335,7 @@ _distance = distance_m
 
 def _element(item: Mapping[str, Any], lat: float, lon: float) -> Candidate | None:
     tags = _m(item.get("tags"))
-    kind = LODGINGS.get(_text(tags.get("tourism")))
+    kind = _lodging(tags.get("tourism"))
     name = _text(tags.get("name"))
     where = item if "lat" in item else _m(item.get("center"))
     try:

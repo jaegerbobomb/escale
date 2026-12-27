@@ -20,6 +20,7 @@ from importlib import resources
 
 from escale_core.clocks import country_of, places
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import ngettext, tr
 from escale_core.rates import Rates, rate_line
 
 
@@ -46,7 +47,7 @@ class BorderCrossing:
 
     @property
     def title(self) -> str:
-        return f"Entering {self.country.name}"
+        return tr("Entering {country}").format(country=self.country.name)
 
 
 @functools.cache
@@ -108,7 +109,9 @@ def country_name(value: str) -> str:
 
 def _letters(plugs: str) -> str:
     letters = list(plugs)
-    return letters[0] if len(letters) == 1 else ", ".join(letters[:-1]) + " and " + letters[-1]
+    if len(letters) == 1:
+        return letters[0]
+    return tr("{some} and {last}").format(some=", ".join(letters[:-1]), last=letters[-1])
 
 
 FITS: Mapping[str, str] = {
@@ -133,17 +136,22 @@ def _facts(
     facts: list[str] = []
     if entered.currency and left.currency and entered.currency != left.currency:
         rate = rate_line(rates, left.currency, entered.currency)  # S049b
-        facts.append(f"Currency: {entered.currency}" + (f" · {rate}" if rate else ""))
+        currency = tr("Currency: {currency}").format(currency=entered.currency)
+        facts.append(currency + (f" · {rate}" if rate else ""))
     plugs = (chargers or left).plugs
     unfit = "".join(p for p in plugs if not _fits(p, entered.plugs))
     if entered.plugs and unfit:
-        kind = "type" if len(entered.plugs) == 1 else "types"
-        need = "needs" if len(unfit) == 1 else "need"
+        kind = ngettext("Plugs: type {types}", "Plugs: types {types}", len(entered.plugs))
+        need = ngettext("{unfit} needs an adapter", "{unfit} need an adapter", len(unfit))
         facts.append(
-            f"Plugs: {kind} {_letters(entered.plugs)}; {_letters(unfit)} {need} an adapter"
+            kind.format(types=_letters(entered.plugs)) + "; " + need.format(unfit=_letters(unfit))
         )
     if entered.drives_on and left.drives_on and entered.drives_on != left.drives_on:
-        facts.append(f"Traffic drives on the {entered.drives_on}")
+        facts.append(
+            tr("Traffic drives on the left")
+            if entered.drives_on == "left"
+            else tr("Traffic drives on the right")
+        )
     return tuple(facts)
 
 

@@ -1,0 +1,550 @@
+# Translations template for Escale.
+# Copyright (C) 2026 Escale's contributors
+# This file is distributed under the same license as the Escale project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Escale VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/jaegerbobomb/escale/issues\n"
+"POT-Creation-Date: 2026-12-27 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: packages/escale-core/src/escale_core/barcodes.py
+msgid "Reading a PDF needs pdftoppm (the poppler-utils package)."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/barcodes.py
+#, python-brace-format
+msgid "{name} could not be read as a PDF."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/barcodes.py
+#, python-brace-format
+msgid "{name} is not a picture Escale can read."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/barcodes.py
+msgid "A PDF's barcode is read by Escale on Linux."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/clocks.py
+#, python-brace-format
+msgid "Local time: {amount} ahead"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/clocks.py
+#, python-brace-format
+msgid "Local time: {amount} behind"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/clocks.py
+#, python-brace-format
+msgid "{town} time: {amount} ahead"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/clocks.py
+#, python-brace-format
+msgid "{town} time: {amount} behind"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/clocks.py
+#, python-brace-format
+msgid "Clocks go forward {amount} · {day}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/clocks.py
+#, python-brace-format
+msgid "Clocks go back {amount} · {day}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/countries.py
+#, python-brace-format
+msgid "Entering {country}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/countries.py
+#, python-brace-format
+msgid "{some} and {last}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/countries.py
+#, python-brace-format
+msgid "Currency: {currency}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/countries.py
+#, python-brace-format
+msgid "Plugs: type {types}"
+msgid_plural "Plugs: types {types}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-core/src/escale_core/countries.py
+#, python-brace-format
+msgid "{unfit} needs an adapter"
+msgid_plural "{unfit} need an adapter"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-core/src/escale_core/countries.py
+msgid "Traffic drives on the left"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/countries.py
+msgid "Traffic drives on the right"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+#, python-brace-format
+msgid "Unknown airport code: {code}."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The departure time is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The departure is not a valid date and time."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+msgid "The boarding time is not valid (HH:MM)."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+msgid "Boarding must be before the departure."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The arrival is not a valid date and time."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The arrival must be after the departure."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/flight_edit.py
+msgid "The flight number is not valid (e.g. AF 718)."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/importer.py
+#, python-brace-format
+msgid "Cannot read {name}: {reason}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/importer.py
+msgid "The ticket extractor (kitinerary-extractor) is not installed."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/importer.py
+#, python-brace-format
+msgid "The ticket could not be read: {reason}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/itinerary_file.py
+#, python-brace-format
+msgid "{n} pass"
+msgid_plural "{n} passes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-core/src/escale_core/itinerary_file.py
+#, python-brace-format
+msgid "{n} program membership"
+msgid_plural "{n} program memberships"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-core/src/escale_core/itinerary_file.py
+#, python-brace-format
+msgid "{n} health certificate"
+msgid_plural "{n} health certificates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-core/src/escale_core/itinerary_file.py
+#, python-brace-format
+msgid "{name} is not a KDE Itinerary export."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/itinerary_file.py
+msgid "settings"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/misleading.py
+#, python-brace-format
+msgid "{place} is about {km} km from {city} as the crow flies. Plan the way there."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/misleading.py
+#, python-brace-format
+msgid "{place}: about {km} km from {city}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/nextcloud.py
+msgid "The server refused the login or the app password."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/nextcloud.py
+msgid "The server cannot be reached."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/nextcloud.py
+msgid "No Nextcloud or CalDAV calendar found at this address."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/nextcloud.py
+msgid "The event was changed on the server meanwhile."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/nextcloud.py
+msgid "The server asks to try again later."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/nextcloud.py
+msgid "The server refused a change."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/nextcloud_reader.py
+#, python-brace-format
+msgid "your Nextcloud could not be asked: {reason}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/notifications.py
+msgid "Cancelled by the operator"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/notifications.py
+#, python-brace-format
+msgid "Platform now {platform}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/notifications.py
+#, python-brace-format
+msgid "Leaves from platform {platform}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/notifications.py
+#, python-brace-format
+msgid "{late} min late: leaves at {time}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/notifications.py
+#, python-brace-format
+msgid "{label} now {value}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Hotel"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Guest house"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Hostel"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Motel"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Apartment"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Chalet"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Camp site"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/osm.py
+msgid "Place"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_changes.py
+msgid "Gate"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_changes.py
+msgid "Terminal"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_changes.py
+msgid "Seat"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_changes.py
+msgid "Boarding"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_changes.py
+msgid "Departure"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_updates.py
+msgid "the issuer refused the pass's token"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_updates.py
+msgid "no network at the last refresh"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_updates.py
+msgid "the issuer sent another pass"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_updates.py
+msgid "Escale could not read the newer pass"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/pass_updates.py
+#, python-brace-format
+msgid "the issuer answered {status}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+msgid "Your flight"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+msgid "Your train"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+msgid "Your bus"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+msgid "Your ferry"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
+msgid "{place} terminal {terminal}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
+msgid "{place}, platform {platform}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#: packages/escale-core/src/escale_core/ticket_notices.py
+#, python-brace-format
+msgid "From {place}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
+msgid "{what} leaves at {time}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
+msgid "{what}: boarding at {time}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
+msgid "Gate {gate}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+msgid "Boarding starts"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid "Places from OpenStreetMap"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid ""
+"Completes a stay's address and contact, and finds places to stay nearby. Sends the "
+"hotel's name and town, or the place searched, to Nominatim "
+"(nominatim.openstreetmap.org) and Overpass (overpass-api.de)."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid "Weather from MET Norway"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid ""
+"Shows the forecast of your trips' places for the next days. Sends the places' "
+"coordinates to MET Norway (api.met.no). Data from MET Norway, CC BY 4.0 "
+"(creativecommons.org/licenses/by/4.0), summarised by Escale per day."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid "Live trains from Transitous"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid ""
+"Shows delays, platforms and cancellations of your trains and buses. Sends their "
+"stations' coordinates or names and their times to Transitous (api.transitous.org). "
+"Data from Transitous's sources (transitous.org/sources), © OpenStreetMap "
+"contributors."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid "Google Maps links"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid ""
+"Reads a place shared from Google Maps as a stay. Sends each shared short link "
+"(maps.app.goo.gl) to Google once, without following its redirect: no cookie, no page "
+"read."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid "Pass updates"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sources.py
+msgid ""
+"Fetches the newer versions of your boarding passes, for a new gate, seat or time. "
+"Sends each updatable pass's type, serial and token to the web service of its issuer, "
+"named in the pass, which learns that the pass is still in use."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/stays.py
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The name is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/stays.py
+msgid "The check-in is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/stays.py
+msgid "The check-in is not a valid date and time."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/stays.py
+msgid "The check-out is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/stays.py
+msgid "The check-out is not a valid date and time."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/stays.py
+msgid "The check-out must be after the check-in."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/stays.py
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The coordinates are not valid."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/sync.py
+#, python-brace-format
+msgid "{n} change, the first: {first}"
+msgid_plural "{n} changes, the first: {first}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: packages/escale-core/src/escale_core/ticket_notices.py
+#, python-brace-format
+msgid "Coach {coach}, seat {seat}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/ticket_notices.py
+#, python-brace-format
+msgid "Seat {seat}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/ticket_notices.py
+msgid "Your event"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The departure station is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The arrival station is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The departure stop is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The arrival stop is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The departure terminal is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The arrival terminal is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The departure coordinates are not valid."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transit_edit.py
+msgid "The arrival coordinates are not valid."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/trips.py
+msgid "Outing"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/trips.py
+msgid "Trip"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/trips.py
+msgid "Upcoming"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The start is required."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The start is not a valid date and time."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The end is not a valid date and time."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The end must be after the start."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The entrance is not a valid date and time."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The venue's coordinates are not valid."
+msgstr ""
+
+#: packages/escale-core/src/escale_core/venue_edit.py
+msgid "The party size is not a number."
+msgstr ""
+

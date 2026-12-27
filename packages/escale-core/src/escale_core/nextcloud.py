@@ -12,6 +12,8 @@ from enum import Enum
 from typing import Protocol
 from urllib.parse import quote
 
+from escale_core.i18n import N_, tr
+
 TRIPS = "Trips"
 """The calendar Escale creates when the user has none to give it."""
 FOLDER = "Escale"
@@ -27,12 +29,16 @@ class Calendar:
 class Problem(Enum):
     """Why a connection failed, in words the UI can say."""
 
-    REFUSED = "The server refused the login or the app password."
-    UNREACHABLE = "The server cannot be reached."
-    NOT_NEXTCLOUD = "No Nextcloud or CalDAV calendar found at this address."
-    CHANGED = "The event was changed on the server meanwhile."
-    BUSY = "The server asks to try again later."
-    REFUSED_CHANGE = "The server refused a change."
+    REFUSED = N_("The server refused the login or the app password.")
+    UNREACHABLE = N_("The server cannot be reached.")
+    NOT_NEXTCLOUD = N_("No Nextcloud or CalDAV calendar found at this address.")
+    CHANGED = N_("The event was changed on the server meanwhile.")
+    BUSY = N_("The server asks to try again later.")
+    REFUSED_CHANGE = N_("The server refused a change.")
+
+    def text(self) -> str:
+        """In the user's language (S094b)."""
+        return tr(self.value)
 
 
 class NextcloudError(Exception):

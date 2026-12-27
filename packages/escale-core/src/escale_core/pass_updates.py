@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from escale_core import http
+from escale_core.i18n import N_, tr
 from escale_core.pass_changes import Changed, field_changes
 from escale_core.pkpass import pass_named, read_pass, updatable
 from escale_core.sources import PASS_UPDATES, SourceOff, user_agent
@@ -35,10 +36,11 @@ Fetch = Callable[[str, dict[str, str]], http.File]
 Kept = Callable[[str, "tuple[Changed, ...]", "str | None"], object]
 """Told on a phone, once a newer pass is kept: its id, what moved, its issuer (S078)."""
 
-REFUSED = "the issuer refused the pass's token"
-OFFLINE = "no network at the last refresh"
-OTHER_PASS = "the issuer sent another pass"
-UNREADABLE = "Escale could not read the newer pass"
+REFUSED = N_("the issuer refused the pass's token")
+OFFLINE = N_("no network at the last refresh")
+OTHER_PASS = N_("the issuer sent another pass")
+UNREADABLE = N_("Escale could not read the newer pass")
+ANSWERED = N_("the issuer answered {status}")
 
 
 def request(path: Path) -> tuple[str, dict[str, str]] | None:
@@ -122,7 +124,7 @@ class PassUpdates:
             self.problems[document_id] = REFUSED
             return False
         if answer.status != 200:
-            self.problems[document_id] = f"the issuer answered {answer.status}"
+            self.problems[document_id] = tr(ANSWERED).format(status=answer.status)
             return False
         if self.keeps():
             problem = await self._keep(document_id, answer.content)

@@ -26,6 +26,7 @@ from escale_core.editing import (
     write_place,
 )
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, tr
 from escale_core.importer import parse_datetime, reservation_from_jsonld
 
 
@@ -105,6 +106,18 @@ _MODES = {
     ),
 }
 _ENDS = (("departure", "departureTime"), ("arrival", "arrivalTime"))
+_REQUIRED = {
+    ("departure", "station"): N_("The departure station is required."),
+    ("arrival", "station"): N_("The arrival station is required."),
+    ("departure", "stop"): N_("The departure stop is required."),
+    ("arrival", "stop"): N_("The arrival stop is required."),
+    ("departure", "terminal"): N_("The departure terminal is required."),
+    ("arrival", "terminal"): N_("The arrival terminal is required."),
+}
+_INVALID_POINT = {
+    "departure": N_("The departure coordinates are not valid."),
+    "arrival": N_("The arrival coordinates are not valid."),
+}
 
 
 def _m(value: object) -> Mapping[str, Any]:
@@ -200,23 +213,19 @@ def problems(f: BoatFields, r: ExtractedReservation) -> list[str]:
     word = _MODES[r.type].word
     trip = _m(r.raw.get("reservationFor"))
     leave, reach = _moments(f, trip)
-    found = [
-        f"The {end} {word} is required."
-        for end, _ in _ENDS
-        if not getattr(f, f"{end}_name").strip()
-    ]
+    found = [tr(_REQUIRED[end, word]) for end, _ in _ENDS if not getattr(f, f"{end}_name").strip()]
     if not f.departure_date.strip() or not f.departure_time.strip():
-        found.append("The departure time is required.")
+        found.append(tr("The departure time is required."))
     elif leave is None:
-        found.append("The departure is not a valid date and time.")
+        found.append(tr("The departure is not a valid date and time."))
     if f.arrival_date.strip() or f.arrival_time.strip():
         if reach is None:
-            found.append("The arrival is not a valid date and time.")
+            found.append(tr("The arrival is not a valid date and time."))
         elif leave is not None and reach <= leave:
-            found.append("The arrival must be after the departure.")
+            found.append(tr("The arrival must be after the departure."))
     for end, _ in _ENDS:
         if coordinates(getattr(f, f"{end}_latitude"), getattr(f, f"{end}_longitude")) is False:
-            found.append(f"The {end} coordinates are not valid.")
+            found.append(tr(_INVALID_POINT[end]))
     return found
 
 

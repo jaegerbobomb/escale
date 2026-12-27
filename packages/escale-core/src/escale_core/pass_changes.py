@@ -17,15 +17,16 @@ from pathlib import Path
 from typing import Any
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, tr
 from escale_core.importer import parse_datetime
 from escale_core.pkpass import read_pass
 
 FIELDS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Gate", ("reservationFor", "departureGate")),
-    ("Terminal", ("reservationFor", "departureTerminal")),
-    ("Seat", ("reservedTicket", "ticketedSeat", "seatNumber")),
-    ("Boarding", ("reservationFor", "boardingTime")),
-    ("Departure", ("reservationFor", "departureTime")),
+    (N_("Gate"), ("reservationFor", "departureGate")),
+    (N_("Terminal"), ("reservationFor", "departureTerminal")),
+    (N_("Seat"), ("reservedTicket", "ticketedSeat", "seatNumber")),
+    (N_("Boarding"), ("reservationFor", "boardingTime")),
+    (N_("Departure"), ("reservationFor", "departureTime")),
 )
 """What a newer pass may move, by the label it is shown under, and where it is."""
 _TIMES = {"Boarding", "Departure"}
@@ -38,8 +39,9 @@ class Changed:
     new: str
 
     def text(self) -> str:
-        """``Gate K32 → K40``."""
-        return f"{self.label} {self.old} → {self.new}"
+        """``Gate K32 → K40``; Escale's labels in the user's language, an issuer's as
+        it wrote them (S078)."""
+        return f"{tr(self.label)} {self.old} → {self.new}"
 
 
 @dataclass(frozen=True)

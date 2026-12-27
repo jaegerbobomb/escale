@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from escale_core import i18n
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import tr
 from escale_core.importer import parse_datetime
 
 ClockKind = Literal["zone", "dst"]
@@ -162,9 +163,19 @@ def _zone_change(r: ExtractedReservation) -> ClockChange | None:
     if left_zone is not None and arrival_zone is not None and left_zone.key == arrival_zone.key:
         return None  # one zone: a DST change during the journey, not another zone
     _, _, end_place, _ = _JOURNEYS[r.type]
-    town = _town(_m(_m(r.raw.get("reservationFor")).get(end_place))) or "Local"
-    way = "ahead" if after > before else "behind"
-    return ClockChange(arrived, "zone", f"{town} time: {_amount(after - before)} {way}")
+    town = _town(_m(_m(r.raw.get("reservationFor")).get(end_place)))
+    amount = _amount(after - before)
+    if town is None:
+        text = (
+            tr("Local time: {amount} ahead")
+            if after > before
+            else tr("Local time: {amount} behind")
+        )
+        return ClockChange(arrived, "zone", text.format(amount=amount))
+    text = (
+        tr("{town} time: {amount} ahead") if after > before else tr("{town} time: {amount} behind")
+    )
+    return ClockChange(arrived, "zone", text.format(town=town, amount=amount))
 
 
 def _transition(zone: ZoneInfo, start: datetime, end: datetime) -> datetime | None:
@@ -187,12 +198,16 @@ def _dst_text(zone: ZoneInfo, at: datetime) -> str:
     before = (at - timedelta(minutes=1)).astimezone(zone).utcoffset()
     after = at.astimezone(zone).utcoffset()
     assert before is not None and after is not None
-    way = "forward" if after > before else "back"
     # the local time the clocks show when they change: 03:00 in autumn, 02:00 in spring
     just_before = (at.astimezone(UTC) - timedelta(minutes=1)).astimezone(zone)
     when = just_before.replace(tzinfo=None) + timedelta(minutes=1)
     day = f"{i18n.day(when)}, {when:%H:%M}"
-    return f"Clocks go {way} {_amount(after - before)} · {day}"
+    text = (
+        tr("Clocks go forward {amount} · {day}")
+        if after > before
+        else tr("Clocks go back {amount} · {day}")
+    )
+    return text.format(amount=_amount(after - before), day=day)
 
 
 def clock_changes(reservations: Sequence[ExtractedReservation]) -> list[ClockChange]:
