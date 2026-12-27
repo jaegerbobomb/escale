@@ -4,6 +4,11 @@ KDE Itinerary shows a card when the trip enters another country: its currency, i
 types, the side traffic drives on, only where they differ from the country left. The
 facts come from a local table built from Wikidata (``data/countries.csv``, CC0, by
 ``tools/countries_from_wikidata.py``); nothing is fetched at run time.
+
+Countries are kept as ISO codes and shown by their names in the user's language (S097):
+CLDR's, through Babel, except in English, which keeps the table's (CLDR's British
+names read "St Lucia", "Hong Kong SAR China"). French puts a preposition before them
+("au Sénégal"), from a table of Escale's own, CLDR having none.
 """
 
 from __future__ import annotations
@@ -13,11 +18,15 @@ import csv
 import functools
 import locale
 import os
+import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from importlib import resources
 
+from babel import Locale
+
+from escale_core import i18n
 from escale_core.clocks import country_of, places
 from escale_core.extraction import ExtractedReservation
 from escale_core.i18n import ngettext, tr
@@ -47,7 +56,7 @@ class BorderCrossing:
 
     @property
     def title(self) -> str:
-        return tr("Entering {country}").format(country=self.country.name)
+        return entering(self.country.code)
 
 
 @functools.cache
@@ -68,14 +77,104 @@ def _by_name() -> Mapping[str, Country]:
 
 
 def country(code_or_name: str) -> Country | None:
-    """The country of an ISO code (any case) or of its English name."""
+    """The country of an ISO code (any case) or of its name, in English or in the user's
+    language."""
     key = code_or_name.strip()
-    return _table().get(key.upper()) or _by_name().get(key.casefold())
+    found = _table().get(key.upper()) or _by_name().get(key.casefold())
+    code = country_code(key) if found is None else None  # in the user's language (S097)
+    return _table().get(code) if code else found
 
 
 def countries() -> list[Country]:
-    """Every country of the table, by name."""
-    return sorted(_table().values(), key=lambda c: c.name.casefold())
+    """Every country of the table, by its name in the user's language (S097)."""
+    return sorted(_table().values(), key=lambda c: _fold(country_name(c.code)))
+
+
+def _fold(text: str) -> str:
+    """``text`` to compare: no accents, no case, a plain apostrophe."""
+    plain = unicodedata.normalize("NFKD", text.replace("\u2019", "'"))
+    return "".join(ch for ch in plain if not unicodedata.combining(ch)).casefold().strip()
+
+
+@functools.cache
+def _names(language: str) -> Mapping[str, str]:
+    """Code -> the country's name in ``language``: the table's in English, else CLDR's."""
+    table = _table()
+    if language.split("_")[0] == "en":
+        return {code: c.name for code, c in table.items()}
+    cldr = Locale.parse(language).territories
+    return {code: cldr.get(code, c.name) for code, c in table.items()}
+
+
+@functools.cache
+def _codes(language: str) -> Mapping[str, str]:
+    """A folded name, in ``language`` or in English, -> its code."""
+    found = {_fold(c.name): code for code, c in _table().items()}
+    found.update({_fold(name): code for code, name in _names(language).items()})
+    return found
+
+
+def country_code(text: str) -> str | None:
+    """The ISO code of a code (any case) or of a country's name, in the user's language
+    or in English, accents or not (S097); ``None`` for anything else."""
+    key = text.strip()
+    if len(key) == 2 and key.upper() in _table():
+        return key.upper()
+    return _codes(i18n.LANGUAGE).get(_fold(key)) if key else None
+
+
+def country_matches(typed: str, limit: int = 6) -> list[tuple[str, str]]:
+    """The countries whose name, in the user's language, starts with ``typed`` or has a
+    word that does (S097): ``(code, name)``, names starting with it first. Nothing when
+    ``typed`` is empty or already a country's whole name."""
+    key = _fold(typed)
+    names = _names(i18n.LANGUAGE)
+    if not key or any(_fold(name) == key for name in names.values()):
+        return []
+    starts: list[tuple[str, str]] = []
+    words: list[tuple[str, str]] = []
+    for code, name in sorted(names.items(), key=lambda item: _fold(item[1])):
+        folded = _fold(name)
+        if folded.startswith(key):
+            starts.append((code, name))
+        elif any(w.startswith(key) for w in folded.replace("-", " ").split()):
+            words.append((code, name))
+    return [*starts, *words][:limit]
+
+
+@functools.cache
+def _prepositions(language: str) -> Mapping[str, str]:
+    """Code -> the preposition before the country's name, for a language that has a
+    table (``data/<language>_country_prepositions.csv``); empty for the others."""
+    file = resources.files("escale_core").joinpath(f"data/{language}_country_prepositions.csv")
+    if not file.is_file():
+        return {}
+    text = file.read_text()
+    rows = csv.DictReader(line for line in text.splitlines() if not line.startswith("#"))
+    return {row["country"]: row["preposition"] for row in rows}
+
+
+def _in_country(code: str) -> str | None:
+    """ "au Sénégal", "à l'île de Man": the country after its preposition, in a language
+    that puts one there and has a table of them; ``None`` otherwise."""
+    preposition = _prepositions(i18n.LANGUAGE.split("_")[0]).get(code)
+    if preposition is None:
+        return None
+    name = country_name(code)
+    if name.startswith("Île"):  # "aux îles Cook": lower case after a preposition
+        name = "î" + name[1:]
+    gap = "" if preposition.endswith("\u2019") else " "
+    return f"{preposition}{gap}{name}"
+
+
+def entering(code: str) -> str:
+    """The title of a border's card: "Entering Senegal", "Entrée au Sénégal" (S097)."""
+    phrase = _in_country(code)
+    if phrase is not None:
+        # TRANSLATORS: {in_country} is the country after its preposition, "au Sénégal";
+        # only for a language with a table of them (data/<language>_country_prepositions.csv)
+        return tr("Entering {in_country}").format(in_country=phrase)
+    return tr("Entering {country}").format(country=country_name(code))
 
 
 def from_locale(name: str | None) -> Country | None:
@@ -101,10 +200,12 @@ def device_country() -> Country | None:
 
 
 def country_name(value: str) -> str:
-    """How an address shows its country (S077): the English name of an ISO code, else
-    ``value`` as it is (a name already, or a code the table does not know)."""
-    found = _table().get(value.strip().upper()) if len(value.strip()) == 2 else None
-    return found.name if found is not None else value.strip()
+    """How Escale shows a country (S077, S097): the name of an ISO code in the user's
+    language, else ``value`` as it is (a name already, or a code the table does not
+    know)."""
+    code = value.strip().upper()
+    found = _names(i18n.LANGUAGE).get(code) if len(code) == 2 else None
+    return found if found is not None else value.strip()
 
 
 def _letters(plugs: str) -> str:

@@ -108,8 +108,10 @@ def test_the_device_region_as_a_first_guess(locale: str | None, code: str | None
 
 
 def test_every_country_by_name() -> None:
+    """By name, accents aside since S097: "Åland" among the A."""
     names = [c.name for c in countries()]
-    assert names == sorted(names, key=str.casefold) and "France" in names
+    assert "France" in names
+    assert names.index("Afghanistan") < names.index("Åland") < names.index("Albania")
 
 
 def test_kept_on_the_device(tmp_path: Path) -> None:

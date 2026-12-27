@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.110.0-informational)
+![Version](https://img.shields.io/badge/version-0.111.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.110.0)
+## 🚆 What it does today (0.111.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -120,7 +120,8 @@ Escale is an independent project, not affiliated with KDE.
   Norway); a warning when an airport's name misleads.
 - **Share a flight** — a Flightradar24 link so whoever picks you up can follow it live.
 - **In English or French** — Escale follows your system's language, its dates written
-  as that language writes them ("mer. 8 juil.").
+  as that language writes them ("mer. 8 juil."), countries named in it ("Entrée au
+  Sénégal") and picked by their name when you correct an address.
 
 ## 🗺️ Where it is going
 
@@ -140,10 +141,10 @@ flowchart LR
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 20 / 26 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
-| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 14 / 18 |
+| `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 16 / 19 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
 
-Counted from the stories at 0.110.0 (split stories count through their parts). Each
+Counted from the stories at 0.111.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -355,6 +356,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S095a](stories/S095a-connect-to-a-caldav-server.md) | Connect to a CalDAV server | sync | done |
 | [S095b](stories/S095b-say-what-stays-on-the-device.md) | Say what stays on the device | sync | done |
 | [S096](stories/S096-read-a-ticket-through-nextcloud.md) | Read a ticket through your Nextcloud | import | done |
+| [S097](stories/S097-pick-a-country-by-its-name.md) | Pick a country by its name | comfort | done |
 
 </details>
 
