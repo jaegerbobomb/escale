@@ -10,11 +10,12 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, tr
 from escale_core.trips import Trip
 from escale_flet.theme import clear_of_system_bars
 from escale_flet.timeline import jump_entries
 
-HINT = "The new trip starts with the booking you choose."
+HINT = N_("The new trip starts with the booking you choose.")
 
 
 def split_dialog(
@@ -24,10 +25,10 @@ def split_dialog(
     sheet: bool = False,
 ) -> ft.AlertDialog | ft.BottomSheet:
     entries = jump_entries(replace(trip, reservations=trip.reservations[1:]), on_split)
-    title = ft.Text("Split Trip", size=17, weight=ft.FontWeight.W_700)
-    hint = ft.Text(HINT, size=13, color=ft.Colors.ON_SURFACE_VARIANT)
+    title = ft.Text(tr("Split Trip"), size=17, weight=ft.FontWeight.W_700)
+    hint = ft.Text(tr(HINT), size=13, color=ft.Colors.ON_SURFACE_VARIANT)
     listing = ft.Column(entries, spacing=2, tight=True, scroll=ft.ScrollMode.AUTO)
-    cancel = ft.TextButton("Cancel", on_click=on_cancel)
+    cancel = ft.TextButton(tr("Cancel"), on_click=on_cancel)
     data = {"split_trip": True}
     if sheet:
         return ft.BottomSheet(

@@ -17,6 +17,7 @@ import flet as ft
 
 from escale_core import i18n
 from escale_core.extraction import ExtractedReservation, Stop
+from escale_core.i18n import N_, tr
 from escale_core.outings import PENDING
 from escale_core.pass_changes import PassChange
 from escale_core.replacement import replaced
@@ -26,15 +27,15 @@ from escale_flet.import_sheet import headline, travellers
 from escale_flet.stay_view import TINT, Action, action_rows, card, fact, facts
 from escale_flet.timeline import chip, duration, pass_change_chips
 
-LIVE = "Live"
+LIVE = N_("Live")
 """What a segment followed live says (S038)."""
-PASS_FOLLOWED = "Pass updates: newer versions come from the issuer"
+PASS_FOLLOWED = N_("Pass updates: newer versions come from the issuer")
 """What a segment whose pass is asked for its newer versions says (S045a)."""
 _KINDS = {
-    "TrainReservation": ("Train", ft.Icons.TRAIN_OUTLINED),
-    "FlightReservation": ("Flight", ft.Icons.FLIGHT),
-    "BusReservation": ("Bus", ft.Icons.DIRECTIONS_BUS_OUTLINED),
-    "BoatReservation": ("Boat", ft.Icons.DIRECTIONS_BOAT_OUTLINED),
+    "TrainReservation": (N_("Train"), ft.Icons.TRAIN_OUTLINED),
+    "FlightReservation": (N_("Flight"), ft.Icons.FLIGHT),
+    "BusReservation": (N_("Bus"), ft.Icons.DIRECTIONS_BUS_OUTLINED),
+    "BoatReservation": (N_("Boat"), ft.Icons.DIRECTIONS_BOAT_OUTLINED),
 }
 _WHERE = {
     "departure": ("departurePlatform", "departureTerminal", "departureGate"),
@@ -52,7 +53,7 @@ def _text(value: object) -> str | None:
 
 def _operator(r: ExtractedReservation) -> str:
     trip = _m(r.raw.get("reservationFor"))
-    kind = _KINDS.get(r.type, ("Trip", None))[0]
+    kind = tr(_KINDS.get(r.type, (N_("Trip"), None))[0])
     name = _text(_m(trip.get("airline")).get("name")) or _text(_m(trip.get("provider")).get("name"))
     return f"{kind} · {name}" if name else kind
 
@@ -98,9 +99,9 @@ def _stop(r: ExtractedReservation, end: str, stop: Stop, zones: bool, last: bool
     trip = _m(r.raw.get("reservationFor"))
     platform, terminal, gate = (_text(trip.get(k)) for k in _WHERE[end])
     where = [
-        f"Platform {platform}" if platform else None,
-        f"Terminal {terminal}" if terminal else None,
-        f"Gate {gate}" if gate else None,
+        tr("Platform {platform}").format(platform=platform) if platform else None,
+        tr("Terminal {terminal}").format(terminal=terminal) if terminal else None,
+        tr("Gate {gate}").format(gate=gate) if gate else None,
     ]
     time_column: list[ft.Control] = []
     if stop.time is not None:
@@ -181,18 +182,23 @@ def _chips(r: ExtractedReservation) -> list[ft.Control]:
     coach, number = _text(seat.get("seatSection")), _text(seat.get("seatNumber"))
     found: list[ft.Control] = []
     place = " · ".join(
-        p for p in (f"Coach {coach}" if coach else None, f"Seat {number}" if number else None) if p
+        p
+        for p in (
+            tr("Coach {coach}").format(coach=coach) if coach else None,
+            tr("Seat {number}").format(number=number) if number else None,
+        )
+        if p
     )
     if place:
         found.append(chip(place))
     seat_class = _text(seat.get("seatingType")) or _text(r.raw.get("airplaneSeatClass"))
     if seat_class:
-        found.append(chip(f"Class {seat_class}"))
+        found.append(chip(tr("Class {seat_class}").format(seat_class=seat_class)))
     return [ft.Row(found, spacing=8, wrap=True, run_spacing=8)] if found else []
 
 
-REPLACED_TEXT = "Cancelled, replaced by another connection"
-PLANNED_TEXT = "Planned: no ticket yet"
+REPLACED_TEXT = N_("Cancelled, replaced by another connection")
+PLANNED_TEXT = N_("Planned: no ticket yet")
 
 
 _LATE = timedelta(minutes=1)
@@ -237,7 +243,11 @@ def _call(call: Call, zone: tzinfo | None, now: datetime | None) -> ft.Control:
         [
             ft.Container(ft.Column(clock, spacing=0, tight=True), width=64),
             ft.Text(call.name, size=14.5, expand=True),
-            *([chip(f"Platform {call.at.platform}")] if call.at.platform else []),
+            *(
+                [chip(tr("Platform {platform}").format(platform=call.at.platform))]
+                if call.at.platform
+                else []
+            ),
         ],
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
     )
@@ -255,7 +265,7 @@ def stops_section(
     """**Stops** (S085): the stops between the booked departure and arrival, or why
     there are none to show."""
     title = ft.Text(
-        "Stops", size=13, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE_VARIANT
+        tr("Stops"), size=13, weight=ft.FontWeight.W_600, color=ft.Colors.ON_SURFACE_VARIANT
     )
     if isinstance(stops, str):
         said: ft.Control = ft.Container(
@@ -292,7 +302,7 @@ class Warned:
     text: str
     for_trip: Action
     always: Action
-    labels: tuple[str, str] = ("Ignore for This Trip", "Ignore Always")
+    labels: tuple[str, str] = (N_("Ignore for This Trip"), N_("Ignore Always"))
     kind: str = "misleading"
 
 
@@ -356,27 +366,33 @@ def transport_body(
     booking: list[ft.Control] = []
     if changed is not None:
         body.append(pass_change_chips(changed))
-        by = f"Updated by {changed.issuer}" if changed.issuer else "Updated by the issuer"
+        by = (
+            tr("Updated by {issuer}").format(issuer=changed.issuer)
+            if changed.issuer
+            else tr("Updated by the issuer")
+        )
         at = changed.at.astimezone()
         booking.append(fact(ft.Icons.UPDATE, by, f"{i18n.day(at)} · {at:%H:%M}"))
     day = day_only(r)
     if day is not None:  # known only by its day (S080)
-        known = f"{i18n.long_day(day)} · time not known"
-        booking.append(fact(ft.Icons.EVENT_OUTLINED, "Day", known))
+        known = tr("{long_day} · time not known").format(long_day=i18n.long_day(day))
+        booking.append(fact(ft.Icons.EVENT_OUTLINED, tr("Day"), known))
     if tracking is not None:
-        icon = ft.Icons.SENSORS if tracking in (LIVE, PASS_FOLLOWED) else ft.Icons.SENSORS_OFF
-        booking.append(fact(icon, "Live data", tracking))
+        icon = (
+            ft.Icons.SENSORS if tracking in (tr(LIVE), tr(PASS_FOLLOWED)) else ft.Icons.SENSORS_OFF
+        )
+        booking.append(fact(icon, tr("Live data"), tracking))
     if replaced(r):  # S042b
-        booking.append(fact(ft.Icons.SWAP_HORIZ, "Status", REPLACED_TEXT))
+        booking.append(fact(ft.Icons.SWAP_HORIZ, tr("Status"), tr(REPLACED_TEXT)))
     elif r.raw.get("reservationStatus") == PENDING:
-        booking.append(fact(ft.Icons.SCHEDULE, "Status", PLANNED_TEXT))
+        booking.append(fact(ft.Icons.SCHEDULE, tr("Status"), tr(PLANNED_TEXT)))
     if r.reference:
         booking.append(
-            fact(ft.Icons.CONFIRMATION_NUMBER_OUTLINED, "Booking reference", r.reference)
+            fact(ft.Icons.CONFIRMATION_NUMBER_OUTLINED, tr("Booking reference"), r.reference)
         )
     names = travellers(r)
     if names:
-        booking.append(fact(ft.Icons.PERSON_OUTLINE, "Travellers", ", ".join(names)))
+        booking.append(fact(ft.Icons.PERSON_OUTLINE, tr("Travellers"), ", ".join(names)))
     if booking:
         body.append(facts(booking))
     if on_ticket is not None:
@@ -384,7 +400,7 @@ def transport_body(
             ft.Row(
                 [
                     ft.FilledButton(
-                        "Show Ticket",
+                        tr("Show Ticket"),
                         on_click=on_ticket,
                         expand=True,
                         style=ft.ButtonStyle(

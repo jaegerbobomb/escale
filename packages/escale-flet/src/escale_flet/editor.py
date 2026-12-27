@@ -23,16 +23,17 @@ import flet as ft
 
 from escale_core.airports import airport
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, tr
 from escale_core.travellers import complete, suggest
 from escale_flet.theme import clear_of_system_bars
 
 Groups = Sequence[tuple[str, Sequence[tuple[str, str, str]]]]
 """Sections: title, then (field, label, hint) rows."""
 WIDTH = 560
-DATE = "YYYY-MM-DD"
-TIME = "HH:MM"
+DATE = N_("YYYY-MM-DD")
+TIME = N_("HH:MM")
 """Hints of the fields that get a date or a time picker."""
-AIRPORT = "IATA code, e.g. CDG"
+AIRPORT = N_("IATA code, e.g. CDG")
 """Hint of an airport's field: the airport's name is shown under it (S029b)."""
 
 
@@ -41,7 +42,7 @@ def airport_helper(code: str) -> str | None:
     if not code.strip():
         return None
     found = airport(code)
-    return found.name if found is not None else "Unknown airport code"
+    return found.name if found is not None else tr("Unknown airport code")
 
 
 @dataclass(frozen=True)
@@ -73,12 +74,12 @@ class Finder[F]:
     field: str
     look_up: Callable[[F, Callable[[F], None]], Awaitable[Sequence[Offer] | None]]
     icon: ft.IconData = ft.Icons.TRAVEL_EXPLORE
-    tooltip: str = "Find in OpenStreetMap…"
+    tooltip: str = N_("Find in OpenStreetMap…")
     """A train's number has "Look Up" (S091) instead."""
     offers_title: str = ""
 
 
-TRAVELLERS_HELP = "Several travellers? Separate their names with commas."
+TRAVELLERS_HELP = N_("Several travellers? Separate their names with commas.")
 """Under the travellers' field: ``editing.names`` splits it at commas (S005 will give
 each traveller a booking of their own)."""
 
@@ -111,7 +112,7 @@ def picker_button(
 
     return ft.IconButton(
         ft.Icons.CALENDAR_MONTH_OUTLINED if hint == DATE else ft.Icons.SCHEDULE,
-        tooltip="Choose a date" if hint == DATE else "Choose a time",
+        tooltip=tr("Choose a date") if hint == DATE else tr("Choose a time"),
         on_click=lambda _: show(_picker(hint, field, filled)),
         data={"picker": name},
     )
@@ -289,7 +290,7 @@ def action_editor[F](
     ``data["offered"]`` gives those shown now."""
     inputs: dict[str, ft.TextField] = {}
     shown: list[Sequence[Offer]] = [()]
-    save = ft.FilledButton("Save")
+    save = ft.FilledButton(tr("Save"))
     errors = ft.Column(spacing=2, tight=True)
 
     def current() -> F:
@@ -327,9 +328,9 @@ def action_editor[F](
         rows: list[ft.Control] = []
         for name, label, hint in group:
             field = ft.TextField(
-                label=label,
+                label=tr(label),
                 value=getattr(values, name),
-                hint_text=hint or None,
+                hint_text=tr(hint) if hint else None,
                 border=ft.NoInputBorder(),
                 on_change=check,
                 on_submit=do_save,
@@ -341,7 +342,7 @@ def action_editor[F](
                 field.helper = airport_helper(field.value or "")
                 field.on_change = _with_helper(field, check)
             if name == "under_name":  # several travellers in one field, split at commas
-                field.helper = TRAVELLERS_HELP
+                field.helper = tr(TRAVELLERS_HELP)
                 suggestions = _suggestions(field, known_travellers, check)
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):
@@ -371,7 +372,7 @@ def action_editor[F](
             ft.Column(
                 [
                     ft.Text(
-                        title,
+                        tr(title),
                         size=13,
                         weight=ft.FontWeight.W_700,
                         color=ft.Colors.ON_SURFACE_VARIANT,
@@ -396,9 +397,9 @@ def action_editor[F](
     check()
     header = ft.Row(
         [
-            ft.TextButton("Cancel", on_click=on_cancel),
+            ft.TextButton(tr("Cancel"), on_click=on_cancel),
             ft.Text(
-                kind.title,
+                tr(kind.title),
                 size=17,
                 weight=ft.FontWeight.W_700,
                 expand=True,

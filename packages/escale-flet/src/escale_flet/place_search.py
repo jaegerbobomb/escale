@@ -11,6 +11,7 @@ from typing import Any
 import flet as ft
 
 from escale_core.countries import country_name
+from escale_core.i18n import N_, tr
 from escale_core.osm import ATTRIBUTION, Candidate
 from escale_flet.editor import WIDTH
 from escale_flet.theme import clear_of_system_bars
@@ -60,12 +61,16 @@ def candidates_dialog(
             )
         ]
         if found
-        else [ft.Text(f"Nothing found in OpenStreetMap for {looked_for}.")]
+        else [
+            ft.Text(
+                tr("Nothing found in OpenStreetMap for {looked_for}.").format(looked_for=looked_for)
+            )
+        ]
     )
     body.append(ft.Text(ATTRIBUTION, size=12, color=ft.Colors.ON_SURFACE_VARIANT))
     header = ft.Row(
         [
-            ft.TextButton("Cancel", on_click=on_cancel),
+            ft.TextButton(tr("Cancel"), on_click=on_cancel),
             ft.Text(
                 TITLE,
                 size=17,
@@ -101,17 +106,21 @@ def candidates_dialog(
 
 # --- places to stay nearby (S023b) ---
 
-NEARBY_TITLE = "Stays Nearby"
+NEARBY_TITLE = N_("Stays Nearby")
 LARGEST = 16_000
 """The widest search, in metres."""
-UNREACHABLE = "OpenStreetMap could not be reached."
+UNREACHABLE = N_("OpenStreetMap could not be reached.")
 
 
 def distance(metres: float | None) -> str:
     """``350 m``, ``1.2 km``."""
     if metres is None:
         return ""
-    return f"{round(metres / 10) * 10:.0f} m" if metres < 1000 else f"{metres / 1000:.1f} km"
+    return (
+        f"{round(metres / 10) * 10:.0f} m"
+        if metres < 1000
+        else tr("{value} km").format(value=f"{metres / 1000:.1f}")
+    )
 
 
 class NearbySearch:
@@ -144,7 +153,7 @@ class NearbySearch:
         try:
             self.found = await self._search(self.near.strip(), radius)
         except OSError:
-            self.found, self.problem = None, UNREACHABLE
+            self.found, self.problem = None, tr(UNREACHABLE)
         finally:
             self.busy = False
             self.render()
@@ -184,15 +193,17 @@ class NearbySearch:
 
     def render(self) -> None:
         self._field = ft.TextField(
-            label="Near",
+            label=tr("Near"),
             value=self.near,
-            hint_text="A town, a station, an address",
+            hint_text=tr("A town, a station, an address"),
             border=ft.NoInputBorder(),
             on_change=self._typed,
             on_submit=self.search,
             data={"field": "near"},
         )
-        search = ft.FilledButton("Searching…" if self.busy else "Search", on_click=self.search)
+        search = ft.FilledButton(
+            tr("Searching…") if self.busy else tr("Search"), on_click=self.search
+        )
         search.disabled = self.busy
         shown: list[ft.Control] = [
             ft.Container(
@@ -206,16 +217,20 @@ class NearbySearch:
         if self.problem:
             shown.append(ft.Text(self.problem, size=13, color=ft.Colors.ERROR))
         if self.found is not None:
-            km = f"{self.radius / 1000:g} km"
+            km = tr("{value} km").format(value=f"{self.radius / 1000:g}")
             if self.found:
                 shown.append(self._rows(self.found))
             else:
-                shown.append(ft.Text(f"No place to stay found within {km}."))
+                shown.append(ft.Text(tr("No place to stay found within {km}.").format(km=km)))
             if self.radius < LARGEST:
-                wider = f"{min(self.radius * 2, LARGEST) / 1000:g} km"
-                shown.append(ft.TextButton(f"Search wider ({wider})", on_click=self.wider))
+                wider = tr("{value} km").format(value=f"{min(self.radius * 2, LARGEST) / 1000:g}")
+                shown.append(
+                    ft.TextButton(
+                        tr("Search wider ({wider})").format(wider=wider), on_click=self.wider
+                    )
+                )
             shown.append(ft.Text(ATTRIBUTION, size=12, color=ft.Colors.ON_SURFACE_VARIANT))
-        shown.append(ft.TextButton("Enter by hand", on_click=self._on_by_hand))
+        shown.append(ft.TextButton(tr("Enter by hand"), on_click=self._on_by_hand))
         self.body.controls = shown
         with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
             self.body.update()
@@ -224,9 +239,9 @@ class NearbySearch:
         self.render()
         header = ft.Row(
             [
-                ft.TextButton("Cancel", on_click=self._on_cancel),
+                ft.TextButton(tr("Cancel"), on_click=self._on_cancel),
                 ft.Text(
-                    NEARBY_TITLE,
+                    tr(NEARBY_TITLE),
                     size=17,
                     weight=ft.FontWeight.W_700,
                     expand=True,

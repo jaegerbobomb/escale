@@ -18,6 +18,7 @@ from escale_core.batches import batch_of, firsts
 from escale_core.clocks import ClockChange, clock_changes
 from escale_core.countries import BorderCrossing, Country, border_crossings
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, ngettext, tr
 from escale_core.importer import parse_datetime
 from escale_core.outings import PENDING, bookings, is_planned, is_planned_trip
 from escale_core.pass_changes import PassChange
@@ -64,9 +65,9 @@ def icon_of(r: ExtractedReservation) -> ft.IconData:
 
 LODGING = "LodgingReservation"
 PARTS = {
-    "pickup": ("pickupTime", "Rental Car Pick-up"),
-    "dropoff": ("dropoffTime", "Rental Car Drop-off"),
-    "checkout": ("checkoutTime", "Check-out"),
+    "pickup": ("pickupTime", N_("Rental Car Pick-up")),
+    "dropoff": ("dropoffTime", N_("Rental Car Drop-off")),
+    "checkout": ("checkoutTime", N_("Check-out")),
 }
 """A rental car is two timeline elements, as in KDE Itinerary (S031b); a stay is its
 card at check-in and a check-out element (S072)."""
@@ -93,7 +94,17 @@ def date_range(start: datetime, end: datetime) -> str:
 def duration(delta: timedelta) -> str:
     minutes = int(delta.total_seconds() // 60)
     hours, minutes = divmod(minutes, 60)
-    return f"{hours} h {minutes:02d}" if hours else f"{minutes} min"
+    return f"{hours} h {minutes:02d}" if hours else tr("{minutes} min").format(minutes=minutes)
+
+
+_IN = {
+    "leaves": N_("leaves in {wait}"),
+    "drop-off": N_("drop-off in {wait}"),
+    "check-out": N_("check-out in {wait}"),
+    "check-in": N_("check-in in {wait}"),
+    "starts": N_("starts in {wait}"),
+}
+"""The next segment's band: what comes, and in how long (S002)."""
 
 
 def wait_text(delta: timedelta) -> str:
@@ -102,7 +113,7 @@ def wait_text(delta: timedelta) -> str:
     if delta < timedelta(days=1):
         return duration(delta)
     days, rest = divmod(int(delta.total_seconds()) // 3600, 24)
-    text = f"{days} day{'s' if days > 1 else ''}"
+    text = ngettext("{n} day", "{n} days", days).format(n=days)
     return f"{text} {rest} h" if rest and days < 3 else text
 
 
@@ -211,10 +222,10 @@ def _stop(
     moved = live.platform if live is not None and live.platform else None
     badges: list[ft.Control] = []
     if moved and platform and moved != platform:
-        badges.append(chip(f"Platform {moved}", "error"))
+        badges.append(chip(tr("Platform {moved}").format(moved=moved), "error"))
         badges[-1].data = {"platform_changed": moved}
     elif moved or platform:
-        badges.append(chip(f"Platform {moved or platform}"))
+        badges.append(chip(tr("Platform {value}").format(value=moved or platform)))
     return ft.Row(
         [
             ft.Container(clock, width=86),
@@ -248,9 +259,9 @@ def _transport(
     ]
     facts: list[ft.Control] = []
     if r.raw.get("reservationStatus") == PENDING:  # S042b: a connection picked, no ticket
-        facts.append(chip("Planned", "accent"))
+        facts.append(chip(tr("Planned"), "accent"))
     if party > 1:  # S005a: everyone on this train, on one card
-        facts.append(chip(f"{party} travellers"))
+        facts.append(chip(ngettext("{n} traveller", "{n} travellers", party).format(n=party)))
         facts[-1].data = {"party": party}
     seat = _m(_m(r.raw.get("reservedTicket")).get("ticketedSeat"))
     coach, number, seat_class = (
@@ -259,9 +270,9 @@ def _transport(
         seat.get("seatingType"),
     )
     if isinstance(coach, str) and isinstance(number, str):
-        facts.append(chip(f"Coach {coach} · Seat {number}"))
+        facts.append(chip(tr("Coach {coach} · Seat {number}").format(coach=coach, number=number)))
     if isinstance(seat_class, str):
-        facts.append(chip(f"Class {seat_class}"))
+        facts.append(chip(tr("Class {seat_class}").format(seat_class=seat_class)))
     if r.departure and r.arrival and r.departure.time and r.arrival.time:
         facts.append(_dim(duration(r.arrival.time - r.departure.time), 13))
     if facts:
@@ -278,21 +289,21 @@ def _lodging(r: ExtractedReservation, start: datetime, end: datetime) -> list[ft
     place = _m(r.raw.get("reservationFor"))
     street = _m(place.get("address")).get("streetAddress")
     nights = max((end.date() - start.date()).days, 1)
-    badges = [chip(f"{nights} night{'s' if nights > 1 else ''}")]
+    badges = [chip(ngettext("{n} night", "{n} nights", nights).format(n=nights))]
     if _confirmed(r):
-        badges.append(chip("Confirmed", "success"))
+        badges.append(chip(tr("Confirmed"), "success"))
     return [
         *([_dim(street)] if isinstance(street, str) else []),
         ft.Container(_chips(badges), margin=ft.Margin.only(top=4)),
         ft.Row(
             [
                 ft.Column(
-                    [_dim("Check-in"), ft.Text(f"{_day(start)} · {start:%H:%M}")],
+                    [_dim(tr("Check-in")), ft.Text(f"{_day(start)} · {start:%H:%M}")],
                     spacing=1,
                     expand=True,
                 ),
                 ft.Column(
-                    [_dim("Check-out"), ft.Text(f"{_day(end)} · {end:%H:%M}")],
+                    [_dim(tr("Check-out")), ft.Text(f"{_day(end)} · {end:%H:%M}")],
                     spacing=1,
                     expand=True,
                 ),
@@ -309,8 +320,8 @@ def moment_text(r: ExtractedReservation, start: datetime) -> str:
     timing = span(r)
     last = timing[1] if timing is not None else start
     if last.date() != start.date():
-        return f"{_day(start)} to {_day(last)} · planned"
-    return f"{_day(start)} · planned, all day"
+        return tr("{day} to {day2} · planned").format(day=_day(start), day2=_day(last))
+    return tr("{day} · planned, all day").format(day=_day(start))
 
 
 def _other(r: ExtractedReservation, start: datetime) -> list[ft.Control]:
@@ -335,9 +346,9 @@ def _when(r: ExtractedReservation, part: str | None) -> tuple[datetime, datetime
 
 def _title(r: ExtractedReservation, part: str | None = None) -> str:
     if part == "checkout":
-        return f"{PARTS[part][1]} · {_title(r)}"
+        return f"{tr(PARTS[part][1])} · {_title(r)}"
     if part is not None:
-        return PARTS[part][1]
+        return tr(PARTS[part][1])
     if r.type == "LodgingReservation":
         name = _m(r.raw.get("reservationFor")).get("name")
         if isinstance(name, str):
@@ -385,7 +396,13 @@ def _rental_body(r: ExtractedReservation, part: str, now: datetime) -> ft.Contro
         lines.append(_dim(where))
     dropoff = parse_datetime(r.raw.get("dropoffTime"))
     if part == "pickup" and dropoff is not None:
-        lines.append(_dim(f"Drop-off: {_day(dropoff)} · {dropoff:%H:%M}"))
+        lines.append(
+            _dim(
+                tr("Drop-off: {day} · {dropoff}").format(
+                    day=_day(dropoff), dropoff=f"{dropoff:%H:%M}"
+                )
+            )
+        )
     facts = [n for n in (car.get("name"), company) if isinstance(n, str) and n]
     if facts:
         lines.append(ft.Container(_chips([chip(" · ".join(facts))]), margin=ft.Margin.only(top=4)))
@@ -435,7 +452,7 @@ def _segment_body(
     if on_ticket is not None and has_ticket(r):
         title_row.append(
             ft.TextButton(
-                "Ticket",
+                tr("Ticket"),
                 icon=ft.Icons.CONFIRMATION_NUMBER_OUTLINED,
                 on_click=lambda _: on_ticket(r),
             )
@@ -507,13 +524,13 @@ def _compact_body(
         ),
     ]
     if replaced(r):
-        row.append(chip("Replaced"))
+        row.append(chip(tr("Replaced")))
     elif cancelled(r) or (live is not None and live.cancelled):
-        row.append(chip("Cancelled", "error"))
+        row.append(chip(tr("Cancelled"), "error"))
     elif live is not None and live.arrival is not None and live.arrival.delay is not None:
         minutes = round(live.arrival.delay.total_seconds() / 60)
         if minutes > 0:  # S093: how late it arrived
-            row.append(chip(f"{minutes} min late", "error"))
+            row.append(chip(tr("{minutes} min late").format(minutes=minutes), "error"))
             row[-1].data = {"late": minutes}
     row.append(_dim(moment_text(r, start), 12.5))
     return ft.Row(row, spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
@@ -530,14 +547,14 @@ def _recovery(
         async def find(_: Any) -> None:
             await on_connections(r)
 
-        buttons.append(ft.FilledButton("Find another connection…", on_click=find))
+        buttons.append(ft.FilledButton(tr("Find another connection…"), on_click=find))
     link = manage_link(r)
     if on_link is not None and link is not None:
 
         async def manage(_: Any) -> None:
             await on_link(link.url)
 
-        label = f"Manage booking on {link.site}"
+        label = tr("Manage booking on {site}").format(site=link.site)
         buttons.append(
             ft.OutlinedButton(label, on_click=manage)
             if buttons
@@ -578,7 +595,7 @@ def weather_chip(ref: str, weather: DayWeather) -> ft.Control:
         padding=ft.Padding.symmetric(horizontal=10, vertical=4),
         border_radius=12,
         data={"weather": ref, "text": weather.text},
-        tooltip="Forecast from MET Norway",
+        tooltip=tr("Forecast from MET Norway"),
     )
 
 
@@ -653,7 +670,7 @@ def segment_card(
         if live is not None and live.cancelled and not cancelled(r):  # S040b
             said.append(
                 ft.Text(
-                    "Cancelled by the operator (Transitous)",
+                    tr("Cancelled by the operator (Transitous)"),
                     color=ft.Colors.ERROR,
                     weight=ft.FontWeight.W_600,
                 )
@@ -662,7 +679,7 @@ def segment_card(
             [body, *said, *_recovery(r, on_link, on_connections)], spacing=12, tight=True
         )
         accent, on_accent = ft.Colors.ERROR, ft.Colors.ON_ERROR
-        band = "CANCELLED"
+        band = tr("CANCELLED")
     elif is_next:
         content = body
         accent, on_accent = (
@@ -679,7 +696,9 @@ def segment_card(
             else {"dropoff": "drop-off", "checkout": "check-out"}.get(part or "")
             or ("check-in" if r.type == LODGING else "starts")
         )
-        band = "NEXT · " + (f"{verb} in {wait_text(wait)}" if wait > timedelta(0) else "now")
+        band = tr("NEXT · ") + (
+            tr(_IN[verb]).format(wait=wait_text(wait)) if wait > timedelta(0) else tr("now")
+        )
     else:
         return ft.Container(
             body,
@@ -738,7 +757,9 @@ def connection(previous: ExtractedReservation, following: ExtractedReservation) 
     gap = following.departure.time - previous.arrival.time
     if gap < timedelta(0) or gap > CONNECTION_MAX:
         return None
-    return f"Connection of {duration(gap)} at {previous.arrival.name}"
+    return tr("Connection of {duration} at {name}").format(
+        duration=duration(gap), name=previous.arrival.name
+    )
 
 
 def _connection_row(text: str) -> ft.Control:
@@ -833,10 +854,10 @@ def _header(trip: Trip, trailing: ft.Control | None = None) -> ft.Control:
     names = same_people(n for r in trip.reservations for n in travellers(r))  # S073: case aside
     caption = [date_range(trip.start, trip.end)]
     if names:
-        caption.append(f"{len(names)} traveller{'s' if len(names) > 1 else ''}")
+        caption.append(ngettext("{n} traveller", "{n} travellers", len(names)).format(n=len(names)))
     under: ft.Control = _dim(" · ".join(caption), 13)
     if trip.kind == "outing":  # S032
-        under = ft.Row([chip("Outing", "outing"), under], spacing=8, wrap=True, run_spacing=4)
+        under = ft.Row([chip(tr("Outing"), "outing"), under], spacing=8, wrap=True, run_spacing=4)
     texts = ft.Column(
         [ft.Text(trip.name, size=26, weight=ft.FontWeight.W_700), under],
         spacing=2,
@@ -888,7 +909,7 @@ def jump_panel(trip: Trip, on_jump: OnTicket) -> ft.Control:
     """The wide window's left index: it only jumps, it never changes the view (ADR-0007)."""
     return ft.Container(
         ft.Column(
-            [_dim("Jump to", 12.5), *jump_entries(trip, on_jump)],
+            [_dim(tr("Jump to"), 12.5), *jump_entries(trip, on_jump)],
             spacing=2,
             scroll=ft.ScrollMode.AUTO,
         ),

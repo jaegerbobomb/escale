@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from escale_core.i18n import N_
 from escale_core.venue_edit import (
     EventFields,
     RestaurantFields,
@@ -20,64 +21,77 @@ Rows = tuple[tuple[str, str, str], ...]
 
 def _address(prefix: str) -> Rows:
     return (
-        (f"{prefix}street", "Street", ""),
-        (f"{prefix}postal_code", "Postal code", ""),
-        (f"{prefix}city", "City", ""),
-        (f"{prefix}region", "Region", ""),
-        (f"{prefix}country", "Country", ""),
-        (f"{prefix}latitude", "Latitude", "51.5076"),
-        (f"{prefix}longitude", "Longitude", "-0.0994"),
+        (f"{prefix}street", N_("Street"), ""),
+        (f"{prefix}postal_code", N_("Postal code"), ""),
+        (f"{prefix}city", N_("City"), ""),
+        (f"{prefix}region", N_("Region"), ""),
+        (f"{prefix}country", N_("Country"), ""),
+        (f"{prefix}latitude", N_("Latitude"), "51.5076"),
+        (f"{prefix}longitude", N_("Longitude"), "-0.0994"),
     )
 
 
+_WHEN = {
+    "door": (N_("Entrance date"), N_("Entrance time")),
+    "start": (N_("Start date"), N_("Start time")),
+    "end": (N_("End date"), N_("End time")),
+}
+
+
 def _when(end: str, label: str) -> Rows:
-    return ((f"{end}_date", f"{label} date", DATE), (f"{end}_time", f"{label} time", TIME))
+    """The date and time fields of ``end``; ``label`` names it in the code only."""
+    day, time = _WHEN[end]
+    return ((f"{end}_date", day, DATE), (f"{end}_time", time, TIME))
 
 
 _BOOKING = (
-    "Booking",
+    N_("Booking"),
     (
-        ("reference", "Booking reference", ""),
-        ("under_name", "Travellers", "Ada Lovelace, Alan Turing"),
+        ("reference", N_("Booking reference"), ""),
+        ("under_name", N_("Travellers"), "Ada Lovelace, Alan Turing"),
     ),
 )
 
 EVENT: EditorKind[EventFields] = EditorKind(
-    "Edit Event",
+    N_("Edit Event"),
     (
         (
-            "Event",
+            N_("Event"),
             (
-                ("name", "Name", ""),
-                *_when("door", "Entrance"),
-                *_when("start", "Start"),
-                *_when("end", "End"),
-                ("website", "Website", "https://"),
+                ("name", N_("Name"), ""),
+                *_when("door", N_("Entrance")),
+                *_when("start", N_("Start")),
+                *_when("end", N_("End")),
+                ("website", N_("Website"), "https://"),
             ),
         ),
-        ("Venue", (("venue_name", "Name", ""),)),
-        ("Venue address", _address("venue_")),
+        (N_("Venue"), (("venue_name", N_("Name"), ""),)),
+        (N_("Venue address"), _address("venue_")),
         _BOOKING,
     ),
     event_fields,
     problems,
 )
 RESTAURANT: EditorKind[RestaurantFields] = EditorKind(
-    "Edit Restaurant",
+    N_("Edit Restaurant"),
     (
-        ("Restaurant", (("name", "Name", ""),)),
-        ("Address", _address("")),
+        (N_("Restaurant"), (("name", N_("Name"), ""),)),
+        (N_("Address"), _address("")),
         (
-            "Contact",
+            N_("Contact"),
             (
-                ("telephone", "Telephone", ""),
-                ("email", "E-mail", ""),
-                ("website", "Website", "https://"),
+                ("telephone", N_("Telephone"), ""),
+                ("email", N_("E-mail"), ""),
+                ("website", N_("Website"), "https://"),
             ),
         ),
         (
-            "Reservation",
-            (*_when("start", "Start"), *_when("end", "End"), ("party_size", "Party size", "2")),
+            N_("Reservation"),
+            (
+                *_when("start", N_("Start")),
+                *_when("end", N_("End")),
+                ("party_size", N_("Party size"), "2"),
+            ),
         ),
         _BOOKING,
     ),

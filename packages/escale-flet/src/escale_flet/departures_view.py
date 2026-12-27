@@ -13,13 +13,14 @@ from typing import Any
 import flet as ft
 
 from escale_core.departures import Board, BoardQuery, Departure
+from escale_core.i18n import N_, tr
 from escale_flet.connections_view import SAID, asking
 from escale_flet.import_sheet import _sheet
 from escale_flet.testing import walk
 from escale_flet.timeline import chip
 
-TITLE = "Departures"
-NONE_FOUND = "No departure found from {after}."
+TITLE = N_("Departures")
+NONE_FOUND = N_("No departure found from {after}.")
 _LATE = timedelta(minutes=1)
 
 
@@ -53,9 +54,9 @@ def departure_row(departure: Departure, zone: tzinfo | None) -> ft.Control:
         where.append(_dim(departure.direction))
     badges: list[ft.Control] = []
     if departure.cancelled:
-        badges.append(chip("Cancelled", "error"))
+        badges.append(chip(tr("Cancelled"), "error"))
     elif departure.platform:
-        badges.append(chip(f"Platform {departure.platform}"))
+        badges.append(chip(tr("Platform {platform}").format(platform=departure.platform)))
     return ft.Container(
         ft.Row(
             [
@@ -75,10 +76,10 @@ def departures_body(
 ) -> list[ft.Control]:
     """The departures in a boxed list, or why there are none."""
     if found.reason is not None:
-        return [ft.Text(SAID[found.reason], data={"departures_said": found.reason})]
+        return [ft.Text(tr(SAID[found.reason]), data={"departures_said": found.reason})]
     if not found.departures:
         after = f"{query.after.astimezone(zone):%H:%M}" if query is not None else "now"
-        return [ft.Text(NONE_FOUND.format(after=after), data={"departures_said": None})]
+        return [ft.Text(tr(NONE_FOUND).format(after=after), data={"departures_said": None})]
     rows: list[ft.Control] = []
     for i, departure in enumerate(found.departures):
         if i:
@@ -91,7 +92,7 @@ def departures_body(
             border_radius=12,
             clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         ),
-        _dim("Departures from Transitous"),
+        _dim(tr("Departures from Transitous")),
     ]
 
 
@@ -101,9 +102,15 @@ def departures_sheet(
     """The sheet, still asking, and the column its answer goes in."""
     where = []
     if query is not None:
-        where = [_dim(f"{query.station.name} · from {query.after.astimezone(zone):%H:%M}")]
+        where = [
+            _dim(
+                tr("{name} · from {astimezone}").format(
+                    name=query.station.name, astimezone=f"{query.after.astimezone(zone):%H:%M}"
+                )
+            )
+        ]
     holder = ft.Column(asking(), spacing=8, tight=True, data={"departures": True})
-    sheet = _sheet(TITLE, [*where, holder], [ft.TextButton("Close", on_click=on_close)])
+    sheet = _sheet(tr(TITLE), [*where, holder], [ft.TextButton(tr("Close"), on_click=on_close)])
     sheet.scrollable = True  # as tall as what it says, up to the whole window
     for c in walk(sheet):
         if isinstance(c, ft.Column) and isinstance(c.data, dict) and c.data.get("sheet_body"):

@@ -13,15 +13,16 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import N_, ngettext, tr
 from escale_core.outings import bookings, is_planned_trip
 from escale_core.trips import Trip, TripFilter
 from escale_flet.theme import OUTING
 from escale_flet.timeline import _ICONS, CARD_RADIUS, MAX_WIDTH, date_range
 
 FILTERS: tuple[tuple[TripFilter, str], ...] = (
-    ("all", "All"),
-    ("trip", "Trips"),
-    ("outing", "Outings"),
+    ("all", N_("All")),
+    ("trip", N_("Trips")),
+    ("outing", N_("Outings")),
 )
 _ORDER = (
     "FlightReservation",
@@ -43,17 +44,22 @@ def kinds(trip: Trip) -> list[str]:
 def _when(trip: Trip) -> str:
     if trip.kind == "outing":
         start = trip.start
-        return f"{date_range(start, start)} · from {start.hour:02d}:{start.minute:02d}"
+        return tr("{date_range} · from {hour}:{minute}").format(
+            date_range=date_range(start, start),
+            hour=f"{start.hour:02d}",
+            minute=f"{start.minute:02d}",
+        )
     return date_range(trip.start, trip.end)
 
 
 def _count(trip: Trip) -> str:
     shown = bookings(trip.reservations)
     if all(is_planned_trip(r) for r in shown):
-        return "Planned"  # S074: nothing booked yet
+        return tr("Planned")  # S074: nothing booked yet
     n = len(shown)
-    word = "place" if trip.kind == "outing" else "segment"
-    return f"{n} {word}{'s' if n > 1 else ''}"
+    if trip.kind == "outing":
+        return ngettext("{n} place", "{n} places", n).format(n=n)
+    return ngettext("{n} segment", "{n} segments", n).format(n=n)
 
 
 def _pill(content: ft.Control, bgcolor: str) -> ft.Control:
@@ -75,7 +81,7 @@ def trip_card(trip: Trip, on_open: Callable[[Trip], Any]) -> ft.Control:
         _ICONS.get(types[0], ft.Icons.EVENT_NOTE_OUTLINED) if types else ft.Icons.LUGGAGE_OUTLINED
     )
     badge = ft.Text(
-        "Outing" if outing else "Trip", size=11.5, weight=ft.FontWeight.W_700, color=tone
+        tr("Outing") if outing else tr("Trip"), size=11.5, weight=ft.FontWeight.W_700, color=tone
     )
     small: list[ft.Control] = [
         ft.Icon(
@@ -155,7 +161,7 @@ def _grid(trips: Sequence[Trip], columns: int, on_open: Callable[[Trip], Any]) -
 def search_field(on_query: Callable[[str], Any]) -> ft.TextField:
     """The search entry; made once, so that typing keeps its focus."""
     return ft.TextField(
-        hint_text="Search…",
+        hint_text=tr("Search…"),
         prefix_icon=ft.Icons.SEARCH,
         dense=True,
         border_radius=8,
@@ -172,7 +178,7 @@ def trips_bar(
 ) -> ft.Control:
     """The filter (All / Trips / Outings) and the search entry."""
     toggle = ft.SegmentedButton(
-        segments=[ft.Segment(value=value, label=ft.Text(label)) for value, label in FILTERS],
+        segments=[ft.Segment(value=value, label=ft.Text(tr(label))) for value, label in FILTERS],
         selected={kind},
         allow_empty_selection=False,
         show_selected_icon=False,
@@ -213,7 +219,7 @@ def trips_sections(
     if not sections:
         body.append(
             ft.Container(
-                ft.Text("No trip matches.", color=ft.Colors.ON_SURFACE_VARIANT),
+                ft.Text(tr("No trip matches."), color=ft.Colors.ON_SURFACE_VARIANT),
                 padding=ft.Padding.only(top=24),
                 alignment=ft.Alignment.CENTER,
             )

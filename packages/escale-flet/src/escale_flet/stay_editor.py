@@ -8,53 +8,54 @@ from typing import Any
 import flet as ft
 
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_
 from escale_core.stays import StayFields, fields_of, problems
 from escale_flet.editor import DATE, TIME, EditorKind, action_editor
 
 OnSave = Callable[[StayFields], Awaitable[None]]
 
 _GROUPS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
-    ("Hotel", (("name", "Name", ""),)),
+    (N_("Hotel"), (("name", N_("Name"), ""),)),
     (
-        "Address",
+        N_("Address"),
         (
-            ("street", "Street", ""),
-            ("postal_code", "Postal code", ""),
-            ("city", "City", ""),
-            ("region", "Region", ""),
-            ("country", "Country", ""),
-            ("latitude", "Latitude", "51.5174"),
-            ("longitude", "Longitude", "-0.1137"),
+            ("street", N_("Street"), ""),
+            ("postal_code", N_("Postal code"), ""),
+            ("city", N_("City"), ""),
+            ("region", N_("Region"), ""),
+            ("country", N_("Country"), ""),
+            ("latitude", N_("Latitude"), "51.5174"),
+            ("longitude", N_("Longitude"), "-0.1137"),
         ),
     ),
     (
-        "Stay",
+        N_("Stay"),
         (
-            ("check_in_date", "Check-in date", DATE),
-            ("check_in_time", "Check-in time", TIME),
-            ("check_out_date", "Check-out date", DATE),
-            ("check_out_time", "Check-out time", TIME),
-            ("description", "Room", ""),
+            ("check_in_date", N_("Check-in date"), DATE),
+            ("check_in_time", N_("Check-in time"), TIME),
+            ("check_out_date", N_("Check-out date"), DATE),
+            ("check_out_time", N_("Check-out time"), TIME),
+            ("description", N_("Room"), ""),
         ),
     ),
     (
-        "Contact",
+        N_("Contact"),
         (
-            ("telephone", "Telephone", ""),
-            ("email", "E-mail", ""),
-            ("website", "Website", "https://"),
+            ("telephone", N_("Telephone"), ""),
+            ("email", N_("E-mail"), ""),
+            ("website", N_("Website"), "https://"),
         ),
     ),
     (
-        "Booking",
+        N_("Booking"),
         (
-            ("reference", "Booking reference", ""),
-            ("under_name", "Travellers", "Ada Lovelace, Alan Turing"),
+            ("reference", N_("Booking reference"), ""),
+            ("under_name", N_("Travellers"), N_("Ada Lovelace, Alan Turing")),
         ),
     ),
 )
 
-STAY = EditorKind("Edit Stay", _GROUPS, fields_of, problems)
+STAY = EditorKind(N_("Edit Stay"), _GROUPS, fields_of, problems)
 
 
 def stay_editor(

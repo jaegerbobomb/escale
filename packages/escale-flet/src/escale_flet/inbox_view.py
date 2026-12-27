@@ -12,12 +12,13 @@ from typing import Any
 
 import flet as ft
 
+from escale_core.i18n import N_, tr
 from escale_core.inbox import InboxItem
 from escale_flet.import_sheet import _sheet
 from escale_flet.timeline import CARD_RADIUS
 
-WAITING = "Waiting for import on Linux"
-FROM_PHONE = "Shared to Escale on a phone, to import"
+WAITING = N_("Waiting for import on Linux")
+FROM_PHONE = N_("Shared to Escale on a phone, to import")
 
 
 def inbox_card(
@@ -37,9 +38,13 @@ def inbox_card(
                 ),
                 ft.Column(
                     [
-                        ft.Text(f"Inbox · {len(items)}", size=16, weight=ft.FontWeight.W_700),
                         ft.Text(
-                            WAITING if phone else FROM_PHONE,
+                            tr("Inbox · {n}").format(n=len(items)),
+                            size=16,
+                            weight=ft.FontWeight.W_700,
+                        ),
+                        ft.Text(
+                            tr(WAITING) if phone else tr(FROM_PHONE),
                             size=12.5,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
@@ -63,11 +68,15 @@ def inbox_card(
 
 def _status(item: InboxItem, phone: bool) -> str:
     if not phone:
-        return "On your Nextcloud"
-    return WAITING if item.sent else f"{WAITING} · not on your Nextcloud yet"
+        return tr("On your Nextcloud")
+    return (
+        tr(WAITING)
+        if item.sent
+        else tr("{waiting} · not on your Nextcloud yet").format(waiting=tr(WAITING))
+    )
 
 
-ASK = "Remove from this device and your Nextcloud?"
+ASK = N_("Remove from this device and your Nextcloud?")
 
 
 def _shown(holder: ft.Container, content: ft.Control) -> None:
@@ -95,7 +104,7 @@ def _row(
     actions.append(
         ft.IconButton(
             ft.Icons.DELETE_OUTLINE,
-            tooltip="Remove from the Inbox and your Nextcloud",
+            tooltip=tr("Remove from the Inbox and your Nextcloud"),
             on_click=lambda _: _shown(holder, asking),
             data={"inbox_remove": name},
         )
@@ -110,16 +119,16 @@ def _row(
     asking.content = ft.Column(
         [
             ft.Text(name, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
-            ft.Text(ASK, color=ft.Colors.ON_SURFACE_VARIANT),
+            ft.Text(tr(ASK), color=ft.Colors.ON_SURFACE_VARIANT),
             ft.Row(
                 [
                     ft.TextButton(
-                        "Cancel",
+                        tr("Cancel"),
                         on_click=lambda _: _shown(holder, tile),
                         data={"inbox_keep": name},
                     ),
                     ft.FilledButton(
-                        "Remove",
+                        tr("Remove"),
                         on_click=lambda _: on_remove(name),
                         style=ft.ButtonStyle(bgcolor=ft.Colors.ERROR, color=ft.Colors.ON_ERROR),
                         data={"inbox_confirm_remove": name},
@@ -149,7 +158,7 @@ def inbox_sheet(
     for item in items:
         if rows:
             rows.append(ft.Divider(height=1, thickness=1, color=ft.Colors.OUTLINE_VARIANT))
-        rows.append(_row(item, phone, on_import, on_remove, "Read" if phone else "Import"))
+        rows.append(_row(item, phone, on_import, on_remove, tr("Read") if phone else tr("Import")))
     listed = ft.Container(
         ft.Column(rows, spacing=0, tight=True),
         bgcolor=ft.Colors.SURFACE_CONTAINER,
@@ -157,17 +166,21 @@ def inbox_sheet(
         border_radius=12,
     )
     note = ft.Text(
-        "Escale reads tickets on Linux. These files wait here, and in Escale/inbox on your "
-        "Nextcloud, until Escale on your computer imports them."
+        tr(
+            "Escale reads tickets on Linux. These files wait here, and in Escale/inbox on "
+            "your Nextcloud, until Escale on your computer imports them."
+        )
         if phone
-        else "Files shared to Escale on a phone. An imported file leaves the Inbox; one "
-        "Escale cannot read stays here and in Escale/inbox on your Nextcloud.",
+        else tr(
+            "Files shared to Escale on a phone. An imported file leaves the Inbox; one "
+            "Escale cannot read stays here and in Escale/inbox on your Nextcloud."
+        ),
         color=ft.Colors.ON_SURFACE_VARIANT,
     )
-    return _sheet("Inbox", [note, listed], [ft.TextButton("Close", on_click=on_close)])
+    return _sheet(tr("Inbox"), [note, listed], [ft.TextButton(tr("Close"), on_click=on_close)])
 
 
-READ_WITH_NEXTCLOUD = "Read with my Nextcloud"
+READ_WITH_NEXTCLOUD = N_("Read with my Nextcloud")
 
 
 def kept_sheet(
@@ -180,29 +193,37 @@ def kept_sheet(
     first sentence (a barcode the phone cannot read, S026b); ``on_read``: the Nextcloud
     can read it now (S096)."""
     where = (
-        "It waits in the Inbox, on the My trips page, and goes to Escale/inbox on your "
-        "Nextcloud: Escale on your computer imports it from there."
+        tr(
+            "It waits in the Inbox, on the My trips page, and goes to Escale/inbox on your "
+            "Nextcloud: Escale on your computer imports it from there."
+        )
         if connected
-        else "It waits in the Inbox, on the My trips page. Connect your Nextcloud so that "
-        "Escale on your computer can import it."
+        else tr(
+            "It waits in the Inbox, on the My trips page. Connect your Nextcloud so that "
+            "Escale on your computer can import it."
+        )
     )
-    said = f"{why or 'Escale reads tickets on Linux.'} {where}"
+    said = f"{why or tr('Escale reads tickets on Linux.')} {where}"
     if on_read is None:
         return _sheet(
-            "Import on your computer", [ft.Text(said)], [ft.FilledButton("OK", on_click=on_close)]
+            tr("Import on your computer"),
+            [ft.Text(said)],
+            [ft.FilledButton("OK", on_click=on_close)],
         )
     return _sheet(
-        "Read this ticket",
+        tr("Read this ticket"),
         [
             ft.Text(
                 (f"{why} " if why else "")
-                + "Escale cannot read tickets on a phone, but your Nextcloud can, once its "
-                "kitinerary app is set up. Otherwise the file waits in the Inbox, on the My "
-                "trips page, for Escale on your computer."
+                + tr(
+                    "Escale cannot read tickets on a phone, but your Nextcloud can, once its "
+                    "kitinerary app is set up. Otherwise the file waits in the Inbox, on the My "
+                    "trips page, for Escale on your computer."
+                )
             )
         ],
         [
-            ft.TextButton("Later", on_click=on_close),
-            ft.FilledButton(READ_WITH_NEXTCLOUD, on_click=on_read, data={"read": True}),
+            ft.TextButton(tr("Later"), on_click=on_close),
+            ft.FilledButton(tr(READ_WITH_NEXTCLOUD), on_click=on_read, data={"read": True}),
         ],
     )

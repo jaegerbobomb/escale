@@ -14,19 +14,20 @@ import flet as ft
 from escale_core import i18n
 from escale_core.countries import country_name
 from escale_core.extraction import ExtractedReservation
+from escale_core.i18n import N_, tr
 from escale_core.osm import Candidate
 from escale_core.trips import span
 from escale_flet.import_sheet import _row, _sheet, headline
 from escale_flet.theme import clear_of_system_bars
 
-HINT = "A Google Maps link, a CoMaps place, or a name and an address"
-NOTHING = "Escale recognised no place in what was pasted."
-LINKS_OFF = (
-    "This is a Google Maps short link: the place is only in the page it leads to. Turn "
-    "on “Google Maps links” in Preferences to let Escale ask Google once, or "
-    "share the place's name and address as text instead."
+HINT = N_("A Google Maps link, a CoMaps place, or a name and an address")
+NOTHING = N_("Escale recognised no place in what was pasted.")
+LINKS_OFF = N_(
+    "This is a Google Maps short link: the place is only in the page it leads "
+    "to. Turn on “Google Maps links” in Preferences to let Escale ask Google "
+    "once, or share the place's name and address as text instead."
 )
-OFFLINE = "Google could not be reached to read the link. Try again with network."
+OFFLINE = N_("Google could not be reached to read the link. Try again with network.")
 
 
 def paste_dialog(
@@ -35,8 +36,8 @@ def paste_dialog(
     sheet: bool = False,
 ) -> tuple[ft.AlertDialog | ft.BottomSheet, ft.TextField]:
     field = ft.TextField(
-        label="Shared place or link",
-        hint_text=HINT,
+        label=tr("Shared place or link"),
+        hint_text=tr(HINT),
         multiline=True,
         min_lines=3,
         max_lines=6,
@@ -47,9 +48,9 @@ def paste_dialog(
     async def go(_: Any) -> None:
         await on_continue(field.value or "")
 
-    cancel = ft.TextButton("Cancel", on_click=on_cancel)
-    ok = ft.FilledButton("Continue", on_click=go)
-    title = ft.Text("Paste", size=17, weight=ft.FontWeight.W_700)
+    cancel = ft.TextButton(tr("Cancel"), on_click=on_cancel)
+    ok = ft.FilledButton(tr("Continue"), on_click=go)
+    title = ft.Text(tr("Paste"), size=17, weight=ft.FontWeight.W_700)
     data = {"shared_place": True}
     if sheet:
         return ft.BottomSheet(
@@ -92,26 +93,26 @@ def place_sheet(
     on_stay: Callable[[Any], Any],
     on_manual: Callable[[Any], Any],
     on_cancel: Callable[[Any], Any],
-    why: str = NOTHING,
+    why: str = tr(NOTHING),
     on_booking: Callable[[Any], Any] | None = None,
 ) -> ft.BottomSheet:
     """What was understood, to add as a stay, or to give a booking (``on_booking``,
     S075b); else ``why`` and "Add a booking"."""
-    cancel = ft.TextButton("Cancel", on_click=on_cancel)
+    cancel = ft.TextButton(tr("Cancel"), on_click=on_cancel)
     if found is None:
         return _sheet(
-            "No place recognised",
+            tr("No place recognised"),
             [ft.Text(why)],
-            [cancel, ft.FilledButton("Add a booking", on_click=on_manual)],
+            [cancel, ft.FilledButton(tr("Add a booking"), on_click=on_manual)],
         )
     lines: list[ft.Control] = [
-        ft.Text(found.name or "Unnamed place", theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
+        ft.Text(found.name or tr("Unnamed place"), theme_style=ft.TextThemeStyle.TITLE_MEDIUM),
         ft.Divider(height=8),
     ]
     if _address(found):
-        lines.append(_row("Address", _address(found)))
+        lines.append(_row(tr("Address"), _address(found)))
     if found.latitude and found.longitude:
-        lines.append(_row("Coordinates", f"{found.latitude}, {found.longitude}"))
+        lines.append(_row(tr("Coordinates"), f"{found.latitude}, {found.longitude}"))
     card = ft.Container(
         ft.Column(lines, spacing=6),
         padding=16,
@@ -121,24 +122,24 @@ def place_sheet(
         data={"shared_found": found.name},
     )
     note = ft.Text(
-        "Check before adding: the dates are yours to set.", color=ft.Colors.ON_SURFACE_VARIANT
+        tr("Check before adding: the dates are yours to set."), color=ft.Colors.ON_SURFACE_VARIANT
     )
     actions: list[ft.Control] = [cancel]
     if on_booking is not None:
         actions.append(
             ft.OutlinedButton(
-                USE_FOR_A_BOOKING, on_click=on_booking, data={"action_button": "booking"}
+                tr(USE_FOR_A_BOOKING), on_click=on_booking, data={"action_button": "booking"}
             )
         )
-    actions.append(ft.FilledButton("Add as a stay", on_click=on_stay))
-    return _sheet("Place found", [note, card], actions)
+    actions.append(ft.FilledButton(tr("Add as a stay"), on_click=on_stay))
+    return _sheet(tr("Place found"), [note, card], actions)
 
 
-USE_FOR_A_BOOKING = "Use for a booking…"
+USE_FOR_A_BOOKING = N_("Use for a booking…")
 KINDS = {
-    "EventReservation": "Event",
-    "FoodEstablishmentReservation": "Restaurant",
-    "LodgingReservation": "Stay",
+    "EventReservation": N_("Event"),
+    "FoodEstablishmentReservation": N_("Restaurant"),
+    "LodgingReservation": N_("Stay"),
 }
 
 
@@ -164,7 +165,7 @@ def bookings_sheet(
         rows.append(
             ft.ListTile(
                 title=ft.Text(headline(r)),
-                subtitle=ft.Text(" · ".join(p for p in (KINDS.get(r.type, ""), _when(r)) if p)),
+                subtitle=ft.Text(" · ".join(p for p in (tr(KINDS.get(r.type, "")), _when(r)) if p)),
                 trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
                 on_click=pick,
                 data={"place_for": index},
@@ -177,9 +178,9 @@ def bookings_sheet(
         border_radius=12,
     )
     note = ft.Text(
-        "The booking gets the place's coordinates, and its name and address where it has none.",
+        tr("The booking gets the place's coordinates, and its name and address where it has none."),
         color=ft.Colors.ON_SURFACE_VARIANT,
     )
     return _sheet(
-        "Use for a booking", [note, listed], [ft.TextButton("Cancel", on_click=on_cancel)]
+        tr("Use for a booking"), [note, listed], [ft.TextButton(tr("Cancel"), on_click=on_cancel)]
     )

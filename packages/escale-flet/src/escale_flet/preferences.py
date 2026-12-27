@@ -18,6 +18,7 @@ import flet as ft
 
 from escale_core.account import Account
 from escale_core.countries import countries, device_country
+from escale_core.i18n import N_, tr
 from escale_core.settings import (
     DEPARTURE_REMINDERS,
     REMINDERS,
@@ -33,21 +34,21 @@ from escale_flet.timeline import day_label
 
 WIDTH = 560
 _FIELDS = (
-    ("url", "Server address", "cloud.example.org"),
-    ("login", "Login", ""),
-    ("password", "App password", ""),
+    ("url", N_("Server address"), "cloud.example.org"),
+    ("login", N_("Login"), ""),
+    ("password", N_("App password"), ""),
 )
-_HELP = (
-    "Your trips are saved to a calendar on your server, so you find them on all your "
-    "devices. With Nextcloud, your tickets and passes are saved too. On Nextcloud, use an "
-    "app password (Settings › Security)."  # noqa: RUF001
+_HELP = N_(
+    "Your trips are saved to a calendar on your server, so you find them on all "
+    "your devices. With Nextcloud, your tickets and passes are saved too. On "
+    "Nextcloud, use an app password (Settings › Security)."  # noqa: RUF001
 )
-STAYS_HERE = (
-    "Only your trips are synced. Your tickets, passes and shared files stay on this "
-    "device: syncing them needs Nextcloud."
+STAYS_HERE = N_(
+    "Only your trips are synced. Your tickets, passes and shared files stay on "
+    "this device: syncing them needs Nextcloud."
 )
 """Said under a CalDAV account (S095b)."""
-READER_ROW = "Read tickets with your Nextcloud…"
+READER_ROW = N_("Read tickets with your Nextcloud…")
 READER_HELP = (
     "https://github.com/jaegerbobomb/escale/blob/main/docs/how-to/read-tickets-with-nextcloud.md"
 )
@@ -64,12 +65,15 @@ def sources_group(sources: NetworkSources, notes: Mapping[str, str] | None = Non
         switch = ft.Switch(value=sources.enabled(key), data=key)
         switch.on_change = lambda _, s=switch, k=key: sources.set(k, bool(s.value))
         found = (notes or {}).get(key) if sources.enabled(key) else None
-        subtitle = f"{source.sends}\n{found}" if found else source.sends
-        row = _switch_row(source.title, subtitle, switch)
+        sends = tr(source.sends)
+        subtitle = f"{sends}\n{found}" if found else sends
+        row = _switch_row(tr(source.title), subtitle, switch)
         row.data = {"source": key}
         rows.append(row)
-    note = "Each one is off until you turn it on; Escale sends nothing to a service that is off."
-    return _group("Online services", facts(rows), note)
+    note = tr(
+        "Each one is off until you turn it on; Escale sends nothing to a service that is off."
+    )
+    return _group(tr("Online services"), facts(rows), note)
 
 
 @dataclass(frozen=True)
@@ -84,13 +88,15 @@ class SyncOutcome:
 def sync_status(outcome: SyncOutcome | None, now: datetime) -> str:
     """ "Last synced today at 14:05", "Sync failed today at 14:05: …" (S066)."""
     if outcome is None:
-        return "Not synced yet"
+        return tr("Not synced yet")
     at = outcome.at.astimezone(now.tzinfo)
-    day = "today" if at.date() == now.date() else f"on {day_label(at)}"
-    when = f"{day} at {at:%H:%M}"
+    day = (
+        "today" if at.date() == now.date() else tr("on {day_label}").format(day_label=day_label(at))
+    )
+    when = tr("{day} at {at}").format(day=day, at=f"{at:%H:%M}")
     if outcome.problem is None:
-        return f"Last synced {when}"
-    return f"Sync failed {when}: {outcome.problem}"
+        return tr("Last synced {when}").format(when=when)
+    return tr("Sync failed {when}: {problem}").format(when=when, problem=outcome.problem)
 
 
 def _switch_row(title: str, subtitle: str, switch: ft.Switch) -> ft.Control:
@@ -191,14 +197,17 @@ class Preferences:
             [
                 ft.Container(width=40),
                 ft.Text(
-                    "Preferences",
+                    tr("Preferences"),
                     size=17,
                     weight=ft.FontWeight.W_700,
                     expand=True,
                     text_align=ft.TextAlign.CENTER,
                 ),
                 ft.IconButton(
-                    ft.Icons.CLOSE, tooltip="Close", on_click=self.on_close, data={"close": True}
+                    ft.Icons.CLOSE,
+                    tooltip=tr("Close"),
+                    on_click=self.on_close,
+                    data={"close": True},
                 ),
             ]
         )
@@ -291,26 +300,28 @@ class Preferences:
                 [
                     ft.Column(
                         [
-                            ft.Text("Folder", size=14),
+                            ft.Text(tr("Folder"), size=14),
                             ft.Text(saved.folder, size=12.5, color=ft.Colors.ON_SURFACE_VARIANT),
                         ],
                         spacing=2,
                         tight=True,
                         expand=True,
                     ),
-                    ft.TextButton("Choose…", on_click=choose, data={"choose_folder": True}),
+                    ft.TextButton(tr("Choose…"), on_click=choose, data={"choose_folder": True}),
                 ],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
             padding=ft.Padding.symmetric(horizontal=16, vertical=10),
         )
         row = _switch_row(
-            "Offer tickets saved in a folder",
-            "A ticket, pass or e-mail saved there is offered for import; nothing is "
-            "imported without you.",
+            tr("Offer tickets saved in a folder"),
+            tr(
+                "A ticket, pass or e-mail saved there is offered for import; nothing is "
+                "imported without you."
+            ),
             switch,
         )
-        return [_group("Watched folder", facts([row, folder]))]
+        return [_group(tr("Watched folder"), facts([row, folder]))]
 
     # --- home country (S087) ---
 
@@ -329,8 +340,8 @@ class Preferences:
         menu = ft.Dropdown(
             value=value,
             options=[ft.DropdownOption(key=c.code, text=c.name) for c in countries()],
-            label="Home country",
-            hint_text="Not set",
+            label=tr("Home country"),
+            hint_text=tr("Not set"),
             enable_filter=True,
             editable=True,
             menu_height=320,
@@ -338,12 +349,12 @@ class Preferences:
             on_select=choose,
             data={"home_country": True},
         )
-        note = (
+        note = tr(
             "The first border of a trip that starts abroad, and the plugs your chargers "
             "need, are told from here."
         )
         boxed = facts([ft.Container(ft.Row([menu]), padding=12)])
-        group = _group("Home", boxed, note)
+        group = _group(tr("Home"), boxed, note)
         group.key = ft.ScrollKey("home")  # type: ignore[call-arg]  # stubs disagree
         return [group]
 
@@ -362,12 +373,12 @@ class Preferences:
 
         switch.on_change = flip
         row = _switch_row(
-            "Reminders in the calendar",
-            "30 minutes before a departure, an hour before an event or a table.",
+            tr("Reminders in the calendar"),
+            tr("30 minutes before a departure, an hour before an event or a table."),
             switch,
         )
         rows = [row]
-        note = (
+        note = tr(
             "Your calendar reminds you on every device, without Escale running. Changing "
             "this writes every trip to the calendar again at the next sync."
         )
@@ -384,9 +395,11 @@ class Preferences:
             departures.on_change = flip_departures
             rows.append(
                 _switch_row(
-                    "Departure reminders on this phone",
-                    "A notification before each train, bus, ferry or flight, even with "
-                    "Escale closed.",
+                    tr("Departure reminders on this phone"),
+                    tr(
+                        "A notification before each train, bus, ferry or flight, even with Escale "
+                        "closed."
+                    ),
                     departures,
                 )
             )
@@ -399,13 +412,15 @@ class Preferences:
             tickets.on_change = flip_tickets
             rows.append(
                 _switch_row(
-                    "The ticket in a notification during a trip",
-                    "From shortly before a train, a flight or an event until it ends; a "
-                    "tap opens the ticket.",
+                    tr("The ticket in a notification during a trip"),
+                    tr(
+                        "From shortly before a train, a flight or an event until it ends; "
+                        "a tap opens the ticket."
+                    ),
                     tickets,
                 )
             )
-        group = _group("Reminders", facts(rows), note)
+        group = _group(tr("Reminders"), facts(rows), note)
         group.key = ft.ScrollKey("reminders")  # type: ignore[call-arg]  # stubs disagree
         return [group]
 
@@ -413,12 +428,12 @@ class Preferences:
 
     def _form(self) -> list[ft.Control]:
         ready = all(self.draft.get(name, "").strip() for name, _, _ in _FIELDS)
-        connect = primary("Connecting…" if self.busy else "Connect", self._connect)
+        connect = primary(tr("Connecting…") if self.busy else tr("Connect"), self._connect)
         connect.disabled = self.busy or not ready
         entries: list[ft.Control] = []
         for name, label, hint in _FIELDS:
             field = ft.TextField(
-                label=label,
+                label=tr(label),
                 value=self.draft.get(name, ""),
                 hint_text=hint or None,
                 password=name == "password",
@@ -432,9 +447,9 @@ class Preferences:
             entries.append(
                 ft.Container(field, padding=ft.Padding.symmetric(horizontal=16, vertical=2))
             )
-        shown: list[ft.Control] = [_group("Sync account", facts(entries), _HELP)]
+        shown: list[ft.Control] = [_group(tr("Sync account"), facts(entries), tr(_HELP))]
         if self.account.problem is not None:
-            shown.append(ft.Text(self.account.problem.value, size=13, color=ft.Colors.ERROR))
+            shown.append(ft.Text(self.account.problem.text(), size=13, color=ft.Colors.ERROR))
         shown.append(ft.Row([connect], alignment=ft.MainAxisAlignment.CENTER))
         return shown
 
@@ -478,7 +493,9 @@ class Preferences:
                     ft.Icon(ft.Icons.CLOUD_DONE_OUTLINED, size=18, color=ft.Colors.PRIMARY),
                     ft.Column(
                         [
-                            ft.Text(f"Connected as {a.saved.login}", size=14),
+                            ft.Text(
+                                tr("Connected as {login}").format(login=a.saved.login), size=14
+                            ),
                             ft.Text(a.host, size=12.5, color=ft.Colors.ON_SURFACE_VARIANT),
                         ],
                         spacing=2,
@@ -494,13 +511,15 @@ class Preferences:
             []
             if a.remembered
             else [
-                "No system keyring: Escale will forget the app password when it quits, and "
-                "it will be asked again."
+                tr(
+                    "No system keyring: Escale will forget the app password when it quits, and it "
+                    "will be asked again."
+                )
             ]
         )
         caldav = a.saved.kind == "caldav"
         if caldav:  # S095b: what a CalDAV server does not keep
-            notes.append(STAYS_HERE)
+            notes.append(tr(STAYS_HERE))
         note = " ".join(notes) or None
         rows: list[ft.Control] = [who]
         if not caldav and self.launch is not None:  # S096
@@ -509,9 +528,9 @@ class Preferences:
             async def help_page(_: Any) -> None:
                 await launch(READER_HELP)
 
-            rows.append(_row(READER_ROW, help_page))
-        rows.append(_row("Disconnect", self._act(a.disconnect), ft.Colors.ERROR))
-        account = _group("CalDAV calendar" if caldav else "Nextcloud", facts(rows), note)
+            rows.append(_row(tr(READER_ROW), help_page))
+        rows.append(_row(tr("Disconnect"), self._act(a.disconnect), ft.Colors.ERROR))
+        account = _group(tr("CalDAV calendar") if caldav else tr("Nextcloud"), facts(rows), note)
         choices: list[ft.Control] = [
             ft.Container(
                 ft.Radio(value=c.url, label=c.name),
@@ -522,12 +541,12 @@ class Preferences:
         if self.busy and not a.calendars:
             choices.append(
                 ft.Container(
-                    ft.Text("Loading the calendars…", size=14),
+                    ft.Text(tr("Loading the calendars…"), size=14),
                     padding=ft.Padding.symmetric(horizontal=16, vertical=14),
                 )
             )
         if a.can_create_trips and not self.busy:
-            choices.append(_row("Create a Trips calendar", self._act(self._create_trips)))
+            choices.append(_row(tr("Create a Trips calendar"), self._act(self._create_trips)))
 
         async def choose(e: Any) -> None:
             picked = [c for c in a.calendars if c.url == calendars.value]
@@ -544,7 +563,7 @@ class Preferences:
         )
         shown = [
             account,
-            _group("Calendar", calendars, "Escale keeps your trips in this calendar."),
+            _group(tr("Calendar"), calendars, tr("Escale keeps your trips in this calendar.")),
         ]
         if self.last_sync is not None and a.saved.calendar:
             outcome = self.last_sync()
@@ -559,5 +578,5 @@ class Preferences:
                 )
             )
         if a.problem is not None:
-            shown.append(ft.Text(a.problem.value, size=13, color=ft.Colors.ERROR))
+            shown.append(ft.Text(a.problem.text(), size=13, color=ft.Colors.ERROR))
         return shown

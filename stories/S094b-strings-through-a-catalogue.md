@@ -3,8 +3,7 @@ id: S094b
 title: "Every text through the catalogue"
 epic: comfort
 depends_on: [S094a]
-status: in_progress
-estimate: L
+status: done
 bdd: false
 adr: [17]
 updated: "2026-12-27"
@@ -49,3 +48,18 @@ updated: "2026-12-27"
   shown, with the UI's texts in the second pull request (`Problem.text()` already).
   Calendar events keep KDE Itinerary's English summaries: they are data, read by other
   apps. Country names stay the table's English until S094c (Babel has them).
+- 2026-12-27 (done, second pull request): the UI's texts. About 320 texts built at run
+  time wrapped in `tr` by a codemod (libcst) reviewed file by file; about 200 texts
+  defined at import (module constants, tables of labels, the editors' fields) marked
+  `N_` and translated where shown (the editor translates its fields' labels and titles,
+  the shell its tabs and menus); plurals through `ngettext` (bookings, nights,
+  travellers, segments, journeys, forecasts…); sentences built from pieces made whole
+  ("leaves in {wait}", "Departure station address"…). The template holds 621 texts.
+  `ESCALE_LANGUAGE`/`ESCALE_LOCALES` force a language at start (S094c will read the
+  system's), and `tools/catalogue.py pseudo DIR` writes a "xx" catalogue that wraps
+  every text in brackets; `test_s094b_pseudo.py` checks the tabs, the preferences and
+  the import sheet with it, and 24 more views were looked at on pseudo-translated
+  captures. In English nothing changed: the tests read the same strings, and 36
+  captures are identical to the pixel. Two flaky tests found on the way (a `.pkpass`
+  zipped twice a second apart differs) now zip with a fixed date. Found too: S094a's
+  Babel writes September "Sept" in British English, where Escale wrote "Sep".

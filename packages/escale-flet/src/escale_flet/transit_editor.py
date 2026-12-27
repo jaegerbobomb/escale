@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from escale_core.i18n import N_, tr
 from escale_core.transit_edit import (
     BoatFields,
     BusFields,
@@ -22,66 +23,84 @@ Rows = tuple[tuple[str, str, str], ...]
 
 def _stop(end: str, word: str, platform: bool) -> Rows:
     rows: Rows = (
-        (f"{end}_date", "Date", DATE),
-        (f"{end}_time", "Time", TIME),
-        (f"{end}_name", f"{word} name", ""),
+        (f"{end}_date", N_("Date"), DATE),
+        (f"{end}_time", N_("Time"), TIME),
+        (f"{end}_name", _NAMES[word], ""),
     )
-    return (*rows, (f"{end}_platform", "Platform", "")) if platform else rows
+    return (*rows, (f"{end}_platform", N_("Platform"), "")) if platform else rows
 
 
 def _address(end: str) -> Rows:
     return (
-        (f"{end}_street", "Street", ""),
-        (f"{end}_postal_code", "Postal code", ""),
-        (f"{end}_city", "City", ""),
-        (f"{end}_region", "Region", ""),
-        (f"{end}_country", "Country", ""),
-        (f"{end}_latitude", "Latitude", "45.7494"),
-        (f"{end}_longitude", "Longitude", "4.8270"),
+        (f"{end}_street", tr("Street"), ""),
+        (f"{end}_postal_code", tr("Postal code"), ""),
+        (f"{end}_city", tr("City"), ""),
+        (f"{end}_region", tr("Region"), ""),
+        (f"{end}_country", tr("Country"), ""),
+        (f"{end}_latitude", tr("Latitude"), "45.7494"),
+        (f"{end}_longitude", tr("Longitude"), "4.8270"),
     )
+
+
+_NAMES = {"Stop": N_("Stop name"), "Station": N_("Station name"), "Terminal": N_("Terminal name")}
+_ADDRESSES = {
+    ("departure", "Stop"): N_("Departure stop address"),
+    ("arrival", "Stop"): N_("Arrival stop address"),
+    ("departure", "Station"): N_("Departure station address"),
+    ("arrival", "Station"): N_("Arrival station address"),
+    ("departure", "Terminal"): N_("Departure terminal address"),
+    ("arrival", "Terminal"): N_("Arrival terminal address"),
+}
 
 
 def _ends(word: str, platform: bool) -> tuple[tuple[str, Rows], ...]:
     return (
-        ("Departure", _stop("departure", word, platform)),
-        (f"Departure {word.lower()} address", _address("departure")),
-        ("Arrival", _stop("arrival", word, platform)),
-        (f"Arrival {word.lower()} address", _address("arrival")),
+        (N_("Departure"), _stop("departure", word, platform)),
+        (_ADDRESSES["departure", word], _address("departure")),
+        (N_("Arrival"), _stop("arrival", word, platform)),
+        (_ADDRESSES["arrival", word], _address("arrival")),
     )
 
 
 _BOOKING = (
-    "Booking",
+    N_("Booking"),
     (
-        ("reference", "Booking reference", ""),
-        ("under_name", "Travellers", "Ada Lovelace, Alan Turing"),
+        ("reference", N_("Booking reference"), ""),
+        ("under_name", N_("Travellers"), "Ada Lovelace, Alan Turing"),
     ),
 )
 
 BUS: EditorKind[BusFields] = EditorKind(
-    "Edit Bus",
+    N_("Edit Bus"),
     (
-        ("Bus", (("number", "Bus number", "N705"),)),
+        (N_("Bus"), (("number", N_("Bus number"), "N705"),)),
         *_ends("Stop", platform=True),
-        ("Seat", (("seat", "Seat", ""),)),
+        (N_("Seat"), (("seat", N_("Seat"), ""),)),
         _BOOKING,
     ),
     bus_fields,
     problems,
 )
 TRAIN: EditorKind[TrainFields] = EditorKind(
-    "Edit Train",
+    N_("Edit Train"),
     (
-        ("Train", (("number", "Train number", "TGV 6611"),)),
+        (N_("Train"), (("number", N_("Train number"), "TGV 6611"),)),
         *_ends("Station", platform=True),
-        ("Seat", (("coach", "Coach", ""), ("seat", "Seat", ""), ("travel_class", "Class", ""))),
+        (
+            N_("Seat"),
+            (
+                ("coach", N_("Coach"), ""),
+                ("seat", N_("Seat"), ""),
+                ("travel_class", N_("Class"), ""),
+            ),
+        ),
         _BOOKING,
     ),
     train_fields,
     problems,
 )
 FERRY: EditorKind[BoatFields] = EditorKind(
-    "Edit Ferry", (*_ends("Terminal", platform=False), _BOOKING), boat_fields, problems
+    N_("Edit Ferry"), (*_ends("Terminal", platform=False), _BOOKING), boat_fields, problems
 )
 
 KINDS: dict[str, EditorKind[Any]] = {
