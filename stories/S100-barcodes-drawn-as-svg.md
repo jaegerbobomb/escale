@@ -3,7 +3,7 @@ id: S100
 title: "Barcodes drawn as SVG"
 epic: packaging
 depends_on: [S015]
-status: proposed
+status: todo
 estimate: S
 bdd: false
 adr: [18]
@@ -34,3 +34,4 @@ updated: "2026-12-28"
 ## Notes
 - 2026-12-28 (proposed): from investigation #171 (ADR-0018).
 - Optional for F-Droid since the native packages are built from source (ADR-0018).
+- 2026-12-28 (todo): validated by the maintainer ("Je valide l'ADR et les stories").

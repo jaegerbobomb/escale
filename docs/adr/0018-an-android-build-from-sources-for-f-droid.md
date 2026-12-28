@@ -1,6 +1,6 @@
 # ADR-0018 — An Android build from sources, for F-Droid
 
-- **Status**: proposed (2026-12-28)
+- **Status**: accepted (2026-12-28)
 - **Date**: 2026-12-28
 - **Deciders**: project maintainer (asked for F-Droid, a 1.0 criterion)
 - **Related**: investigation #171; ADR-0002, ADR-0006, ADR-0013; stories S099–S101

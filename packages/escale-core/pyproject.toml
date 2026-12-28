@@ -1,13 +1,15 @@
 [project]
 name = "escale-core"
-version = "0.116.0"
+version = "0.116.1"
 description = "Escale core: domain, services and adapters. Never imports a UI toolkit."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
 dependencies = [
     "caldav>=3.7,<4",
     # The app password goes to the system keyring (S006b); MIT, Secret Service on Linux.
-    "keyring>=25",
+    # Not on a phone, which keeps it in Android's secure storage (S069, S099): keyring
+    # would bring cryptography and cffi into the APK for nothing (ADR-0018).
+    "keyring>=25; platform_system != 'Android'",
     # Calendar events in KDE Itinerary's format (S007); BSD-2-Clause, already used by caldav.
     "icalendar>=6.1",
     # HTTP for the online services (S039, S051); Apache-2.0, already there through caldav.
@@ -15,7 +17,7 @@ dependencies = [
     "niquests>=3.11",
     # Desktop notifications on Linux (S041a), over the session D-Bus; MIT, pure Python,
     # already there through keyring.
-    "jeepney>=0.9; sys_platform == 'linux'",
+    "jeepney>=0.9; sys_platform == 'linux' and platform_system != 'Android'",
     # Dates in the user's language (S094a, ADR-0017); BSD-3-Clause, pure Python, CLDR data.
     "babel>=2.17",
 ]

@@ -437,14 +437,14 @@ wheels = [
 
 [[package]]
 name = "escale-core"
-version = "0.116.0"
+version = "0.116.1"
 source = { editable = "packages/escale-core" }
 dependencies = [
     { name = "babel" },
     { name = "caldav" },
     { name = "icalendar" },
     { name = "jeepney", marker = "sys_platform == 'linux'" },
-    { name = "keyring" },
+    { name = "keyring", marker = "sys_platform != 'android'" },
     { name = "niquests" },
 ]
 
@@ -460,7 +460,7 @@ requires-dist = [
     { name = "caldav", specifier = ">=3.7,<4" },
     { name = "icalendar", specifier = ">=6.1" },
     { name = "jeepney", marker = "sys_platform == 'linux'", specifier = ">=0.9" },
-    { name = "keyring", specifier = ">=25" },
+    { name = "keyring", marker = "sys_platform != 'android'", specifier = ">=25" },
     { name = "niquests", specifier = ">=3.11" },
     { name = "pillow", marker = "extra == 'barcodes'", specifier = ">=11" },
     { name = "zxing-cpp", marker = "extra == 'barcodes'", specifier = ">=3.2" },
@@ -469,7 +469,7 @@ provides-extras = ["barcodes"]
 
 [[package]]
 name = "escale-flet"
-version = "0.116.0"
+version = "0.116.1"
 source = { editable = "packages/escale-flet" }
 dependencies = [
     { name = "aztec-code-generator" },
@@ -509,7 +509,7 @@ provides-extras = ["desktop", "web"]
 
 [[package]]
 name = "escale-workspace"
-version = "0.116.0"
+version = "0.116.1"
 source = { virtual = "." }
 
 [package.dev-dependencies]
