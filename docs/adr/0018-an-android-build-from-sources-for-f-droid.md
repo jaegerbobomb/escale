@@ -29,10 +29,14 @@ charset-normalizer does). qh3 (HTTP/3) is not in the APK.
 ## Decision
 
 1. **The native packages are built from their sources in the F-Droid recipe**, with
-   Flet's own build recipes (mobile-forge, which makes Flet's index) as F-Droid
-   "srclibs": lxml, libxml2, libxslt, Pillow and its libraries, zbar; PyYAML and msgpack
-   in their pure-Python form. Escale's code does not change for it: `caldav`, Pillow and
-   the camera's reader stay.
+   Flet's own build recipes (mobile-forge, which makes Flet's index) and the libraries'
+   sources as F-Droid "srclibs": lxml with libxml2 and libxslt, Pillow with libjpeg,
+   freetype, libwebp and libtiff; PyYAML and msgpack in their pure-Python form.
+   `caldav` and Pillow stay as they are.
+   **The F-Droid build has no camera reader** (maintainer, 2026-12-28): zbar is not
+   built, pyzbar left out (`packaging/fdroid/prepare.sh`), and Escale then offers no
+   "Scan", as on a desktop; the GitHub APK keeps it. It may come back once the rest
+   builds.
 2. **No keyring on a phone** (S099): `keyring` and `jeepney` only where
    `platform_system != "Android"`, imported only on the desktop, so that cryptography and
    cffi need no build at all.

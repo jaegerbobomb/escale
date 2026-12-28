@@ -1,0 +1,100 @@
+# F-Droid's build of Escale, tried before it goes to fdroiddata (S101, ADR-0018): Flet's
+# "Publishing to F-Droid" recipe, its steps as F-Droid would run them, on a GitHub runner.
+name: F-Droid trial
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/fdroid-trial.yml
+      - packaging/fdroid/**
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      ABI: arm64-v8a
+      SRCLIBS: ${{ github.workspace }}/../srclibs
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Debian packages (the recipe's sudo)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv jq build-essential pkg-config zlib1g-dev \
+            libssl-dev libffi-dev libbz2-dev liblzma-dev libsqlite3-dev libzstd-dev uuid-dev \
+            wget zip
+      - name: The NDK the recipe asks for (r28c)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - name: The build tools, flet-cli at the app's Flet version
+        run: |
+          python3 -m venv .tools
+          flet=$(python3 -c "import tomllib; print(next(p['version'] for p in tomllib.load(open('uv.lock','rb'))['package'] if p['name'] == 'flet'))")
+          .tools/bin/pip install --quiet "flet-cli==$flet"
+          .tools/bin/flet --version --json | tee versions.json
+      - name: The source libraries (F-Droid's srclibs)
+        run: |
+          mkdir -p "$SRCLIBS" && cd "$SRCLIBS"
+          git clone --quiet --filter=blob:none https://github.com/flutter/flutter.git flutter
+          git clone --quiet https://github.com/flet-dev/python-build.git python-build
+          git clone --quiet https://github.com/flet-dev/dart-bridge.git dart-bridge
+          git clone --quiet https://github.com/beeware/cpython-android-source-deps.git deps
+          git -C deps checkout --quiet 5521f2c16ee87dd7f9d081421351f675fac2ee45
+          versions="$GITHUB_WORKSPACE/versions.json"
+          git -C flutter checkout --quiet -f "$(jq -r .flutter "$versions")"
+          git -C python-build checkout --quiet -f "$(jq -r .python_build "$versions")"
+          manifest="$SRCLIBS/python-build/manifest.json"
+          git -C dart-bridge checkout --quiet -f "v$(jq -r .dart_bridge_version "$manifest")"
+          python=$(jq -r '.pythons[.default_python_version].full_version' "$manifest")
+          echo "PYTHON=$python" >> "$GITHUB_ENV"
+          echo "MANIFEST=$manifest" >> "$GITHUB_ENV"
+      - name: CPython for Android, from source
+        run: |
+          NDK_HOME="$NDK" DEPS_SRC="$SRCLIBS/deps" \
+            "$SRCLIBS/python-build/android/build-from-source.sh" "$PYTHON" "$ABI"
+      - name: Flet's bridge (dart-bridge), from source
+        run: |
+          NDK_HOME="$NDK" "$SRCLIBS/dart-bridge/android/build.sh" \
+            "$SRCLIBS/python-build/android/install/android/$ABI/python-$PYTHON" "$ABI" \
+            "$SRCLIBS/dart-bridge/dist"
+      - name: Escale without the camera's reader
+        run: packaging/fdroid/prepare.sh
+      - name: flet build, Flet's index off
+        run: |
+          export SERIOUS_PYTHON_BUILD_DIST="$SRCLIBS/python-build/android/dist"
+          export SERIOUS_PYTHON_DART_BRIDGE_DIST="$SRCLIBS/dart-bridge/dist"
+          export SERIOUS_PYTHON_HOST_PYTHON="$SRCLIBS/python-build/android/build/hostpython-$PYTHON/bin/python"
+          export SERIOUS_PYTHON_MOBILE_INDEX_URL=
+          export FLET_PYTHON_BUILD_MANIFEST="$MANIFEST"
+          export MSGPACK_PUREPYTHON=1
+          export PUB_CACHE="$GITHUB_WORKSPACE/.pub-cache"
+          export PATH="$SRCLIBS/flutter/bin:$PATH"
+          export ANDROID_NDK_ROOT="$NDK"
+          flutter config --no-analytics
+          set -o pipefail
+          .tools/bin/flet build apk packaging/android --yes --no-rich-output --verbose \
+            --arch "$ABI" --source-packages msgpack pyyaml \
+            --build-number "$(git rev-list --count HEAD)" --build-version "$(cat VERSION)" \
+            --output build/apk 2>&1 | tee fdroid-build.log
+      - name: What the APK holds
+        if: always()
+        run: |
+          ls build/apk/*.apk && python3 tools/apk_contents.py build/apk/*.apk \
+            --without pyzbar flet-libzbar || true
+          grep -iE "no matching distribution|could not find a version|error:" fdroid-build.log | head -40 || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fdroid-trial
+          path: |
+            fdroid-build.log
+            build/apk/*.apk
+          if-no-files-found: ignore
