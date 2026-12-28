@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.116.0] - 2026-12-28
+
+### Added
+
+- Translations on Weblate (https://hosted.weblate.org/projects/escale): anyone can
+  translate Escale or correct the French in the browser; each change comes back as a
+  pull request (S094d).
+
+### Changed
+
+- Escale reads its translations from the `.po` files, compiled in memory; no `.mo` is
+  kept, and the check refuses a translation that would break a placeholder.
+
 ## [0.115.0] - 2026-12-28
 
 ### Added
@@ -1444,7 +1457,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.115.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.0...HEAD
+[0.116.0]: https://github.com/jaegerbobomb/escale/compare/v0.115.0...v0.116.0
 [0.115.0]: https://github.com/jaegerbobomb/escale/compare/v0.114.0...v0.115.0
 [0.114.0]: https://github.com/jaegerbobomb/escale/compare/v0.113.0...v0.114.0
 [0.113.0]: https://github.com/jaegerbobomb/escale/compare/v0.112.0...v0.113.0

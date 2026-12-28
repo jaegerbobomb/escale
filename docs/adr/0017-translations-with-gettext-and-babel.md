@@ -89,3 +89,14 @@ We translate Escale with **gettext** and format dates with **Babel**:
   hide it inside those handlers. `ngettext`, `pgettext` and `N_` keep their names.
 - 2026-12-27 (S094b): CLDR (Babel 2.19) gives French three plural forms (one, many,
   other); a French catalogue fills the three.
+
+## Amendment — 2026-12-28 (S094d)
+
+Point 2 changes: no `.mo` is committed any more. Escale reads each `.po` and compiles it
+in memory when the language is chosen (Babel's reader and writer, about 40 ms for the
+French catalogue), so that a pull request from Weblate, which changes only a `.po`,
+needs nothing else; a committed `.mo` would have been stale in every such pull request,
+and a bot recompiling it could not sign the maintainer's commits. The test now checks
+the template and that no translation would break Escale: a `.po` that cannot be read,
+or a placeholder its English text does not have. `tools/catalogue.py update` brings the
+`.po` files to the template; Weblate's own add-ons for `.mo` and `msgmerge` stay off.
