@@ -38,3 +38,11 @@ There** opens the way in your maps app.
 A station more than 50 km from home has no card (a one-way trip's arrival in another
 town). While the source is off, the cards offer only **Get There**, and nothing is sent.
 Each way sends the home point and the station's to Transitous, once per trip.
+
+## Between two places of a trip
+
+With **Live trains from Transitous** on, and no home place needed, the timeline also
+shows the way between two places of a trip more than 300 m apart: from the station to
+the hotel (leaving when the train arrives), from the hotel to an event (arriving at its
+start) or to the next train (arriving 10 minutes before it). There is none back to the
+hotel's check-out, nor for a place without its coordinates.

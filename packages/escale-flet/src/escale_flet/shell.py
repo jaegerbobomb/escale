@@ -80,7 +80,7 @@ from escale_core.stays import cancelled, new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore, identity
 from escale_core.ticket_notices import ticket_notices
 from escale_core.tickets import parse_token, ticket_of
-from escale_core.transfers import Transfer, home_ends, transfer
+from escale_core.transfers import Transfer, between_ends, home_ends, transfer
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.transitous import (
     Call,
@@ -2778,14 +2778,16 @@ class Shell:
 
     async def load_transfers(self) -> None:
         """The ways from home to the trip on screen's first train and from its last one
-        home (S043d), asked once per trip and home place: again only after a failure."""
+        home (S043d), and between its places (S043e), asked once per trip and home place:
+        again only after a failure."""
         shown = self._shown()
         home = self.options.home_place() if self.options is not None else None
-        if shown is None or home is None or self.planner is None or shown.kind == "outing":
+        if shown is None or self.planner is None or shown.kind == "outing":
             found: list[Transfer] = []
         else:
-            ends = home_ends(shown.reservations, home)
-            asked = (home, *((e.kind, e.station, e.at) for e in ends))
+            ends = home_ends(shown.reservations, home) if home is not None else []
+            ends += between_ends(shown.reservations)  # S043e
+            asked = (home, *((e.kind, e.station, e.origin, e.at) for e in ends))
             failed = any(t.reason in ("busy", "offline") for t in self._transfers)
             off = any(t.reason == "off" for t in self._transfers) and self._live_on()
             if asked == self._transfers_asked and not failed and not off:
@@ -2798,8 +2800,8 @@ class Shell:
             self._update()
 
     def _transfer_there(self, t: Transfer) -> None:
-        """ "Get There" on a way from or to home (S043d): the station, or home."""
-        point = t.end.station.point if t.end.kind == "from_home" else None
+        """ "Get There" on a way (S043d, S043e): where it goes, home included."""
+        point = t.end.station.point if t.end.kind != "home" else None
         name = t.end.station.name
         if t.end.kind == "home" and self.options is not None:
             home = self.options.home_place()

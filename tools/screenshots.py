@@ -193,6 +193,8 @@ VIEWS: dict[str, str] = {
     # From home to the first train with a home place, Transitous on, then off (S043d).
     "trip-from-home": "/trip-from-home",
     "trip-from-home-off": "/trip-from-home-off",
+    # The ways between the London trip's station, hotel and venues (S043e).
+    "trip-between": "/trip-between",
     "welcome": "/welcome",
     "trip-weather": "/trip-weather",
     "trip-stay": "/trip-stay",

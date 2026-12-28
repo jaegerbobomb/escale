@@ -1,14 +1,18 @@
-"""From home to the first train, and back (S043d), through the journey planner port.
+"""From home to the first train, and back (S043d), and between two places of a trip
+(S043e), through the journey planner port.
 
 A trip's ends are its first train or bus departure and its last arrival, at stations
 with their points. ``transfer`` asks the planner (ADR-0014: gated by the user's source,
 cached, limited) for the town's transport between the home place (S043c) and such a
 station: arriving 10 minutes before the departure, as late as possible; leaving after
-the arrival, as early as possible.
+the arrival, as early as possible. Between two places of a trip (S043e): after an
+arrival, leaving at its time; before a departure, arriving 10 minutes ahead; before a
+check-in or an event, arriving at its time.
 """
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -32,11 +36,13 @@ from escale_core.importer import parse_datetime
 from escale_core.replacement import replaced
 from escale_core.stays import cancelled
 
-Kind = Literal["from_home", "home"]
+Kind = Literal["from_home", "home", "between"]
 MARGIN = timedelta(minutes=10)
 """How long before a departure the way from home arrives at the station."""
 NEAR_KM = 50
 """A station further from home than this is in another town: no way from or to home."""
+APART_KM = 0.3
+"""Two places closer than this are next door: no way between them (S043e)."""
 _ENDS = {
     "TrainReservation": ("departureStation", "arrivalStation"),
     "BusReservation": ("departureBusStop", "arrivalBusStop"),
@@ -50,8 +56,15 @@ class End:
     kind: Kind
     reservation: ExtractedReservation
     station: Place
+    """Where the way goes to, or, for ``home``, comes from."""
     at: datetime
     """``from_home``: when to be at the station by; ``home``: when the train arrives."""
+    origin: Place | None = None
+    """``between`` (S043e): where the way starts."""
+    part: str | None = None
+    """``between``: the element the way leads to is this part of ``reservation``."""
+    arrive_by: bool | None = None
+    """``between``: whether ``at`` is when to arrive by, else when to leave from."""
 
 
 @dataclass(frozen=True)
@@ -120,17 +133,110 @@ def home_ends(
     return [e for e in ends if e.station.point and _km(here, e.station.point) <= NEAR_KM]
 
 
-async def transfer(end: End, home: HomePlace, planner: JourneyPlanner) -> Transfer:
-    """The way between home and ``end``'s station, or why there is none."""
-    here = Place(home.name, (home.lat, home.lon))
-    to_station = end.kind == "from_home"
-    query = Query(
-        here if to_station else end.station,
-        end.station if to_station else here,
-        end.at,
-        frozenset({"local"}),
-        arrive_by=to_station,
-    )
+_TRANSPORT = {
+    "TrainReservation": ("departureStation", "arrivalStation"),
+    "BusReservation": ("departureBusStop", "arrivalBusStop"),
+}
+
+
+def _place(value: object) -> Place | None:
+    place = _m(value)
+    name, point = place.get("name"), coordinates(place)
+    if not isinstance(name, str) or not name.strip() or point is None:
+        return None
+    return Place(name.strip(), point)
+
+
+@dataclass(frozen=True)
+class _Element:
+    """A timeline element, as the way between places sees it (S043e)."""
+
+    r: ExtractedReservation
+    part: str | None
+    starts: datetime
+    into: Place | None
+    """Where the element begins."""
+    out: Place | None
+    """Where it ends."""
+    ends: datetime
+    departure: bool = False
+    arrival: bool = False
+
+
+def _elements(reservations: Sequence[ExtractedReservation]) -> list[_Element]:
+    found: list[_Element] = []
+    for r in reservations:
+        if cancelled(r) or replaced(r):
+            continue
+        trip = _m(r.raw.get("reservationFor"))
+        if r.type in _TRANSPORT:
+            leaves, arrives = _time(r, "departureTime"), _time(r, "arrivalTime")
+            keys = _TRANSPORT[r.type]
+            if leaves is not None:
+                found.append(
+                    _Element(
+                        r,
+                        None,
+                        leaves,
+                        _place(trip.get(keys[0])),
+                        _place(trip.get(keys[1])),
+                        arrives or leaves,
+                        departure=True,
+                        arrival=arrives is not None,
+                    )
+                )
+        elif r.type == "LodgingReservation":
+            hotel = _place(trip)
+            checkin = parse_datetime(r.raw.get("checkinTime"))
+            checkout = parse_datetime(r.raw.get("checkoutTime"))
+            if checkin is not None:
+                found.append(_Element(r, None, checkin, hotel, hotel, checkin))
+            if checkout is not None:
+                found.append(_Element(r, "checkout", checkout, hotel, hotel, checkout))
+        elif r.type in ("EventReservation", "FoodEstablishmentReservation"):
+            venue = _place(trip.get("location")) or _place(trip)
+            start = parse_datetime(trip.get("startDate") or r.raw.get("startTime"))
+            if start is not None:
+                end = parse_datetime(trip.get("endDate")) or start
+                found.append(_Element(r, None, start, venue, venue, end))
+    return sorted(found, key=lambda e: e.starts)
+
+
+def between_ends(reservations: Sequence[ExtractedReservation]) -> list[End]:
+    """The ways between two consecutive elements of a trip in places more than
+    ``APART_KM`` apart, both with their points (S043e); none back to a check-out."""
+    ends: list[End] = []
+    shown = _elements(reservations)
+    for a, b in itertools.pairwise(shown):
+        if b.part == "checkout" or a.out is None or b.into is None:
+            continue
+        if a.out.point is None or b.into.point is None:
+            continue
+        if _km(a.out.point, b.into.point) <= APART_KM:
+            continue
+        if b.departure:
+            at, arrive_by = b.starts - MARGIN, True
+        elif a.arrival:
+            at, arrive_by = a.ends, False
+        else:
+            at, arrive_by = b.starts, True
+        ends.append(End("between", b.r, b.into, at, a.out, b.part, arrive_by))
+    return ends
+
+
+async def transfer(end: End, home: HomePlace | None, planner: JourneyPlanner) -> Transfer:
+    """The way between home and ``end``'s station, or between ``end``'s two places
+    (S043e), or why there is none."""
+    if end.kind == "between" and end.origin is not None:
+        origin, destination = end.origin, end.station
+        arrive_by = bool(end.arrive_by)
+    elif home is not None:
+        here = Place(home.name, (home.lat, home.lon))
+        arrive_by = end.kind == "from_home"
+        origin, destination = (here, end.station) if arrive_by else (end.station, here)
+    else:
+        return Transfer(end)
+    query = Query(origin, destination, end.at, frozenset({"local"}), arrive_by=arrive_by)
     try:
         found = await planner.plan(query)
     except PlannerOff:
@@ -140,7 +246,7 @@ async def transfer(end: End, home: HomePlace, planner: JourneyPlanner) -> Transf
     except PlannerError:
         return Transfer(end, reason="offline")
     usable = [j for j in found if j.rides and not j.cancelled]
-    if to_station:
+    if arrive_by:
         fits = [j for j in usable if j.arrival <= end.at]
         best = max(fits, key=lambda j: (j.departure, -j.duration), default=None)
     else:
