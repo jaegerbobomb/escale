@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 from babel.messages.catalog import Catalog
-from babel.messages.mofile import write_mo
+from babel.messages.pofile import write_po
 
 from escale_core import i18n
 from escale_core.nextcloud import Problem
@@ -24,10 +24,10 @@ def pseudo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     catalog.add("Your train", "[Your train]")
     catalog.add(("{n} pass", "{n} passes"), ("[{n} pass]", "[{n} passes]"))
     out = io.BytesIO()
-    write_mo(out, catalog)
+    write_po(out, catalog)
     folder = tmp_path / "xx" / "LC_MESSAGES"
     folder.mkdir(parents=True)
-    (folder / "escale.mo").write_bytes(out.getvalue())
+    (folder / "escale.po").write_bytes(out.getvalue())
     monkeypatch.setattr(i18n, "LOCALES", tmp_path)
     i18n.use("xx")
     yield

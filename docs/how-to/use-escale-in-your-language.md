@@ -13,7 +13,8 @@ To force a language, for a screenshot or a test, start Escale with
 
 ## Help translate
 
-The French translation is a first draft; corrections are welcome. Translations will be
-made on Weblate (S094d); until then, a pull request on
-`packages/escale-core/src/escale_core/locale/fr/LC_MESSAGES/escale.po` is the way, see
-[Mark texts for translation](mark-texts-for-translation.md).
+Escale is translated on [Weblate](https://hosted.weblate.org/projects/escale): sign in, pick a language (or ask for a new
+one), and translate in the browser. Each change comes back to this repository as a pull
+request, checked like any other: a placeholder such as `{name}` must stay as it is in
+the English text, or the check refuses it. The French translation is a first draft;
+corrections are welcome there too.

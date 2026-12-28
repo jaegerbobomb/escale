@@ -31,10 +31,14 @@ pgettext("a stay's room", "Room")
 
 ```sh
 uv run python tools/catalogue.py extract   # escale_core/locale/escale.pot
-uv run python tools/catalogue.py compile   # the .mo of each language
+uv run python tools/catalogue.py update    # each language's .po, brought to the template
 ```
 
-`tests/test_catalogue.py` fails when the template or a `.mo` is out of date.
+`tests/test_catalogue.py` fails when the template is out of date, or when a translation
+would break Escale (a `.po` that cannot be read, a placeholder the English text does not
+have). Escale reads the `.po` files themselves, compiled in memory when the language is
+chosen: no `.mo` is kept, so a translation made on Weblate needs nothing else. Weblate
+picks up a new text once `update` has written it into the `.po` files.
 
 ## See what is left in English
 

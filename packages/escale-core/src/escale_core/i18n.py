@@ -19,18 +19,23 @@ what Escale showed before; English and French read the same either way.
 from __future__ import annotations
 
 import gettext
+import io
 from collections.abc import Iterable
 from datetime import date, datetime
 from pathlib import Path
 
 from babel import Locale, UnknownLocaleError
 from babel.dates import format_skeleton
+from babel.messages.mofile import write_mo
+from babel.messages.pofile import read_po
 
 LANGUAGE = "en_GB"
 """The language dates are written in, until S094c reads the system's."""
 DOMAIN = "escale"
 LOCALES = Path(__file__).parent / "locale"
-"""``<language>/LC_MESSAGES/escale.mo``, and the template ``escale.pot``."""
+"""``<language>/LC_MESSAGES/escale.po``, and the template ``escale.pot``. The ``.po`` is
+read as it is, compiled in memory (S094d): a translation made on Weblate needs nothing
+more than its ``.po``."""
 _catalogue: gettext.NullTranslations = gettext.NullTranslations()
 
 
@@ -41,7 +46,7 @@ def use(language: str | None) -> None:
     if language is None or language.split("_")[0] == "en":
         _catalogue, LANGUAGE = gettext.NullTranslations(), "en_GB"
         return
-    _catalogue = gettext.translation(DOMAIN, LOCALES, [language], fallback=True)
+    _catalogue = _read(language) or _read(language.split("_")[0]) or gettext.NullTranslations()
     try:  # dates in that language when CLDR knows it, else as in English
         Locale.parse(language)
         LANGUAGE = language
@@ -49,9 +54,22 @@ def use(language: str | None) -> None:
         LANGUAGE = "en_GB"
 
 
+def _read(language: str) -> gettext.GNUTranslations | None:
+    """``language``'s catalogue, its ``.po`` compiled in memory; ``None`` without one."""
+    po = LOCALES / language / "LC_MESSAGES" / f"{DOMAIN}.po"
+    if not po.is_file():
+        return None
+    with po.open("rb") as f:
+        catalog = read_po(f, locale=language)
+    compiled = io.BytesIO()
+    write_mo(compiled, catalog)
+    compiled.seek(0)
+    return gettext.GNUTranslations(compiled)
+
+
 def languages() -> list[str]:
     """The languages Escale has a catalogue for, English first (it needs none)."""
-    found = sorted(p.parent.parent.name for p in LOCALES.glob("*/LC_MESSAGES/escale.mo"))
+    found = sorted(p.parent.parent.name for p in LOCALES.glob(f"*/LC_MESSAGES/{DOMAIN}.po"))
     return ["en", *found]
 
 
