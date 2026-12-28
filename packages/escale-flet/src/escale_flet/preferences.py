@@ -18,6 +18,7 @@ import flet as ft
 
 from escale_core.account import Account
 from escale_core.countries import countries, country_name, device_country
+from escale_core.home_place import AddressFinder, FinderOff, FinderUnreachable, HomePlace
 from escale_core.i18n import N_, tr
 from escale_core.settings import (
     DEPARTURE_REMINDERS,
@@ -26,11 +27,14 @@ from escale_core.settings import (
     NetworkSources,
     SettingsFile,
 )
-from escale_core.sources import SOURCES
+from escale_core.sources import SOURCES, TRANSIT_LIVE
 from escale_core.watched import WatchedFolder
 from escale_flet.stay_view import facts, primary
 from escale_flet.theme import clear_of_system_bars
 from escale_flet.timeline import day_label
+
+_TRANSIT_TITLE = next(s.title for s in SOURCES if s.key == TRANSIT_LIVE)
+"""The switch the home place needs (S043c)."""
 
 WIDTH = 560
 _FIELDS = (
@@ -162,8 +166,13 @@ class Preferences:
         source_notes: Callable[[], Mapping[str, str]] | None = None,
         on_departure_reminders: Callable[[], Awaitable[object]] | None = None,
         launch: Callable[[str], Awaitable[None]] | None = None,
+        addresses: AddressFinder | None = None,
     ) -> None:
         self.account = account
+        self.addresses = addresses
+        """Finds the home place by its address (S043c); no Home place row without it."""
+        self.home_answers: list[HomePlace] = []
+        self.home_problem: str | None = None
         self.launch = launch
         """Opens a web page: the help to read tickets with Nextcloud (S096)."""
         self.on_departure_reminders = on_departure_reminders
@@ -353,10 +362,133 @@ class Preferences:
             "The first border of a trip that starts abroad, and the plugs your chargers "
             "need, are told from here."
         )
-        boxed = facts([ft.Container(ft.Row([menu]), padding=12)])
+        rows: list[ft.Control] = [ft.Container(ft.Row([menu]), padding=12)]
+        if self.addresses is not None:
+            rows.append(self._home_place(options))
+        boxed = facts(rows)
         group = _group(tr("Home"), boxed, note)
         group.key = ft.ScrollKey("home")  # type: ignore[call-arg]  # stubs disagree
         return [group]
+
+    def _home_place(self, options: SettingsFile) -> ft.Control:
+        """The home place (S043c): what is set and "Remove"; else an address to search,
+        with Transitous's answers to pick from; or why it cannot be searched."""
+        kept = options.home_place()
+        title = ft.Text(tr("Home place"), size=14)
+        if kept is not None:
+
+            def remove(_: Any) -> None:
+                options.save_home_place(None)
+                self.render()
+
+            content: ft.Control = ft.Row(
+                [
+                    ft.Icon(ft.Icons.HOME_OUTLINED, size=20, color=ft.Colors.ON_SURFACE_VARIANT),
+                    ft.Column(
+                        [title, ft.Text(kept.name, size=12.5, color=ft.Colors.ON_SURFACE_VARIANT)],
+                        spacing=2,
+                        tight=True,
+                        expand=True,
+                    ),
+                    ft.TextButton(tr("Remove"), on_click=remove, data={"home_place_remove": True}),
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            )
+        elif self.sources is not None and not self.sources.enabled(TRANSIT_LIVE):
+            content = ft.Column(
+                [
+                    title,
+                    ft.Text(
+                        tr(
+                            "Found with Transitous: turn on “{source}” under Online services "
+                            "to search for an address."
+                        ).format(source=tr(_TRANSIT_TITLE)),
+                        size=12.5,
+                        color=ft.Colors.ON_SURFACE_VARIANT,
+                    ),
+                ],
+                spacing=2,
+                tight=True,
+            )
+        else:
+            content = self._home_search(options, title)
+        return ft.Container(
+            content,
+            padding=ft.Padding.symmetric(horizontal=16, vertical=10),
+            data={"home_place": True},
+        )
+
+    def _home_search(self, options: SettingsFile, title: ft.Text) -> ft.Control:
+        finder = self.addresses
+        field = ft.TextField(
+            value=self.draft.get("home_place", ""),
+            hint_text=tr("An address, e.g. 10 rue de Rivoli, Paris"),
+            border=ft.NoInputBorder(),
+            dense=True,
+            expand=True,
+            data={"home_place_field": True},
+        )
+
+        async def search(_: Any) -> None:
+            text = (field.value or "").strip()
+            self.draft["home_place"] = text
+            if not text or finder is None:
+                return
+            try:
+                self.home_answers = await finder.find(text)
+                self.home_problem = None if self.home_answers else tr("No address found.")
+            except FinderOff:
+                self.home_answers, self.home_problem = [], None
+            except FinderUnreachable:
+                self.home_answers = []
+                self.home_problem = tr("Transitous does not answer; try again later.")
+            self.render()
+
+        def picker(place: HomePlace) -> Callable[[Any], None]:
+            def pick(_: Any) -> None:
+                options.save_home_place(place)
+                self.home_answers, self.home_problem = [], None
+                self.draft.pop("home_place", None)
+                self.render()
+
+            return pick
+
+        field.on_submit = search
+        controls: list[ft.Control] = [
+            title,
+            ft.Row(
+                [
+                    field,
+                    ft.IconButton(
+                        ft.Icons.SEARCH,
+                        tooltip=tr("Search"),
+                        on_click=search,
+                        data={"home_search": True},
+                    ),
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+        ]
+        controls += [
+            ft.Container(
+                ft.Row(
+                    [
+                        ft.Icon(
+                            ft.Icons.PLACE_OUTLINED, size=18, color=ft.Colors.ON_SURFACE_VARIANT
+                        ),
+                        ft.Text(place.name, size=14, expand=True),
+                    ]
+                ),
+                padding=ft.Padding.symmetric(vertical=8),
+                on_click=picker(place),
+                ink=True,
+                data={"home_answer": n},
+            )
+            for n, place in enumerate(self.home_answers)
+        ]
+        if self.home_problem:
+            controls.append(ft.Text(self.home_problem, size=12.5, color=ft.Colors.ERROR))
+        return ft.Column(controls, spacing=2, tight=True)
 
     # --- reminders (S065) ---
 

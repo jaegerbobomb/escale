@@ -65,7 +65,8 @@ SOURCES: tuple[Source, ...] = (
         N_(
             "Shows delays, platforms and cancellations of your trains and buses. Sends their "
             "stations' coordinates or names and their times to Transitous "
-            "(api.transitous.org). Data from Transitous's sources (transitous.org/sources), "
+            "(api.transitous.org), and the address you search for as your home place. Data "
+            "from Transitous's sources (transitous.org/sources), "
             "\u00a9 OpenStreetMap contributors."
         ),
         ("api.transitous.org",),

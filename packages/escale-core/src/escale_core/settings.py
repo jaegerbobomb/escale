@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from escale_core.home_place import HomePlace
 from escale_core.watched import WatchedFolder, default_folder
 
 _ACCOUNT = "nextcloud"
@@ -21,6 +22,7 @@ _WATCHED = "watched_folder"
 _IGNORED = "ignored_warnings"
 _HOME = "home_country"
 _REAL = "real_times"
+_HOME_PLACE = "home_place"
 REMINDERS = "calendar_reminders"
 DEPARTURE_REMINDERS = "departure_reminders"
 """Reminders planned on the phone before each departure (S041d); on by default."""
@@ -125,6 +127,19 @@ class SettingsFile:
     def save_home_country(self, code: str) -> None:
         data = self._read()
         data[_HOME] = code
+        self._write(data)
+
+    def home_place(self) -> HomePlace | None:
+        """Where the user lives (S043c); ``None`` until set. On this device only."""
+        return HomePlace.from_json(self._read().get(_HOME_PLACE))
+
+    def save_home_place(self, place: HomePlace | None) -> None:
+        """Keep ``place``; ``None`` removes it."""
+        data = self._read()
+        if place is None:
+            data.pop(_HOME_PLACE, None)
+        else:
+            data[_HOME_PLACE] = place.to_json()
         self._write(data)
 
     def real_times(self) -> dict[str, Any]:

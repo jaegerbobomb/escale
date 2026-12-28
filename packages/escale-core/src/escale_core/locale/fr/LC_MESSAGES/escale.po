@@ -335,14 +335,15 @@ msgstr "Trains en direct de Transitous"
 
 msgid ""
 "Shows delays, platforms and cancellations of your trains and buses. Sends their "
-"stations' coordinates or names and their times to Transitous (api.transitous.org). "
-"Data from Transitous's sources (transitous.org/sources), © OpenStreetMap "
-"contributors."
+"stations' coordinates or names and their times to Transitous (api.transitous.org), "
+"and the address you search for as your home place. Data from Transitous's sources "
+"(transitous.org/sources), © OpenStreetMap contributors."
 msgstr ""
 "Affiche les retards, les voies et les suppressions de vos trains et bus. Envoie les "
 "coordonnées ou les noms de leurs gares et leurs horaires à Transitous "
-"(api.transitous.org). Données des sources de Transitous (transitous.org/sources), © "
-"les contributeurs d'OpenStreetMap."
+"(api.transitous.org), ainsi que l'adresse que vous cherchez comme domicile. Données "
+"des sources de Transitous (transitous.org/sources), © les contributeurs "
+"d'OpenStreetMap."
 
 msgid "Google Maps links"
 msgstr "Liens Google Maps"
@@ -1133,6 +1134,26 @@ msgstr ""
 
 msgid "Home"
 msgstr "Domicile"
+
+msgid "Home place"
+msgstr "Adresse du domicile"
+
+#, python-brace-format
+msgid ""
+"Found with Transitous: turn on “{source}” under Online services to search for an "
+"address."
+msgstr ""
+"Trouvée avec Transitous : activez « {source} » dans Services en ligne pour chercher "
+"une adresse."
+
+msgid "An address, e.g. 10 rue de Rivoli, Paris"
+msgstr "Une adresse, par ex. 10 rue de Rivoli, Paris"
+
+msgid "No address found."
+msgstr "Aucune adresse trouvée."
+
+msgid "Transitous does not answer; try again later."
+msgstr "Transitous ne répond pas ; réessayez plus tard."
 
 msgid "Reminders in the calendar"
 msgstr "Rappels dans l'agenda"
