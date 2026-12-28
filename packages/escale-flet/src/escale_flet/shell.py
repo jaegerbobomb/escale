@@ -1464,6 +1464,7 @@ class Shell:
             self.plan_reminders if self.reminders is not None and self._phone() else None,
             self.launch,
             self.addresses,
+            self._phone(),
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:

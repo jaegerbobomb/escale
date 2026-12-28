@@ -174,3 +174,17 @@ def test_a_home_chosen_in_preferences_shows_once_they_close(tmp_path: Path) -> N
     world.settings.save_home_country("FR")
     world.shell._on_close_preferences(None)
     assert len(world.borders()) == 1
+
+
+def test_on_a_phone_the_home_country_menu_opens_no_keyboard(tmp_path: Path) -> None:
+    """Tried on a phone (2026-12-28): an editable menu opened the keyboard, the window
+    shrank, and Flutter closed the menu at once; on a phone it is a plain list."""
+    settings = SettingsFile(tmp_path / "settings.json")
+    account = Account(settings, MemoryPasswords(), lambda *_: FakeNextcloud([]))
+    for platform, typed in ((ft.PagePlatform.ANDROID, False), (ft.PagePlatform.LINUX, True)):
+        page = FakePage(width=400, platform=platform)
+        shell = Shell(store=InMemoryReservationStore(), account=account, options=settings)
+        shell.mount(cast(ft.Page, page))
+        asyncio.run(shell.open_preferences())
+        menu = tagged(page.dialog, "home_country")
+        assert (menu.editable, menu.enable_filter) == (typed, typed), platform
