@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.113.0] - 2026-12-28
+
+### Added
+
+- From home to the first train, and back: with a home place, a trip starts with a
+  "From home" card (when to leave, how long, the metro, tram or bus lines) and ends with
+  a "Home" card, found with Transitous while its source is on; "Get There" opens the way
+  in your maps app (S043d).
+
+### Changed
+
+- S043b (transfer cards) split into S043d, done, and S043e (between two places of a
+  trip), to come.
+
 ## [0.112.0] - 2026-12-27
 
 ### Added
@@ -1413,7 +1427,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.112.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.113.0...HEAD
+[0.113.0]: https://github.com/jaegerbobomb/escale/compare/v0.112.0...v0.113.0
 [0.112.0]: https://github.com/jaegerbobomb/escale/compare/v0.111.0...v0.112.0
 [0.111.0]: https://github.com/jaegerbobomb/escale/compare/v0.110.0...v0.111.0
 [0.110.0]: https://github.com/jaegerbobomb/escale/compare/v0.109.3...v0.110.0

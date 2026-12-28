@@ -31,7 +31,7 @@ from escale_core.importer import parse_datetime
 from escale_core.sources import user_agent
 from escale_core.transitous import API, Fetch, _get
 
-_MODES: dict[Mode, str] = {"train": "RAIL", "bus": "BUS,COACH"}
+_MODES: dict[Mode, str] = {"train": "RAIL", "bus": "BUS,COACH", "local": "TRANSIT"}
 """Our modes -> MOTIS's transit modes (``RAIL`` holds every kind of train)."""
 _RIDES: dict[str, Mode] = {
     "RAIL": "train",
@@ -45,7 +45,9 @@ _RIDES: dict[str, Mode] = {
     "COACH": "bus",
 }
 _STREET = {"WALK", "BIKE", "CAR", "RENTAL", "CAR_PARKING", "FLEX", "ODM"}
-"""Legs that are no ride: walks and the like."""
+"""Legs that are no ride: walks and the like; kept as walks for the town's transport."""
+_KINDS = {"SUBWAY": "metro", "TRAM": "tram", "BUS": "bus", "COACH": "bus", "FERRY": "ferry"}
+"""MOTIS's modes -> a ride's kind, for the town's transport (S043d); a train else."""
 JOURNEYS = 6
 """How many journeys MOTIS is asked for at least."""
 
@@ -65,10 +67,21 @@ def _stop(place: Mapping[str, Any], at: object) -> Stop:
     return Stop(str(place.get("name") or ""), moment)
 
 
-def _ride(leg: Mapping[str, Any]) -> Ride | None:
+def _ride(leg: Mapping[str, Any], local: bool = False) -> Ride | None:
+    """A leg as a ride; with ``local`` (S043d), a walk as a ride too, and the town's
+    lines named with their kind."""
     mode = leg.get("mode")
-    if not isinstance(mode, str) or mode in _STREET:
+    if not isinstance(mode, str):
         return None
+    if mode in _STREET:
+        if not local or mode != "WALK":
+            return None
+        return Ride(
+            mode="walk",
+            name="",
+            origin=_stop(_m(leg.get("from")), leg.get("startTime")),
+            destination=_stop(_m(leg.get("to")), leg.get("endTime")),
+        )
     name = next(
         (
             v
@@ -78,21 +91,27 @@ def _ride(leg: Mapping[str, Any]) -> Ride | None:
         mode.replace("_", " ").title(),
     )
     return Ride(
-        mode=_RIDES.get(mode, "other"),
+        mode="local" if local else _RIDES.get(mode, "other"),
         name=name.strip(),
+        kind=_KINDS.get(mode, "train") if local else "",
         origin=_stop(_m(leg.get("from")), leg.get("startTime")),
         destination=_stop(_m(leg.get("to")), leg.get("endTime")),
         cancelled=bool(leg.get("cancelled")),
     )
 
 
-def _journeys(found: Any) -> list[Journey]:
+def _journeys(found: Any, local: bool = False) -> list[Journey]:
+    """The answer's journeys; with ``local``, the walk all the way too (``direct``)."""
     itineraries = _m(found).get("itineraries")
     if not isinstance(itineraries, list):
         raise ValueError("no itineraries in the answer")
+    direct = _m(found).get("direct")
+    if local and isinstance(direct, list):
+        itineraries = [*itineraries, *direct]
     journeys: list[Journey] = []
     for itinerary in itineraries:
-        rides = [r for leg in _m(itinerary).get("legs") or () if (r := _ride(_m(leg)))]
+        legs = _m(itinerary).get("legs") or ()
+        rides = [r for leg in legs if (r := _ride(_m(leg), local))]
         if rides:
             journeys.append(Journey(tuple(rides)))
     return journeys
@@ -122,16 +141,19 @@ class TransitousPlanner:
         return f"{point[0]:.4f},{point[1]:.4f}"
 
     async def plan(self, query: Query) -> list[Journey]:
+        local = "local" in query.modes
         try:
-            found = await self._ask(
-                "plan",
-                fromPlace=await self._point(query.origin),
-                toPlace=await self._point(query.destination),
-                time=_utc(query.after),
-                transitModes=",".join(_MODES[m] for m in sorted(query.modes)),
-                numItineraries=str(JOURNEYS),
-            )
-            return _journeys(found)
+            asked = {
+                "fromPlace": await self._point(query.origin),
+                "toPlace": await self._point(query.destination),
+                "time": _utc(query.after),
+                "transitModes": ",".join(_MODES[m] for m in sorted(query.modes)),
+                "numItineraries": str(JOURNEYS),
+            }
+            if query.arrive_by:  # S043d: arriving by that time
+                asked["arriveBy"] = "true"
+            found = await self._ask("plan", **asked)
+            return _journeys(found, local)
         except OSError as error:
             if "429" in str(error):
                 raise PlannerBusy from error

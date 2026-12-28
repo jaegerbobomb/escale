@@ -25,6 +25,7 @@ from escale_core.pass_changes import PassChange
 from escale_core.replacement import replaced
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
+from escale_core.transfers import Transfer
 from escale_core.transitous import Live
 from escale_core.transitous import Stop as LiveStop
 from escale_core.travellers import same_people
@@ -830,6 +831,83 @@ def _border_card(crossing: BorderCrossing) -> ft.Control:
     )
 
 
+_KINDS = {
+    "metro": N_("Metro"),
+    "tram": N_("Tram"),
+    "bus": N_("Bus"),
+    "ferry": N_("Ferry"),
+    "train": N_("Train"),
+}
+"""A town line's kind, said before its name: "Metro 1" (S043d)."""
+OnTransfer = Callable[[Transfer], Any]
+
+
+def _lines(t: Transfer) -> str:
+    """ "Walk 4 min · Metro 1 · Walk 2 min"."""
+    said: list[str] = []
+    for ride in t.journey.rides if t.journey is not None else ():
+        if ride.mode == "walk":
+            minutes = round((ride.destination.at - ride.origin.at).total_seconds() / 60)
+            said.append(tr("Walk {minutes} min").format(minutes=max(minutes, 1)))
+        else:
+            kind = tr(_KINDS.get(ride.kind, N_("Train")))
+            said.append(f"{kind} {ride.name}" if len(ride.name) <= 4 else ride.name)
+    return " · ".join(said)
+
+
+def _transfer_card(t: Transfer, on_get_there: OnTransfer | None) -> ft.Control:
+    """The way from home to the trip's first station, or from its last one home (S043d):
+    when to leave, how long, the lines; else why not; "Get There" in either case."""
+    kind = t.end.kind
+    title = tr("From home") if kind == "from_home" else tr("Home")
+    lines: list[ft.Control] = [
+        ft.Row(
+            [
+                ft.Icon(ft.Icons.HOME_OUTLINED, size=18, color=ft.Colors.SECONDARY),
+                ft.Text(title, size=14, weight=ft.FontWeight.W_700, expand=True),
+            ],
+            spacing=9,
+        )
+    ]
+    j = t.journey
+    if j is not None:
+        leave = j.departure.astimezone(t.end.at.tzinfo)
+        lines.append(
+            ft.Text(
+                tr("Leave at {time} · {length}").format(
+                    time=f"{leave:%H:%M}", length=duration(j.duration)
+                ),
+                size=14,
+            )
+        )
+        lines.append(_dim(_lines(t), 13))
+    elif t.reason in ("busy", "offline"):
+        lines.append(_dim(tr("Transitous does not answer; try again later."), 13))
+    elif t.reason is None:
+        lines.append(_dim(tr("Transitous found no way."), 13))
+    if on_get_there is not None:
+        lines.append(
+            ft.Row(
+                [
+                    ft.TextButton(
+                        tr("Get There"),
+                        icon=ft.Icons.DIRECTIONS_OUTLINED,
+                        on_click=lambda _: on_get_there(t),
+                        data={"get_there": kind},
+                    )
+                ]
+            )
+        )
+    return ft.Container(
+        ft.Column(lines, spacing=4, tight=True),
+        bgcolor=ft.Colors.SURFACE_CONTAINER,
+        border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT),
+        border_radius=LIST_RADIUS,
+        padding=ft.Padding.only(left=16, right=8, top=12, bottom=4),
+        data={"transfer": kind},
+    )
+
+
 def _due(r: ExtractedReservation, part: str | None) -> tuple[datetime, datetime] | None:
     """When an element is something to do: a stay split in two is due at its check-in
     only, its check-out being an element of its own (S072)."""
@@ -948,11 +1026,14 @@ def trip_view(
     on_connections: OnTicket | None = None,
     warning: Callable[[ExtractedReservation], str | None] | None = None,
     home: Country | None = None,
+    transfers: Sequence[Transfer] = (),
+    on_get_there: OnTransfer | None = None,
 ) -> ft.Column:
     """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051);
     ``live``: Transitous's live data by segment (S040b); ``changed``: what a newer pass
     of a booking moved, not seen yet (S045b); ``on_connections``: look for another
-    connection for a cancelled train or bus (S042a)."""
+    connection for a cancelled train or bus (S042a); ``transfers``: the ways from and to
+    home (S043d), with ``on_get_there`` for each."""
     shown = elements(trip)
     upcoming = next(
         (
@@ -967,6 +1048,8 @@ def trip_view(
     )
     blocks: list[ft.Control] = [_header(trip, trailing)]
     pending: list[ft.Control] = []
+    # S043d: the way from home before the first train, the way home after the last
+    blocks += [_transfer_card(t, on_get_there) for t in transfers if t.end.kind == "from_home"]
 
     def flush() -> None:
         if pending:
@@ -1017,5 +1100,6 @@ def trip_view(
         previous = r
     flush()
     blocks += [marker for _, _, marker in markers]  # after the last card
+    blocks += [_transfer_card(t, on_get_there) for t in transfers if t.end.kind == "home"]
     # A Column, not a ListView: scroll_to(scroll_key=...) only works when every item is built.
     return ft.Column(blocks, spacing=12, scroll=ft.ScrollMode.AUTO, expand=True)

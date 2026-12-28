@@ -3,8 +3,7 @@ id: S043b
 title: "Transfer cards between places"
 epic: live
 depends_on: [S042a, S043a, S043c]
-status: todo
-estimate: M
+status: split
 bdd: true
 updated: "2026-12-27"
 adr: [14]
@@ -44,3 +43,7 @@ adr: [14]
 - 2026-12-27: the home place moved to S043c (proposed), so that this story is the
   transfer cards only; to validate with S043c.
 - 2026-12-27: the narrower scope validated with S043c by the maintainer.
+- 2026-12-28 (split): past ~300 lines of code (a query by points and arrival time, walks
+  and local lines in the domain, an asynchronous card in the timeline, at both ends and
+  between places). Split into S043d (from home to the first train, and back) and S043e
+  (between two places of a trip), validated by the maintainer.

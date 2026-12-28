@@ -80,6 +80,7 @@ from escale_core.stays import cancelled, new_stay
 from escale_core.store import InMemoryReservationStore, ReservationStore, identity
 from escale_core.ticket_notices import ticket_notices
 from escale_core.tickets import parse_token, ticket_of
+from escale_core.transfers import Transfer, home_ends, transfer
 from escale_core.transit_edit import new_boat, new_bus, new_train
 from escale_core.transitous import (
     Call,
@@ -660,6 +661,9 @@ class Shell:
         """What newer passes moved, until the booking's detail is opened (S045b)."""
         self.planner = planner
         self.addresses = addresses
+        self._transfers: list[Transfer] = []
+        """The ways from and to home of the trip on screen (S043d)."""
+        self._transfers_asked: tuple[object, ...] | None = None
         """Finds the home place by its address (S043c), in Preferences."""
         self.departures = departures
         """The next departures from a station (S086), within the planner's budget."""
@@ -2216,6 +2220,7 @@ class Shell:
         self._update()
         await self.load_weather()
         await self.load_live()
+        await self.load_transfers()
         await self.plan_reminders()
         if self._opening is not None:  # a tap launched Escale before its trips were read
             key, self._opening = self._opening, None
@@ -2771,6 +2776,47 @@ class Shell:
         )
         return tr("Arrived {at} · {late}").format(at=f"{at:%H:%M}", late=late)
 
+    async def load_transfers(self) -> None:
+        """The ways from home to the trip on screen's first train and from its last one
+        home (S043d), asked once per trip and home place: again only after a failure."""
+        shown = self._shown()
+        home = self.options.home_place() if self.options is not None else None
+        if shown is None or home is None or self.planner is None or shown.kind == "outing":
+            found: list[Transfer] = []
+        else:
+            ends = home_ends(shown.reservations, home)
+            asked = (home, *((e.kind, e.station, e.at) for e in ends))
+            failed = any(t.reason in ("busy", "offline") for t in self._transfers)
+            off = any(t.reason == "off" for t in self._transfers) and self._live_on()
+            if asked == self._transfers_asked and not failed and not off:
+                return
+            self._transfers_asked = asked
+            found = [await transfer(e, home, self.planner) for e in ends]
+        if found != self._transfers:
+            self._transfers = found
+            self._apply()
+            self._update()
+
+    def _transfer_there(self, t: Transfer) -> None:
+        """ "Get There" on a way from or to home (S043d): the station, or home."""
+        point = t.end.station.point if t.end.kind == "from_home" else None
+        name = t.end.station.name
+        if t.end.kind == "home" and self.options is not None:
+            home = self.options.home_place()
+            point, name = ((home.lat, home.lon), home.name) if home else (None, name)
+        if point is None or self._page is None:
+            return
+        place = {"name": name, "geo": {"latitude": point[0], "longitude": point[1]}}
+        links = directions(place)
+        if links is None:
+            return
+
+        async def go() -> None:
+            phone = self._phone() and await self.can_launch(links.geo)
+            await self.launch(links.geo if phone else links.web)
+
+        self._page.run_task(go)
+
     async def load_live(self) -> None:
         """The live data of the trip on screen's trains and buses (S038); nothing is
         asked while the source is off."""
@@ -2857,6 +2903,8 @@ class Shell:
         self._update()
         if self.weather is not None and self._page is not None:
             self._page.run_task(self.load_weather)
+        if self._page is not None:
+            self._page.run_task(self.load_transfers)
 
     def open_undated(self, _: Any = None) -> None:
         """The bookings without a date (S080)."""
@@ -3579,6 +3627,8 @@ class Shell:
                 self.find_connections if self.planner is not None else None,
                 self._warning(shown),
                 home=self.home(),
+                transfers=[t for t in self._transfers if t.end.reservation in shown.reservations],
+                on_get_there=self._transfer_there,
             )
             content: ft.Control = self._timeline
             if self.layout == Layout.WIDE:

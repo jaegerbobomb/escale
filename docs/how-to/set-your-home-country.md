@@ -26,3 +26,15 @@ home to your first train (coming with the transfer cards, S043b).
 **Remove** forgets it. The address stays on this device: it is not written to your
 calendar nor sent to your Nextcloud. Searching sends what you typed to Transitous
 (api.transitous.org), once per search.
+
+## When to leave home
+
+With a home place and **Live trains from Transitous** on, a trip's timeline starts with
+a **From home** card before its first train or bus: when to leave, how long it takes and
+the lines (walk, metro, tram, bus), to be at the station 10 minutes before the
+departure. It ends with a **Home** card after the last train: the way back. **Get
+There** opens the way in your maps app.
+
+A station more than 50 km from home has no card (a one-way trip's arrival in another
+town). While the source is off, the cards offer only **Get There**, and nothing is sent.
+Each way sends the home point and the station's to Transitous, once per trip.
