@@ -12,6 +12,7 @@ The build is tried in CI (`.github/workflows/fdroid-trial.yml`), step by step:
    Flet's index off. Native packages without a build on PyPI (lxml, Pillow) are
    expected to fail there.
 2. lxml and Pillow, with their libraries, built from their release archives with Flet's
-   mobile-forge recipes, against the Python built in step 1.
+   mobile-forge recipes, against the Python built in step 1, Flet's index taken out of
+   mobile-forge too; `flet build` finds them through `PIP_FIND_LINKS`.
 3. The same from git repositories (F-Droid's srclibs), as F-Droid requires.
 4. The recipe for fdroiddata, checked with `fdroid lint`.

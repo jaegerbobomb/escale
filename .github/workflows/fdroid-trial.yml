@@ -65,6 +65,27 @@ jobs:
           NDK_HOME="$NDK" "$SRCLIBS/dart-bridge/android/build.sh" \
             "$SRCLIBS/python-build/android/install/android/$ABI/python-$PYTHON" "$ABI" \
             "$SRCLIBS/dart-bridge/dist"
+      - name: mobile-forge, Flet's recipes for native packages
+        # Step 2: built here from the libraries' release archives; step 3 gives them
+        # from git repositories, as F-Droid requires. Nothing comes from Flet's index:
+        # the host requirements are only what this build makes.
+        run: |
+          git clone --quiet https://github.com/flet-dev/mobile-forge.git "$SRCLIBS/mobile-forge"
+          git -C "$SRCLIBS/mobile-forge" checkout --quiet 771eb5833d340d13b437b9df1cfcf742fd1c507b
+          sed -i '/"--extra-index-url", "https:\/\/pypi.flet.dev"/d' "$SRCLIBS/mobile-forge/src/forge/cross.py"
+          ! grep -n "pypi.flet.dev" "$SRCLIBS/mobile-forge/src/forge/cross.py"
+      - name: lxml and Pillow with their libraries, from source
+        shell: bash
+        run: |
+          cd "$SRCLIBS/mobile-forge"
+          export MOBILE_FORGE_ANDROID_SUPPORT_PATH="$SRCLIBS/python-build/android"
+          export ANDROID_ABIS="$ABI" NDK_HOME="$NDK"
+          source ./setup.sh "${PYTHON%.*}" android
+          for package in flet-libxml2 flet-libxslt lxml flet-libjpeg flet-libfreetype \
+              flet-libwebp flet-libtiff pillow; do
+            forge "android:$ABI" "$package" || { ls errors; tail -80 errors/* ; exit 1; }
+          done
+          ls -l dist
       - name: Escale without the camera's reader
         run: packaging/fdroid/prepare.sh
       - name: flet build, Flet's index off
@@ -75,6 +96,7 @@ jobs:
           export SERIOUS_PYTHON_MOBILE_INDEX_URL=
           export FLET_PYTHON_BUILD_MANIFEST="$MANIFEST"
           export MSGPACK_PUREPYTHON=1
+          export PIP_FIND_LINKS="$SRCLIBS/mobile-forge/dist"  # lxml, Pillow (step 2)
           export PUB_CACHE="$GITHUB_WORKSPACE/.pub-cache"
           export PATH="$SRCLIBS/flutter/bin:$PATH"
           export ANDROID_NDK_ROOT="$NDK"
