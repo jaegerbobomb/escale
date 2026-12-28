@@ -190,6 +190,9 @@ VIEWS: dict[str, str] = {
     "undated-list": "/undated-list",
     "undated-detail": "/undated-detail",
     "trip-border": "/trip-border",
+    # From home to the first train with a home place, Transitous on, then off (S043d).
+    "trip-from-home": "/trip-from-home",
+    "trip-from-home-off": "/trip-from-home-off",
     "welcome": "/welcome",
     "trip-weather": "/trip-weather",
     "trip-stay": "/trip-stay",

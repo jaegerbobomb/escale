@@ -25,7 +25,8 @@ from escale_core.extraction import ExtractedReservation
 from escale_core.geo import coordinates
 from escale_core.importer import parse_datetime
 
-Mode = Literal["train", "bus"]
+Mode = Literal["train", "bus", "local"]
+"""``local``: the town's transport, metro, tram, bus and local trains (S043d)."""
 Reason = Literal["not a train", "off", "busy", "offline"]
 
 _ENDS: dict[str, tuple[str, str, Mode]] = {
@@ -64,8 +65,9 @@ class Query:
     origin: Place
     destination: Place
     after: datetime
-    """Journeys leaving from then on."""
+    """Journeys leaving from then on; arriving by then with ``arrive_by`` (S043d)."""
     modes: frozenset[Mode]
+    arrive_by: bool = False
 
 
 @dataclass(frozen=True)
@@ -77,14 +79,17 @@ class Stop:
 
 @dataclass(frozen=True)
 class Ride:
-    """One train or bus of a journey."""
+    """One train or bus of a journey; with the ``local`` mode, a walk too (S043d)."""
 
-    mode: Mode | Literal["other"]
+    mode: Mode | Literal["walk", "other"]
     name: str
     """As the operator shows it, with its number: "TGV INOUI 6607"."""
     origin: Stop
     destination: Stop
     cancelled: bool = False
+    kind: str = ""
+    """For the town's transport (S043d): ``metro``, ``tram``, ``bus``, ``ferry`` or
+    ``train``; empty otherwise."""
 
 
 @dataclass(frozen=True)

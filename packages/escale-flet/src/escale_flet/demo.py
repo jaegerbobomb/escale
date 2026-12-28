@@ -564,6 +564,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-detail": None,
     "/event-documents": None,
     "/trip-live": None,
+    "/trip-from-home": None,
+    "/trip-from-home-off": None,
     "/timetable-offer": None,
     "/trip-timetable": None,
     "/trip-real-times": None,
@@ -939,6 +941,23 @@ class DemoPlanner:
     """Made-up journeys from Paris to London for the screenshots (S042a)."""
 
     async def plan(self, query: Query) -> list[Journey]:
+        if "local" in query.modes:  # S043d: from home by the metro, or back
+            start = query.after - timedelta(minutes=22) if query.arrive_by else query.after
+            start += timedelta(minutes=0 if query.arrive_by else 6)
+            walk, ride = start + timedelta(minutes=5), start + timedelta(minutes=14)
+            return [
+                Journey(
+                    (
+                        Ride("walk", "", Stop("START", start), Stop("Châtelet", walk)),
+                        Ride(
+                            "local", "4", Stop("Châtelet", walk), Stop("Nord", ride), kind="metro"
+                        ),
+                        Ride(
+                            "walk", "", Stop("Nord", ride), Stop("END", ride + timedelta(minutes=3))
+                        ),
+                    )
+                )
+            ]
         nord, pancras, lille = "Paris Gare du Nord", "London St Pancras", "Lille Europe"
         return [
             Journey(
@@ -1028,6 +1047,8 @@ async def run(page: ft.Page) -> None:
         "/trip-detail",
         "/event-documents",
         "/trip-live",
+        "/trip-from-home",
+        "/trip-from-home-off",
         "/timetable-offer",
         "/trip-timetable",
         "/departures",
@@ -1112,7 +1133,14 @@ async def run(page: ft.Page) -> None:
             elements.append(RENTAL_CAR)
         if route in ("/trips-undated", "/undated-list", "/undated-detail"):  # S080
             elements.append(UNDATED_TABLE)
-        if route in ("/statistics-year", "/trip-border", "/trip-weather", "/preferences-weather"):
+        if route in (
+            "/statistics-year",
+            "/trip-border",
+            "/trip-weather",
+            "/preferences-weather",
+            "/trip-from-home",  # S043d: the stations' points
+            "/trip-from-home-off",
+        ):
             elements = with_geo(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
@@ -1259,6 +1287,7 @@ async def run(page: ft.Page) -> None:
         "/trip-timetable",
         "/look-up",
         "/preferences-home-found",  # S043c
+        "/trip-from-home",  # S043d
     ) or (route in CONNECTION_ROUTES and route != "/connections-off"):
         # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
@@ -1342,7 +1371,7 @@ async def run(page: ft.Page) -> None:
         departures=departures,
         addresses=GatedFinder(DemoAddresses(), lambda: sources.enabled(TRANSIT_LIVE)),
     )
-    if route == "/preferences-home-set":  # S043c
+    if route in ("/preferences-home-set", "/trip-from-home", "/trip-from-home-off"):  # S043c
         settings.save_home_place(HomePlace("10 Rue de Rivoli, Paris", 48.8556, 2.3602))
     shell.mount(page)
     await shell.refresh()

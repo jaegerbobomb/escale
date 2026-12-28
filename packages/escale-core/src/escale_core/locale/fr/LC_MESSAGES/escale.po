@@ -2082,6 +2082,26 @@ msgstr "maintenant"
 msgid "Connection of {duration} at {name}"
 msgstr "Correspondance de {duration} à {name}"
 
+msgid "Metro"
+msgstr "Métro"
+
+msgid "Tram"
+msgstr "Tram"
+
+#, python-brace-format
+msgid "Walk {minutes} min"
+msgstr "À pied {minutes} min"
+
+msgid "From home"
+msgstr "Depuis le domicile"
+
+#, python-brace-format
+msgid "Leave at {time} · {length}"
+msgstr "Partir à {time} · {length}"
+
+msgid "Transitous found no way."
+msgstr "Transitous n'a trouvé aucun trajet."
+
 msgid "Platform"
 msgstr "Voie"
 
