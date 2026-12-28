@@ -218,6 +218,10 @@ jobs:
       - uses: ./.github/actions/build-apk
         with:
           build-info: ${{ steps.info.outputs.text }}
+      - name: No desktop-only package in the APK (S099)
+        run: >-
+          python3 tools/apk_contents.py build/apk/*.apk
+          --without keyring cryptography cffi secretstorage jeepney
       - uses: actions/upload-artifact@v7
         with:
           name: escale-apk

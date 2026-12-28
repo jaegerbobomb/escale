@@ -3,7 +3,7 @@ id: S101
 title: "Escale on F-Droid"
 epic: packaging
 depends_on: [S099]
-status: proposed
+status: todo
 estimate: M
 bdd: false
 adr: [18]
@@ -38,3 +38,4 @@ updated: "2026-12-28"
 - 2026-12-28 (proposed): from investigation #171 (ADR-0018).
 - 2026-12-28: renumbered from S103 when S101 (an own CalDAV client) and S102 (the camera
   reader) were dropped: the native packages are built from source instead (maintainer).
+- 2026-12-28 (todo): validated by the maintainer ("Je valide l'ADR et les stories").

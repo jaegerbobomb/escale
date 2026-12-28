@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.116.1] - 2026-12-28
+
+### Changed
+
+- The Android app no longer carries the desktop's password store (keyring, and with it
+  cryptography and cffi): a phone keeps the app password in Android's secure storage,
+  as before. A step towards F-Droid (S099, ADR-0018).
+
 ## [0.116.0] - 2026-12-28
 
 ### Added
@@ -1457,7 +1465,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.1...HEAD
+[0.116.1]: https://github.com/jaegerbobomb/escale/compare/v0.116.0...v0.116.1
 [0.116.0]: https://github.com/jaegerbobomb/escale/compare/v0.115.0...v0.116.0
 [0.115.0]: https://github.com/jaegerbobomb/escale/compare/v0.114.0...v0.115.0
 [0.114.0]: https://github.com/jaegerbobomb/escale/compare/v0.113.0...v0.114.0

@@ -3,8 +3,7 @@ id: S099
 title: "No keyring on a phone"
 epic: packaging
 depends_on: [S069]
-status: proposed
-estimate: S
+status: done
 bdd: false
 adr: [18]
 updated: "2026-12-28"
@@ -29,3 +28,11 @@ updated: "2026-12-28"
 
 ## Notes
 - 2026-12-28 (proposed): from investigation #171 (ADR-0018).
+- 2026-12-28 (todo): validated by the maintainer ("Je valide l'ADR et les stories").
+- 2026-12-28 (done): `keyring` is wanted where `platform_system != "Android"`, and
+  `jeepney` too: `flet build` installs a phone's packages with Linux's `sys_platform`
+  but Android's `platform_system`, as the APK shows (urllib3-future's qh3, under such a
+  marker, is not in it). `escale_flet.app` imports `SystemKeyring` only off a phone.
+  The `android` CI job now lists the APK's packages (`tools/apk_contents.py`) and fails
+  if keyring, cryptography, cffi, SecretStorage or jeepney is there; that check runs
+  on this PR's APK for the first time, so the marker is proven there, not here.

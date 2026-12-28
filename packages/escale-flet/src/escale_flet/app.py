@@ -19,7 +19,6 @@ from escale_core.account import Account
 from escale_core.adapters.freedesktop_notifier import FreedesktopNotifier
 from escale_core.adapters.kitinerary_cli import KitineraryCli
 from escale_core.adapters.nextcloud_dav import CalDav, NextcloudDav
-from escale_core.adapters.system_keyring import SystemKeyring
 from escale_core.adapters.transitous_addresses import TransitousAddresses
 from escale_core.adapters.transitous_board import TransitousBoard
 from escale_core.adapters.transitous_planner import TransitousPlanner
@@ -172,6 +171,9 @@ def passwords_for(
     server uses the server's keyring."""
     if page.platform in PHONES and not page.web:
         return SecurePasswords(secure_storage())
+    # here only: a phone's build has no keyring (S099, ADR-0018)
+    from escale_core.adapters.system_keyring import SystemKeyring
+
     return SystemKeyring()
 
 
