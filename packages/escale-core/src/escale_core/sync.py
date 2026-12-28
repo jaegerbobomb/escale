@@ -39,6 +39,7 @@ from escale_core.nextcloud import (
 from escale_core.pass_sync import PassSync
 from escale_core.passes import PassBook
 from escale_core.store import ReservationStore
+from escale_core.transfers import LeaveHome
 
 
 @dataclass(frozen=True)
@@ -105,12 +106,14 @@ class Sync:
         reminders: Callable[[], bool] = lambda: True,
         passes: PassBook | None = None,
         inbox: Inbox | None = None,
+        leaving: Callable[[ExtractedReservation], LeaveHome | None] | None = None,
     ) -> None:
         """``reminders``: whether the events written carry Escale's reminders (S065);
         ``passes``: the rail cards to keep in step with the server's (S055b);
-        ``inbox``: the files waiting for a Linux Escale (S025c)."""
+        ``inbox``: the files waiting for a Linux Escale (S025c); ``leaving``: when to
+        leave home for a first train, Escale's alarm then (S098)."""
         self._store, self._account, self._reminders = store, account, reminders
-        self._passes, self._inbox = passes, inbox
+        self._passes, self._inbox, self._leaving = passes, inbox, leaving
         self._running = asyncio.Lock()
 
     async def run(self) -> SyncReport:
@@ -242,7 +245,7 @@ class Sync:
                 entry = new_entry(
                     list(batch), uid=outgoing.uid, trip=outgoing.trip, trip_id=outgoing.trip_id
                 )
-                ics = to_ics([entry], self._reminders(), kept)
+                ics = to_ics([entry], self._reminders(), kept, self._leaving)
             except ValueError:
                 continue  # no date: no calendar event
             href = outgoing.href or event_href(calendar, entry.uid)

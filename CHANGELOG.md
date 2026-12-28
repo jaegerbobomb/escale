@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.115.0] - 2026-12-28
+
+### Added
+
+- Time to leave home: on a phone, a reminder 5 minutes before the time to leave home for
+  a trip's first train, in place of the one half an hour before, opening the trip on its
+  "From home" card; in the calendar, Escale's alarm on that train moves to the time to
+  leave home (S098).
+
 ## [0.114.0] - 2026-12-28
 
 ### Added
@@ -1435,7 +1444,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.114.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.115.0...HEAD
+[0.115.0]: https://github.com/jaegerbobomb/escale/compare/v0.114.0...v0.115.0
 [0.114.0]: https://github.com/jaegerbobomb/escale/compare/v0.113.0...v0.114.0
 [0.113.0]: https://github.com/jaegerbobomb/escale/compare/v0.112.0...v0.113.0
 [0.112.0]: https://github.com/jaegerbobomb/escale/compare/v0.111.0...v0.112.0

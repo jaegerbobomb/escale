@@ -40,6 +40,7 @@ from escale_core.settings import REMINDERS, NetworkSources, SettingsFile, defaul
 from escale_core.shared_place import GoogleLinks
 from escale_core.sources import GOOGLE_LINKS, OSM_PLACES, PASS_UPDATES, TRANSIT_LIVE, WEATHER
 from escale_core.sqlite_store import SqliteReservationStore, default_data_dir
+from escale_core.store import identity
 from escale_core.sync import Sync
 from escale_core.transitous import Transitous
 from escale_core.weather import MetNorway
@@ -216,7 +217,14 @@ async def main(page: ft.Page, opened: Path | None = None) -> None:
     await restore_account(page, account)
     passes = PassBook(data_dir)
     inbox = Inbox(data_dir / "inbox")  # S025c
-    sync = Sync(store, account, lambda: settings.option(REMINDERS, True), passes, inbox)
+    sync = Sync(
+        store,
+        account,
+        lambda: settings.option(REMINDERS, True),
+        passes,
+        inbox,
+        lambda r: settings.leave_home().get(identity(r)),  # S098
+    )
     sources = NetworkSources(settings)
     importer = Importer(KitineraryCli(), store, passes)
 

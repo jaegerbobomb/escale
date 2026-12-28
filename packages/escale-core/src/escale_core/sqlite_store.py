@@ -623,6 +623,17 @@ class SqliteReservationStore:
     async def resend_all(self) -> None:
         await asyncio.to_thread(self._resend_all)
 
+    def _resend(self, keys: list[str]) -> None:
+        with self._lock:
+            db = self._connect()
+            with db:
+                db.executemany(
+                    "UPDATE reservations SET sent = NULL WHERE identity = ?", [(k,) for k in keys]
+                )
+
+    async def resend(self, reservations: Sequence[ExtractedReservation]) -> None:
+        await asyncio.to_thread(self._resend, [identity(r) for r in reservations])
+
     def _relocate(self, calendar: str) -> int:
         with self._lock:
             db = self._connect()

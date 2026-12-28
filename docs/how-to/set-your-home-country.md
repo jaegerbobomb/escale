@@ -39,6 +39,14 @@ A station more than 50 km from home has no card (a one-way trip's arrival in ano
 town). While the source is off, the cards offer only **Get There**, and nothing is sent.
 Each way sends the home point and the station's to Transitous, once per trip.
 
+Once the way from home is known, it also reminds you: on a phone, **Leave home for
+TGV 6613** comes 5 minutes before the time to leave, in place of the usual reminder
+half an hour before the train, and tapping it opens the trip on its **From home** card.
+In your calendar, the alarm Escale puts on that train's event moves to the time to leave
+home, at the next sync: your other devices ring once, as before, but then. Your own
+alarms stay as they are. Without a home place, or with Transitous off, both go back to
+half an hour before the train.
+
 ## Between two places of a trip
 
 With **Live trains from Transitous** on, and no home place needed, the timeline also

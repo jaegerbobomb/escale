@@ -16,6 +16,7 @@ from escale_core.extraction import ExtractedReservation
 from escale_core.i18n import N_, tr
 from escale_core.importer import parse_datetime
 from escale_core.stays import cancelled
+from escale_core.transfers import KINDS, LeaveHome
 
 AHEAD = timedelta(days=7)
 """Departures further away are planned at a later refresh."""
@@ -98,14 +99,32 @@ def _where(r: ExtractedReservation) -> str:
     return tr("From {place}").format(place=place) if place else ""
 
 
+LEAVE_AHEAD = timedelta(minutes=5)
+"""How long before the time to leave home its reminder comes (S098)."""
+
+
+def _leave_home(what: str, home: LeaveHome, opens: str | None) -> Reminder:
+    """ "Leave home for TGV 6613", "Metro 4 at 07:34" (S098)."""
+    if home.kind and home.at is not None:
+        line = f"{tr(KINDS.get(home.kind, N_('Train')))} {home.name}".strip()
+        body = tr("{line} at {time}").format(line=line, time=f"{home.at:%H:%M}")
+    else:
+        body = tr("Leave at {time}").format(time=f"{home.leave:%H:%M}")
+    title = tr("Leave home for {what}").format(what=what)
+    return Reminder(home.leave - LEAVE_AHEAD, title, body, f"from_home:{opens}" if opens else None)
+
+
 def reminders(
     bookings: Sequence[ExtractedReservation],
     now: datetime,
     expected: Callable[[ExtractedReservation], datetime | None] | None = None,
     key: Callable[[ExtractedReservation], str] | None = None,
+    leaving: Callable[[ExtractedReservation], LeaveHome | None] | None = None,
 ) -> list[Reminder]:
     """The reminders of the departures in the next ``AHEAD``, still to come, by time.
-    ``expected``: a departure's time as last known live (a delay), else the booked."""
+    ``expected``: a departure's time as last known live (a delay), else the booked;
+    ``leaving``: when to leave home for it (S098), reminded ``LEAVE_AHEAD`` before in
+    place of the usual reminder, a tap opening the way from home."""
     found: list[Reminder] = []
     for r in bookings:
         before = BEFORE.get(r.type)
@@ -116,7 +135,10 @@ def reminders(
         if not now < leaves <= now + AHEAD:
             continue
         what, opens = name(r), key(r) if key is not None else None
-        if leaves - before > now:
+        home = leaving(r) if leaving is not None else None
+        if home is not None and home.leave - LEAVE_AHEAD > now:
+            found.append(_leave_home(what, home, opens))
+        elif leaves - before > now:
             said = tr("{what} leaves at {time}").format(what=what, time=f"{leaves:%H:%M}")
             found.append(Reminder(leaves - before, said, _where(r), opens))
         at = _m(r.raw.get("reservationFor")).get("boardingTime")

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from escale_core.home_place import HomePlace
+from escale_core.transfers import LeaveHome
 from escale_core.watched import WatchedFolder, default_folder
 
 _ACCOUNT = "nextcloud"
@@ -23,6 +24,7 @@ _IGNORED = "ignored_warnings"
 _HOME = "home_country"
 _REAL = "real_times"
 _HOME_PLACE = "home_place"
+_LEAVE_HOME = "leave_home"
 REMINDERS = "calendar_reminders"
 DEPARTURE_REMINDERS = "departure_reminders"
 """Reminders planned on the phone before each departure (S041d); on by default."""
@@ -140,6 +142,22 @@ class SettingsFile:
             data.pop(_HOME_PLACE, None)
         else:
             data[_HOME_PLACE] = place.to_json()
+        self._write(data)
+
+    def leave_home(self) -> dict[str, LeaveHome]:
+        """When to leave home for each trip's first train, by booking (S098), as
+        ``save_leave_home`` kept it; on this device only."""
+        saved = self._read().get(_LEAVE_HOME)
+        found: dict[str, LeaveHome] = {}
+        for key, value in saved.items() if isinstance(saved, dict) else ():
+            leave = LeaveHome.from_json(value)
+            if leave is not None:
+                found[str(key)] = leave
+        return found
+
+    def save_leave_home(self, times: dict[str, LeaveHome]) -> None:
+        data = self._read()
+        data[_LEAVE_HOME] = {k: v.to_json() for k, v in times.items()}
         self._write(data)
 
     def real_times(self) -> dict[str, Any]:

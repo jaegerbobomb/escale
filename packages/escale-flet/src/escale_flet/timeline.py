@@ -25,7 +25,7 @@ from escale_core.pass_changes import PassChange
 from escale_core.replacement import replaced
 from escale_core.stays import cancelled, manage_link
 from escale_core.tickets import ticket_of
-from escale_core.transfers import Transfer
+from escale_core.transfers import KINDS, Transfer
 from escale_core.transitous import Live
 from escale_core.transitous import Stop as LiveStop
 from escale_core.travellers import same_people
@@ -831,14 +831,6 @@ def _border_card(crossing: BorderCrossing) -> ft.Control:
     )
 
 
-_KINDS = {
-    "metro": N_("Metro"),
-    "tram": N_("Tram"),
-    "bus": N_("Bus"),
-    "ferry": N_("Ferry"),
-    "train": N_("Train"),
-}
-"""A town line's kind, said before its name: "Metro 1" (S043d)."""
 OnTransfer = Callable[[Transfer], Any]
 
 
@@ -850,7 +842,7 @@ def _lines(t: Transfer) -> str:
             minutes = round((ride.destination.at - ride.origin.at).total_seconds() / 60)
             said.append(tr("Walk {minutes} min").format(minutes=max(minutes, 1)))
         else:
-            kind = tr(_KINDS.get(ride.kind, N_("Train")))
+            kind = tr(KINDS.get(ride.kind, N_("Train")))
             said.append(f"{kind} {ride.name}" if len(ride.name) <= 4 else ride.name)
     return " · ".join(said)
 

@@ -32,6 +32,7 @@ from escale_core.connections import (
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import coordinates
 from escale_core.home_place import HomePlace
+from escale_core.i18n import N_
 from escale_core.importer import parse_datetime
 from escale_core.replacement import replaced
 from escale_core.stays import cancelled
@@ -67,12 +68,61 @@ class End:
     """``between``: whether ``at`` is when to arrive by, else when to leave from."""
 
 
+KINDS = {
+    "metro": N_("Metro"),
+    "tram": N_("Tram"),
+    "bus": N_("Bus"),
+    "ferry": N_("Ferry"),
+    "train": N_("Train"),
+}
+"""A town line's kind, said before its name: "Metro 1" (S043d)."""
+
+
+@dataclass(frozen=True)
+class LeaveHome:
+    """When to leave home for a trip's first train, and the first line taken (S098)."""
+
+    leave: datetime
+    kind: str = ""
+    """The first line's kind (``KINDS``); empty when the way is a walk only."""
+    name: str = ""
+    at: datetime | None = None
+    """When the first line leaves."""
+
+    def to_json(self) -> dict[str, str]:
+        found = {"leave": self.leave.isoformat(), "kind": self.kind, "name": self.name}
+        return found | ({"at": self.at.isoformat()} if self.at is not None else {})
+
+    @classmethod
+    def from_json(cls, data: object) -> LeaveHome | None:
+        saved = _m(data)
+        leave = parse_datetime(saved.get("leave"))
+        if leave is None:
+            return None
+        kind, name = saved.get("kind"), saved.get("name")
+        return cls(
+            leave,
+            kind if isinstance(kind, str) else "",
+            name if isinstance(name, str) else "",
+            parse_datetime(saved.get("at")),
+        )
+
+
 @dataclass(frozen=True)
 class Transfer:
     end: End
     journey: Journey | None = None
     reason: Reason | None = None
     """Why nothing was asked or answered; ``None`` with no journey: none was found."""
+
+    def leave_home(self) -> LeaveHome | None:
+        """When to leave home, for a way from home that was found (S098)."""
+        if self.end.kind != "from_home" or self.journey is None:
+            return None
+        first = next((r for r in self.journey.rides if r.mode != "walk"), None)
+        if first is None:
+            return LeaveHome(self.journey.departure)
+        return LeaveHome(self.journey.departure, first.kind, first.name, first.origin.at)
 
 
 def _m(value: object) -> Mapping[str, object]:
