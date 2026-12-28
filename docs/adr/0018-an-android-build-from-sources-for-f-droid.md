@@ -3,7 +3,7 @@
 - **Status**: proposed (2026-12-28)
 - **Date**: 2026-12-28
 - **Deciders**: project maintainer (asked for F-Droid, a 1.0 criterion)
-- **Related**: investigation #171; ADR-0002, ADR-0006, ADR-0013; stories S099–S103
+- **Related**: investigation #171; ADR-0002, ADR-0006, ADR-0013; stories S099–S101
 
 ## Context
 
@@ -11,60 +11,49 @@ F-Droid builds every app from its sources and accepts prebuilt binaries only fro
 trusted places (Debian, trusted Maven repositories, the Android and Flutter SDKs, PyPI).
 Flet 1.2's guide "Publishing to F-Droid" builds CPython and Flet's bridge from source and
 turns off Flet's own package index, which is where `flet build` takes the Android builds
-of native Python packages. With it off, a native package needs an Android build from
-source in the recipe, or must go.
+of native Python packages today.
 
-Checked on the 0.116.0 APK (2026-12-28): `assets/sitepackages.zip` holds 57
-distributions; the native ones, all from Flet's index, are:
+Checked on the 0.116.0 APK (2026-12-28), the native packages it takes from Flet's index:
 
-| Package | Pulled by | Needed on a phone? |
+| Package | Pulled by | Used on a phone? |
 |---|---|---|
-| Pillow (+ freetype, jpeg, tiff, webp) | `escale_flet.barcode` (drawing a ticket's barcode), pdf417gen | Only to draw barcodes as pictures |
-| lxml (+ libxml2, libxslt), PyYAML (+ libyaml) | `caldav`, used by `adapters.nextcloud_dav` | The CalDAV client; Escale uses a small part of it |
-| cryptography, cffi (+ jeepney, SecretStorage) | `keyring` (desktop password store) | No: a phone uses the secure storage (S069) |
-| zbar (pyzbar) | the camera's barcode reader (S026b, ADR-0013) | Yes, for scanning |
-| msgpack, charset-normalizer | Flet, niquests | No: both have pure-Python versions on PyPI |
+| lxml (+ libxml2, libxslt), PyYAML (+ libyaml) | `caldav` (the calendar sync) | Yes |
+| Pillow (+ freetype, jpeg, tiff, webp) | drawing a ticket's barcode | Yes |
+| zbar (pyzbar) | the camera's barcode reader (S026b, ADR-0013) | Yes |
+| cryptography, cffi (+ jeepney, SecretStorage) | `keyring` | No: a phone keeps the password in Android's secure storage (S069) |
+| msgpack, charset-normalizer | Flet, niquests | Yes; both have pure-Python versions on PyPI |
 
-qh3 (HTTP/3) is not in the APK: urllib3-future leaves it out where the platform is not
-Linux, Windows or macOS.
+None of the used ones publishes an Android wheel on PyPI (checked 2026-12-28; only
+charset-normalizer does). qh3 (HTTP/3) is not in the APK.
 
 ## Decision
 
-The Android app becomes buildable from sources with **pure-Python dependencies only**,
-except zbar:
-
-1. **No keyring on a phone** (S099): `keyring` and `jeepney` only where
-   `platform_system != "Android"`, and imported only on the desktop.
-2. **Barcodes drawn as SVG** (S100): python-barcode's SVG writer, pdf417gen's
-   `render_svg`, aztec's `save_svg`, segno's SVG; Flet's `Image` shows SVG. Pillow stays
-   for reading pictures on Linux (S026a's extra) only.
-3. **Escale's own CalDAV client** (S101): the requests Escale makes (discovery,
-   `PROPFIND`, `REPORT` with a sync token, `GET`/`PUT`/`DELETE` with ETags,
-   `MKCALENDAR`) on niquests and the standard library's XML, behind the same port; the
-   `caldav` library, lxml and PyYAML go. The tests against a real Nextcloud (the
-   `nextcloud` CI job) stay the judge.
-4. **The camera's reader** (S102): to decide between
-   - (a) zbar built from source in the F-Droid recipe, as Flet's guide does for CPython;
-   - (b) a Flutter decoder built from source (zxing-cpp through a plugin), replacing
-     pyzbar on Android;
-   - (c) the F-Droid build without scanning at first, the GitHub APK keeping it.
-   **Recommended: (c) first, then (a)**: it ships on F-Droid without waiting, and (a)
-   keeps ADR-0013's decoder.
-5. **The recipe** (S103): an fdroiddata recipe following Flet's guide, tried in CI with
-   `fdroidserver`'s build container before it is submitted, the store's texts and
-   screenshots in `fastlane/metadata/android` (F-Droid reads that layout).
+1. **The native packages are built from their sources in the F-Droid recipe**, with
+   Flet's own build recipes (mobile-forge, which makes Flet's index) as F-Droid
+   "srclibs": lxml, libxml2, libxslt, Pillow and its libraries, zbar; PyYAML and msgpack
+   in their pure-Python form. Escale's code does not change for it: `caldav`, Pillow and
+   the camera's reader stay.
+2. **No keyring on a phone** (S099): `keyring` and `jeepney` only where
+   `platform_system != "Android"`, imported only on the desktop, so that cryptography and
+   cffi need no build at all.
+3. **Barcodes drawn as SVG** (S100), optional: would take Pillow out of the phone's build
+   (a smaller APK, a shorter recipe); not needed for F-Droid.
+4. **The recipe** (S101): an fdroiddata recipe following Flet's guide, tried in a CI job
+   with `fdroidserver`'s build container before the maintainer submits it; the store's
+   texts and screenshots in `fastlane/metadata/android`.
 
 ## Consequences
 
 **Positive**
+- No rewrite: the app's code stays as it is, but for the keyring.
 - An APK built only from sources and PyPI: F-Droid, and reproducible builds later.
-- A smaller APK: Pillow, lxml, cryptography and their libraries weigh about 20 MB in
-  `lib/arm64-v8a` (approximately, from the 0.116.0 APK).
-- Fewer dependencies to follow for security fixes.
 
 **Costs / risks**
-- An own CalDAV client is code to maintain; its scope is what Escale asks, checked
-  against Nextcloud and a plain CalDAV server (S095a) in CI.
+- Not checked: that mobile-forge's recipes build inside F-Droid's build environment
+  (Debian, network only to declared sources). The CI trial of S101 tells; if they do
+  not, the fallbacks are S100 (no Pillow) and dropping the camera's reader from the
+  F-Droid build at first.
+- A longer recipe to keep in step with Flet's versions.
 - F-Droid signs with its own key: an APK from GitHub and one from F-Droid cannot update
   each other (unless reproducible builds make F-Droid ship ours; not checked).
 - Anti-features to settle with F-Droid's reviewers: the opt-in Google Maps links

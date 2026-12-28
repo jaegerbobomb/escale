@@ -13,7 +13,8 @@ updated: "2026-12-28"
 ## User story
 
 > **As a** maintainer, **I want** the tickets' barcodes drawn without Pillow on a phone,
-> **so that** the APK has no native imaging library (ADR-0018).
+> **so that** the APK is smaller and F-Droid's recipe has no imaging library to build
+> (ADR-0018, optional).
 
 ## Technical description
 
@@ -32,3 +33,4 @@ updated: "2026-12-28"
 
 ## Notes
 - 2026-12-28 (proposed): from investigation #171 (ADR-0018).
+- Optional for F-Droid since the native packages are built from source (ADR-0018).
