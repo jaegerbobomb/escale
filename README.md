@@ -148,7 +148,7 @@ flowchart LR
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 24 / 28 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 17 / 19 |
-| `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
+| `packaging` | releases with the APK, Flatpak, signed APK, F-Droid, iOS later | 2 / 8 |
 
 Counted from the stories at 0.116.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
@@ -295,6 +295,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S043d](stories/S043d-from-home-to-the-first-train.md) | From home to the first train, and back | live | done |
 | [S043e](stories/S043e-between-two-places-of-a-trip.md) | Between two places of a trip | live | done |
 | [S098](stories/S098-time-to-leave-home.md) | Time to leave home | live | done |
+| [S099](stories/S099-keyring-only-on-the-desktop.md) | No keyring on a phone | packaging | proposed |
+| [S100](stories/S100-barcodes-drawn-as-svg.md) | Barcodes drawn as SVG | packaging | proposed |
+| [S101](stories/S101-escale-on-f-droid.md) | Escale on F-Droid | packaging | proposed |
 | [S043c](stories/S043c-a-home-place.md) | A home place | live | done |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | todo |
 | [S045](stories/S045-pass-updates.md) | Update passes | live | split |
