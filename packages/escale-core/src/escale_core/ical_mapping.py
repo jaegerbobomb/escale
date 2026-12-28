@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import re
 import uuid
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -26,6 +26,7 @@ from escale_core.documents import jsonld, split
 from escale_core.extraction import ExtractedReservation
 from escale_core.importer import parse_datetime, reservation_from_jsonld
 from escale_core.stays import address
+from escale_core.transfers import LeaveHome
 from escale_core.trips import day_only, span
 
 PAYLOAD = "X-KDE-KITINERARY-RESERVATION"
@@ -138,7 +139,10 @@ def user_alarms(ics: bytes | str) -> list[icalendar.Component]:
 
 
 def to_event(
-    entry: CalendarEntry, reminders: bool = True, kept: Sequence[icalendar.Component] = ()
+    entry: CalendarEntry,
+    reminders: bool = True,
+    kept: Sequence[icalendar.Component] = (),
+    leaving: Callable[[ExtractedReservation], LeaveHome | None] | None = None,
 ) -> icalendar.Event:
     """The ``VEVENT`` for ``entry``, with Escale's reminder unless ``reminders`` is off
     and the user's alarms ``kept``; ``ValueError`` when its first reservation has no
@@ -178,6 +182,9 @@ def to_event(
     if entry.state:
         event.add(STATE, icalendar.vText(entry.state))
     before = reminder(first) if reminders else None
+    home = leaving(first) if leaving is not None and before is not None else None
+    if home is not None and home.leave < start:  # S098: when to leave home, instead
+        before = start - home.leave
     if before is not None:
         alarm = icalendar.Alarm()
         alarm.add("ACTION", "DISPLAY")
@@ -194,15 +201,17 @@ def to_ics(
     entries: Iterable[CalendarEntry],
     reminders: bool = True,
     kept: Sequence[icalendar.Component] = (),
+    leaving: Callable[[ExtractedReservation], LeaveHome | None] | None = None,
 ) -> bytes:
     """A ``VCALENDAR`` holding ``entries``, with the time zones they use; ``kept``: the
-    user's alarms of a single entry being written again (S065)."""
+    user's alarms of a single entry being written again (S065); ``leaving``: when to
+    leave home for a first train, Escale's alarm then (S098)."""
     calendar = icalendar.Calendar()
     calendar.add("PRODID", _PRODID)
     calendar.add("VERSION", "2.0")
     years: list[int] = []
     for entry in entries:
-        event = to_event(entry, reminders, kept)
+        event = to_event(entry, reminders, kept, leaving)
         years.append(event.decoded("DTSTART").year)
         calendar.add_component(event)
     if years:  # transitions around the trips only, not 1970 to 2038

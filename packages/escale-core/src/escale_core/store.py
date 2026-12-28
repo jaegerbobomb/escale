@@ -101,6 +101,11 @@ class ReservationStore(Protocol):
         again (S065: reminders turned on or off)."""
         ...
 
+    async def resend(self, reservations: Sequence[ExtractedReservation]) -> None:
+        """Put these reservations' events back in the outbox (S098: a new time to leave
+        home for a first train)."""
+        ...
+
     async def relocate(self, calendar: str) -> int:
         """Events written to another calendar than ``calendar`` (the user chose another
         one) go back to the outbox, to be written in ``calendar`` under the same UID;
@@ -279,6 +284,12 @@ class InMemoryReservationStore:
     async def resend_all(self) -> None:
         for row in self._rows.values():
             row.sent = None
+
+    async def resend(self, reservations: Sequence[ExtractedReservation]) -> None:
+        for r in reservations:
+            row = self._rows.get(identity(r))
+            if row is not None:
+                row.sent = None
 
     async def relocate(self, calendar: str) -> int:
         moved = 0

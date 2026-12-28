@@ -292,6 +292,18 @@ msgid "From {place}"
 msgstr "Depuis {place}"
 
 #, python-brace-format
+msgid "{line} at {time}"
+msgstr "{line} à {time}"
+
+#, python-brace-format
+msgid "Leave at {time}"
+msgstr "Partir à {time}"
+
+#, python-brace-format
+msgid "Leave home for {what}"
+msgstr "Quittez la maison pour {what}"
+
+#, python-brace-format
 msgid "{what} leaves at {time}"
 msgstr "{what} part à {time}"
 
@@ -408,6 +420,21 @@ msgstr "Siège {seat}"
 
 msgid "Your event"
 msgstr "Votre événement"
+
+msgid "Metro"
+msgstr "Métro"
+
+msgid "Tram"
+msgstr "Tram"
+
+msgid "Bus"
+msgstr "Bus"
+
+msgid "Ferry"
+msgstr "Ferry"
+
+msgid "Train"
+msgstr "Train"
 
 msgid "The departure station is required."
 msgstr "La gare de départ est obligatoire."
@@ -686,12 +713,6 @@ msgstr "Réservation"
 msgid "Edit Flight"
 msgstr "Modifier le vol"
 
-msgid "Train"
-msgstr "Train"
-
-msgid "Bus"
-msgstr "Bus"
-
 msgid "Boat"
 msgstr "Bateau"
 
@@ -935,9 +956,6 @@ msgstr ""
 
 msgid "Later"
 msgstr "Plus tard"
-
-msgid "Ferry"
-msgstr "Ferry"
 
 msgid "Add Manually"
 msgstr "Ajouter à la main"
@@ -2081,12 +2099,6 @@ msgstr "maintenant"
 #, python-brace-format
 msgid "Connection of {duration} at {name}"
 msgstr "Correspondance de {duration} à {name}"
-
-msgid "Metro"
-msgstr "Métro"
-
-msgid "Tram"
-msgstr "Tram"
 
 #, python-brace-format
 msgid "Walk {minutes} min"

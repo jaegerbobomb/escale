@@ -3,8 +3,7 @@ id: S098
 title: "Time to leave home"
 epic: live
 depends_on: [S043d, S041d, S065]
-status: proposed
-estimate: M
+status: done
 bdd: true
 updated: "2026-12-28"
 ---
@@ -55,3 +54,13 @@ updated: "2026-12-28"
   calendar alarm replaces Escale's own 30-minute one rather than adding a second, so
   other devices ring once, as today, at a better time. Its time is the one known at the
   last sync: on the phone, the reminder follows the latest way.
+- 2026-12-28 (todo): validated by the maintainer ("Ok").
+- 2026-12-28 (done): the time to leave home (`transfers.LeaveHome`: when, and the first
+  line with its time) is kept in the device's settings by booking, written when the
+  shell finds the "From home" way of the trip on screen (S043d), so that the sync, run
+  apart from the screen, reads it too. When it changes, or goes (no way, the source
+  off), only that train's event goes back in the outbox (`ReservationStore.resend`);
+  without a home place every kept time goes, and their events with them. The phone's
+  reminder takes the place of the "30 minutes before" one; the calendar's alarm moves
+  to the time to leave, the phone's comes 5 minutes earlier. A tap opens the trip at
+  its top, where the "From home" card is. No screen changes.

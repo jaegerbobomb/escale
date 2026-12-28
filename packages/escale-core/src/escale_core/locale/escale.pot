@@ -373,6 +373,21 @@ msgstr ""
 
 #: packages/escale-core/src/escale_core/reminders.py
 #, python-brace-format
+msgid "{line} at {time}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
+msgid "Leave at {time}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
+msgid "Leave home for {what}"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/reminders.py
+#, python-brace-format
 msgid "{what} leaves at {time}"
 msgstr ""
 
@@ -496,6 +511,35 @@ msgstr ""
 
 #: packages/escale-core/src/escale_core/ticket_notices.py
 msgid "Your event"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transfers.py
+msgid "Metro"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transfers.py
+msgid "Tram"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transfers.py
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Bus"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transfers.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+msgid "Ferry"
+msgstr ""
+
+#: packages/escale-core/src/escale_core/transfers.py
+#: packages/escale-flet/src/escale_flet/import_sheet.py
+#: packages/escale-flet/src/escale_flet/manual_entry.py
+#: packages/escale-flet/src/escale_flet/transit_editor.py
+#: packages/escale-flet/src/escale_flet/transport_view.py
+msgid "Train"
 msgstr ""
 
 #: packages/escale-core/src/escale_core/transit_edit.py
@@ -919,22 +963,6 @@ msgid "Edit Flight"
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/import_sheet.py
-#: packages/escale-flet/src/escale_flet/manual_entry.py
-#: packages/escale-flet/src/escale_flet/timeline.py
-#: packages/escale-flet/src/escale_flet/transit_editor.py
-#: packages/escale-flet/src/escale_flet/transport_view.py
-msgid "Train"
-msgstr ""
-
-#: packages/escale-flet/src/escale_flet/import_sheet.py
-#: packages/escale-flet/src/escale_flet/manual_entry.py
-#: packages/escale-flet/src/escale_flet/timeline.py
-#: packages/escale-flet/src/escale_flet/transit_editor.py
-#: packages/escale-flet/src/escale_flet/transport_view.py
-msgid "Bus"
-msgstr ""
-
-#: packages/escale-flet/src/escale_flet/import_sheet.py
 #: packages/escale-flet/src/escale_flet/transport_view.py
 msgid "Boat"
 msgstr ""
@@ -1234,11 +1262,6 @@ msgstr ""
 
 #: packages/escale-flet/src/escale_flet/inbox_view.py
 msgid "Later"
-msgstr ""
-
-#: packages/escale-flet/src/escale_flet/manual_entry.py
-#: packages/escale-flet/src/escale_flet/timeline.py
-msgid "Ferry"
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/manual_entry.py
@@ -2681,14 +2704,6 @@ msgstr ""
 #: packages/escale-flet/src/escale_flet/timeline.py
 #, python-brace-format
 msgid "Connection of {duration} at {name}"
-msgstr ""
-
-#: packages/escale-flet/src/escale_flet/timeline.py
-msgid "Metro"
-msgstr ""
-
-#: packages/escale-flet/src/escale_flet/timeline.py
-msgid "Tram"
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/timeline.py

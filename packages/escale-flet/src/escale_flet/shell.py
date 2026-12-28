@@ -36,7 +36,7 @@ from escale_core.editing import coordinates as editing_coordinates
 from escale_core.extraction import ExtractedReservation, ExtractionResult
 from escale_core.flight_edit import new_flight
 from escale_core.flights import follow_link
-from escale_core.home_place import AddressFinder
+from escale_core.home_place import AddressFinder, HomePlace
 from escale_core.i18n import N_, ngettext, tr
 from escale_core.importer import Importer, compare, counterpart, extract, reservation_from_jsonld
 from escale_core.inbox import Inbox
@@ -2232,8 +2232,12 @@ class Shell:
         if not self.trips and self._opening is None and self._page is not None:
             self._opening = key  # Escale is starting: after the first refresh
             return
+        home_way = key.startswith("from_home:")  # S098: the way from home, on its trip
+        key = key.removeprefix("from_home:")
         found = next((r for t in self.trips for r in t.reservations if segment_ref(r) == key), None)
-        if found is None:
+        if found is not None and home_way:
+            self._open_way_from_home(found)
+        elif found is None:
             if self._page is not None:
                 self._page.show_dialog(
                     toast(tr("This booking is no longer in Escale."), self.width)
@@ -2242,6 +2246,20 @@ class Shell:
             await self.show_ticket(found)
         else:
             self.open_detail(found)
+
+    def _open_way_from_home(self, r: ExtractedReservation) -> None:
+        """The trip of ``r`` at its top, where the "From home" card is (S098)."""
+        trip = next((t for t in self.trips if r in t.reservations), None)
+        if trip is None:
+            return
+        self.detail = None
+        if trip is self.trip:
+            self.selected, self.highlight = Tab.CURRENT, None
+            self._apply()
+            self._update()
+        else:
+            self.selected = Tab.TRIPS
+            self.open_trip(trip)
 
     async def plan_reminders(self) -> None:
         """Plan again the reminders of the coming departures on a phone (S041d): after a
@@ -2259,8 +2277,11 @@ class Shell:
             live = self._live.get(segment_ref(r))
             return live.departure.expected if live and live.departure else None
 
+        leaving = self.options.leave_home() if self.options is not None else {}
         reminders = (
-            departure_reminders(every, now, expected, segment_ref)
+            departure_reminders(  # S098: when to leave home, for a first train
+                every, now, expected, segment_ref, lambda r: leaving.get(identity(r))
+            )
             if wanted(DEPARTURE_REMINDERS)
             else []
         )
@@ -2794,10 +2815,42 @@ class Shell:
                 return
             self._transfers_asked = asked
             found = [await transfer(e, home, self.planner) for e in ends]
+        await self._keep_leaving(found, shown, home)
         if found != self._transfers:
             self._transfers = found
             self._apply()
             self._update()
+
+    async def _keep_leaving(
+        self, found: list[Transfer], shown: Trip | None, home: HomePlace | None
+    ) -> None:
+        """Keep when to leave home for the trip's first train (S098), for the phone's
+        reminder and Escale's alarm in the calendar: its event goes back in the outbox
+        when that time changes or goes; all of them go without a home place."""
+        if self.options is None:
+            return
+        saved = self.options.leave_home()
+        kept = dict(saved)
+        changed: list[ExtractedReservation] = []
+        if home is None:
+            kept = {}
+            every = {identity(r): r for t in self.trips for r in t.reservations}
+            changed = [every[k] for k in saved if k in every]
+        for t in found:
+            if t.end.kind != "from_home":
+                continue
+            key, leave = identity(t.end.reservation), t.leave_home()
+            if leave is not None and saved.get(key) != leave:
+                kept[key] = leave
+                changed.append(t.end.reservation)
+            elif leave is None and t.reason in (None, "off") and key in kept:
+                del kept[key]  # no way, or the source turned off: back to 30 minutes
+                changed.append(t.end.reservation)
+        if kept == saved:
+            return
+        self.options.save_leave_home(kept)
+        await self.store.resend(changed)
+        await self.plan_reminders()
 
     def _transfer_there(self, t: Transfer) -> None:
         """ "Get There" on a way (S043d, S043e): where it goes, home included."""
