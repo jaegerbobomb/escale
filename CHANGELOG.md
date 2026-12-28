@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.114.0] - 2026-12-28
+
+### Added
+
+- Between two places of a trip: a card with the way from the station to the hotel, from
+  the hotel to the next event or train, found with Transitous while its source is on;
+  "Get There" opens it in your maps app (S043e).
+
 ## [0.113.0] - 2026-12-28
 
 ### Added
@@ -1427,7 +1435,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.113.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.114.0...HEAD
+[0.114.0]: https://github.com/jaegerbobomb/escale/compare/v0.113.0...v0.114.0
 [0.113.0]: https://github.com/jaegerbobomb/escale/compare/v0.112.0...v0.113.0
 [0.112.0]: https://github.com/jaegerbobomb/escale/compare/v0.111.0...v0.112.0
 [0.111.0]: https://github.com/jaegerbobomb/escale/compare/v0.110.0...v0.111.0

@@ -3,8 +3,7 @@ id: S043e
 title: "Between two places of a trip"
 epic: live
 depends_on: [S043d]
-status: todo
-estimate: S
+status: done
 bdd: true
 adr: [14]
 updated: "2026-12-28"
@@ -38,3 +37,13 @@ updated: "2026-12-28"
 - 2026-12-28 (proposed): split from S043b with S043d, which brings the planner query
   and the card; this one only finds the places in between.
 - 2026-12-28 (todo): the split validated by the maintainer ("Je valide le découpage").
+- 2026-12-28 (done): `transfers.between_ends` lines the trip's elements up as the
+  timeline does (a train or bus, a stay's check-in and its check-out, an event or a
+  table) and keeps the consecutive pairs more than 300 m apart, both with points. When
+  the next element is a departure, the way arrives 10 minutes ahead of it; else after
+  an arrival it leaves at its time; else it arrives at the next element's start. None
+  leads back to a check-out: the way back to the hotel after dinner has no time to go
+  by. No home place is needed. The card reads "London St Pancras → The Hoxton,
+  Holborn" and sits just before the element it leads to. Each way is one request, as
+  S043d's (the London demo trip: four), within ADR-0014's limit of six a minute; past
+  it, a card says Transitous does not answer and is asked again at the next load.

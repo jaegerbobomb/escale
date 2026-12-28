@@ -856,14 +856,18 @@ def _lines(t: Transfer) -> str:
 
 
 def _transfer_card(t: Transfer, on_get_there: OnTransfer | None) -> ft.Control:
-    """The way from home to the trip's first station, or from its last one home (S043d):
-    when to leave, how long, the lines; else why not; "Get There" in either case."""
+    """The way from home to the trip's first station, or from its last one home (S043d),
+    or between two of its places (S043e): when to leave, how long, the lines; else why
+    not; "Get There" in either case."""
     kind = t.end.kind
-    title = tr("From home") if kind == "from_home" else tr("Home")
+    titles = {"from_home": tr("From home"), "home": tr("Home")}
+    origin = t.end.origin.name if t.end.origin is not None else ""
+    title = titles.get(kind) or f"{origin} → {t.end.station.name}"  # S043e
+    icon = ft.Icons.HOME_OUTLINED if kind in titles else ft.Icons.DIRECTIONS_OUTLINED
     lines: list[ft.Control] = [
         ft.Row(
             [
-                ft.Icon(ft.Icons.HOME_OUTLINED, size=18, color=ft.Colors.SECONDARY),
+                ft.Icon(icon, size=18, color=ft.Colors.SECONDARY),
                 ft.Text(title, size=14, weight=ft.FontWeight.W_700, expand=True),
             ],
             spacing=9,
@@ -1068,6 +1072,14 @@ def trip_view(
         while markers and starts is not None and markers[0][0] <= starts[0]:
             flush()
             blocks.append(markers.pop(0)[2])
+        between = [
+            t
+            for t in transfers
+            if t.end.kind == "between" and t.end.reservation is r and t.end.part == part
+        ]
+        if between:  # S043e: the way here from the element before, after the border
+            flush()
+            blocks += [_transfer_card(t, on_get_there) for t in between]
         is_next = upcoming is not None and upcoming[0] is r and upcoming[1] == part
         link = connection(previous, r) if previous is not None and part is None else None
         card = segment_card(

@@ -366,6 +366,27 @@ PLACES_GEO: dict[str, tuple[float, float, str]] = {
 """Rounded coordinates for the Statistics demo (S037): distances need them."""
 
 
+VENUES_GEO: dict[str, tuple[float, float]] = {
+    "The Hoxton, Holborn": (51.5174, -0.1137),
+    "Tate Modern": (51.5076, -0.0994),
+    "Dishoom Covent Garden": (51.5124, -0.1269),
+}
+"""The London trip's hotel and venues, for the ways between them (S043e)."""
+
+
+def with_venues(element: Any) -> Any:
+    """``element`` with ``geo`` on the places of ``VENUES_GEO`` (S043e)."""
+    if isinstance(element, list):
+        return [with_venues(e) for e in element]
+    if not isinstance(element, dict):
+        return element
+    found = {k: with_venues(v) for k, v in element.items()}
+    known = VENUES_GEO.get(found.get("name", ""))
+    if known is not None and found.get("@type") not in ("Event",):
+        found["geo"] = {"@type": "GeoCoordinates", "latitude": known[0], "longitude": known[1]}
+    return found
+
+
 def with_geo(element: Any) -> Any:
     """``element`` with ``geo`` and a country on the places of ``PLACES_GEO``."""
     if isinstance(element, list):
@@ -565,6 +586,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/event-documents": None,
     "/trip-live": None,
     "/trip-from-home": None,
+    "/trip-between": None,
     "/trip-from-home-off": None,
     "/timetable-offer": None,
     "/trip-timetable": None,
@@ -1049,6 +1071,7 @@ async def run(page: ft.Page) -> None:
         "/trip-live",
         "/trip-from-home",
         "/trip-from-home-off",
+        "/trip-between",
         "/timetable-offer",
         "/trip-timetable",
         "/departures",
@@ -1140,8 +1163,11 @@ async def run(page: ft.Page) -> None:
             "/preferences-weather",
             "/trip-from-home",  # S043d: the stations' points
             "/trip-from-home-off",
+            "/trip-between",
         ):
             elements = with_geo(elements)
+        if route == "/trip-between":  # S043e: the hotel's and the venues' points too
+            elements = with_venues(elements)
         found = [reservation_from_jsonld(e, ("demo",)) for e in elements]
         await store.add(Document("demo", "ticket.pdf", "application/pdf"), [r for r in found if r])
         if route.startswith("/my-trips") or route in (
@@ -1288,6 +1314,7 @@ async def run(page: ft.Page) -> None:
         "/look-up",
         "/preferences-home-found",  # S043c
         "/trip-from-home",  # S043d
+        "/trip-between",  # S043e
     ) or (route in CONNECTION_ROUTES and route != "/connections-off"):
         # S038, S040b, S042a
         sources.set(TRANSIT_LIVE, True)
