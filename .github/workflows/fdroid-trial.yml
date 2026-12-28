@@ -38,7 +38,7 @@ jobs:
         run: |
           python3 -m venv .tools
           flet=$(python3 -c "import tomllib; print(next(p['version'] for p in tomllib.load(open('uv.lock','rb'))['package'] if p['name'] == 'flet'))")
-          .tools/bin/pip install --quiet "flet-cli==$flet"
+          .tools/bin/pip install --quiet "flet-cli==$flet" uv
           .tools/bin/flet --version --json | tee versions.json
       - name: The source libraries (F-Droid's srclibs)
         run: |
@@ -80,7 +80,9 @@ jobs:
           cd "$SRCLIBS/mobile-forge"
           export MOBILE_FORGE_ANDROID_SUPPORT_PATH="$SRCLIBS/python-build/android"
           export ANDROID_ABIS="$ABI" NDK_HOME="$NDK"
+          export PATH="$GITHUB_WORKSPACE/.tools/bin:$PATH"  # uv, for mobile-forge
           source ./setup.sh "${PYTHON%.*}" android
+          command -v forge || { echo "::error::mobile-forge's setup did not finish"; exit 1; }
           for package in flet-libxml2 flet-libxslt lxml flet-libjpeg flet-libfreetype \
               flet-libwebp flet-libtiff pillow; do
             forge "android:$ABI" "$package" || { ls errors; tail -80 errors/* ; exit 1; }
