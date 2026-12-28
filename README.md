@@ -148,7 +148,7 @@ flowchart LR
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 24 / 28 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 17 / 19 |
-| `packaging` | releases with the APK, Flatpak, signed APK, F-Droid, iOS later | 2 / 10 |
+| `packaging` | releases with the APK, Flatpak, signed APK, F-Droid, iOS later | 2 / 8 |
 
 Counted from the stories at 0.116.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
