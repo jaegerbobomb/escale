@@ -144,7 +144,7 @@ flowchart LR
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 25 / 27 |
 | `browse` | all your trips, statistics | 10 / 10 |
 | `outings` | a dinner and a concert as one evening out | 2 / 3 |
-| `live` | delays, platforms, alternatives, notifications (Transitous) | 23 / 27 |
+| `live` | delays, platforms, alternatives, notifications (Transitous) | 23 / 28 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 16 / 19 |
 | `packaging` | releases with the APK, Flatpak, signed APK, iOS later | 2 / 5 |
@@ -290,6 +290,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S043b](stories/S043b-transfer-cards.md) | Transfer cards between places | live | split |
 | [S043d](stories/S043d-from-home-to-the-first-train.md) | From home to the first train, and back | live | done |
 | [S043e](stories/S043e-between-two-places-of-a-trip.md) | Between two places of a trip | live | done |
+| [S098](stories/S098-time-to-leave-home.md) | Time to leave home | live | proposed |
 | [S043c](stories/S043c-a-home-place.md) | A home place | live | done |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | todo |
 | [S045](stories/S045-pass-updates.md) | Update passes | live | split |
