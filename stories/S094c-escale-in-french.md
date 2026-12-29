@@ -53,3 +53,6 @@ updated: "2026-12-27"
   deleted). The Flatpak (S057) does not exist yet. French labels are longer: the
   header's view switcher and My trips' filter got room for them (in English too, a
   little wider). Not tried on a phone.
+- 2026-12-29 (fix): on Android, Escale stayed in English: the catalogues were looked
+  for as plain files, inside `sitepackages.zip`. They are read through
+  `importlib.resources`; `test_escale_speaks_french_from_inside_a_zip`, red then green.

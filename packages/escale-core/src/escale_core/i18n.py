@@ -25,6 +25,8 @@ import pickle
 import zipfile
 from collections.abc import Iterable
 from datetime import date, datetime
+from importlib import resources
+from importlib.resources.abc import Traversable
 from pathlib import Path
 
 import babel
@@ -71,10 +73,11 @@ _babel_outside_a_zip()
 LANGUAGE = "en_GB"
 """The language dates are written in, until S094c reads the system's."""
 DOMAIN = "escale"
-LOCALES = Path(__file__).parent / "locale"
+LOCALES: Traversable = resources.files("escale_core") / "locale"
 """``<language>/LC_MESSAGES/escale.po``, and the template ``escale.pot``. The ``.po`` is
 read as it is, compiled in memory (S094d): a translation made on Weblate needs nothing
-more than its ``.po``."""
+more than its ``.po``. Read through ``importlib.resources``, as the package may be run
+from a zip archive (Android, S101)."""
 _catalogue: gettext.NullTranslations = gettext.NullTranslations()
 
 
@@ -108,7 +111,11 @@ def _read(language: str) -> gettext.GNUTranslations | None:
 
 def languages() -> list[str]:
     """The languages Escale has a catalogue for, English first (it needs none)."""
-    found = sorted(p.parent.parent.name for p in LOCALES.glob(f"*/LC_MESSAGES/{DOMAIN}.po"))
+    found = sorted(
+        d.name
+        for d in LOCALES.iterdir()
+        if d.is_dir() and (d / "LC_MESSAGES" / f"{DOMAIN}.po").is_file()
+    )
     return ["en", *found]
 
 

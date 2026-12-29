@@ -12,6 +12,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from escale_core.countries import country_code
 from escale_core.extraction import ExtractedReservation
 from escale_core.geo import coordinates, distance_m
 from escale_core.importer import parse_datetime
@@ -78,7 +79,9 @@ def _country(place: Mapping[str, Any]) -> str | None:
     country = _m(place.get("address")).get("addressCountry")
     if isinstance(country, Mapping):  # schema.org allows a Country object
         country = country.get("identifier") or country.get("name")
-    return country.strip().upper() if isinstance(country, str) and country.strip() else None
+    if not isinstance(country, str) or not country.strip():
+        return None
+    return country_code(country) or country.strip().upper()  # "Sénégal", "Senegal": SN
 
 
 def _year(r: ExtractedReservation) -> int | None:

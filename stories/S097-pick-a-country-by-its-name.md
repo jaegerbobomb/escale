@@ -73,3 +73,7 @@ updated: "2026-12-27"
   Two letters not in capitals ("Se") are a name begun, not a code (Sweden's): the
   screenshots showed "Se" turning into "Suède" when the editor was rebuilt for a phone's
   width; a code is taken in capitals only ("SE"), as a booking keeps it.
+- 2026-12-29 (fix): a country named in a language other than English and the user's
+  ("Deutschland", "Alemania") was not recognised. `country_code` also knows the names in
+  `BOOKING_LANGUAGES`; `test_a_name_in_a_language_other_than_the_user_s_is_known`, red
+  then green.

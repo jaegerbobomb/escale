@@ -106,17 +106,31 @@ def _names(language: str) -> Mapping[str, str]:
     return {code: cldr.get(code, c.name) for code, c in table.items()}
 
 
+BOOKING_LANGUAGES = (
+    *("fr", "de", "es", "it", "nl", "pt", "ca", "pl", "cs", "sk", "hu", "ro", "hr", "sl"),
+    *("sv", "da", "nb", "fi", "el", "tr", "bg"),
+)
+"""Languages a booking may name its countries in, besides English and the user's: the
+sellers' (stations, airlines, hotels). Their names are known whatever language Escale
+speaks (2026-12-29: "Sénégal", "Senegal" and "SN" were three countries)."""
+
+
 @functools.cache
 def _codes(language: str) -> Mapping[str, str]:
-    """A folded name, in ``language`` or in English, -> its code."""
+    """A folded name -> its code: in English, in ``language``, then in the languages of
+    ``BOOKING_LANGUAGES``, a name already taken keeping its first country."""
     found = {_fold(c.name): code for code, c in _table().items()}
     found.update({_fold(name): code for code, name in _names(language).items()})
+    for other in BOOKING_LANGUAGES:
+        for code, name in _names(other).items():
+            found.setdefault(_fold(name), code)
     return found
 
 
 def country_code(text: str) -> str | None:
-    """The ISO code of a code (any case) or of a country's name, in the user's language
-    or in English, accents or not (S097); ``None`` for anything else."""
+    """The ISO code of a code (any case) or of a country's name, in the user's language,
+    in English or in a language of ``BOOKING_LANGUAGES``, accents or not (S097);
+    ``None`` for anything else."""
     key = text.strip()
     if len(key) == 2 and key.upper() in _table():
         return key.upper()
