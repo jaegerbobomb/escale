@@ -203,3 +203,20 @@ def test_an_outing_is_not_a_trip() -> None:
     assert show is not None
     stats = summary(group([show]), 2026)
     assert stats.trips == 0 and stats.modes == ()
+
+
+def test_a_country_written_in_another_language_is_counted_once() -> None:
+    """Seen on a phone (2026-12-29): bookings in other languages gave "Sénégal",
+    "Senegal" and "SN", which made three countries instead of one."""
+    from escale_core import i18n
+
+    i18n.use(None)  # English: "Sénégal" is not in English nor in the user's language
+    trips = group(
+        [
+            hotel("H1", "2025-02-01", "2025-02-03", country="Sénégal"),
+            hotel("H2", "2025-02-03", "2025-02-05", country="Senegal"),
+            hotel("H3", "2025-02-05", "2025-02-07", country="SN"),
+            hotel("H4", "2025-02-07", "2025-02-08", country="Deutschland"),
+        ]
+    )
+    assert summary(trips, None).countries == ("DE", "SN")

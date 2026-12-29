@@ -85,3 +85,18 @@ def test_every_country_has_its_french_preposition() -> None:
         return {row["country"] for row in rows}
 
     assert codes("fr_country_prepositions.csv") == codes("countries.csv")
+
+
+def test_a_name_in_a_language_other_than_the_user_s_is_known() -> None:
+    """A booking written in German, Spanish or Italian names the country in that
+    language; Escale still knows it, whatever language it speaks (2026-12-29)."""
+    from escale_core import i18n
+
+    i18n.use(None)
+    assert [country_code(n) for n in ("Sénégal", "Deutschland", "Alemania", "Svizzera")] == [
+        "SN",
+        "DE",
+        "DE",
+        "CH",
+    ]
+    assert country_code("Atlantis") is None

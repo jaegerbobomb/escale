@@ -68,3 +68,8 @@ released_in: "0.51.0"
   - demo view `statistics-year`, whose London stations and airports get rounded
     coordinates;
   - explanation: `docs/explanation/how-statistics-are-computed.md`.
+- 2026-12-29 (fix): bookings written in other languages counted a country more than
+  once ("Sénégal", "Senegal", "SN": three). A country is counted by its ISO code, its
+  name recognised in English, the user's language or a seller's
+  (`countries.BOOKING_LANGUAGES`); `test_a_country_written_in_another_language_is_counted_once`,
+  red then green.
