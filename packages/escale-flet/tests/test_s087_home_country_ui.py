@@ -176,15 +176,33 @@ def test_a_home_chosen_in_preferences_shows_once_they_close(tmp_path: Path) -> N
     assert len(world.borders()) == 1
 
 
-def test_on_a_phone_the_home_country_menu_opens_no_keyboard(tmp_path: Path) -> None:
-    """Tried on a phone (2026-12-28): an editable menu opened the keyboard, the window
-    shrank, and Flutter closed the menu at once; on a phone it is a plain list."""
+def test_preferences_rebuild_no_field_when_the_keyboard_opens(tmp_path: Path) -> None:
+    """Tried on a phone (2026-12-28, 2026-12-29): the home place's field lost the
+    keyboard at once, and the home country's menu closed as soon as it opened. Flet
+    gives a control with a ``ScrollKey`` a new ``GlobalKey`` at each build, so the
+    keyboard, which rebuilds the page, built them anew. No group of the preferences has
+    one outside the demo, and the menu takes typing on a phone too."""
     settings = SettingsFile(tmp_path / "settings.json")
     account = Account(settings, MemoryPasswords(), lambda *_: FakeNextcloud([]))
-    for platform, typed in ((ft.PagePlatform.ANDROID, False), (ft.PagePlatform.LINUX, True)):
-        page = FakePage(width=400, platform=platform)
-        shell = Shell(store=InMemoryReservationStore(), account=account, options=settings)
-        shell.mount(cast(ft.Page, page))
-        asyncio.run(shell.open_preferences())
-        menu = tagged(page.dialog, "home_country")
-        assert (menu.editable, menu.enable_filter) == (typed, typed), platform
+    page = FakePage(width=400, platform=ft.PagePlatform.ANDROID)
+    shell = Shell(store=InMemoryReservationStore(), account=account, options=settings)
+    shell.mount(cast(ft.Page, page))
+    asyncio.run(shell.open_preferences())
+    keyed = [c for c in walk(page.dialog) if isinstance(getattr(c, "key", None), ft.ScrollKey)]
+    assert keyed == []
+    menu = tagged(page.dialog, "home_country")
+    assert (menu.editable, menu.enable_filter) == (True, True)
+
+
+def test_on_a_phone_the_preferences_take_most_of_the_screen(tmp_path: Path) -> None:
+    """As the editor's sheet, and libadwaita's dialogs shown as a bottom sheet: as tall
+    as the window allows (90 %), not 480 px left at the bottom (2026-12-29)."""
+    settings = SettingsFile(tmp_path / "settings.json")
+    account = Account(settings, MemoryPasswords(), lambda *_: FakeNextcloud([]))
+    page = FakePage(width=400, height=800, platform=ft.PagePlatform.ANDROID)
+    shell = Shell(store=InMemoryReservationStore(), account=account, options=settings)
+    shell.mount(cast(ft.Page, page))
+    asyncio.run(shell.open_preferences())
+    assert isinstance(page.dialog, ft.BottomSheet)
+    heights = [c.height for c in walk(page.dialog) if isinstance(c, ft.Container) and c.height]
+    assert heights[0] == 720

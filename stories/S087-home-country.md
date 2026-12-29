@@ -49,3 +49,5 @@ updated: "2026-12-13"
   closed at once: an editable menu opens the keyboard, the window shrinks and Flutter
   closes the menu. On a phone it is now a plain list (no typing, no filter);
   `test_on_a_phone_the_home_country_menu_opens_no_keyboard`, red then green.
+- 2026-12-29 (fix): the menu's closing had the same cause as the home place's field
+  (S043c): the menu takes typing on a phone again, the plain list of 2026-12-28 undone.

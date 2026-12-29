@@ -27,6 +27,7 @@ class FakePage:
     """The part of `ft.Page` the app uses, with the same attributes and events."""
 
     width: float | None = None
+    height: float | None = None
     route: str = "/"
     platform: ft.PagePlatform = ft.PagePlatform.LINUX
     web: bool = False

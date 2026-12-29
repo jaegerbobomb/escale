@@ -124,3 +124,13 @@ def test_the_page_offers_the_online_services_off(tmp_path: Path) -> None:
         "pass_updates",  # S045a
     ]
     assert not any(s.value for s in switches)
+
+
+def test_the_page_scrolls_from_the_window_s_edge(tmp_path: Path) -> None:
+    """Seen on 2026-12-29: the scrollbar ran down the middle column, not the window's
+    edge. What scrolls takes the whole width; the text stays 440 px wide, centred."""
+    page = World(tmp_path).welcome()
+    assert isinstance(page, ft.Column)
+    assert page.scroll is not None and page.expand
+    assert not [c for c in walk(page) if c is not page and getattr(c, "scroll", None)]
+    assert [c.width for c in walk(page) if isinstance(c, ft.Container) and c.width] == [440]

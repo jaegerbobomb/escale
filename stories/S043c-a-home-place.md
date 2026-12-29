@@ -54,3 +54,10 @@ updated: "2026-12-27"
   The Transitous source's description now says the home address is sent when searched.
   A home place already set still shows, with Remove, while the source is off. Kept as
   `home_place` in `settings.json`.
+- 2026-12-29 (fix): on a phone the address field lost the keyboard at once. Flet gives
+  a control with a `ScrollKey` a new `GlobalKey` at each build (`control_widget.dart`),
+  and the keyboard rebuilds the page: the Home group, keyed for the demo's screenshots,
+  was built anew with its field. The groups have no key outside the demo
+  (`preferences.SCROLL_KEYS`); `test_preferences_rebuild_no_field_when_the_keyboard_opens`,
+  red then green. On a phone the sheet is as tall as the editor's (90 % of the window)
+  rather than 480 px; `test_on_a_phone_the_preferences_take_most_of_the_screen`.
