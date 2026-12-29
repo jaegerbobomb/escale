@@ -683,6 +683,14 @@ msgstr "Choisir une date"
 msgid "Choose a time"
 msgstr "Choisir une heure"
 
+msgid "Not a country Escale knows: kept as typed"
+msgstr "Pays qu'Escale ne connaît pas : gardé tel quel"
+
+#. TRANSLATORS: under a country's field, the country Escale will keep, "Germany"
+#, python-brace-format
+msgid "Recognised: {country}"
+msgstr "Reconnu : {country}"
+
 msgid "Save"
 msgstr "Enregistrer"
 

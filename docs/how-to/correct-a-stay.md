@@ -9,8 +9,11 @@ When an import got something wrong, or the hotel changed your check-out time:
    local time: Escale keeps the hotel's time zone. The calendar and clock buttons at the
    end of the date and time fields open a picker instead. For the country, type the
    first letters of its name in your language ("Sén") and pick it from the suggestions:
-   Escale keeps its code (`SN`), as KDE Itinerary does, and shows its name. A country
-   Escale does not know is kept as you typed it. The same goes for every editor's
+   Escale keeps its code (`SN`), as KDE Itinerary does, and shows its name. Under the
+   field, Escale says which country it recognised ("Recognised: Germany" for
+   "Deutschland": it knows the names a booking may use, in English, your language and
+   the sellers' languages). A country it does not know is kept as you typed it, and the
+   field says so in red; you can still save. The same goes for every editor's
    country field (events, restaurants, rental cars, stations and stops).
 3. Click **Save**, or press Return in any field.
 

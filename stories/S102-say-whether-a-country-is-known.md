@@ -3,9 +3,8 @@ id: S102
 title: "Say whether a country is known"
 epic: comfort
 depends_on: [S097]
-status: todo
+status: done
 bdd: true
-estimate: S
 updated: "2026-12-29"
 ---
 
@@ -20,8 +19,8 @@ updated: "2026-12-29"
 - Under a country field of the editor (S097), a line says what will be kept, as the user
   types or once a suggestion is picked:
   - a known country, by its code, its name in English, in the user's language or in a
-    seller's (`countries.BOOKING_LANGUAGES`): its flag (an emoji from the code) and its
-    name in the user's language, "🇸🇳 Sénégal";
+    seller's (`countries.BOOKING_LANGUAGES`): its name in the user's language,
+    "Recognised: Senegal";
   - anything else: "Not a country Escale knows: kept as typed", in the error colour.
     Saving is still allowed: a booking may name a region or a country that the table
     lacks (Kosovo's code is not in ISO 3166-1, for instance).
@@ -52,3 +51,10 @@ updated: "2026-12-29"
   the editor's feedback. Not made a constraint (a closed list) on purpose.
 - 2026-12-29 (todo): validated by the maintainer: "la simple indication", not a closed
   list.
+- 2026-12-29 (done): `editor.country_helper` gives the field's helper ("Recognised:
+  Germany") or its error ("Not a country Escale knows: kept as typed"), refreshed as it
+  changes and when a suggestion is picked. Two changes from the description: no flag,
+  as Flutter's fonts have no emoji on every system (the screenshots showed empty boxes);
+  and nothing is said while the text still starts countries' names ("Sén"), so that the
+  error does not flash at each letter. Demo views `stay-editor-country-known` and
+  `stay-editor-country-unknown`.
