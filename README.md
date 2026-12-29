@@ -298,9 +298,9 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S099](stories/S099-keyring-only-on-the-desktop.md) | No keyring on a phone | packaging | done |
 | [S100](stories/S100-barcodes-drawn-as-svg.md) | Barcodes drawn as SVG | packaging | todo |
 | [S101](stories/S101-escale-on-f-droid.md) | Escale on F-Droid | packaging | in_progress |
-| [S102](stories/S102-say-whether-a-country-is-known.md) | Say whether a country is known | comfort | proposed |
-| [S103](stories/S103-an-outing-s-own-page.md) | An outing's own page | outings | proposed |
-| [S104](stories/S104-swipe-between-tickets.md) | Swipe between tickets | timeline | proposed |
+| [S102](stories/S102-say-whether-a-country-is-known.md) | Say whether a country is known | comfort | todo |
+| [S103](stories/S103-an-outing-s-own-page.md) | An outing's own page | outings | todo |
+| [S104](stories/S104-swipe-between-tickets.md) | Swipe between tickets | timeline | todo |
 | [S043c](stories/S043c-a-home-place.md) | A home place | live | done |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | todo |
 | [S045](stories/S045-pass-updates.md) | Update passes | live | split |

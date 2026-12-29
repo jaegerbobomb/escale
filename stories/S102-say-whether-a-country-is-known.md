@@ -3,7 +3,7 @@ id: S102
 title: "Say whether a country is known"
 epic: comfort
 depends_on: [S097]
-status: proposed
+status: todo
 bdd: true
 estimate: S
 updated: "2026-12-29"
@@ -49,5 +49,6 @@ updated: "2026-12-29"
 - 2026-12-29 (proposed): asked by the maintainer ("ce n'est pas contraignant ou au moins
   on n'a pas d'info sur si le pays est ok ou pas"). The statistics' count (3 countries
   for "Sénégal", "Senegal", "SN") is fixed apart, as a bug of S037; this story is only
-  the editor's feedback. Not made a constraint (a closed list) on purpose: to be
-  confirmed.
+  the editor's feedback. Not made a constraint (a closed list) on purpose.
+- 2026-12-29 (todo): validated by the maintainer: "la simple indication", not a closed
+  list.

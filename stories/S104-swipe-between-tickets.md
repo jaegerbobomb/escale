@@ -3,7 +3,7 @@ id: S104
 title: "Swipe between tickets"
 epic: timeline
 depends_on: [S015, S005a]
-status: proposed
+status: todo
 bdd: true
 estimate: M
 updated: "2026-12-29"
@@ -44,6 +44,6 @@ updated: "2026-12-29"
 
 - 2026-12-29 (proposed): asked by the maintainer ("multi ticket c'est cool, ajouter un
   swipe / carousel sur l'écran d'affichage du ticket"). Not checked yet that Flet 1.2
-  offers a page view with swipes: else a horizontal `GestureDetector` on the ticket. To
-  decide: should the carousel also go on to the trip's next bookings' tickets (the
-  return train), or stay within one booking?
+  offers a page view with swipes: else a horizontal `GestureDetector` on the ticket.
+- 2026-12-29 (todo): validated by the maintainer: within one booking, between its
+  travellers only, not on to the return.
