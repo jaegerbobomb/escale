@@ -691,6 +691,9 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/my-trips": None,
     "/import-itinerary": [],
     "/my-trips-opened": None,
+    "/my-trips-outing": None,
+    "/my-trips-outing-past": None,
+    "/my-trips-outing-event": None,
     "/my-trips-inbox": None,
     "/inbox-sheet": None,
     "/inbox-remove": None,
@@ -756,7 +759,9 @@ password, and connected to a fake Nextcloud (S006b), after a sync that failed
 the toast of a change that gave way to one made on another device (S008c);
 ``/document-not-here`` the hotel's detail, offline, after "Booking document" was clicked
 for a document not on the device (S009b); ``/my-trips`` "My trips" with the London trip,
-a flight, an outing and past trips, ``/my-trips-opened`` the London trip opened from it
+a flight, an outing and past trips, ``/my-trips-opened`` the London trip opened from it,
+``/my-trips-outing`` the concert's outing (``-past`` a month after it, ``-event`` the
+concert's detail, S103)
 (S035); ``/import-itinerary`` the confirmation of a KDE Itinerary export (S028).
 """
 
@@ -1098,6 +1103,9 @@ async def run(page: ft.Page) -> None:
         "/document-not-here",
         "/my-trips",
         "/my-trips-opened",
+        "/my-trips-outing",
+        "/my-trips-outing-past",
+        "/my-trips-outing-event",
         "/my-trips-inbox",
         "/trips-undated",
         "/undated-list",
@@ -1184,6 +1192,9 @@ async def run(page: ft.Page) -> None:
             "/inbox-remove",
         ):
             others = [*MORE_TRIPS, FLIGHT]
+            if route.startswith("/my-trips-outing"):  # S103: the concert with its ticket
+                code = {"@type": "Ticket", "ticketToken": "qrCode:QX7RTB-1"}
+                others[0] = {**MORE_TRIPS[0], "reservedTicket": code}
             more = [reservation_from_jsonld(e, ()) for e in with_geo(others)]
             await store.add(Document("more", "more.pdf", "application/pdf"), [r for r in more if r])
         # 40 minutes before the first train leaves; "later": an hour after it arrived.
@@ -1192,6 +1203,9 @@ async def run(page: ft.Page) -> None:
             start = datetime.fromisoformat(LONDON_TRIP[0]["reservationFor"]["arrivalTime"])
             start += timedelta(minutes=100)
         clock = lambda: start - timedelta(minutes=40)  # noqa: E731
+        if route == "/my-trips-outing-past":  # S103: a month after the concert
+            concert = datetime.fromisoformat(MORE_TRIPS[0]["reservationFor"]["startDate"])
+            clock = lambda: concert + timedelta(days=30)  # noqa: E731
         if route == "/trip-stay":  # S072: during the stay, before the Tate Modern
             during = datetime.fromisoformat("2026-07-09T09:00:00+01:00")
             clock = lambda: during  # noqa: E731
@@ -1649,6 +1663,11 @@ async def run(page: ft.Page) -> None:
         shell.select(Tab.TRIPS)
         if route == "/my-trips-opened" and shell.trip is not None:
             shell.open_trip(shell.trip)
+        if route.startswith("/my-trips-outing"):  # S103: the concert's outing
+            outing = next(t for t in shell.trips if t.kind == "outing")
+            shell.open_trip(outing)
+            if route == "/my-trips-outing-event":
+                shell.open_detail(outing.reservations[0])
     elif route == "/about":
         shell.open_about()
     elif route in ("/passes", "/pass"):

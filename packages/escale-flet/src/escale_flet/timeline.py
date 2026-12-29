@@ -1024,12 +1024,14 @@ def trip_view(
     home: Country | None = None,
     transfers: Sequence[Transfer] = (),
     on_get_there: OnTransfer | None = None,
+    header: ft.Control | None = None,
 ) -> ft.Column:
     """The timeline of ``trip``; ``weather``: the day's forecast by segment (S051);
     ``live``: Transitous's live data by segment (S040b); ``changed``: what a newer pass
     of a booking moved, not seen yet (S045b); ``on_connections``: look for another
     connection for a cancelled train or bus (S042a); ``transfers``: the ways from and to
-    home (S043d), with ``on_get_there`` for each."""
+    home (S043d), with ``on_get_there`` for each; ``header`` in place of the trip's
+    (an outing's, S103)."""
     shown = elements(trip)
     upcoming = next(
         (
@@ -1042,7 +1044,7 @@ def trip_view(
         ),
         None,
     )
-    blocks: list[ft.Control] = [_header(trip, trailing)]
+    blocks: list[ft.Control] = [header if header is not None else _header(trip, trailing)]
     pending: list[ft.Control] = []
     # S043d: the way from home before the first train, the way home after the last
     blocks += [_transfer_card(t, on_get_there) for t in transfers if t.end.kind == "from_home"]
