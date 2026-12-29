@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.116.3] - 2026-12-29
+
+### Fixed
+
+- On Android, Escale stayed in English: its translations are now read from inside the
+  app's package archive (S094c).
+- A country written in another language than English or Escale's ("Sénégal",
+  "Deutschland", "Alemania") is recognised, and the statistics count it once (S037,
+  S097).
+
 ## [0.116.2] - 2026-12-28
 
 ### Fixed
@@ -1481,7 +1491,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.2...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.3...HEAD
+[0.116.3]: https://github.com/jaegerbobomb/escale/compare/v0.116.2...v0.116.3
 [0.116.2]: https://github.com/jaegerbobomb/escale/compare/v0.116.1...v0.116.2
 [0.116.1]: https://github.com/jaegerbobomb/escale/compare/v0.116.0...v0.116.1
 [0.116.0]: https://github.com/jaegerbobomb/escale/compare/v0.115.0...v0.116.0
