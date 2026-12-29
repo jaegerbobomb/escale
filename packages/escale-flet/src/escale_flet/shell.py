@@ -1464,7 +1464,6 @@ class Shell:
             self.plan_reminders if self.reminders is not None and self._phone() else None,
             self.launch,
             self.addresses,
-            self._phone(),
         )
         self._show_preferences()
         if self.account.connected and not self.account.calendars:
@@ -1478,7 +1477,10 @@ class Shell:
             self.preferences.dialog(
                 self._on_preferences_dismissed,
                 sheet=self._sheet(),
-                height=min(_editor_height(height, self._sheet()), 480),
+                # a sheet as tall as the editor's; a dialog no taller than 480 px
+                height=_editor_height(height, True)
+                if self._sheet()
+                else min(_editor_height(height, False), 480),
             )
         )
         self._update()

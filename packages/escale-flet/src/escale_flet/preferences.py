@@ -58,6 +58,12 @@ READER_HELP = (
 )
 """How to set up the Nextcloud app that reads tickets for a phone (S096)."""
 
+SCROLL_KEYS = False
+"""Whether the groups carry a ``ScrollKey``, for the demo's screenshots to scroll to
+them. Not in the app: Flet gives such a control a new ``GlobalKey`` at each build, so a
+phone's keyboard, which rebuilds the page, built the fields anew and they lost it
+(tried 2026-12-29)."""
+
 
 def sources_group(sources: NetworkSources, notes: Mapping[str, str] | None = None) -> ft.Control:
     """The "Online services" group: a switch per source, with what it sends (S039);
@@ -167,12 +173,8 @@ class Preferences:
         on_departure_reminders: Callable[[], Awaitable[object]] | None = None,
         launch: Callable[[str], Awaitable[None]] | None = None,
         addresses: AddressFinder | None = None,
-        phone: bool = False,
     ) -> None:
         self.account = account
-        self.phone = phone
-        """On a phone, menus are plain lists: typing in one opens the keyboard, which
-        shrinks the window, and Flutter then closes the menu (tried 2026-12-28)."""
         self.addresses = addresses
         """Finds the home place by its address (S043c); no Home place row without it."""
         self.home_answers: list[HomePlace] = []
@@ -355,8 +357,8 @@ class Preferences:
             options=[ft.DropdownOption(key=c.code, text=country_name(c.code)) for c in countries()],
             label=tr("Home country"),
             hint_text=tr("Not set"),
-            enable_filter=not self.phone,
-            editable=not self.phone,
+            enable_filter=True,
+            editable=True,
             menu_height=320,
             expand=True,
             on_select=choose,
@@ -371,7 +373,8 @@ class Preferences:
             rows.append(self._home_place(options))
         boxed = facts(rows)
         group = _group(tr("Home"), boxed, note)
-        group.key = ft.ScrollKey("home")  # type: ignore[call-arg]  # stubs disagree
+        if SCROLL_KEYS:
+            group.key = ft.ScrollKey("home")  # type: ignore[call-arg]  # stubs disagree
         return [group]
 
     def _home_place(self, options: SettingsFile) -> ft.Control:
@@ -557,7 +560,8 @@ class Preferences:
                 )
             )
         group = _group(tr("Reminders"), facts(rows), note)
-        group.key = ft.ScrollKey("reminders")  # type: ignore[call-arg]  # stubs disagree
+        if SCROLL_KEYS:
+            group.key = ft.ScrollKey("reminders")  # type: ignore[call-arg]  # stubs disagree
         return [group]
 
     # --- not connected ---

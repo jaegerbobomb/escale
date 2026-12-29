@@ -58,3 +58,6 @@ released_in: "0.58.0"
   `welcomed`, no account URL, no trip). The "Online services" group is shared with
   Preferences (`preferences.sources_group`). The demo marks every route welcomed but
   `/welcome`, so the other screenshots are unchanged.
+- 2026-12-29 (fix): the scrollbar ran down beside the text, mid-window. What scrolls
+  takes the window's width, the text staying 440 px wide;
+  `test_the_page_scrolls_from_the_window_s_edge`, red then green.

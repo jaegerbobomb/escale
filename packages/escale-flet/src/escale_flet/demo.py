@@ -47,6 +47,7 @@ from escale_core.transitous import Live
 from escale_core.venue_edit import new_event, new_restaurant
 from escale_core.watched import WatchedFolder
 from escale_core.weather import MetNorway
+from escale_flet import preferences
 from escale_flet.import_sheet import confirmation_sheet, imported_text, phone_sheet
 from escale_flet.inbox_view import inbox_sheet, kept_sheet
 from escale_flet.preferences import SyncOutcome
@@ -1044,6 +1045,7 @@ class DemoBarcodes:
 
 async def run(page: ft.Page) -> None:
     """Mount the shell and open the sheet that ``page.route`` names."""
+    preferences.SCROLL_KEYS = True  # its screenshots scroll to a group
     elements = ROUTES.get(page.route.rstrip("/"))
     ticket = Path(tempfile.mkdtemp(prefix="escale-demo-")) / "ticket.pdf"
     ticket.write_bytes(b"%PDF-1.4 demo")

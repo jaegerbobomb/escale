@@ -38,15 +38,22 @@ def welcome_page(
     ]
     if sources is not None:
         parts += [ft.Container(height=16), sources_group(sources)]
-    return ft.Container(
-        ft.Column(
-            parts,
-            spacing=12,
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            scroll=ft.ScrollMode.AUTO,
-            tight=True,
-        ),
+    text = ft.Container(
+        ft.Column(parts, spacing=12, horizontal_alignment=ft.CrossAxisAlignment.CENTER, tight=True),
         width=440,
         padding=ft.Padding.symmetric(horizontal=16, vertical=24),
+    )
+    # What scrolls takes the window's width, so that its scrollbar is at the window's
+    # edge, not beside the text (2026-12-29).
+    return ft.Column(
+        [
+            ft.Container(  # painted, so that the wheel scrolls from the margins too
+                ft.Row([text], alignment=ft.MainAxisAlignment.CENTER),
+                bgcolor=ft.Colors.TRANSPARENT,
+            )
+        ],
+        scroll=ft.ScrollMode.AUTO,
+        expand=True,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         data={"welcome": True},
     )

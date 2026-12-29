@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.116.4] - 2026-12-29
+
+### Fixed
+
+- On a phone, the home address field and the home country's menu lost the keyboard as
+  soon as they got it; the country's menu takes typing again (S043c, S087).
+- On a phone, Preferences take most of the screen, as the editor does (S043c).
+- The welcome page's scrollbar is at the window's edge, not beside the text (S059).
+
 ## [0.116.3] - 2026-12-29
 
 ### Fixed
@@ -1491,7 +1500,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.3...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.4...HEAD
+[0.116.4]: https://github.com/jaegerbobomb/escale/compare/v0.116.3...v0.116.4
 [0.116.3]: https://github.com/jaegerbobomb/escale/compare/v0.116.2...v0.116.3
 [0.116.2]: https://github.com/jaegerbobomb/escale/compare/v0.116.1...v0.116.2
 [0.116.1]: https://github.com/jaegerbobomb/escale/compare/v0.116.0...v0.116.1
