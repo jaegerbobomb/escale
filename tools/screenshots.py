@@ -102,6 +102,9 @@ VIEWS: dict[str, str] = {
     "stay-editor": "/stay-editor",
     # Countries suggested as "Se" is typed in the stay's country (S097).
     "stay-editor-country": "/stay-editor-country",
+    # The country it will keep: one named in German, one Escale does not know (S102).
+    "stay-editor-country-known": "/stay-editor-country-known",
+    "stay-editor-country-unknown": "/stay-editor-country-unknown",
     # The preferences: empty, after a refused password, connected (S006b).
     "preferences": "/preferences",
     "preferences-refused": "/preferences-refused",

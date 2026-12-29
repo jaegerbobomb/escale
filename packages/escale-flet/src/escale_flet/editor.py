@@ -237,8 +237,11 @@ def _country_suggestions(field: ft.TextField, check: Callable[[Any], None]) -> f
     def _suggestion(code: str, name: str) -> ft.Control:
         def take(_: Any) -> None:
             field.value = name
-            refresh()
-            check(None)
+            if field.on_change is not None:  # the suggestions, the check, S102's line
+                cast(Any, field.on_change)(None)
+            else:
+                refresh()
+                check(None)
             with contextlib.suppress(RuntimeError, AssertionError):
                 field.update()
 
@@ -262,6 +265,43 @@ def _country_suggestions(field: ft.TextField, check: Callable[[Any], None]) -> f
     field.on_change = changed
     refresh()
     return box
+
+
+UNKNOWN_COUNTRY = N_("Not a country Escale knows: kept as typed")
+# TRANSLATORS: under a country's field, the country Escale will keep, "Germany"
+KNOWN_COUNTRY = N_("Recognised: {country}")
+
+
+def country_helper(text: str) -> tuple[str | None, str | None]:
+    """Under a country's field (S102): ``(helper, error)``. A known country, by its code
+    or a name in any language Escale knows (S097), shows its name in the user's
+    language; anything else says it is kept as typed. Nothing for an empty
+    field, a name begun, nor while it starts countries' names (the suggestions')."""
+    typed = text.strip()
+    if not typed or _begun(typed):
+        return None, None
+    code = country_code(typed)
+    if code is None:  # nothing yet while countries' names start with it ("Sén")
+        return None, None if country_matches(typed) else tr(UNKNOWN_COUNTRY)
+    return tr(KNOWN_COUNTRY).format(country=country_name(code)), None
+
+
+def _with_country_helper(field: ft.TextField) -> None:
+    """``field`` says, as it changes, which country it will keep (S102)."""
+    previous = field.on_change
+
+    def show() -> None:
+        field.helper, field.error = country_helper(field.value or "")
+
+    def changed(e: Any) -> None:
+        show()
+        with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
+            field.update()
+        if previous is not None:
+            cast(Any, previous)(e)
+
+    field.on_change = changed
+    show()
 
 
 def _begun(text: str) -> bool:
@@ -417,7 +457,8 @@ def action_editor[F](
             if name == "under_name":  # several travellers in one field, split at commas
                 field.helper = tr(TRAVELLERS_HELP)
                 suggestions = _suggestions(field, known_travellers, check)
-            if _is_country(name):  # S097
+            if _is_country(name):  # S097, S102
+                _with_country_helper(field)
                 suggestions = _country_suggestions(field, check)
             inputs[name] = field
             if show is not None and hint in (DATE, TIME):

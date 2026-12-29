@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.117.0] - 2026-12-29
+
+### Added
+
+- The editor says which country it will keep under a country's field ("Recognised:
+  Germany" for "Deutschland"), or that it does not know the one typed, kept as typed
+  (S102).
+
 ## [0.116.4] - 2026-12-29
 
 ### Fixed
@@ -1500,7 +1508,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.4...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.117.0...HEAD
+[0.117.0]: https://github.com/jaegerbobomb/escale/compare/v0.116.4...v0.117.0
 [0.116.4]: https://github.com/jaegerbobomb/escale/compare/v0.116.3...v0.116.4
 [0.116.3]: https://github.com/jaegerbobomb/escale/compare/v0.116.2...v0.116.3
 [0.116.2]: https://github.com/jaegerbobomb/escale/compare/v0.116.1...v0.116.2

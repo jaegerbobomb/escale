@@ -913,6 +913,16 @@ msgid "Choose a time"
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/editor.py
+msgid "Not a country Escale knows: kept as typed"
+msgstr ""
+
+#. TRANSLATORS: under a country's field, the country Escale will keep, "Germany"
+#: packages/escale-flet/src/escale_flet/editor.py
+#, python-brace-format
+msgid "Recognised: {country}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/editor.py
 msgid "Save"
 msgstr ""
 

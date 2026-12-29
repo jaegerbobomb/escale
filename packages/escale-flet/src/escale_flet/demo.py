@@ -670,6 +670,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/stay-detail": None,
     "/stay-editor": None,
     "/stay-editor-country": None,
+    "/stay-editor-country-known": None,
+    "/stay-editor-country-unknown": None,
     "/preferences": None,
     "/import-card": [RAIL_CARD],
     "/import-wallet": [],
@@ -705,7 +707,8 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
 (S084),
 ``/stay-detail`` the hotel's,
 ``/stay-editor`` its editor (``/stay-editor-country`` with "Se" typed in its
-country, S097), ``/flight-editor`` the flight's (S029a) and
+country, S097; ``/stay-editor-country-known`` with "Deutschland" and
+``/stay-editor-country-unknown`` with "Atlantis", S102), ``/flight-editor`` the flight's (S029a) and
 ``/flight-editor-date`` with its departure's date picker open; ``/flight-pass-updates``
 the flight's detail, its boarding pass followed for newer versions (S045a);
 ``/trip-pass-changed`` the flight's card after a newer pass moved its gate and time,
@@ -1082,6 +1085,8 @@ async def run(page: ft.Page) -> None:
         "/stay-detail",
         "/stay-editor",
         "/stay-editor-country",
+        "/stay-editor-country-known",
+        "/stay-editor-country-unknown",
         "/train-editor",
         "/event-editor",
         "/stay-complete",
@@ -1590,12 +1595,17 @@ async def run(page: ft.Page) -> None:
         shell._on_manual_kind("stay")
         if shell._nearby is not None:
             await shell._nearby.search()
-    elif route in ("/stay-editor", "/stay-editor-country") and shell.trip is not None:
+    elif route.startswith("/stay-editor") and shell.trip is not None:
         shell.open_detail(shell.trip.reservations[1])
         shell.edit_stay()
-        if route == "/stay-editor-country":  # "Se" typed in the country (S097)
+        entered = {  # S097: "Se" typed; S102: a country known in German, one unknown
+            "/stay-editor-country": "Se",
+            "/stay-editor-country-known": "Deutschland",
+            "/stay-editor-country-unknown": "Atlantis",
+        }.get(route)
+        if entered is not None:
             field = tagged(getattr(page, "_dialogs", None), "field", "country")
-            field.value = "Se"
+            field.value = entered
             field.on_change(None)
             field.update()
             await _scroll_dialog_down(page, "field-country")
