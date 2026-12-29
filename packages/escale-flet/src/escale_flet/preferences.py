@@ -167,8 +167,12 @@ class Preferences:
         on_departure_reminders: Callable[[], Awaitable[object]] | None = None,
         launch: Callable[[str], Awaitable[None]] | None = None,
         addresses: AddressFinder | None = None,
+        phone: bool = False,
     ) -> None:
         self.account = account
+        self.phone = phone
+        """On a phone, menus are plain lists: typing in one opens the keyboard, which
+        shrinks the window, and Flutter then closes the menu (tried 2026-12-28)."""
         self.addresses = addresses
         """Finds the home place by its address (S043c); no Home place row without it."""
         self.home_answers: list[HomePlace] = []
@@ -351,8 +355,8 @@ class Preferences:
             options=[ft.DropdownOption(key=c.code, text=country_name(c.code)) for c in countries()],
             label=tr("Home country"),
             hint_text=tr("Not set"),
-            enable_filter=True,
-            editable=True,
+            enable_filter=not self.phone,
+            editable=not self.phone,
             menu_height=320,
             expand=True,
             on_select=choose,

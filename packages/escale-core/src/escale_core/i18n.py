@@ -20,14 +20,53 @@ from __future__ import annotations
 
 import gettext
 import io
+import os
+import pickle
+import zipfile
 from collections.abc import Iterable
 from datetime import date, datetime
 from pathlib import Path
 
+import babel
 from babel import Locale, UnknownLocaleError
 from babel.dates import format_skeleton
 from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po
+
+
+def _babel_outside_a_zip() -> None:
+    """Babel's CLDR data where Babel can read it. ``flet build`` may leave the Python
+    packages in a zip archive (``sitepackages.zip``, seen in the F-Droid trial build,
+    S101); Babel lists and opens its ``.dat`` files as plain files, which fails inside
+    one. They are then copied once beside the archive, and Babel pointed at them."""
+    from babel import core, localedata
+
+    if os.path.isdir(localedata._dirname):
+        return
+    package = Path(babel.__file__).parent
+    archive = next((p for p in package.parents if p.is_file() and zipfile.is_zipfile(p)), None)
+    if archive is None:
+        return
+    inside = package.relative_to(archive).as_posix() + "/"
+    target = archive.parent / f"babel-data-{babel.__version__}"
+    done = target / "global.dat"
+    if not done.is_file():
+        with zipfile.ZipFile(archive) as z:
+            names = [n for n in z.namelist() if n.startswith(inside) and n.endswith(".dat")]
+            names.sort(key=lambda n: n.endswith("/global.dat"))  # the marker last
+            for name in names:
+                path = target / name.removeprefix(inside)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                part = path.with_suffix(".part")
+                part.write_bytes(z.read(name))
+                part.replace(path)
+    localedata._dirname = str(target / "locale-data")
+    localedata.locale_identifiers.cache_clear()
+    with done.open("rb") as f:
+        core._global_data = pickle.load(f)
+
+
+_babel_outside_a_zip()
 
 LANGUAGE = "en_GB"
 """The language dates are written in, until S094c reads the system's."""

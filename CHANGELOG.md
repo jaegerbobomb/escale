@@ -6,6 +6,22 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.116.2] - 2026-12-28
+
+### Fixed
+
+- On Android, My trips stopped with "Not a directory: …/babel/locale-data": the app's
+  Python packages run from a zip archive, where Babel could not read its date data
+  (since 0.109.1). The data is now copied out once (S094a).
+- On a phone, the home country menu closed as soon as it opened: it is now a plain list,
+  without the keyboard (S087).
+
+### Changed
+
+- A CI workflow tries F-Droid's build of Escale from sources (S101, steps 1–2: CPython,
+  Flet's bridge, lxml and Pillow built from source; the F-Droid build has no camera
+  reader).
+
 ## [0.116.1] - 2026-12-28
 
 ### Changed
@@ -1465,7 +1481,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.116.2...HEAD
+[0.116.2]: https://github.com/jaegerbobomb/escale/compare/v0.116.1...v0.116.2
 [0.116.1]: https://github.com/jaegerbobomb/escale/compare/v0.116.0...v0.116.1
 [0.116.0]: https://github.com/jaegerbobomb/escale/compare/v0.115.0...v0.116.0
 [0.115.0]: https://github.com/jaegerbobomb/escale/compare/v0.114.0...v0.115.0

@@ -45,3 +45,8 @@ updated: "2026-12-27"
   pass unchanged, and 36 captures (trip, import sheet, stay, connections, passes, a pass;
   three widths, light and dark) are identical to the pixel before and after. Babel adds
   about 11 MB to the APK until S094c keeps only the shipped languages' data.
+- 2026-12-28 (fix): the F-Droid trial APK runs its Python packages from
+  `sitepackages.zip`, where Babel cannot list nor open its CLDR files ("Not a
+  directory: …/sitepackages.zip/babel/locale-data" on My trips). `escale_core.i18n`
+  copies them once beside the archive and points Babel at them;
+  `test_dates_are_written_with_babel_inside_a_zip`, red then green.

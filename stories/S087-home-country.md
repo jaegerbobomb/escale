@@ -45,3 +45,7 @@ updated: "2026-12-13"
   compare with the country left. The device's region is read from its locale
   (`LANG`, else Python's `locale`); on Android it may not be set, then there is no home
   country until the user chooses one (not checked on a phone).
+- 2026-12-28 (fix): tried on a phone (the F-Droid trial APK), the menu opened and
+  closed at once: an editable menu opens the keyboard, the window shrinks and Flutter
+  closes the menu. On a phone it is now a plain list (no typing, no filter);
+  `test_on_a_phone_the_home_country_menu_opens_no_keyboard`, red then green.
