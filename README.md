@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.117.0-informational)
+![Version](https://img.shields.io/badge/version-0.118.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.117.0)
+## 🚆 What it does today (0.118.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -85,7 +85,9 @@ Escale is an independent project, not affiliated with KDE.
 - **Barcodes and documents** — add a ticket's barcode from a picture or a PDF, or scan
   it with the phone's camera; attach any document to a booking, its ticket kept.
 - **Evenings out** — a dinner and a concert as one outing, grouped for you or made by
-  hand.
+  hand, on a page of its own: its day in full, its hours, when it is ("In 10 days",
+  "Tonight", "Past") and its venues with directions; an event's detail starts the same
+  way, its ticket's button under it.
 - **Sync with your Nextcloud** — bookings become calendar events in KDE Itinerary's
   format, changes come back from other devices, a conflict keeps the server's version,
   ticket files follow in your `Escale` folder (old ones trimmed past a size limit), and
@@ -145,13 +147,13 @@ flowchart LR
 | `sync` | your devices in step through Nextcloud, the Android build | 15 / 16 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 25 / 27 |
 | `browse` | all your trips, statistics | 10 / 10 |
-| `outings` | a dinner and a concert as one evening out | 2 / 4 |
+| `outings` | a dinner and a concert as one evening out | 3 / 4 |
 | `live` | delays, platforms, alternatives, notifications (Transitous) | 24 / 28 |
 | `stations` | station maps, where your coach stops | 0 / 2 |
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 18 / 20 |
 | `packaging` | releases with the APK, Flatpak, signed APK, F-Droid, iOS later | 3 / 8 |
 
-Counted from the stories at 0.117.0 (split stories count through their parts). Each
+Counted from the stories at 0.118.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -300,7 +302,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S100](stories/S100-barcodes-drawn-as-svg.md) | Barcodes drawn as SVG | packaging | todo |
 | [S101](stories/S101-escale-on-f-droid.md) | Escale on F-Droid | packaging | in_progress |
 | [S102](stories/S102-say-whether-a-country-is-known.md) | Say whether a country is known | comfort | done |
-| [S103](stories/S103-an-outing-s-own-page.md) | An outing's own page | outings | todo |
+| [S103](stories/S103-an-outing-s-own-page.md) | An outing's own page | outings | done |
 | [S104](stories/S104-swipe-between-tickets.md) | Swipe between tickets | timeline | todo |
 | [S043c](stories/S043c-a-home-place.md) | A home place | live | done |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | todo |

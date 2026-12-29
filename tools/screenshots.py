@@ -222,6 +222,10 @@ VIEWS: dict[str, str] = {
     "new-bus-attached": "/new-bus-attached",
     "my-trips": "/my-trips",
     "my-trips-opened": "/my-trips-opened",
+    # An outing's page, to come and past, and its concert's detail (S103).
+    "outing": "/my-trips-outing",
+    "outing-past": "/my-trips-outing-past",
+    "outing-event": "/my-trips-outing-event",
     # The confirmation of a KDE Itinerary export (S028).
     "import-itinerary": "/import-itinerary",
     # The first train's ticket, full screen (S015).

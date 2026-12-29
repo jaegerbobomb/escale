@@ -3,9 +3,8 @@ id: S103
 title: "An outing's own page"
 epic: outings
 depends_on: [S032, S033, S035, S022]
-status: todo
+status: done
 bdd: true
-estimate: M
 updated: "2026-12-29"
 ---
 
@@ -44,15 +43,15 @@ stretched over the whole width. For an outing:
 
 ### Scenario: An outing to come
 
-* **Given** the outing "Concert at the Philharmonie" in 10 days, from 19:30 to 23:30
+* **Given** the outing "Concert at the Philharmonie" in 10 days, from 19:30 to 22:30
 * **When** it is opened from "My trips"
-* **Then** its page shows the event's icon, the day in full, "19:30 – 23:30", "In 10 days" and the venue's address, without the "Go to" index
+* **Then** its page shows the event's icon, the day in full, "19:30 – 22:30", "In 10 days" and the venue's address, without the "Go to" index
 
 ### Scenario: An event's detail
 
 * **Given** the event "Christmas concert at the church of Saint-Example", with a ticket
 * **When** its card is opened on a phone
-* **Then** its detail shows the event's icon, its whole name, "Tuesday 15 December 2026 · 20:00" and "Event", then "Show Ticket" across the width
+* **Then** its detail shows the event's icon, its whole name, "Tuesday, 15 December 2026 · 19:30" and "Event", then "Show Ticket" across the width
 
 ### Scenario: A past outing
 
@@ -70,3 +69,16 @@ stretched over the whole width. For an outing:
 - 2026-12-29 (todo): the layout validated by the maintainer ("Ok pour la mise en
   page"), with a screenshot of an event's detail on a phone: "Show Ticket" alone at the
   top left, the name only in the bar, cut. That detail is now part of the story.
+- 2026-12-29 (done): `escale_flet.outing_view`: `outing_header` (the tile with the first
+  booking's icon, the name on three lines at most, `i18n.day_in_full`, `hours`, the
+  "Outing" chip and `state`'s, then each venue with "Directions", S022's `_open_place`),
+  passed to `trip_view` as its `header`; no "Go to" index nor "Jump to…" button for an
+  outing, its page at most 720 px wide. `venue_header` starts an event's or a table's
+  detail (any, not only an outing's: they are what outings are made of), "Show Ticket"
+  under it, the whole width under 450 px (`detail_view(narrow=)`), its "When" row gone
+  as the header says it. Differences from the description: CLDR's full date has a comma
+  in English ("Saturday, 18 July 2026"); the hours end at the last booking's start
+  when it has no end (most tables). The tests came after the code, not before: checked
+  red on the code before it (5 failed), green after. Demo views `outing`,
+  `outing-past`, `outing-event`. Left as it was: on a wide window the header bar's back
+  button spells the outing's whole name, on three lines when it is long.

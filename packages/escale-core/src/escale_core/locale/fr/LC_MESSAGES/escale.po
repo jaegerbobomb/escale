@@ -1000,6 +1000,34 @@ msgstr "Les jours s'écrivent {date}."
 msgid "The last day comes after the first."
 msgstr "Le dernier jour vient après le premier."
 
+msgid "Past"
+msgstr "Passée"
+
+msgid "Now"
+msgstr "En ce moment"
+
+msgid "Tonight"
+msgstr "Ce soir"
+
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgid "Tomorrow"
+msgstr "Demain"
+
+msgid "All day"
+msgstr "Toute la journée"
+
+msgid "Directions"
+msgstr "Itinéraire"
+
+#, python-brace-format
+msgid "In {n} day"
+msgid_plural "In {n} days"
+msgstr[0] "Dans {n} jour"
+msgstr[1] "Dans {n} jours"
+msgstr[2] "Dans {n} jours"
+
 msgid "No passes yet"
 msgstr "Aucune carte pour l'instant"
 

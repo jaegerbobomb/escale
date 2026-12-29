@@ -31,7 +31,7 @@ from pathlib import Path
 
 import babel
 from babel import Locale, UnknownLocaleError
-from babel.dates import format_skeleton
+from babel.dates import format_date, format_skeleton
 from babel.messages.mofile import write_mo
 from babel.messages.pofile import read_po
 
@@ -178,6 +178,11 @@ def day_month(moment: date, language: str | None = None) -> str:
 def full_date(moment: date, language: str | None = None) -> str:
     """``8 Jul 2026``."""
     return _skeleton("yMMMd", moment, language)
+
+
+def day_in_full(moment: date, language: str | None = None) -> str:
+    """``Saturday, 18 July 2026``; ``samedi 18 juillet 2026`` (S103): CLDR's full date."""
+    return format_date(moment, "full", locale=language or LANGUAGE)
 
 
 def date_range(start: date, end: date, language: str | None = None) -> str:

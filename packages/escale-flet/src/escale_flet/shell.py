@@ -133,6 +133,7 @@ from escale_flet.import_sheet import (
 from escale_flet.inbox_view import inbox_card, inbox_sheet, kept_sheet
 from escale_flet.manual_entry import kind_chooser
 from escale_flet.outing_dialog import outing_dialog, trip_dialog
+from escale_flet.outing_view import outing_header
 from escale_flet.passes_view import PassesPage
 from escale_flet.place_search import NearbySearch, candidates_dialog
 from escale_flet.preferences import Preferences, SyncOutcome
@@ -2185,7 +2186,7 @@ class Shell:
     def _jump_control(self) -> ft.Control | None:
         """Medium window: a "Jump to…" menu; narrow: a button opening a bottom sheet."""
         trip = self._shown()
-        if trip is None or self.layout == Layout.WIDE:
+        if trip is None or self.layout == Layout.WIDE or trip.kind == "outing":  # S103
             return None
         if self._compact():
             return ft.IconButton(
@@ -3646,6 +3647,7 @@ class Shell:
                     self._share_flight(self.detail),
                     self.launch,
                     titled=self.layout == Layout.WIDE,
+                    narrow=self._sheet(),  # S103: "Show Ticket" across the width
                     on_map=self._open_place(self.detail),
                     on_complete=self._complete_from_osm(self.detail),
                     tracking=self.tracking(self.detail),
@@ -3671,6 +3673,7 @@ class Shell:
             self.body.alignment = ft.Alignment.TOP_CENTER
         elif shown is not None:
             hide_tabs = pushed
+            outing = shown.kind == "outing"
             self._timeline = trip_view(
                 shown,
                 self.clock(),
@@ -3687,9 +3690,12 @@ class Shell:
                 home=self.home(),
                 transfers=[t for t in self._transfers if t.end.reservation in shown.reservations],
                 on_get_there=self._transfer_there,
+                header=outing_header(shown, self.clock(), self._open_place) if outing else None,
             )
             content: ft.Control = self._timeline
-            if self.layout == Layout.WIDE:
+            if outing:  # S103: one evening out, no index, at most 720 px wide
+                self.body.content = ft.Container(content, max_width=MAX_WIDTH, expand=True)
+            elif self.layout == Layout.WIDE:
                 content = ft.Row(
                     [
                         jump_panel(shown, self._on_jump),
@@ -3698,7 +3704,8 @@ class Shell:
                     vertical_alignment=ft.CrossAxisAlignment.START,
                     expand=True,
                 )
-            self.body.content = ft.Container(content, max_width=MAX_WIDTH + 260, expand=True)
+            if not outing:
+                self.body.content = ft.Container(content, max_width=MAX_WIDTH + 260, expand=True)
             self.body.alignment = ft.Alignment.TOP_CENTER
         elif self.selected == Tab.TRIPS and (self.trips or self._inbox_card() or self.undated):
             self._trip_sections.content = self._sections() if self.trips else self._undated_card()

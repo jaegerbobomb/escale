@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.118.0] - 2026-12-29
+
+### Added
+
+- An outing opens on a page of its own: its day in full, its hours, when it is ("In 10
+  days", "Tonight", "Past") and its venues with directions, without the "Jump to" index;
+  an event's or a table's detail starts the same way, "Show Ticket" under it (S103).
+
 ## [0.117.0] - 2026-12-29
 
 ### Added
@@ -1508,7 +1516,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.117.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.118.0...HEAD
+[0.118.0]: https://github.com/jaegerbobomb/escale/compare/v0.117.0...v0.118.0
 [0.117.0]: https://github.com/jaegerbobomb/escale/compare/v0.116.4...v0.117.0
 [0.116.4]: https://github.com/jaegerbobomb/escale/compare/v0.116.3...v0.116.4
 [0.116.3]: https://github.com/jaegerbobomb/escale/compare/v0.116.2...v0.116.3

@@ -575,6 +575,7 @@ msgid "The arrival coordinates are not valid."
 msgstr ""
 
 #: packages/escale-core/src/escale_core/trips.py
+#: packages/escale-flet/src/escale_flet/outing_view.py
 #: packages/escale-flet/src/escale_flet/timeline.py
 #: packages/escale-flet/src/escale_flet/trips_view.py
 msgid "Outing"
@@ -880,6 +881,7 @@ msgid "Open in a map app"
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/detail_view.py
+#: packages/escale-flet/src/escale_flet/outing_view.py
 #: packages/escale-flet/src/escale_flet/transport_view.py
 msgid "Show Ticket"
 msgstr ""
@@ -1322,6 +1324,41 @@ msgstr ""
 #: packages/escale-flet/src/escale_flet/outing_dialog.py
 msgid "The last day comes after the first."
 msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+msgid "Past"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+msgid "Now"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+msgid "Tonight"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+msgid "Today"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+msgid "Tomorrow"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+msgid "All day"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+msgid "Directions"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/outing_view.py
+#, python-brace-format
+msgid "In {n} day"
+msgid_plural "In {n} days"
+msgstr[0] ""
+msgstr[1] ""
 
 #: packages/escale-flet/src/escale_flet/passes_view.py
 msgid "No passes yet"

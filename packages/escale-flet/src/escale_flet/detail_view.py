@@ -10,7 +10,7 @@ and S017b (stay).
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import flet as ft
@@ -23,6 +23,7 @@ from escale_core.stays import cancelled
 from escale_core.transitous import Call
 from escale_core.trips import span
 from escale_flet.import_sheet import format_when, headline, travellers
+from escale_flet.outing_view import VENUE_TYPES, venue_header
 from escale_flet.stay_view import Opener, action_rows, opens, primary, stay_body
 from escale_flet.transport_view import Warned, transport_body
 
@@ -129,6 +130,7 @@ def detail_view(
     stops: Sequence[Call] | str | None = None,
     now: datetime | None = None,
     documents: Sequence[tuple[str, Action]] = (),
+    narrow: bool = False,
 ) -> ft.Control:
     """The booking's detail; back and Edit are in the header bar (ADR-0008). Without
     ``titled`` (a narrow window, whose header bar shows the title) no title repeats it.
@@ -137,7 +139,8 @@ def detail_view(
     (S075a). ``on_barcode`` adds the ticket's code from a picture or a PDF (S026a),
     ``on_scan`` with the phone's camera (S026b). ``on_get_there`` hands a journey's
     departure place to the user's routing app (S043a). ``documents``: those the user
-    added (S088), each a row by its name."""
+    added (S088), each a row by its name. An event's or a table's starts with S103's
+    header, "Show Ticket" under it, the whole width when ``narrow``."""
     if r.type == "LodgingReservation":
         return ft.Column(
             stay_body(r, open_url, on_document, titled, on_map, on_complete, documents),
@@ -174,9 +177,11 @@ def detail_view(
             expand=True,
             data={"detail": r.reference},
         )
+    venue = r.type in VENUE_TYPES  # S103: its own header, its time in it
     rows = [
         _row(label, value, opens(open_url, link) if open_url and link else None)
         for label, value, link in _rows(r)
+        if not (venue and label == tr("When"))
     ]
     listed: list[ft.Control] = []
     for i, row in enumerate(rows):
@@ -185,8 +190,13 @@ def detail_view(
         listed.append(row)
     return ft.Column(
         [
-            *([ft.Text(headline(r), size=26, weight=ft.FontWeight.W_700)] if titled else []),
-            *([ft.Row([primary(tr("Show Ticket"), on_ticket)])] if on_ticket else []),
+            *(venue_header(r, now or datetime.now(UTC), on_ticket, narrow) if venue else []),
+            *(
+                [ft.Text(headline(r), size=26, weight=ft.FontWeight.W_700)]
+                if titled and not venue
+                else []
+            ),
+            *([ft.Row([primary(tr("Show Ticket"), on_ticket)])] if on_ticket and not venue else []),
             ft.Container(
                 ft.Column(listed, spacing=0, tight=True),
                 bgcolor=ft.Colors.SURFACE_CONTAINER,
