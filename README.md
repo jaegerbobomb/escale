@@ -15,7 +15,7 @@ same document layout.
 [![Quality](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/quality.yml)
 [![Stories](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml/badge.svg)](https://github.com/jaegerbobomb/escale/actions/workflows/stories.yml)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.118.0-informational)
+![Version](https://img.shields.io/badge/version-0.119.0-informational)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20Android%20(test%20build)%20%C2%B7%20iOS%20(later)-lightgrey)
 [![Built with Flet](https://img.shields.io/badge/UI-Flet-5c6bc0)](https://flet.dev)
 [![StorySpec](https://img.shields.io/badge/method-StorySpec-8e44ad)](https://github.com/jaegerbobomb/story-spec)
@@ -56,7 +56,7 @@ Escale is an independent project, not affiliated with KDE.
 - 🎨 **Feels at home on GNOME.** An Adwaita look that follows the GNOME HIG and adapts
   from desktop to phone width.
 
-## 🚆 What it does today (0.118.0)
+## 🚆 What it does today (0.119.0)
 
 - **Import tickets** — PDF, pkpass, e-mail… read on your machine, confirmed before
   anything is saved. **Open with Escale** from your file manager, or bring in a whole
@@ -73,7 +73,8 @@ Escale is an independent project, not affiliated with KDE.
   split or delete; **My trips** lists upcoming and past ones; the current trip is a
   timeline with a "next" card, compact cards for what is over, a jump index and a
   detail page for every booking; everyone's tickets for one train or one hotel are one
-  card, and **Ticket** asks whose; a change of time edits everyone's.
+  card, **Ticket** shows their tickets a swipe apart; a change of time edits
+  everyone's.
 - **Clock changes** — a line in the timeline when you reach another time zone or when
   the clocks go forward or back during a trip.
 - **Statistics** — per year: trips, distance and an estimate of the CO₂ by mode, nights
@@ -136,14 +137,14 @@ Escale is an independent project, not affiliated with KDE.
 
 ```mermaid
 flowchart LR
-    F["✅ foundation"] --> I["🟡 import"] --> T["🟡 timeline"] --> O["outings"] --> S["🟡 sync"]
+    F["✅ foundation"] --> I["🟡 import"] --> T["✅ timeline"] --> O["outings"] --> S["🟡 sync"]
     S --> B["✅ browse"] --> L["live"] --> ST["stations"] --> C["comfort"] --> P["packaging"]
 ```
 
 | Epic | What you get | Done |
 |---|---|---|
 | `foundation` | the app shell, light and dark, desktop to phone, About, Android's back | 4 / 4 |
-| `timeline` | the current trip, tickets, editors for every kind of booking | 22 / 23 |
+| `timeline` | the current trip, tickets, editors for every kind of booking | 23 / 23 |
 | `sync` | your devices in step through Nextcloud, the Android build | 15 / 16 |
 | `import` | tickets, stays, shared places, Booking/Airbnb, KDE Itinerary files | 25 / 27 |
 | `browse` | all your trips, statistics | 10 / 10 |
@@ -153,7 +154,7 @@ flowchart LR
 | `comfort` | country changes, weather, trip map, `.itinerary` export, passes, Matrix location sharing | 18 / 20 |
 | `packaging` | releases with the APK, Flatpak, signed APK, F-Droid, iOS later | 3 / 8 |
 
-Counted from the stories at 0.118.0 (split stories count through their parts). Each
+Counted from the stories at 0.119.0 (split stories count through their parts). Each
 epic's exit criteria are in the [roadmap](docs/explanation/roadmap.md).
 
 ## 🧩 How it is built
@@ -303,7 +304,7 @@ place to start. Commits are signed off (DCO): see [CONTRIBUTING.md](CONTRIBUTING
 | [S101](stories/S101-escale-on-f-droid.md) | Escale on F-Droid | packaging | in_progress |
 | [S102](stories/S102-say-whether-a-country-is-known.md) | Say whether a country is known | comfort | done |
 | [S103](stories/S103-an-outing-s-own-page.md) | An outing's own page | outings | done |
-| [S104](stories/S104-swipe-between-tickets.md) | Swipe between tickets | timeline | todo |
+| [S104](stories/S104-swipe-between-tickets.md) | Swipe between tickets | timeline | done |
 | [S043c](stories/S043c-a-home-place.md) | A home place | live | done |
 | [S044](stories/S044-plan-a-train-journey.md) | Plan a train journey | live | todo |
 | [S045](stories/S045-pass-updates.md) | Update passes | live | split |

@@ -594,6 +594,7 @@ ROUTES: dict[str, list[dict[str, Any]] | None] = {
     "/trip-real-times": None,
     "/batch": None,
     "/batch-ticket": None,
+    "/batch-ticket-next": None,
     "/batch-detail": None,
     "/batch-delete": None,
     "/trip-real-times-detail": None,
@@ -1119,6 +1120,7 @@ async def run(page: ft.Page) -> None:
         "/trip-real-times-detail",
         "/batch",
         "/batch-ticket",
+        "/batch-ticket-next",
         "/batch-detail",
         "/batch-delete",
         "/trip-car",
@@ -1143,7 +1145,7 @@ async def run(page: ft.Page) -> None:
     )
     if route in trip_routes:
         elements = list(LONDON_TRIP_FULL)
-        if route in ("/batch", "/batch-ticket", "/batch-detail", "/batch-delete"):  # S005a
+        if route.startswith("/batch"):  # S005a: two tickets on the first train
             head, seats = elements[0], ("41", "42")
             elements[0:1] = [
                 {
@@ -1554,8 +1556,11 @@ async def run(page: ft.Page) -> None:
         and shell.trip is not None
     ):  # S038, S090, S093, S005a
         shell.open_detail(shell.trip.reservations[0])
-    elif route == "/batch-ticket" and shell.trip is not None:  # S005a: whose ticket?
-        shell._on_ticket(shell.trip.reservations[0])
+    elif route in ("/batch-ticket", "/batch-ticket-next") and shell.trip is not None:
+        first = shell.trip.reservations[0]  # S104: the travellers' tickets, a swipe apart
+        shell._on_ticket(first)
+        if route == "/batch-ticket-next" and len(shell.tickets) > 1:
+            shell._on_ticket(shell.tickets[1])  # the second traveller's, as once swiped
     elif route == "/batch-delete" and shell.trip is not None:  # S005b: one, or everyone
         shell.open_detail(shell.trip.reservations[0])
         shell._on_delete_booking(None)

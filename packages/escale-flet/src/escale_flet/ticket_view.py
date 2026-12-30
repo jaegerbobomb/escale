@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import base64
-from collections.abc import Callable
+import contextlib
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import flet as ft
@@ -94,4 +95,91 @@ def ticket_view(r: ExtractedReservation, open_document: Action | None) -> ft.Con
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         scroll=ft.ScrollMode.AUTO,
         expand=True,
+    )
+
+
+def _dots(count: int, index: int) -> ft.Row:
+    return ft.Row(
+        [
+            ft.Container(
+                width=8,
+                height=8,
+                border_radius=4,
+                bgcolor=ft.Colors.PRIMARY
+                if n == index
+                else ft.Colors.with_opacity(0.25, ft.Colors.ON_SURFACE),
+                data={"dot": n == index},
+            )
+            for n in range(count)
+        ],
+        spacing=6,
+        alignment=ft.MainAxisAlignment.CENTER,
+        data={"ticket_dots": True},
+    )
+
+
+def _position(tickets: Sequence[ExtractedReservation], index: int) -> str:
+    names = ", ".join(travellers(tickets[index]))
+    where = tr("{n} of {count}").format(n=index + 1, count=len(tickets))
+    return f"{where} · {names}" if names else where
+
+
+def ticket_carousel(
+    tickets: Sequence[ExtractedReservation],
+    index: int,
+    open_document: Callable[[ExtractedReservation], Action | None],
+    on_change: Callable[[int], None],
+    arrows: bool = True,
+) -> ft.Control:
+    """The travellers' tickets of one booking side by side (S104): a swipe, or the
+    arrows on a computer, goes to the next or the previous; "2 of 3 · Alex Martin" and
+    dots say which one is shown."""
+    position = ft.Text(
+        _position(tickets, index),
+        theme_style=ft.TextThemeStyle.TITLE_SMALL,
+        text_align=ft.TextAlign.CENTER,
+        data={"ticket_position": True},
+    )
+    dots = _dots(len(tickets), index)
+    pages = ft.PageView(
+        [ticket_view(t, open_document(t)) for t in tickets],
+        selected_index=index,
+        expand=True,
+        data={"ticket_pages": True},
+    )
+
+    def changed(_: Any) -> None:
+        shown = pages.selected_index or 0
+        position.value = _position(tickets, shown)
+        dots.controls = _dots(len(tickets), shown).controls
+        on_change(shown)
+        with contextlib.suppress(RuntimeError, AssertionError):  # not on a page yet
+            position.update()
+            dots.update()
+
+    pages.on_change = changed
+
+    async def previous(_: Any) -> None:
+        await pages.previous_page()
+
+    async def following(_: Any) -> None:
+        await pages.next_page()
+
+    row: list[ft.Control] = [dots]
+    if arrows:
+        row = [
+            ft.IconButton(ft.Icons.CHEVRON_LEFT, tooltip=tr("Previous ticket"), on_click=previous),
+            dots,
+            ft.IconButton(ft.Icons.CHEVRON_RIGHT, tooltip=tr("Next ticket"), on_click=following),
+        ]
+    return ft.Column(
+        [
+            position,
+            pages,
+            ft.Row(row, alignment=ft.MainAxisAlignment.CENTER, spacing=12),
+        ],
+        spacing=8,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        expand=True,
+        data={"ticket_carousel": True},
     )

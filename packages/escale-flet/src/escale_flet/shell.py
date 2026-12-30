@@ -147,7 +147,7 @@ from escale_flet.statistics_view import statistics_page, year_choice
 from escale_flet.stay_editor import STAY
 from escale_flet.theme import DARK_THEME, FONTS, LIGHT_THEME, clear_of_system_bars, menu_label
 from escale_flet.ticket_view import MAX_WIDTH as TICKET_WIDTH
-from escale_flet.ticket_view import ticket_view
+from escale_flet.ticket_view import ticket_carousel, ticket_view
 from escale_flet.timeline import (
     MAX_WIDTH,
     has_ticket,
@@ -592,6 +592,8 @@ class Shell:
         self._trip_search = search_field(self._on_trip_query)
         self._trip_sections = ft.Container(expand=True)
         self.ticket: ExtractedReservation | None = None
+        self.tickets: tuple[ExtractedReservation, ...] = ()
+        """The travellers' tickets of the booking shown, side by side (S104)."""
         self.detail: ExtractedReservation | None = None
         self.editing = False
         self._editor: ft.AlertDialog | ft.BottomSheet | None = None
@@ -3013,7 +3015,7 @@ class Shell:
         self._update()
 
     async def close_ticket(self) -> None:
-        self.ticket = None
+        self.ticket, self.tickets = None, ()
         await self._brightness(full=False)
         self._apply()
         self._update()
@@ -3619,11 +3621,16 @@ class Shell:
         self.switcher.selected = {self.selected.value}
         self.bottom_bar.selected_index = index
         if self.ticket is not None:
-            self.body.content = ft.Container(
-                ticket_view(self.ticket, self._open_document(self.ticket)),
-                max_width=TICKET_WIDTH,
-                expand=True,
-            )
+            full: ft.Control = ticket_view(self.ticket, self._open_document(self.ticket))
+            if len(self.tickets) > 1 and self.ticket in self.tickets:  # S104
+                full = ticket_carousel(
+                    self.tickets,
+                    self.tickets.index(self.ticket),
+                    self._open_document,
+                    self._on_ticket_swiped,
+                    arrows=not self._phone(),
+                )
+            self.body.content = ft.Container(full, max_width=TICKET_WIDTH, expand=True)
             self.body.alignment = ft.Alignment.TOP_CENTER
             self.appbar.leading = ft.IconButton(
                 ft.Icons.ARROW_BACK, tooltip=tr("Back"), on_click=self._on_close_ticket
@@ -3887,43 +3894,17 @@ class Shell:
         return replace(r, raw={**r.raw, "underName": people})
 
     def _on_ticket(self, reservation: ExtractedReservation) -> None:
-        tickets = [b for b in self._batch(reservation) if has_ticket(b)]
-        if len(tickets) > 1 and self._page is not None:  # S005a: whose ticket?
-            self._ask_whose(tickets)
-            return
-        self._show_one_ticket(reservation)
+        """The ticket full screen; a booking's travellers' tickets side by side, a swipe
+        apart (S104), opened on ``reservation``'s, else on the first."""
+        tickets = tuple(b for b in self._batch(reservation) if has_ticket(b))
+        self.tickets = tickets if len(tickets) > 1 else ()
+        first = reservation if reservation in tickets or not tickets else tickets[0]
+        self._show_one_ticket(first)
 
-    def _ask_whose(self, tickets: Sequence[ExtractedReservation]) -> None:
-        page = self._page
-        if page is None:
-            return
-
-        def shown(b: ExtractedReservation) -> Callable[[Any], Awaitable[None]]:
-            async def show(_: Any) -> None:
-                page.pop_dialog()
-                await self.show_ticket(b)
-
-            return show
-
-        rows: list[ft.Control] = []
-        for b in tickets:
-            name = ", ".join(travellers(b)) or b.reference or "?"
-            rows.append(
-                ft.ListTile(
-                    title=ft.Text(name),
-                    leading=ft.Icon(ft.Icons.PERSON_OUTLINE),
-                    on_click=shown(b),
-                    data={"whose": name},
-                )
-            )
-        page.show_dialog(
-            ft.AlertDialog(
-                title=ft.Text(tr("Whose ticket?")),
-                content=ft.Column(rows, tight=True, spacing=0),
-                actions=[ft.TextButton(tr("Cancel"), on_click=lambda _: page.pop_dialog())],
-                data={"whose_ticket": True},
-            )
-        )
+    def _on_ticket_swiped(self, index: int) -> None:
+        """The carousel shows another traveller's ticket (S104): it is the one shown."""
+        if 0 <= index < len(self.tickets):
+            self.ticket = self.tickets[index]
 
     def _show_one_ticket(self, reservation: ExtractedReservation) -> None:
         if self._page is not None and isinstance(self._page, ft.Page):
