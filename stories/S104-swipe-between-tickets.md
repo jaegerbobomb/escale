@@ -3,9 +3,8 @@ id: S104
 title: "Swipe between tickets"
 epic: timeline
 depends_on: [S015, S005a]
-status: todo
+status: done
 bdd: true
-estimate: M
 updated: "2026-12-29"
 ---
 
@@ -47,3 +46,12 @@ updated: "2026-12-29"
   offers a page view with swipes: else a horizontal `GestureDetector` on the ticket.
 - 2026-12-29 (todo): validated by the maintainer: within one booking, between its
   travellers only, not on to the return.
+- 2026-12-30 (done): Flet 1.2 has a `PageView` (swipes, `next_page`, `previous_page`,
+  `on_change`): `ticket_view.ticket_carousel` puts each traveller's `ticket_view` in one,
+  "2 of 2 · Alex Martin" above it and the dots under it, with arrows on a computer
+  (none on a phone, where one swipes). `Shell.tickets` holds the batch's tickets with
+  one, `Shell.ticket` the one shown; "Whose ticket?" (S005a) is gone, its scenario says
+  so now. "Ticket" opens on the booking's own ticket (the card's is the batch's first),
+  so a notification's ticket opens on its traveller's. Demo views `batch-ticket` and
+  `batch-ticket-next`. The swipe itself is Flutter's: the tests change the page as
+  Flutter reports it, not with a gesture.

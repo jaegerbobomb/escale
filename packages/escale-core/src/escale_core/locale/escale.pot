@@ -2353,10 +2353,6 @@ msgstr ""
 msgid "{name} (seat {seat})"
 msgstr ""
 
-#: packages/escale-flet/src/escale_flet/shell.py
-msgid "Whose ticket?"
-msgstr ""
-
 #: packages/escale-flet/src/escale_flet/statistics_view.py
 msgid "Flights"
 msgstr ""
@@ -2614,6 +2610,19 @@ msgstr ""
 
 #: packages/escale-flet/src/escale_flet/ticket_view.py
 msgid "Open the original document"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+#, python-brace-format
+msgid "{n} of {count}"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+msgid "Previous ticket"
+msgstr ""
+
+#: packages/escale-flet/src/escale_flet/ticket_view.py
+msgid "Next ticket"
 msgstr ""
 
 #: packages/escale-flet/src/escale_flet/timeline.py

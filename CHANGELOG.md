@@ -6,6 +6,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.119.0] - 2026-12-30
+
+### Added
+
+- The full-screen ticket of a booking with several travellers' tickets is a carousel: a
+  swipe, or the arrows on a computer, goes from one traveller's ticket to the next,
+  "2 of 3 · Alex Martin" and dots saying whose is shown (S104).
+
+### Changed
+
+- "Ticket" on a card for several travellers no longer asks "Whose ticket?": it opens
+  their tickets side by side (S005a, S104).
+
 ## [0.118.0] - 2026-12-29
 
 ### Added
@@ -1516,7 +1529,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.118.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.119.0...HEAD
+[0.119.0]: https://github.com/jaegerbobomb/escale/compare/v0.118.0...v0.119.0
 [0.118.0]: https://github.com/jaegerbobomb/escale/compare/v0.117.0...v0.118.0
 [0.117.0]: https://github.com/jaegerbobomb/escale/compare/v0.116.4...v0.117.0
 [0.116.4]: https://github.com/jaegerbobomb/escale/compare/v0.116.3...v0.116.4

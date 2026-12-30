@@ -17,8 +17,10 @@ name typed twice is kept once, and the trip counts each traveller once.
 
 When each traveller has a ticket of their own for the same train, bus, flight, stay or
 table, Escale shows one card for all of them, saying how many travel ("2 travellers").
-Its detail lists everyone, with their seat when they differ, and **Ticket** asks whose
-ticket to show. Each ticket stays a booking of its own, as in KDE Itinerary.
+Its detail lists everyone, with their seat when they differ. **Ticket** shows their
+tickets side by side: swipe left or right (or use the arrows on a computer) to go from
+one traveller's to the next; "2 of 3 · Alex Martin" and the dots under it say whose is
+shown. Each ticket stays a booking of its own, as in KDE Itinerary.
 
 Edit that card to change what the travellers share (times, stations, platforms, the
 train's number): it changes for everyone. A name, a seat or a booking reference stays

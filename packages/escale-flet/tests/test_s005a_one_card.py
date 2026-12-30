@@ -116,17 +116,14 @@ def choose_ticket(world: dict[str, Any], tmp_path: Path) -> None:
     world["page"], world["shell"] = page, shell
 
 
-@then("Escale asks whose ticket: Alix or Léa")
-def asks_whose(world: dict[str, Any]) -> None:
+@then("Escale shows Alix's ticket, Léa's a swipe away")
+def a_swipe_away(world: dict[str, Any]) -> None:
+    """S104 in place of "Whose ticket?": the travellers' tickets side by side."""
     page: FakePage = world["page"]
-    shown = texts(page.dialog)
-    assert "Whose ticket?" in shown and "Alix" in shown and "Léa" in shown
-    [lea] = [
-        c for c in walk(page.dialog) if isinstance(c.data, dict) and c.data.get("whose") == "Léa"
-    ]
-    asyncio.run(lea.on_click(None))
     shell: Shell = world["shell"]
-    assert shell.ticket is not None and shell.ticket.reference == "B2"
+    assert page.dialog is None
+    assert shell.ticket is not None and shell.ticket.reference == "A1"
+    assert [r.reference for r in shell.tickets] == ["A1", "B2"]
 
 
 # --- around the scenarios ---

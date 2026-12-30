@@ -143,9 +143,11 @@ VIEWS: dict[str, str] = {
     # A train that arrived 50 min late, kept once over: its card and detail (S093).
     "trip-real-times": "/trip-real-times",
     "trip-real-times-detail": "/trip-real-times-detail",
-    # Two tickets on one train, one card; whose ticket; the detail's travellers (S005a).
+    # Two tickets on one train, one card; its tickets; the detail's travellers (S005a).
     "batch": "/batch",
     "batch-ticket": "/batch-ticket",
+    # The travellers' tickets side by side: the first, then the second as swiped (S104).
+    "batch-ticket-next": "/batch-ticket-next",
     "batch-detail": "/batch-detail",
     # Deleting a batch's card: this traveller, or everyone (S005b).
     "batch-delete": "/batch-delete",

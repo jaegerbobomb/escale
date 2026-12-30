@@ -1839,9 +1839,6 @@ msgstr "Afficher le billet en cours"
 msgid "{name} (seat {seat})"
 msgstr "{name} (siège {seat})"
 
-msgid "Whose ticket?"
-msgstr "Quel billet ?"
-
 msgid "Flights"
 msgstr "Vols"
 
@@ -2025,6 +2022,16 @@ msgstr "Cette réservation n'a pas de code-barres."
 
 msgid "Open the original document"
 msgstr "Ouvrir le document d'origine"
+
+#, python-brace-format
+msgid "{n} of {count}"
+msgstr "{n} sur {count}"
+
+msgid "Previous ticket"
+msgstr "Billet précédent"
+
+msgid "Next ticket"
+msgstr "Billet suivant"
 
 msgid "Rental Car Pick-up"
 msgstr "Prise en charge de la voiture"
