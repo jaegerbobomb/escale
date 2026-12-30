@@ -30,7 +30,10 @@ and the version code in step.
 `.github/workflows/fdroid-trial.yml`, on every change here:
 
 - `recipe`: `fdroid lint` and `fdroid rewritemeta` (which must change nothing) on the
-  recipe, with fdroiddata's configuration; F-Droid's scanner on Escale's sources.
+  recipe, with fdroiddata's configuration; F-Droid's scanner on Escale's sources, with
+  the recipe's `scanignore`: the two Flutter extensions' `pubspec.yaml` have no
+  `pubspec.lock`, being packages that `flet build` puts in the app it generates, whose
+  dependencies it resolves and locks there (their `flet` is a path only it resolves).
 - `build`: the srclibs cloned as F-Droid clones them, then `build.sh`; the APK's
   packages listed (no pyzbar, no zbar).
 

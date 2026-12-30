@@ -36,12 +36,14 @@ jobs:
         run: |
           mkdir clean && git archive HEAD | tar -x -C clean
           .fdroid/bin/python - <<'PY'
-          import sys
-          from fdroidserver import common, scanner
+          import sys, yaml
+          from fdroidserver import common, metadata, scanner
           options = type("Options", (), {"verbose": False, "json": False})()
           common.options = scanner.options = options
           common.config = common.read_config()
-          problems = scanner.scan_source("clean")
+          recipe = yaml.safe_load(open("packaging/fdroid/metadata/io.github.jaegerbobomb.Escale.yml"))
+          # the recipe's build, with its scanignore, as fdroid build scans it
+          problems = scanner.scan_source("clean", metadata.Build(recipe["Builds"][0]))
           print(problems, "problem(s)")
           sys.exit(1 if problems else 0)
           PY
@@ -83,12 +85,6 @@ jobs:
           code=$(sed -n 's/^build_number = \([0-9]*\)$/\1/p' packaging/android/pyproject.toml)
           set -o pipefail
           packaging/fdroid/build.sh "$SRCLIBS" "$(cat VERSION)" "$code" 2>&1 | tee fdroid-build.log
-      - name: The Flutter extensions' pubspec.lock, which F-Droid's scanner asks for
-        if: always()
-        run: |
-          for dir in packages/escale-flet/src/flutter/*/; do
-            (cd "$dir" && "$SRCLIBS/flutter/bin/flutter" pub get > /dev/null && echo "== $dir" && cat pubspec.lock) || true
-          done
       - name: What the APK holds
         if: always()
         run: |

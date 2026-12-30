@@ -35,6 +35,9 @@ Builds:
       - freetype@VER-2-15-0
       - libwebp@v1.6.0
       - libtiff@v4.7.2
+    scanignore:
+      - packages/escale-flet/src/flutter/flet_escale_notify/pubspec.yaml
+      - packages/escale-flet/src/flutter/flet_escale_share/pubspec.yaml
     build: NDK=$$NDK$$ packaging/fdroid/build.sh $(dirname $$flutter$$) $$VERSION$$
       $$VERCODE$$
     ndk: r28c

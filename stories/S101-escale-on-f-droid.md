@@ -59,6 +59,11 @@ updated: "2026-12-30"
   `fastlane/metadata/android` in English and French, four phone screenshots each. The
   trial builds on GitHub's runner, not in fdroidserver's build container: not checked
   there. F-Droid's scanner found two problems in the sources: the two Flutter extensions'
-  `pubspec.yaml` without a `pubspec.lock`; the trial prints them to be committed. Left:
+  `pubspec.yaml` without a `pubspec.lock`. No lock can be made for them (their `flet`
+  is a path only `flet build` resolves, which locks the app it generates), so the
+  recipe's `scanignore` lists them, and the CI's scanner runs with it: no problem left.
+  The trial's build passed at once: the six C libraries built from git (each
+  `sha256sum -c` OK), lxml 6.1.3 and Pillow 13.0.0, a 78.5 MB APK of 44 packages
+  without pyzbar nor zbar. Left:
   the merge request to fdroiddata (the maintainer's), and the README's "On Android"
   once Escale is on F-Droid.
