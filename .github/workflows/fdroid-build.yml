@@ -1,0 +1,92 @@
+# Escale's recipe built as fdroiddata's CI builds a merge request (S101, ADR-0018): its
+# "fdroid build" job, in F-Droid's buildserver image, `fdroid build --on-server` as the
+# vagrant user, then F-Droid's own checks. The recipe's build is from the commit under
+# test rather than its tag. Long (CPython and the native packages from source): run by
+# hand, and when the recipe or this workflow changes.
+name: F-Droid build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/fdroid-build.yml
+      - packaging/fdroid/metadata/**
+      - packaging/fdroid/srclibs/**
+
+jobs:
+  fdroid-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    container:
+      image: registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie
+      options: --privileged
+    env:
+      ANDROID_HOME: /opt/android-sdk
+      APPID: io.github.jaegerbobomb.Escale
+      # the commit under test: the pull request's head, else the one dispatched
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: escale
+      - name: fdroiddata, with Escale's recipe pointed at the commit under test
+        shell: bash
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse \
+            https://gitlab.com/fdroid/fdroiddata.git fdroiddata
+          git -C fdroiddata sparse-checkout set config srclibs tools
+          mkdir -p fdroiddata/metadata
+          cp escale/packaging/fdroid/metadata/*.yml fdroiddata/metadata/
+          cp escale/packaging/fdroid/srclibs/*.yml fdroiddata/srclibs/
+          sed -i "s/^    commit: .*/    commit: $COMMIT/" "fdroiddata/metadata/$APPID.yml"
+          vercode=$(sed -n 's/^    versionCode: //p' "fdroiddata/metadata/$APPID.yml")
+          echo "BUILD=$APPID:$vercode" >> "$GITHUB_ENV"
+          grep -n "commit:\|versionCode:" "fdroiddata/metadata/$APPID.yml"
+      - name: fdroidserver, at the commit fdroiddata's CI uses
+        shell: bash
+        run: |
+          source /etc/profile.d/bsenv.sh
+          echo "fdroidserver=$fdroidserver" >> "$GITHUB_ENV"
+          echo "home_vagrant=$home_vagrant" >> "$GITHUB_ENV"
+          rm -rf "$fdroidserver"
+          git clone --quiet --shallow-since=2026-07-13 https://gitlab.com/fdroid/fdroidserver.git "$fdroidserver"
+          git -C "$fdroidserver" checkout --quiet -B master a35fdfddd9c66823987a410566a6101186e39c84
+          apt-get update -qq
+          sdkmanager "platform-tools" "build-tools;31.0.0" > /dev/null
+      - name: fdroid fetchsrclibs and fdroid build --on-server
+        shell: bash
+        working-directory: fdroiddata
+        run: |
+          export PATH="$fdroidserver:$PATH" PYTHONPATH="$fdroidserver:$fdroidserver/examples"
+          export PYTHONUNBUFFERED=true serverwebroot=/tmp
+          mkdir -p build logs tmp unsigned
+          for d in logs tmp unsigned "$home_vagrant/.android" "$home_vagrant/.gradle" "$home_vagrant/metadata"; do
+            mkdir -p "$d" && chown -R vagrant "$d"
+          done
+          ln -sfn "$PWD/tmp" "$home_vagrant/tmp"
+          ln -sfn "$PWD/srclibs" "$home_vagrant/srclibs"
+          fdroid="sudo --preserve-env --user vagrant env PATH=$fdroidserver:$(sudo --user vagrant -i printenv PATH) env PYTHONPATH=$fdroidserver:$fdroidserver/examples env PYTHONUNBUFFERED=true env HOME=$home_vagrant fdroid"
+          apt-get install -y -qq sudo openjdk-21-jdk-headless > /dev/null
+          update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java
+          cp -R build "$home_vagrant/build"
+          cp "metadata/$APPID.yml" "$home_vagrant/metadata/"
+          chown -R vagrant "$home_vagrant" "$PWD"
+          cd "$home_vagrant"
+          ln -sfn "$GITHUB_WORKSPACE/fdroiddata" "$home_vagrant/fdroiddata"
+          $fdroid fetchsrclibs "$BUILD" --verbose
+          rm "$home_vagrant/fdroiddata"
+          (unset CI; $fdroid build --verbose --test --refresh-scanner --on-server --no-tarball "$BUILD")
+      - name: The APK
+        if: always()
+        shell: bash
+        run: |
+          ls -la "$GITHUB_WORKSPACE/fdroiddata/tmp" || true
+          ls -la "$home_vagrant/tmp" "$home_vagrant/unsigned" 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fdroid-build
+          path: |
+            fdroiddata/tmp/*.apk
+            fdroiddata/logs/
+          if-no-files-found: ignore
