@@ -133,4 +133,7 @@ def test_the_page_scrolls_from_the_window_s_edge(tmp_path: Path) -> None:
     assert isinstance(page, ft.Column)
     assert page.scroll is not None and page.expand
     assert not [c for c in walk(page) if c is not page and getattr(c, "scroll", None)]
-    assert [c.width for c in walk(page) if isinstance(c, ft.Container) and c.width] == [440]
+    # at most 440 px wide, narrower on a phone: a fixed 440 px was cut on a 412 px
+    # screen (2026-12-30)
+    assert [c.max_width for c in walk(page) if isinstance(c, ft.Container) and c.max_width] == [440]
+    assert not [c for c in walk(page) if isinstance(c, ft.Container) and c.width]

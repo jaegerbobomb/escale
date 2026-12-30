@@ -40,7 +40,7 @@ def welcome_page(
         parts += [ft.Container(height=16), sources_group(sources)]
     text = ft.Container(
         ft.Column(parts, spacing=12, horizontal_alignment=ft.CrossAxisAlignment.CENTER, tight=True),
-        width=440,
+        max_width=440,  # narrower on a phone (2026-12-30: 440 px was cut on 412)
         padding=ft.Padding.symmetric(horizontal=16, vertical=24),
     )
     # What scrolls takes the window's width, so that its scrollbar is at the window's
@@ -48,7 +48,8 @@ def welcome_page(
     return ft.Column(
         [
             ft.Container(  # painted, so that the wheel scrolls from the margins too
-                ft.Row([text], alignment=ft.MainAxisAlignment.CENTER),
+                text,
+                alignment=ft.Alignment.TOP_CENTER,
                 bgcolor=ft.Colors.TRANSPARENT,
             )
         ],

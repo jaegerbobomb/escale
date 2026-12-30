@@ -100,3 +100,17 @@ def test_a_name_in_a_language_other_than_the_user_s_is_known() -> None:
         "CH",
     ]
     assert country_code("Atlantis") is None
+
+
+def test_a_seller_s_language_babel_lacks_is_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A booking language Babel cannot load is left out, not a crash (2026-12-30: the
+    statistics stopped on "unknown locale 'de'")."""
+    from escale_core import countries
+
+    i18n.use(None)
+    monkeypatch.setattr(countries, "BOOKING_LANGUAGES", ("xx", "de"))
+    countries._codes.cache_clear()
+    try:
+        assert country_code("Deutschland") == "DE"
+    finally:
+        countries._codes.cache_clear()

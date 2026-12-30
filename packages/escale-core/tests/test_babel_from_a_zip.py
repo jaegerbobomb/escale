@@ -59,3 +59,20 @@ def test_escale_speaks_french_from_inside_a_zip(tmp_path: Path) -> None:
         "print(i18n.tr('Preferences'))\n"
     )
     assert _run(archive, code).splitlines() == ["['en', 'fr'] fr", "Préférences"]
+
+
+def test_a_copy_missing_files_is_made_again(tmp_path: Path) -> None:
+    """Seen on a phone (2026-12-30): "unknown locale 'de'" on the statistics, French
+    working: a copy beside the archive that lacked some of Babel's files was taken for
+    whole, its marker there. A copy without all the archive's files is made again."""
+    archive = _zipped(
+        tmp_path / "sitepackages.zip",
+        Path(babel.__file__).parent,
+        Path(escale_core.__file__).parent,
+    )
+    first = "from escale_core import i18n\nprint(i18n.LANGUAGE)\n"
+    _run(archive, first)  # the copy
+    [copy] = list(tmp_path.glob("babel-data-*"))
+    (copy / "locale-data" / "de.dat").unlink()  # as found on the phone
+    code = "from escale_core.countries import country_code\nprint(country_code('Deutschland'))\n"
+    assert _run(archive, code) == "DE"

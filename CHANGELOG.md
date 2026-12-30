@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.119.2] - 2026-12-30
+
+### Fixed
+
+- On a phone, the statistics stopped on "unknown locale 'de'": a language Babel cannot
+  load is left out of the countries' names, and Babel's data copied beside the app's
+  archive is completed when files are missing (S097).
+- On a phone, the welcome page was cut on the right; its text is at most 440 px wide,
+  narrower on a phone (S059).
+
 ## [0.119.1] - 2026-12-30
 
 ### Changed
@@ -1539,7 +1549,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.119.1...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.119.2...HEAD
+[0.119.2]: https://github.com/jaegerbobomb/escale/compare/v0.119.1...v0.119.2
 [0.119.1]: https://github.com/jaegerbobomb/escale/compare/v0.119.0...v0.119.1
 [0.119.0]: https://github.com/jaegerbobomb/escale/compare/v0.118.0...v0.119.0
 [0.118.0]: https://github.com/jaegerbobomb/escale/compare/v0.117.0...v0.118.0

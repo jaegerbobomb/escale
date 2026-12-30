@@ -61,3 +61,7 @@ released_in: "0.58.0"
 - 2026-12-29 (fix): the scrollbar ran down beside the text, mid-window. What scrolls
   takes the window's width, the text staying 440 px wide;
   `test_the_page_scrolls_from_the_window_s_edge`, red then green.
+- 2026-12-30 (fix): on a phone the welcome page was cut on the right: its text was a
+  fixed 440 px, wider than a 412 px screen, since the scrollbar's fix (0.116.4). It is
+  at most 440 px wide (`max_width`), narrower on a phone;
+  `test_the_page_scrolls_from_the_window_s_edge`, red then green.

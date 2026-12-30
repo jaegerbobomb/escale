@@ -77,3 +77,9 @@ updated: "2026-12-27"
   ("Deutschland", "Alemania") was not recognised. `country_code` also knows the names in
   `BOOKING_LANGUAGES`; `test_a_name_in_a_language_other_than_the_user_s_is_known`, red
   then green.
+- 2026-12-30 (fix): on a phone the statistics stopped on "unknown locale 'de'": a
+  seller's language Babel cannot load is now left out (fewer names known, no crash), and
+  Babel's copy beside the app's archive is checked file by file, those missing copied
+  again (a copy found whole by its marker lacked some);
+  `test_a_seller_s_language_babel_lacks_is_skipped`,
+  `test_a_copy_missing_files_is_made_again`, red then green.
