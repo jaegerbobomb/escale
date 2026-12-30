@@ -40,7 +40,8 @@ def _babel_outside_a_zip() -> None:
     """Babel's CLDR data where Babel can read it. ``flet build`` may leave the Python
     packages in a zip archive (``sitepackages.zip``, seen in the F-Droid trial build,
     S101); Babel lists and opens its ``.dat`` files as plain files, which fails inside
-    one. They are then copied once beside the archive, and Babel pointed at them."""
+    one. They are then copied beside the archive, those not there yet, and Babel
+    pointed at them."""
     from babel import core, localedata
 
     if os.path.isdir(localedata._dirname):
@@ -52,18 +53,21 @@ def _babel_outside_a_zip() -> None:
     inside = package.relative_to(archive).as_posix() + "/"
     target = archive.parent / f"babel-data-{babel.__version__}"
     done = target / "global.dat"
-    if not done.is_file():
-        with zipfile.ZipFile(archive) as z:
-            names = [n for n in z.namelist() if n.startswith(inside) and n.endswith(".dat")]
-            names.sort(key=lambda n: n.endswith("/global.dat"))  # the marker last
-            for name in names:
-                path = target / name.removeprefix(inside)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                part = path.with_suffix(".part")
-                part.write_bytes(z.read(name))
-                part.replace(path)
+    with zipfile.ZipFile(archive) as z:
+        names = [n for n in z.namelist() if n.startswith(inside) and n.endswith(".dat")]
+        # every file there, not only the marker: a copy found on a phone lacked some
+        # (2026-12-30, "unknown locale 'de'"); those missing are copied again
+        missing = [n for n in names if not (target / n.removeprefix(inside)).is_file()]
+        missing.sort(key=lambda n: n.endswith("/global.dat"))  # the marker last
+        for name in missing:
+            path = target / name.removeprefix(inside)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_name(path.name + ".part")
+            part.write_bytes(z.read(name))
+            part.replace(path)
     localedata._dirname = str(target / "locale-data")
     localedata.locale_identifiers.cache_clear()
+    localedata.exists.cache_clear()
     with done.open("rb") as f:
         core._global_data = pickle.load(f)
 

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from importlib import resources
 
-from babel import Locale
+from babel import Locale, UnknownLocaleError
 
 from escale_core import i18n
 from escale_core.clocks import country_of, places
@@ -122,7 +122,11 @@ def _codes(language: str) -> Mapping[str, str]:
     found = {_fold(c.name): code for code, c in _table().items()}
     found.update({_fold(name): code for code, name in _names(language).items()})
     for other in BOOKING_LANGUAGES:
-        for code, name in _names(other).items():
+        try:
+            names = _names(other)
+        except UnknownLocaleError:  # a language Babel lacks: only fewer names known
+            continue
+        for code, name in names.items():
             found.setdefault(_fold(name), code)
     return found
 
