@@ -12,6 +12,9 @@ dependencies = ["escale-core", "escale-flet", "pyzbar>=0.1.9"]
 
 [tool.flet]
 bundle_id = "io.github.jaegerbobomb.Escale"  # the application ID (ADR-0010)
+# F-Droid's version code (S101), from VERSION: major × 1000000 + minor × 1000 + patch.
+# F-Droid reads it from each tag; the CI's own APKs pass the number of commits instead.
+build_number = 119001
 org = "io.github.jaegerbobomb"
 product = "Escale"
 company = "Escale contributors"

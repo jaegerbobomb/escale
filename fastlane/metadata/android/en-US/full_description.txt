@@ -1,0 +1,15 @@
+<p>Escale is a privacy-first travel companion: train, bus and flight tickets, hotels, events and restaurant tables in one timeline per trip, kept in step across your devices through <b>your own Nextcloud</b>. It is compatible with KDE Itinerary: same data, same calendar events, same document layout.</p>
+
+<ul>
+<li><b>Your trips, grouped for you</b>: a timeline with the next step first, the ticket one tap away, full screen and offline; everyone's tickets for one train side by side, a swipe apart.</li>
+<li><b>Evenings out</b>: a dinner and a concert as one outing, with its venues and directions.</li>
+<li><b>Sync with your Nextcloud</b>: bookings become calendar events in KDE Itinerary's format, with reminders; nothing leaves your device without your consent.</li>
+<li><b>Live trains</b> (optional, Transitous): delays, platforms, cancellations and other connections; the time to leave home.</li>
+<li><b>Borders and clocks</b>: a card when you enter another country, the plugs your chargers need, a line when the time zone changes.</li>
+<li><b>Weather</b> (optional, MET Norway) and <b>places</b> (optional, OpenStreetMap).</li>
+<li><b>In English or French</b>, with your system's language.</li>
+</ul>
+
+<p>Every online service is off until you turn it on, and Escale sends nothing to a service that is off.</p>
+
+<p>This build has no barcode reader (camera or picture): barcodes come with the tickets you import. On a phone, PDF tickets are read by a ticket extractor on your Nextcloud.</p>

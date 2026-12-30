@@ -1,0 +1,46 @@
+Categories:
+  - Calendar & Agenda
+  - Public Transport
+License: GPL-3.0-or-later
+WebSite: https://jaegerbobomb.github.io/escale/
+SourceCode: https://github.com/jaegerbobomb/escale
+IssueTracker: https://github.com/jaegerbobomb/escale/issues
+Translation: https://hosted.weblate.org/projects/escale/
+Changelog: https://github.com/jaegerbobomb/escale/blob/HEAD/CHANGELOG.md
+
+AutoName: Escale
+
+RepoType: git
+Repo: https://github.com/jaegerbobomb/escale.git
+
+Builds:
+  - versionName: 0.119.1
+    versionCode: 119001
+    commit: v0.119.1
+    sudo:
+      - apt-get update
+      - apt-get install -y python3-venv jq build-essential pkg-config zlib1g-dev libssl-dev
+        libffi-dev libbz2-dev liblzma-dev libsqlite3-dev libzstd-dev uuid-dev wget
+        zip autoconf automake libtool
+    output: build/apk/*.apk
+    srclibs:
+      - flutter@3.50.4
+      - python-build@20261221
+      - dart-bridge@v1.12.0
+      - cpython-android-source-deps@5521f2c16ee87dd7f9d081421351f675fac2ee45
+      - mobile-forge@771eb5833d340d13b437b9df1cfcf742fd1c507b
+      - libxml2@v2.15.4
+      - libxslt@v1.1.45
+      - libjpeg-turbo@3.2.1
+      - freetype@VER-2-15-0
+      - libwebp@v1.6.0
+      - libtiff@v4.7.2
+    build: NDK=$$NDK$$ packaging/fdroid/build.sh $(dirname $$flutter$$) $$VERSION$$
+      $$VERCODE$$
+    ndk: r28c
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: packaging/android/pyproject.toml|(?m)^build_number\s*=\s*(\d+)|VERSION|(.+)
+CurrentVersion: 0.119.1
+CurrentVersionCode: 119001

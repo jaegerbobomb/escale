@@ -7,7 +7,7 @@ status: in_progress
 estimate: M
 bdd: false
 adr: [18]
-updated: "2026-12-28"
+updated: "2026-12-30"
 ---
 
 ## User story
@@ -45,3 +45,20 @@ updated: "2026-12-28"
   recipe as it is (CPython and the bridge from source, Flet's index off), lxml and
   Pillow expected to fail; 2. lxml and Pillow with mobile-forge from release archives;
   3. from git repositories (srclibs); 4. the fdroiddata recipe.
+- 2026-12-29: steps 1 and 2 (PR #200) built the APK: CPython 3.14.11 and dart-bridge,
+  then lxml and Pillow with their six C libraries, all from source, Flet's index off;
+  tried on a phone by the maintainer (it found the Babel and keyboard bugs fixed since).
+- 2026-12-30 (steps 3 and 4): one script, `packaging/fdroid/build.sh`, for the recipe and
+  the CI's trial; the C libraries from their git repositories (`sources.sh`: autoreconf,
+  freetype's autogen.sh, packed where mobile-forge looks for its downloads, their
+  iOS-only `config.sub` patches dropped, a check that none was downloaded again);
+  `srclibs.txt` and fdroiddata's `srclibs/*.yml`; the recipe
+  (`packaging/fdroid/metadata/io.github.jaegerbobomb.Escale.yml`) passes `fdroid lint`
+  and `rewritemeta` (tried here with fdroidserver 2.4.6, and in CI with fdroiddata's
+  configuration). The version code: `build_number` from VERSION (ADR-0018, point 5).
+  `fastlane/metadata/android` in English and French, four phone screenshots each. The
+  trial builds on GitHub's runner, not in fdroidserver's build container: not checked
+  there. F-Droid's scanner found two problems in the sources: the two Flutter extensions'
+  `pubspec.yaml` without a `pubspec.lock`; the trial prints them to be committed. Left:
+  the merge request to fdroiddata (the maintainer's), and the README's "On Android"
+  once Escale is on F-Droid.

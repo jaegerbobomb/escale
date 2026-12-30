@@ -1,0 +1,17 @@
+# The git repositories F-Droid clones beside Escale (its srclibs) for Escale's build
+# (S101, ADR-0018): name, repository, the revision the recipe asks for. Flutter,
+# python-build and dart-bridge are at the versions Escale's flet-cli (uv.lock) expects,
+# and build.sh checks them out at those again: when Flet is upgraded, these three move
+# with it (fdroid lint refuses a branch). The CI's trial (fdroid-trial.yml) clones the same,
+# and tests/test_fdroid_recipe.py checks that the recipe lists them.
+flutter https://github.com/flutter/flutter.git 3.50.4
+python-build https://github.com/flet-dev/python-build.git 20261221
+dart-bridge https://github.com/flet-dev/dart-bridge.git v1.12.0
+cpython-android-source-deps https://github.com/beeware/cpython-android-source-deps.git 5521f2c16ee87dd7f9d081421351f675fac2ee45
+mobile-forge https://github.com/flet-dev/mobile-forge.git 771eb5833d340d13b437b9df1cfcf742fd1c507b
+libxml2 https://gitlab.gnome.org/GNOME/libxml2.git v2.15.4
+libxslt https://gitlab.gnome.org/GNOME/libxslt.git v1.1.45
+libjpeg-turbo https://github.com/libjpeg-turbo/libjpeg-turbo.git 3.2.1
+freetype https://gitlab.freedesktop.org/freetype/freetype.git VER-2-15-0
+libwebp https://chromium.googlesource.com/webm/libwebp v1.6.0
+libtiff https://gitlab.com/libtiff/libtiff.git v4.7.2

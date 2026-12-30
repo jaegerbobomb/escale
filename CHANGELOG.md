@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.119.1] - 2026-12-30
+
+### Changed
+
+- Escale's F-Droid build (S101): one script for the fdroiddata recipe and the CI's trial,
+  the C libraries of lxml and Pillow built from their git repositories, the recipe and
+  its srclibs (`packaging/fdroid`), the store's texts and screenshots in English and
+  French (`fastlane/metadata/android`). F-Droid's version code comes from VERSION
+  (`build_number` in `packaging/android/pyproject.toml`).
+
 ## [0.119.0] - 2026-12-30
 
 ### Added
@@ -1529,7 +1539,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `story-lint`, `release-versioning`, `claude-code` and `docs-diataxis` modules.
 - Licence: GPL-3.0-or-later, App Store notice, contribution terms.
 
-[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.119.0...HEAD
+[Unreleased]: https://github.com/jaegerbobomb/escale/compare/v0.119.1...HEAD
+[0.119.1]: https://github.com/jaegerbobomb/escale/compare/v0.119.0...v0.119.1
 [0.119.0]: https://github.com/jaegerbobomb/escale/compare/v0.118.0...v0.119.0
 [0.118.0]: https://github.com/jaegerbobomb/escale/compare/v0.117.0...v0.118.0
 [0.117.0]: https://github.com/jaegerbobomb/escale/compare/v0.116.4...v0.117.0
