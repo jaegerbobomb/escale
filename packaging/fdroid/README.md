@@ -37,6 +37,11 @@ and the version code in step.
 - `build`: the srclibs cloned as F-Droid clones them, then `build.sh`; the APK's
   packages listed (no pyzbar, no zbar).
 
+`.github/workflows/fdroid-build.yml`, by hand and when the recipe changes: the recipe
+built as fdroiddata's CI builds a merge request, `fdroid build --on-server` in F-Droid's
+buildserver image (`registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie`), at the
+commit under test.
+
 ## Submitting (the maintainer's)
 
 1. Tag a version that holds this folder (`v0.119.1` or later) and set the recipe's
