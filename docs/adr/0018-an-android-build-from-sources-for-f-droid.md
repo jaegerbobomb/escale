@@ -45,6 +45,17 @@ charset-normalizer does). qh3 (HTTP/3) is not in the APK.
 4. **The recipe** (S101): an fdroiddata recipe following Flet's guide, tried in a CI job
    with `fdroidserver`'s build container before the maintainer submits it; the store's
    texts and screenshots in `fastlane/metadata/android`.
+5. **F-Droid's version code comes from VERSION** (amended 2026-12-30, S101):
+   `build_number` in `packaging/android/pyproject.toml`, major × 1000000 + minor × 1000 +
+   patch, raised with the version at each release (a test checks it), so that F-Droid's
+   bot reads it from each tag. The GitHub APK keeps the number of commits: the two are
+   signed by different keys and do not update each other anyway.
+6. **One build script for the recipe and the CI** (amended 2026-12-30, S101):
+   `packaging/fdroid/build.sh`; the recipe runs it, the CI's trial runs it on the
+   srclibs of `packaging/fdroid/srclibs.txt`. Flutter, python-build and dart-bridge are
+   pinned to the versions the locked flet-cli expects (`fdroid lint` refuses a branch):
+   they move with each Flet upgrade. The C libraries' recipes lose their iOS-only
+   `config.sub` patches, which do not apply to sources prepared with autoreconf.
 
 ## Consequences
 

@@ -1,0 +1,15 @@
+<p>Escale est un compagnon de voyage respectueux de votre vie privée : billets de train, de bus et d'avion, hôtels, événements et tables de restaurant sur une seule frise par voyage, synchronisés entre vos appareils par <b>votre propre Nextcloud</b>. Il est compatible avec KDE Itinerary : mêmes données, mêmes événements d'agenda, même rangement des documents.</p>
+
+<ul>
+<li><b>Vos voyages, regroupés pour vous</b> : une frise avec l'étape suivante en premier, le billet à portée de doigt, en plein écran et hors ligne ; les billets de tous les voyageurs d'un train côte à côte, d'un glissement.</li>
+<li><b>Les sorties</b> : un dîner et un concert réunis en une sortie, avec ses lieux et l'itinéraire.</li>
+<li><b>Synchronisation avec votre Nextcloud</b> : les réservations deviennent des événements d'agenda au format de KDE Itinerary, avec rappels ; rien ne quitte votre appareil sans votre accord.</li>
+<li><b>Trains en direct</b> (facultatif, Transitous) : retards, voies, suppressions et autres correspondances ; l'heure de partir de chez vous.</li>
+<li><b>Frontières et fuseaux</b> : une carte à l'entrée dans un autre pays, les prises dont vos chargeurs ont besoin, une ligne au changement d'heure.</li>
+<li><b>Météo</b> (facultatif, MET Norway) et <b>lieux</b> (facultatif, OpenStreetMap).</li>
+<li><b>En français ou en anglais</b>, selon la langue de votre système.</li>
+</ul>
+
+<p>Chaque service en ligne est désactivé tant que vous ne l'activez pas, et Escale n'envoie rien à un service désactivé.</p>
+
+<p>Cette version n'a pas de lecteur de codes-barres (caméra ou image) : les codes viennent avec les billets importés. Sur téléphone, les billets en PDF sont lus par un extracteur de billets sur votre Nextcloud.</p>

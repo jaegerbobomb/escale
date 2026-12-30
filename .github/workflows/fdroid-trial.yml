@@ -10,6 +10,44 @@ on:
       - packaging/fdroid/**
 
 jobs:
+  recipe:
+    # The recipe as fdroiddata's CI checks it, and F-Droid's scanner on Escale's sources.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: fdroidserver, and fdroiddata's configuration
+        run: |
+          python3 -m venv .fdroid && .fdroid/bin/pip install --quiet fdroidserver
+          git clone --quiet --depth 1 --filter=blob:none --sparse \
+            https://gitlab.com/fdroid/fdroiddata.git fdroiddata
+          git -C fdroiddata sparse-checkout set config srclibs
+          cp packaging/fdroid/metadata/*.yml fdroiddata/metadata/ 2>/dev/null \
+            || { mkdir -p fdroiddata/metadata && cp packaging/fdroid/metadata/*.yml fdroiddata/metadata/; }
+          cp packaging/fdroid/srclibs/*.yml fdroiddata/srclibs/
+      - name: fdroid lint and rewritemeta
+        working-directory: fdroiddata
+        run: |
+          ../.fdroid/bin/fdroid lint io.github.jaegerbobomb.Escale
+          ../.fdroid/bin/fdroid rewritemeta io.github.jaegerbobomb.Escale
+          git diff --no-index --exit-code ../packaging/fdroid/metadata/io.github.jaegerbobomb.Escale.yml \
+            metadata/io.github.jaegerbobomb.Escale.yml
+      - name: F-Droid's scanner on Escale's sources
+        run: |
+          mkdir clean && git archive HEAD | tar -x -C clean
+          .fdroid/bin/python - <<'PY'
+          import sys, yaml
+          from fdroidserver import common, metadata, scanner
+          options = type("Options", (), {"verbose": False, "json": False})()
+          common.options = scanner.options = options
+          common.config = common.read_config()
+          recipe = yaml.safe_load(open("packaging/fdroid/metadata/io.github.jaegerbobomb.Escale.yml"))
+          # the recipe's build, with its scanignore, as fdroid build scans it
+          problems = scanner.scan_source("clean", metadata.Build(recipe["Builds"][0]))
+          print(problems, "problem(s)")
+          sys.exit(1 if problems else 0)
+          PY
+
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 240
@@ -29,90 +67,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-venv jq build-essential pkg-config zlib1g-dev \
             libssl-dev libffi-dev libbz2-dev liblzma-dev libsqlite3-dev libzstd-dev uuid-dev \
-            wget zip
+            wget zip autoconf automake libtool
       - name: The NDK the recipe asks for (r28c)
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" > /dev/null
           echo "NDK=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
-      - name: The build tools, flet-cli at the app's Flet version
+      - name: The source libraries, as F-Droid clones them (srclibs.txt)
         run: |
-          python3 -m venv .tools
-          flet=$(python3 -c "import tomllib; print(next(p['version'] for p in tomllib.load(open('uv.lock','rb'))['package'] if p['name'] == 'flet'))")
-          .tools/bin/pip install --quiet "flet-cli==$flet" uv
-          .tools/bin/flet --version --json | tee versions.json
-      - name: The source libraries (F-Droid's srclibs)
-        run: |
-          mkdir -p "$SRCLIBS" && cd "$SRCLIBS"
-          git clone --quiet --filter=blob:none https://github.com/flutter/flutter.git flutter
-          git clone --quiet https://github.com/flet-dev/python-build.git python-build
-          git clone --quiet https://github.com/flet-dev/dart-bridge.git dart-bridge
-          git clone --quiet https://github.com/beeware/cpython-android-source-deps.git deps
-          git -C deps checkout --quiet 5521f2c16ee87dd7f9d081421351f675fac2ee45
-          versions="$GITHUB_WORKSPACE/versions.json"
-          git -C flutter checkout --quiet -f "$(jq -r .flutter "$versions")"
-          git -C python-build checkout --quiet -f "$(jq -r .python_build "$versions")"
-          manifest="$SRCLIBS/python-build/manifest.json"
-          git -C dart-bridge checkout --quiet -f "v$(jq -r .dart_bridge_version "$manifest")"
-          python=$(jq -r '.pythons[.default_python_version].full_version' "$manifest")
-          echo "PYTHON=$python" >> "$GITHUB_ENV"
-          echo "MANIFEST=$manifest" >> "$GITHUB_ENV"
-      - name: CPython for Android, from source
-        run: |
-          NDK_HOME="$NDK" DEPS_SRC="$SRCLIBS/deps" \
-            "$SRCLIBS/python-build/android/build-from-source.sh" "$PYTHON" "$ABI"
-      - name: Flet's bridge (dart-bridge), from source
-        run: |
-          NDK_HOME="$NDK" "$SRCLIBS/dart-bridge/android/build.sh" \
-            "$SRCLIBS/python-build/android/install/android/$ABI/python-$PYTHON" "$ABI" \
-            "$SRCLIBS/dart-bridge/dist"
-      - name: mobile-forge, Flet's recipes for native packages
-        # Step 2: built here from the libraries' release archives; step 3 gives them
-        # from git repositories, as F-Droid requires. Nothing comes from Flet's index:
-        # the host requirements are only what this build makes.
-        run: |
-          git clone --quiet https://github.com/flet-dev/mobile-forge.git "$SRCLIBS/mobile-forge"
-          git -C "$SRCLIBS/mobile-forge" checkout --quiet 771eb5833d340d13b437b9df1cfcf742fd1c507b
-          sed -i '/"--extra-index-url", "https:\/\/pypi.flet.dev"/d' "$SRCLIBS/mobile-forge/src/forge/cross.py"
-          ! grep -n "pypi.flet.dev" "$SRCLIBS/mobile-forge/src/forge/cross.py"
-      - name: lxml and Pillow with their libraries, from source
-        shell: bash
-        run: |
-          cd "$SRCLIBS/mobile-forge"
-          export MOBILE_FORGE_ANDROID_SUPPORT_PATH="$SRCLIBS/python-build/android"
-          export ANDROID_ABIS="$ABI" NDK_HOME="$NDK"
-          export PATH="$GITHUB_WORKSPACE/.tools/bin:$PATH"  # uv, for mobile-forge
-          source ./setup.sh "${PYTHON%.*}" android
-          command -v forge || { echo "::error::mobile-forge's setup did not finish"; exit 1; }
-          for package in flet-libxml2 flet-libxslt lxml flet-libjpeg flet-libfreetype \
-              flet-libwebp flet-libtiff pillow; do
-            forge "android:$ABI" "$package" || { ls errors; tail -80 errors/* ; exit 1; }
+          mkdir -p "$SRCLIBS"
+          grep -v '^#' packaging/fdroid/srclibs.txt | while read -r name repo revision; do
+            filter=$([ "$name" = flutter ] && echo --filter=blob:none || true)
+            git clone --quiet $filter "$repo" "$SRCLIBS/$name"
+            git -C "$SRCLIBS/$name" checkout --quiet "$revision"
           done
-          ls -l dist
-      - name: Escale without the camera's reader
-        run: packaging/fdroid/prepare.sh
-      - name: flet build, Flet's index off
+      - name: Escale's F-Droid build (packaging/fdroid/build.sh)
         run: |
-          export SERIOUS_PYTHON_BUILD_DIST="$SRCLIBS/python-build/android/dist"
-          export SERIOUS_PYTHON_DART_BRIDGE_DIST="$SRCLIBS/dart-bridge/dist"
-          export SERIOUS_PYTHON_HOST_PYTHON="$SRCLIBS/python-build/android/build/hostpython-$PYTHON/bin/python"
-          export SERIOUS_PYTHON_MOBILE_INDEX_URL=
-          export FLET_PYTHON_BUILD_MANIFEST="$MANIFEST"
-          export MSGPACK_PUREPYTHON=1
-          export PIP_FIND_LINKS="$SRCLIBS/mobile-forge/dist"  # lxml, Pillow (step 2)
-          export PUB_CACHE="$GITHUB_WORKSPACE/.pub-cache"
-          export PATH="$SRCLIBS/flutter/bin:$PATH"
-          export ANDROID_NDK_ROOT="$NDK"
-          flutter config --no-analytics
+          code=$(sed -n 's/^build_number = \([0-9]*\)$/\1/p' packaging/android/pyproject.toml)
           set -o pipefail
-          .tools/bin/flet build apk packaging/android --yes --no-rich-output --verbose \
-            --arch "$ABI" --source-packages msgpack pyyaml \
-            --build-number "$(git rev-list --count HEAD)" --build-version "$(cat VERSION)" \
-            --output build/apk 2>&1 | tee fdroid-build.log
+          packaging/fdroid/build.sh "$SRCLIBS" "$(cat VERSION)" "$code" 2>&1 | tee fdroid-build.log
       - name: What the APK holds
         if: always()
         run: |
           ls build/apk/*.apk && python3 tools/apk_contents.py build/apk/*.apk \
             --without pyzbar flet-libzbar || true
+          grep -E "^== |sha256|OK$" fdroid-build.log | head -40 || true
           grep -iE "no matching distribution|could not find a version|error:" fdroid-build.log | head -40 || true
       - uses: actions/upload-artifact@v7
         if: always()
