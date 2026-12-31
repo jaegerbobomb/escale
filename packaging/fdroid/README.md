@@ -44,7 +44,7 @@ commit under test.
 
 ## Submitting (the maintainer's)
 
-1. Tag a version that holds this folder (`v0.119.1` or later) and set the recipe's
+1. Tag a version that holds this folder (`v0.119.2` or later) and set the recipe's
    `Builds` entry, `CurrentVersion` and `CurrentVersionCode` to it.
 2. In a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata), copy
    `metadata/io.github.jaegerbobomb.Escale.yml` and the `srclibs/*.yml` fdroiddata does

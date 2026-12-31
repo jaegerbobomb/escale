@@ -14,9 +14,9 @@ RepoType: git
 Repo: https://github.com/jaegerbobomb/escale.git
 
 Builds:
-  - versionName: 0.119.1
-    versionCode: 119001
-    commit: v0.119.1
+  - versionName: 0.119.2
+    versionCode: 119002
+    commit: v0.119.2
     sudo:
       - apt-get update
       - apt-get install -y python3-venv jq build-essential pkg-config zlib1g-dev libssl-dev
@@ -45,5 +45,5 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: packaging/android/pyproject.toml|(?m)^build_number\s*=\s*(\d+)|VERSION|(.+)
-CurrentVersion: 0.119.1
-CurrentVersionCode: 119001
+CurrentVersion: 0.119.2
+CurrentVersionCode: 119002
