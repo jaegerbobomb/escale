@@ -67,3 +67,8 @@ updated: "2026-12-30"
   without pyzbar nor zbar. Left:
   the merge request to fdroiddata (the maintainer's), and the README's "On Android"
   once Escale is on F-Droid.
+- 2026-12-30: the recipe built in F-Droid's own buildserver image
+  (`.github/workflows/fdroid-build.yml`, fdroiddata's "fdroid build" job: fdroidserver at
+  fdroiddata's commit, `fdroid fetchsrclibs` and `fdroid build --test --refresh-scanner
+  --on-server` as `vagrant`): its source scan found nothing, "1 build succeeded", a
+  78 MB APK. The recipe then pointed at v0.119.2, which has the fixes found on a phone.
